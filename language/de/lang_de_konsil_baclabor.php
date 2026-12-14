@@ -182,3 +182,8 @@ $lab_TestResultId_2 = array('Kein Wachstum nach 48 Stunden', 'Wachstum wie aerob
 
 
 
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDSMR[0]='S';
+$LDBAC[0]='Keim I';
+$LDBAC[1]='Keim II';
+$LDBAC[2]='Keim III';

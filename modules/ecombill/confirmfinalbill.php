@@ -18,9 +18,13 @@ require($root_path.'include/care_api_classes/class_encounter.php');
 $eComBill = new eComBill;
 $Encounter = new Encounter;
 
+$patientno = $patientno ?? '';
 $Encounter->loadEncounterData($patientno);
 
+$discount = $discount ?? 0;
+$totalbill = $totalbill ?? 0;
 $amtwithdisc=$totalbill-($discount*$totalbill/100);
+$paidamt = $paidamt ?? 0;
 $amtdue=$amtwithdisc-$paidamt;
 
 if($discount=="") $discount=0;
@@ -38,6 +42,7 @@ $returnfile='final_bill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$fu
  # that the smarty script can use the user configured template theme
 
  require_once($root_path.'gui/smarty_template/smarty_care.class.php');
+$final_bill_no = $final_bill_no ?? '';
  $smarty = new smarty_care('common');
 
 # Toolbar title
@@ -79,43 +84,46 @@ $smarty->assign('sFormTag','<form name="confirmfrmfinal" method="POST" action="p
 
 $smarty->assign('LDGeneralInfo',$LDGeneralInfo);
 $smarty->assign('LDPatientName',$LDPatientName);
-$smarty->assign('LDPatientNameData',$Encounter->encounter['title'] . ' - ' . $Encounter->encounter['name_first'].' '.$Encounter->encounter['name_last']);
+$smarty->assign('LDPatientNameData',($Encounter->encounter['title'] ?? '') . ' - ' . ($Encounter->encounter['name_first'] ?? '').' '.($Encounter->encounter['name_last'] ?? ''));
 $smarty->assign('LDReceiptNumber',$LDBillNo);
 
 $smarty->assign('LDReceiptNumberData',$final_bill_no);
 $smarty->assign('LDPatientAddress',$LDPatientAddress);
-$smarty->assign('LDPatientAddressData',$Encounter->encounter['addr_str'].' '.$Encounter->encounter['addr_str_nr'].'<br>'.$Encounter->encounter['addr_zip'].' '.$Encounter->encounter['addr_citytown_nr']);
+$smarty->assign('LDPatientAddressData',($Encounter->encounter['addr_str'] ?? '').' '.($Encounter->encounter['addr_str_nr'] ?? '').'<br>'.($Encounter->encounter['addr_zip'] ?? '').' '.($Encounter->encounter['addr_citytown_nr'] ?? ''));
 $smarty->assign('LDPaymentDate', $LDBillDate);
 $smarty->assign('LDPaymentDateData', formatDate2Local($presdate,$date_format));
 $smarty->assign('LDPatientType', $LDPatientType );
-$smarty->assign('LDPatientTypeData', $Encounter->encounter['encounter_class_nr'] );
+$smarty->assign('LDPatientTypeData', ($Encounter->encounter['encounter_class_nr'] ?? '') );
 $smarty->assign('LDDateofBirth', $LDDateofBirth );
-$smarty->assign('LDDateofBirthData', formatDate2Local($Encounter->encounter['date_birth'],$date_format) );
+$smarty->assign('LDDateofBirthData', formatDate2Local(($Encounter->encounter['date_birth'] ?? ''),$date_format) );
 $smarty->assign('LDSex', $LDSex );
-$smarty->assign('LDSexData', $Encounter->encounter['sex'] );
+$smarty->assign('LDSexData', ($Encounter->encounter['sex'] ?? '') );
 $smarty->assign('LDPatientNumber', $LDPatientNumber);
 $smarty->assign('LDPatientNumberData', $full_en);
 $smarty->assign('LDDateofAdmission', $LDDateofAdmission);
-$smarty->assign('LDDateofAdmissionData', formatDate2Local($Encounter->encounter['encounter_date'],$date_format));
+$smarty->assign('LDDateofAdmissionData', formatDate2Local(($Encounter->encounter['encounter_date'] ?? ''),$date_format));
 $smarty->assign('LDPaymentInformation', $LDBillInfo);
 
 $smarty->assign('LDConfirmBill', TRUE);
 
 $smarty->assign('LDTotal', $LDTotal);
+$totalbill = $totalbill ?? '';
 $smarty->assign('totalbill', $totalbill);
 $smarty->assign('LDDiscountonTotalAmount', $LDDiscountonTotalAmount);
 $smarty->assign('discount', $discount);
 $smarty->assign('LDAmountAfterDiscount', $LDAmountAfterDiscount);
 $smarty->assign('totpayment', $amtwithdisc);
 $smarty->assign('LDAmountPreviouslyReceived', $LDAmountPreviouslyReceived);
+$paidamt = $paidamt ?? 0;
 $smarty->assign('paidamt', $paidamt);
 $smarty->assign('LDAmountDue', $LDAmountDue);
 $smarty->assign('amtdue', $amtdue);
 $smarty->assign('LDCurrentPaidAmount', $LDCurrentPaidAmount);
 
-$smarty->assign('pbSubmit','<a href="javascript:submitform();"><input type="image"  '.createLDImgSrc($root_path,'savedisc.gif','0','middle').'></a>');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'close2.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbSubmit',createCssPlainButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),array('onclick'=>'submitform()')));
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
+$patientno = $patientno ?? '';
 $smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'. $patientno .'">
 							      <input type="hidden" name="totalbill" value="'. $totalbill .'">
 							      <input type="hidden" name="discount" value="'.$discount .'">

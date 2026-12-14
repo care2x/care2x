@@ -92,7 +92,7 @@ if (isset ( $mode ) && ! empty ( $mode )) {
 }
 //gjergji : i get the groups here...
 if ($mode != 'new')
-	if ($tgroups = &$lab_obj->TestGroups ( $nr ))
+	if ($tgroups = $lab_obj->TestGroups ( $nr ))
 		$tg = $tgroups->FetchRow () ;
 ?>
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
@@ -173,19 +173,8 @@ echo $tg [ 'name' ] ;
 		<td bgcolor="<?php
 		echo $cfg [ 'top_bgcolor' ] ;
 		?>" height="10"
-			align=right><nobr><a href="javascript:gethelp('lab_param_edit.php')"><img
-			<?php
-			echo createLDImgSrc ( $root_path, 'hilfe-r.gif', '0' ) ?>
-			<?php
-			if ($cfg [ 'dhtml' ])
-				echo 'class="fadeOut" >' ;
-			?></a><a
-			href="javascript:window.close()"><img
-			<?php
-			echo createLDImgSrc ( $root_path, 'close2.gif', '0' ) ?>
-			<?php
-			if ($cfg [ 'dhtml' ])
-				echo 'class="fadeOut" >' ;
+			align=right><nobr><a href="javascript:gethelp('lab_param_edit.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
+			href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>' ;
 			?></a></nobr></td>
 	</tr>
 	<tr align="center">
@@ -237,6 +226,7 @@ echo '</td></tr></table>
 ?>
 
 <input type=hidden name="nr" value="<?php
+$nr = $nr ?? '';
 echo $nr ;
 ?>"> <input
 					type=hidden name="sid" value="<?php
@@ -256,9 +246,7 @@ if ($mode == 'new') {
 <?php
 }
 ?>
-<input type="image"
-					<?php
-					echo createLDImgSrc ( $root_path, 'savedisc.gif', '0' ) ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 				</td>
 			</tr>

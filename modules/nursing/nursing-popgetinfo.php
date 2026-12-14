@@ -54,7 +54,7 @@ $charts_obj= new Charts;
 
 	if(($mode=='save')&&(trim($notes)!='')){
 		$_POST['encounter_nr']=$pn;
-		$_POST['personell_name']=$_SESSION['sess_user_name'];
+		$_POST['personell_name']=($_SESSION['sess_user_name'] ?? '');
 		if($charts_obj->saveChartNotesFromArray($_POST,$notes_type_nr)){
     	  	// Load the visual signalling functions
     		include_once($root_path.'include/core/inc_visual_signalling_fx.php');
@@ -127,7 +127,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 ?>
 	</font></b>
 	</td>
-    <td align="right"><a href="javascript:gethelp('nursing_feverchart_xp.php','<?php echo $winid ?>','','','<?php echo $title ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="javascript:window.close()" ><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></nobr>
+    <td align="right"><a href="javascript:gethelp('nursing_feverchart_xp.php','<?php echo $winid ?>','','','<?php echo $title ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="javascript:window.close()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></nobr>
 </td>
   </tr>
 </table>
@@ -194,14 +194,13 @@ if($count){
 		<a href="javascript:sethilite(document.infoform.notes)"><img <?php echo createComIcon($root_path,'hilite-e.gif','0','',TRUE) ?>></a>
 
 <p>
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
  &nbsp;&nbsp;
-<!-- <a href="javascript:resetinput()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?> alt="<?php echo $LDReset ?>"></a>
- -->&nbsp;&nbsp;
+&nbsp;&nbsp;
 <?php if($saved)  : ?>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php else : ?>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0" alt="<?php echo $LDClose ?>">
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?>
 </a>
 <?php endif ?>
 </form>

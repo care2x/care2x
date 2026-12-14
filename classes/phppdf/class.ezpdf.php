@@ -25,7 +25,7 @@ var $ezPageCount=0;
 
 // ------------------------------------------------------------------------------
 
-function Cezpdf($paper='a4',$orientation='portrait'){
+function __construct($paper='a4',$orientation='portrait'){
 	// Assuming that people don't want to specify the paper size using the absolute coordinates
 	// allow a couple of options:
 	// orientation can be 'portrait' or 'landscape'
@@ -111,7 +111,7 @@ function Cezpdf($paper='a4',$orientation='portrait'){
 			$size[3] = ( $paper[1] / 2.54 ) * 72;
 		}
 	}
-	$this->__construct($size);
+	parent::__construct($size);
 	$this->ez['pageWidth']=$size[2];
 	$this->ez['pageHeight']=$size[3];
 
@@ -400,7 +400,7 @@ function ezPRVTaddPageNumbers(){
             // then this must be starting page numbers
             $status=1;
             $info = $tmp[$pageNum];
-            $info['dnum']=$info['num']-$pageNum;
+            $info['dnum']=(int)($info['num'] ?? 0)-$pageNum;
             // also check for the special case of the numbering stopping and starting on the same page
             if (isset($info['stopn']) || isset($info['stoptn']) ){
               $status=2;
@@ -692,7 +692,7 @@ function ezTable(&$data,$cols='',$title='',$options=''){
   // find the maximum cell widths based on the data
   foreach($data as $row){
     foreach($cols as $colName=>$colHeading){
-      $w = $this->ezPrvtGetTextWidth($options['fontSize'],(string)$row[$colName])*1.01;
+      $w = $this->ezPrvtGetTextWidth($options['fontSize'],(string)($row[$colName] ?? ''))*1.01;
       if ($w > $maxWidth[$colName]){
         $maxWidth[$colName]=$w;
       }

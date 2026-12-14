@@ -16,8 +16,9 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $fileforward='headline-read.php';
 
-$dept_nr=$_SESSION['sess_dept_nr'];
+$dept_nr=($_SESSION['sess_dept_nr'] ?? '');
 
+$artnum = $artnum ?? '';
 if(($artnum)&&($mode=='save'))
 {
     include('includes/inc_news_save.php');

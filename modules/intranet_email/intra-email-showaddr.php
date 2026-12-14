@@ -28,7 +28,7 @@ $dbtable='care_mail_private_users';
 $linecount=0;
 $modetypes=array('sendmail','listmail');
 
-$sql="SELECT addr_book, lastcheck FROM $dbtable WHERE  email='".$_COOKIE[$local_user.$sid]."'";
+$sql="SELECT addr_book, lastcheck FROM $dbtable WHERE  email='".($_COOKIE[$local_user.$sid] ?? '')."'";
 
 if($ergebnis=$db->Execute($sql))
 {
@@ -112,10 +112,10 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
  <?php
 
 echo '
-	<font color="#800000">&nbsp;'.$_COOKIE[$local_user.$sid].'</font>';
+	<font color="#800000">&nbsp;'.($_COOKIE[$local_user.$sid] ?? '').'</font>';
 // ******************************** show address book***************************************
 
- 	$arrlist=explode("_",strtolower($content[addr_book]));
+ 	$arrlist=explode("_",strtolower($content['addr_book']));
 	if($l2h) rsort($arrlist); else sort($arrlist);
 	reset($arrlist);
 	$maxrow=sizeof($arrlist);
@@ -158,10 +158,10 @@ echo '
            	</td>
 			<td>	<input type="radio" name="sel'.$i.'" value="bcc">&nbsp;<a href="javascript:resit(document.addrlist.sel'.$i.')" title="'.$LDJustReset.'"><img src="'.$root_path.'gui/img/common/default/redpfeil.gif" border=0 width=4 height=7 align="absmiddle"></a><br>
            	</td>
-       		<td><FONT face="Verdana,Helvetica,Arial" size=1>&nbsp; &nbsp; &nbsp; <a href="#" title="'.$LDMoreInfo.'">'.ucwords($minfo[n]).'</a></td>
-       		<td><FONT face="Verdana,Helvetica,Arial" size=1>&nbsp;&nbsp;'.$minfo[a].'</td>
-       		<td><input type="hidden" name="eaddr'.$i.'" value="'.$minfo[e].'">
-             <FONT face="Verdana,Helvetica,Arial" size=1>&nbsp;&nbsp;'.$minfo[e].'</td>
+       		<td><FONT face="Verdana,Helvetica,Arial" size=1>&nbsp; &nbsp; &nbsp; <a href="#" title="'.$LDMoreInfo.'">'.ucwords($minfo['n']).'</a></td>
+       		<td><FONT face="Verdana,Helvetica,Arial" size=1>&nbsp;&nbsp;'.$minfo['a'].'</td>
+       		<td><input type="hidden" name="eaddr'.$i.'" value="'.$minfo['e'].'">
+             <FONT face="Verdana,Helvetica,Arial" size=1>&nbsp;&nbsp;'.$minfo['e'].'</td>
 	    	</tr>
 			<tr ><td bgcolor="#66aace" colspan=7 height=1><img src="'.$root_path.'gui/img/common/default/pixel.gif" border=0 height=1 width=1></td></tr>';
 		}

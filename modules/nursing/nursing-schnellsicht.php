@@ -18,6 +18,10 @@ error_reporting($ErrorLevel);
  define('NO_2LEVEL_CHK',1);
  require_once($root_path.'include/core/inc_front_chain_lang.php');
 
+ $toggler=0;
+ $img_mangr='';
+ $bgc='';
+ $sWardrows='';
  $breakfile='nursing.php'.URL_APPEND;
  $thisfile=basename($_SERVER['PHP_SELF']);
 
@@ -29,16 +33,16 @@ error_reporting($ErrorLevel);
 
  // Let us make some interface for calendar class
  if($from=='arch'){
-	 if($pday=='') $pday=date('d');
-	 if($pmonth=='') $pmonth=date('m');
-	 if($pyear=='') $pyear=date('Y');
+	 if(empty($pday)) $pday=date('d');
+	 if(empty($pmonth)) $pmonth=date('m');
+	 if(empty($pyear)) $pyear=date('Y');
 	 $currDay=$pday;
 	 $currMonth=$pmonth;
 	 $currYear=$pyear;
  } else {
-	 if($currDay=='') $currDay=date('d');
-	 if($currMonth=='') $currMonth=date('m');
-	 if($currYear=='') $currYear=date('Y');
+	 if(empty($currDay)) $currDay=date('d');
+	 if(empty($currMonth)) $currMonth=date('m');
+	 if(empty($currYear)) $currYear=date('Y');
 	 $pday=$currDay;
 	 $pmonth=$currMonth;
 	 $pyear=$currYear;
@@ -127,7 +131,7 @@ error_reporting($ErrorLevel);
 
   $sTemp = $sid.'&lang='.$lang.'&pday='.$pday.'&pmonth='.$pmonth.'&pyear='.$pyear;
  $smarty->assign('SID_Parameter',$sTemp);
- $smarty->assign('aufnahme_user',$aufnahme_user);
+ $smarty->assign('aufnahme_user',$aufnahme_user ?? '');
 
  $smarty->assign('sToolbarTitle',$LDNursing );
  $smarty->assign('Subtitle',$LDQuickView ); // Nursing-Subtitle (header_toblock.tpl)
@@ -167,7 +171,6 @@ error_reporting($ErrorLevel);
   $img_mangr=createComIcon($root_path,'man-gr.gif','0');
   $img_mans_gr=createComIcon($root_path,'mans-gr.gif','0','absmiddle');
   $img_mans_red=createComIcon($root_path,'mans-red.gif','0','absmiddle');
-  $img_statbel=createComIcon($root_path,'statbel2.gif','0','absmiddle');
 
 
   $randombett=0;
@@ -245,7 +248,7 @@ error_reporting($ErrorLevel);
 	if($is_today){
 		echo '
 			<a href="javascript:statbel(\'1\',\''.$result['nr'].'\',\''.$result['ward_id'].'\')" title="'.str_replace("~station~",$result['name'],$LDEditStation).'" >
-			<img '.$img_statbel.' alt="'.str_replace("~station~",$result['name'],$LDEditStation).'" border="0"></a>';
+			'.createCssButton(str_replace("~station~",$result['name'],$LDEditStation),'',array('title'=>str_replace("~station~",$result['name'],$LDEditStation))).'</a>';
 	}
  	if($is_today){
 		echo '</a>';
@@ -282,7 +285,6 @@ error_reporting($ErrorLevel);
 // $smarty->assign('maxbed',$roomrow['maxbed']);
 // $smarty->assign('LINKstatbel','javascript:statbel(\'1\',\''.$result['nr'].'\',\''.$result['ward_id'].'\')' );
 // $smarty->assign('altImg_statbel',str_replace("~station~",$result['name'],$LDEditStation));
-// $smarty->assign('gifImg_statbel',$img_statbel);
 
  /**
  * IF ($is_today)
@@ -298,9 +300,9 @@ error_reporting($ErrorLevel);
  */
  $smarty->assign('from',$from);
  $smarty->assign('LINKArchiv','nursing-station-archiv.php'.URL_APPEND.'&pyear='.$pyear.'&pmonth='.$pmonth);
- $smarty->assign('pbBack2',createLDImgSrc($root_path,'back2.gif','0') );
+ $smarty->assign('pbBack2',createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'') );
  /* ELSE */
- $smarty->assign('pbClose2',createLDImgSrc($root_path,'close2.gif','0') );
+ $smarty->assign('pbClose2',createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'') );
  $smarty->assign('breakfile',$breakfile);
 
  # Assign nr of wards available

@@ -1,9 +1,9 @@
 
 
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
-<?php html_rtl($lang); ?>
+<?php if(function_exists('html_rtl')) html_rtl($lang ?? 'en'); else echo '<HTML>'; ?>
 <HEAD>
-<?php echo setCharSet(); ?>
+<?php echo function_exists('setCharSet') ? setCharSet() : '<meta http-equiv="Content-Type" content="text/html; charset=utf8">'; ?>
  <TITLE>RAdiologie</TITLE>
 
 </HEAD>

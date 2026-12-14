@@ -23,7 +23,7 @@ $lang_tables[]='personell.php';
 
 define('LANG_FILE','doctors.php');
 
-if($_SESSION['sess_user_origin']=='personell_admin'){
+if(($_SESSION['sess_user_origin'] ?? '')=='personell_admin'){
 	$local_user='aufnahme_user';
 	$bShowSearchEntry = FALSE;
 	if(!isset($saved)||!$saved){
@@ -34,11 +34,15 @@ if($_SESSION['sess_user_origin']=='personell_admin'){
 }else{
 	$local_user='ck_op_dienstplan_user';
 	//$breakfile=$root_path.$top_dir.$_SESSION['sess_file_return'].URL_APPEND.'&dept_nr='.$dept_nr;
-	$breakfile=$root_path.$_SESSION['sess_file_return'].URL_APPEND.'&dept_nr='.$dept_nr;
+	$return_file=$_SESSION['sess_file_return'] ?? '';
+	if($return_file && strpos($return_file,'/')===false) $return_file='modules/nursing_or/'.$return_file;
+	if($return_file && !file_exists($root_path.$return_file)) $return_file='';
+	$breakfile=$return_file ? $root_path.$return_file.URL_APPEND.'&dept_nr='.$dept_nr : $root_path.'main/op-doku.php'.URL_APPEND;
 	$bShowSearchEntry = TRUE;
 }
 
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$rows=$rows ?? 0;
 
 # Check for the department nr., else show department selector
 $dept_nr = isset($dept_nr) ? $dept_nr : 0;
@@ -57,12 +61,12 @@ $thisfile=basename(__FILE__);
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
 $dept_obj->preloadDept($dept_nr);
-$dept_list=&$dept_obj->getAllMedical();
+$dept_list=$dept_obj->getAllMedical();
 
 # Load the dept nurses
 require_once($root_path.'include/care_api_classes/class_personell.php');
 $pers_obj=new Personell;
-$nurses=&$pers_obj->getNursesOfDept($dept_nr);
+$nurses=$pers_obj->getNursesOfDept($dept_nr);
 
 # Load global values
 $GLOBAL_CONFIG=array();
@@ -83,9 +87,9 @@ if(!isset($mode)) $mode='';
 if(!empty($ipath)){
 	switch($ipath){
 		case 'menu': $breakfile=$root_path.'main/op-doku.php'.URL_APPEND; break;
-		case 'qview': $breakfile="nursing-or-shift-fastview.php".URL_APPEND."&hilitedept=$dept_nr"; break;
-		case 'plan': $breakfile="nursing-or-dienstplan-planen.php".URL_APPEND."&dept_nr=$dept_nr&pmonth=$pmonth&pyear=$pyear&retpath=$retpath"; break;
-		default: $breakfile="javascript:window.history.back()";
+		case 'qview': $breakfile=$root_path.'main/op-doku.php'.URL_APPEND; break;
+		case 'plan': $breakfile=$root_path.'main/op-doku.php'.URL_APPEND; break;
+		default: $breakfile=$root_path.'main/op-doku.php'.URL_APPEND;
 	}
 }
 
@@ -93,7 +97,7 @@ $append='&retpath='.$retpath.'&ipath='.$ipath;
 
 # Initialize page�s control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 	//$searchkey='USE_SESSION_SEARCHKEY';
 	//$mode='search';
 }else{
@@ -105,7 +109,7 @@ if($mode=='paginate'){
 }
 # Paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 
 # Get the max nr of rows from global config
@@ -121,7 +125,7 @@ if($mode=='search'||$mode=='paginate'){
 	# Save the search keyword for eventual pagination routines
 	if($mode=='search') $_SESSION['sess_searchkey']=$searchkey;
 
-	$search_result=&$pers_obj->searchLimitPersonellBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odi);
+	$search_result=$pers_obj->searchLimitPersonellBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odi);
 	//echo $pers_obj->getLastQuery();
 	# Get the resulting record count
 	$linecount=$pers_obj->LastRecordCount();
@@ -394,7 +398,7 @@ if($mode=='search'||$mode=='paginate'){
 						echo "&nbsp;".ucfirst($row['job_function_title']);
                         echo "</td>";
 
-					    if($_COOKIE[$local_user.$sid]) echo '
+					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
 						<td>&nbsp;
 							<a href="nursing-or-list-add.php'.URL_APPEND.'&nr='.$row['nr'].'&dept_nr='.$dept_nr.'&mode=save&retpath='.$retpath.'&ipath='.$ipath.'" title="'.$LDAddNurseToList.'">
 							<img '.$img_options_add.' alt="'.$LDShowData.'"></a>&nbsp;';
@@ -464,7 +468,7 @@ if (is_array($dept_list)) {
 <input type="submit" value="<?php echo $LDChange ?>">
 </form>
 <p>
-<a href="<?php echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0'); ?>></a>
+<a href="<?php echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 </ul>
 
 <p>

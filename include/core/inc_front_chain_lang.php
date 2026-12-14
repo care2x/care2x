@@ -30,7 +30,7 @@ function getLang($chk_file) {
    if(!isset($lang)||empty($lang))   {
 	  $ck_lang_buffer='ck_lang'.$sid;
       if(!isset($_COOKIE[$ck_lang_buffer])||empty($_COOKIE[$ck_lang_buffer])) include($root_path.'chklang.php');
-         else $lang=$_COOKIE[$ck_lang_buffer];
+         else $lang=($_COOKIE[$ck_lang_buffer] ?? '');
    }
 
    if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_'.$chk_file)) return 1;
@@ -56,7 +56,7 @@ if(!defined('NO_CHAIN')||NO_CHAIN!=1){
 
    include('inc_init_crypt.php'); # initialize crypt
 
-   $clear_ck_sid = $dec_hcemd5->DecodeMimeSelfRand($_COOKIE[$ck_sid_buffer]);
+   $clear_ck_sid = $dec_hcemd5->DecodeMimeSelfRand(($_COOKIE[$ck_sid_buffer] ?? ''));
 
 	$tnow=date('His');
    // echo $tnow."<p>";
@@ -83,13 +83,13 @@ if(!defined('NO_CHAIN')||NO_CHAIN!=1){
 	  			if(isset($_SESSION['sess_tos'])||isset($_SESSION['sess_tos'])){
 					# Check if time out value is positive or not zero
 					# current time minus start time
-					if(($tnow - $_SESSION['sess_tos']) >= $TIME_OUT_TIME) $time_out=TRUE;
+					if(($tnow - ($_SESSION['sess_tos'] ?? '')) >= $TIME_OUT_TIME) $time_out=TRUE;
 						else $_SESSION['sess_tos']=$tnow;
 				}else{
 					$time_out=TRUE;
 				}
 
-    			if($time_out||!$_SESSION['sess_tos']){
+    			if($time_out||!($_SESSION['sess_tos'] ?? '')){
 					# Show session time out warning and exit the script to stop the module
 					include($root_path."include/core/inc_session_timeout_warning.php");
 					exit;
@@ -101,7 +101,7 @@ if(!defined('NO_CHAIN')||NO_CHAIN!=1){
 		}
 	  # Decrypt the second level cookie sid and compare to sid
        $dec_2level = new Crypt_HCEMD5($key_2level, '');
-       $clear_2sid = $dec_2level->DecodeMimeSelfRand($_COOKIE[('ck_2level_sid'.$sid)]);
+       $clear_2sid = $dec_2level->DecodeMimeSelfRand(($_COOKIE[('ck_2level_sid'.$sid)] ?? ''));
 
        if(!$sid||($sid!=$clear_ck_sid)||($sid!=$clear_2sid)||!isset($_COOKIE[$local_user.$sid])||empty($_COOKIE[$local_user.$sid])) $no_valid=1;
 
@@ -134,7 +134,7 @@ if(!defined('NO_CHAIN')||NO_CHAIN!=1){
 
 if(defined('LANG_FILE')&&LANG_FILE!='') {
     if(getLang(LANG_FILE)) include($root_path.'language/'.$lang.'/lang_'.$lang.'_'.LANG_FILE);
-	    else include ($root_path.'language/'.LANG_DEFAULT.'/lang_'.LANG_DEFAULT.'_'.LANG_FILE);
+	    elseif(file_exists($root_path.'language/'.LANG_DEFAULT.'/lang_'.LANG_DEFAULT.'_'.LANG_FILE)) include ($root_path.'language/'.LANG_DEFAULT.'/lang_'.LANG_DEFAULT.'_'.LANG_FILE);
 }
 
 # Load additional language tables

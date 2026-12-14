@@ -92,4 +92,6 @@ $LDMain_s='H';
 $LDSupplemental='Nebentherapie';
 $LDSupp_s='N';
 $LDCreateNew='Neue Gruppe';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDSureToCreateNewGr='Sind Sie sicher, dass Sie einen neuen Gruppencode erstellen möchten?';
 ?>

@@ -10,7 +10,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 $globdata="sid=$sid&lang=$lang&op_nr=$op_nr&dept_nr=$dept_nr&saal=$saal&enc_nr=$enc_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear";
 
 require_once($root_path.'include/care_api_classes/class_core.php');
-$core =  Core;
+$core = new Core;
 
 //$db->debug=1;
 
@@ -46,8 +46,8 @@ if(($mode=="force_add") && !empty($artikelname) && !empty($pcs)){
 	$dbtable='care_encounter_op';
 	$sql="UPDATE $dbtable SET
 							material_codedlist='$matlist[0]',
-							history = ".$core->ConcatHistory("Material added ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",
-							modify_id = '".$_SESSION['sess_user_name']."',
+							history = ".$core->ConcatHistory("Material added ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
+							modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 							modify_time = '".date('YmdHis')."'
 								WHERE dept_nr='$dept_nr'
 								AND op_room='$saal'
@@ -152,10 +152,10 @@ var brwsVer=parseInt(navigator.appVersion);var timer;var curSubMenu='';
 <input type="hidden" name="pmonth" value="<?php echo $pmonth ?>">
 <input type="hidden" name="pyear" value="<?php echo $pyear ?>">
 <p>
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0','absmiddle') ?>  alt="<?php echo $LDSave ?>">
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="javascript:document.plist.reset()" title="<?php echo $LDReset ?>"><img <?php echo createLDImgSrc($root_path,'reset.gif','0','absmiddle') ?>></a>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="javascript:document.plist.reset()" title="<?php echo $LDReset ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDReset','Reset'),''); ?></a>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="op-logbuch-material-list.php?<?php echo $globdata ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0','absmiddle') ?> alt="<?php echo $LDCancel ?>"></a>
+<a href="op-logbuch-material-list.php?<?php echo $globdata ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 </form>
 
 

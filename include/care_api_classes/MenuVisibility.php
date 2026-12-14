@@ -31,7 +31,7 @@
  	}
 
  	function isLogged($user) {
- 		if ($_COOKIE[$user]=='true') return true;
+ 		if (($_COOKIE[$user] ?? '')=='true') return true;
  		else return false;
  	}
 

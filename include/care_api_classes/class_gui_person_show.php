@@ -198,7 +198,7 @@ class GuiPersonShow {
 
 		}else{
 
-			//if($data_obj=&$this->person_obj->getAllInfoObject()){
+			//if($data_obj=$this->person_obj->getAllInfoObject()){
 			//	$this->data=$data_obj->FetchRow();
 			if($this->is_loaded){
 				extract($this->data);
@@ -231,7 +231,7 @@ class GuiPersonShow {
 				$this->current_encounter=$this->person_obj->CurrentEncounter($this->pid);
 
 				# update history of the record
-				if(empty($newdata)) @$this->person_obj->setHistorySeen($_SESSION['sess_user_name']);
+				if(empty($newdata)) @$this->person_obj->setHistorySeen(($_SESSION['sess_user_name'] ?? ''));
 
 				# Check whether config foto path exists, else use default path
 				$photo_path = (is_dir($root_path.$GLOBAL_CONFIG['person_photo_path'])) ? $GLOBAL_CONFIG['person_photo_path'] : $this->default_photo_path;

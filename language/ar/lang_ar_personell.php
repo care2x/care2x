@@ -1,0 +1,42 @@
+<?php
+$LDPlsFindPersonFirst='يرجى العثور على الشخص أولًا';
+$LDSearchPersonell='بحث عن موظف';
+$LDPersonRegister='تسجيل الأشخاص';
+$LDShortID='المعرّف المختصر';
+$LDJobNr='رقم الوظيفة';
+$LDJobFunction='وظيفة العمل';
+$LDDateJoin='تاريخ الالتحاق';
+$LDDateExit='تاريخ المغادرة';
+$LDContractClass='نوع العقد';
+$LDContractStart='بدء العقد';
+$LDContractEnd='انتهاء العقد';
+$LDPayClass='فئة الأجر';
+$LDPaySubClass='الفئة الفرعية للأجر';
+$LDLocalPremiumID='فئة المكافأة المحلية';
+$LDTaxAccountNr='رقم حساب الضريبة';
+$LDInternalRevenueCode='رمز الإيرادات الداخلية';
+$LDNrWorkDay='عدد أيام العمل';
+$LDNrWeekHour='عدد ساعات الأسبوع';
+$LDNrVacationDay='عدد أيام الإجازة';
+$LDMultipleEmployer='موظّف لدى جهات متعددة؟';
+$LDPersonellNr='رقم الموظف';
+$LDPersonCurrentlyEmployed='الشخص موظّف حاليًا';
+$LDRecordedBy='سجّله';
+$LDNrDependent='عدد المعالين';
+$LDPersonellData='بيانات الموظف';
+$LDEnterNewEmployment='إدخال بيانات موظف جديد';
+$LDRegNewPerson='تسجيل البيانات الأساسية لشخص جديد';
+$LDFindPersonell='العثور على موظف';
+$LDPersonalID='المعرّف الشخصي';
+$LDAssignDoctorDept='التعيين كطبيب في قسم';
+$LDAssignNurseDept='التعيين كممرضة في قسم';
+$LDAddPhoneInfo='إضافة معلومات الهاتف/جهاز النداء';
+$LDOptions4Employee='خيارات لهذا الموظف';
+$LDPayrollOptions='خيارات كشف الرواتب';
+$LDLegalDocuments='المستندات القانونية';
+$LDShowPersonalData='عرض البيانات الشخصية';
+/* 2003-05-17 EL */
+$LDEnterEmployeeSearchKey='أدخل كلمة البحث: مثال رقم التوظيف أو الاسم الأول أو اسم العائلة.';
+$LDPersonnelManagement='إدارة الموظفين';
+$LDNewEmployee='موظف جديد';
+?>

@@ -53,13 +53,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 			COLOR="<?php echo $cfg['top_txtcolor']; ?>" SIZE=+2 FACE="Arial"> <STRONG>
 		&nbsp;<?php echo $LDDutyPlanOrg ?></STRONG></FONT></td>
 		<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align=right><a
-			href="javascript:history.back();"><img
-			<?php echo createLDImgSrc($root_path,'back2.gif','0','absmiddle') ?>
-			style="filter: alpha(opacity = 70)" class="fadeOut" /></a><a href="javascript:gethelp()"><img
-			<?php echo createLDImgSrc($root_path,'hilfe-r.gif','0','absmiddle') ?>
-			style="filter: alpha(opacity = 70)" class="fadeOut" /></a><a href="<?php echo $breakfile ?>"><img
-			<?php echo createLDImgSrc($root_path,'close2.gif','0','absmiddle') ?>
-			style="filter: alpha(opacity = 70)" class="fadeOut" /></a></td>
+			href="javascript:history.back();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a href="javascript:gethelp()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 	</tr>
 	<tr valign=top>
 		<td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
@@ -74,9 +68,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 			<a href="ucons.php?sid=<?php echo "$sid&lang=$lang" ?>"><img
 			<?php echo createComIcon($root_path,'achtung.gif','0') ?>> <?php echo $LDStatistics ?></a><br>
 			<p><br>
-			<a href="<?php echo $breakfile ?>"><img
-			<?php echo createLDImgSrc($root_path,'close2.gif','0') ?>
-				alt="<?php echo $LDClose ?>" align="middle"></a> <?php if ($from=="multiple")
+			<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a> <?php if ($from=="multiple")
 				echo '
 <form name=backbut onSubmit="return false">
 <input type="button" value="'.$LDBack.'" onClick="history.back()">

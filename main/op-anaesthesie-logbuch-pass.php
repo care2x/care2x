@@ -1,4 +1,6 @@
 <?php 
+$direction = $direction ?? '';
+$root_path = $root_path ?? '';
 $dbname="maho";
 $allowedarea="OP";
 $fileforward="op-anaesthesie-logbuch-pass.php";
@@ -6,7 +8,7 @@ $thisfile="op-anaesthesie-logbuch-pass.php";
 $breakfile="op-doku.php";
 $passtag=0;
 
-setcookie(op_pflegelogbuch_user,"");
+setcookie('op_pflegelogbuch_user',"");
 
 function validarea($area,$zeile2,$range)
 {
@@ -17,7 +19,7 @@ function validarea($area,$zeile2,$range)
 
 //function logentry($userid,$key,$report,$remark1,$remark2)
 /*{
-			$logpath="logs/access/".date(Y)."/";
+			$logpath="logs/access/".date('Y')."/";
 			if (file_exists($logpath))
 			{
 				$logpath=$logpath.date("d_m_Y").".log";
@@ -32,6 +34,7 @@ function validarea($area,$zeile2,$range)
 }*/
 
 
+$versand = $versand ?? '';
 if ($versand=="Abschicken")
 {
 
@@ -42,13 +45,13 @@ if ($versand=="Abschicken")
 						$ergebnis=$db->Execute($sql);
 						if($ergebnis)
 							{$zeile=$ergebnis->FetchRow();
-								if (($zeile[mahopass_password]==$keyword)&&($zeile[mahopass_id]==$username))
+								if (($zeile['mahopass_password']==$keyword)&&($zeile['mahopass_id']==$username))
 								{	
-									if (!($zeile[mahopass_lockflag]))
+									if (!($zeile['mahopass_lockflag']))
 									{
 										if (validarea($allowedarea,$zeile,mysql_num_fields($ergebnis)))
 										{				
-										setcookie(op_pflegelogbuch_user,$zeile[mahopass_name]);	
+										setcookie('op_pflegelogbuch_user',$zeile['mahopass_name']);	
 										//logentry($zeile[mahopass_name],"****","OP Pflege Logbuch Access OK'd",$thisfile,$fileforward);
 										header("Location: ".$fileforward."?route=validroute");
 										exit;
@@ -71,7 +74,7 @@ if ($versand=="Abschicken")
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
 <HTML>
 <HEAD>
-<?php echo setCharSet(); ?>
+<?php echo function_exists('setCharSet') ? setCharSet() : '<meta http-equiv="Content-Type" content="text/html; charset=utf8">'; ?>
  <TITLE>OP Pflege Logbuch</TITLE>
 </HEAD>
 
@@ -138,7 +141,7 @@ Benutzername eingeben:<br></font>
 <INPUT type="password" name="keyword" size="14" maxlength="25"> 
 <input type=hidden name=direction value="<?php echo $direction; ?>">
 <input type=hidden name="versand" value="Abschicken">
-<INPUT type="image"  src="../img/abschic.gif" border=0></font>
+<?php if(!function_exists('createCssSubmitButton')){ if(empty($root_path)) $root_path='../'; if(!isset($cfg)||!is_array($cfg)) $cfg=array(); foreach(array('control_buttons','mascot','icons') as $care2x_cfg_key){ if(empty($cfg[$care2x_cfg_key])) $cfg[$care2x_cfg_key]='default'; } require_once($root_path.'include/core/inc_img_fx.php'); } echo createCssSubmitButton(care2xLangLabel((!empty($root_path)?$root_path:'../'),(!empty($lang)?$lang:'en'),'actions','LDSend','Send')); ?></font>
 
 </FORM>
 

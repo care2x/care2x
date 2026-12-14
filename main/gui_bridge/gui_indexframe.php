@@ -59,6 +59,7 @@ function checkIfChanged(lang)
  <?php
  # Prepare values for body template
 if(isset($boot) || isset($_chg_lang_)){
+	$cookie = $cookie ?? '';
 	$TP_js_onload= 'onLoad="if (window.focus) window.focus();window.parent.CONTENTS.location.replace(\'startframe.php?sid='.$sid.'&lang='.$lang.'&egal='.$egal.'&cookie='.$cookie.'\');"';
 }else{
 	$TP_js_onload='onLoad="if (window.focus) window.focus();"';
@@ -131,9 +132,9 @@ if(!$GLOBALCONFIG['language_single']){
 <?php // echo $dbtype; ?>
 <br>
 <?php
-if(isset($_SESSION['sess_login_username']) and $_SESSION['sess_login_username'] != '') {
+if(isset($_SESSION['sess_login_username']) and ($_SESSION['sess_login_username'] ?? '') != '') {
 	echo '<img '.createComIcon($root_path,'team_tree.gif').'><br>' ;
-	echo $_SESSION['sess_login_username'];
+	echo ($_SESSION['sess_login_username'] ?? '');
 } ?>
 <br>
 <?php
@@ -143,7 +144,7 @@ $depts=$dept->getAllActive();
 $sTemp = '';
 if($depts&&is_array($depts)) {
      foreach($depts as $x=>$v)
-    	 if(isset($_SESSION['department_nr']) and is_array($_SESSION['department_nr']) and in_array($v['nr'],$_SESSION['department_nr']))
+    	 if(isset($_SESSION['department_nr']) and is_array(($_SESSION['department_nr'] ?? '')) and in_array($v['nr'],($_SESSION['department_nr'] ?? '')))
     		 if(isset(${$v['LD_var']}) && ${$v['LD_var']}) $sTemp = $sTemp .  ${$v['LD_var']} . '<br>';
     			 else $sTemp = $sTemp . $v['name_formal'] . '<br>';
 
@@ -160,7 +161,7 @@ $ward_info=$ward_obj->getAllWardsItemsArray($items);
 $sTemp = '';
 if($ward_info&&is_array($ward_info)){
      foreach($ward_info as $x=>$v){
-    	 if(in_array($v['dept_nr'],$_SESSION['department_nr']))
+    	 if(is_array(($_SESSION['department_nr'] ?? '')) && in_array($v['dept_nr'],($_SESSION['department_nr'] ?? '')))
     		$sTemp = $sTemp . $v['name'] . '<br>';
     }
 if($sTemp != '') echo '<img '.createComIcon($root_path,'statbel2.gif').'><br>';

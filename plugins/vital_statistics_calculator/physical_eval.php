@@ -1,3 +1,12 @@
+<?php
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+define('LANG_FILE','vitalcalc.php');
+define('NO_2LEVEL_CHK',1);
+if(isset($_GET['lang']) && $_GET['lang']!='') $lang=$_GET['lang'];
+require_once($root_path.'include/core/inc_front_chain_lang.php');
+?>
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
 <HTML>
 <HEAD>
@@ -17,20 +26,20 @@ BMI Interpretation: http://www.cdc.gov/nccdphp/dnpa/bmi/bmi-adult.htm
 <?php 
 
   # Get the data and assign  the various values to proper variables for manipulation and display.
-		$AgeValue = $_POST["age"];
-		$SexValue = $_POST["sex"];
-		$WTValue = $_POST["wtkgs"];
-		$WLValue = $_POST["wtlbs"];
-		$HTValue = $_POST["htincms"];
-		$PRValue = $_POST["prate"];
-		$BPSValue = $_POST["bps"];
-		$BPDValue = $_POST["bpd"];
-		$waistSInCms = $_POST["wsincms"];
+		$AgeValue = ($_POST['age'] ?? 0);
+		$SexValue = ($_POST['sex'] ?? 0);
+		$WTValue = ($_POST['wtkgs'] ?? 0);
+		$WLValue = ($_POST['wtlbs'] ?? 0);
+		$HTValue = ($_POST['htincms'] ?? 0);
+		$PRValue = ($_POST['prate'] ?? 0);
+		$BPSValue = ($_POST['bps'] ?? 0);
+		$BPDValue = ($_POST['bpd'] ?? 0);
+		$waistSInCms = ($_POST['wsincms'] ?? 0);
 
 # All datas are in correct form. Now interpret the data as necessary.
 
 		# Set the ideal body weight values as per the sex of the patient...
-		if ($SexValue == $LDMale) 
+		if ($SexValue == 'male') 
 		{
 			$maxWaistSize = 102;
 			$IBWValue = $HTValue - 105;
@@ -344,7 +353,7 @@ BMI Interpretation: http://www.cdc.gov/nccdphp/dnpa/bmi/bmi-adult.htm
   <tr>
     <td width="100%">
 <font face="Verdana" size="2">
-<?php echo $LDVitalCalcTxt[25]; ?> <?php echo $SaluL ?> <?php echo $LDVitalCalcTxt[26]; ?> <font color="blue"><?php echo $LLBW ?></font> <?php echo $LDand; ?> <font color="green"><?php echo $AcBW ?></font> <?php echo $LDVitalCalcTxt[27]; ?> <font color="red"><?php echo $MaxBW ?></font> <?php echo $LDKgs; ?></font></td>
+<?php echo $LDVitalCalcTxt[25]; ?> <?php echo $SaluC ?> <?php echo $LDVitalCalcTxt[26]; ?> <font color="blue"><?php echo $LLBW ?></font> <?php echo $LDand; ?> <font color="green"><?php echo $AcBW ?></font> <?php echo $LDVitalCalcTxt[27]; ?> <font color="red"><?php echo $MaxBW ?></font> <?php echo $LDKgs; ?></font></td>
   </tr>
   <tr>
     <td width="100%">
@@ -362,7 +371,7 @@ BMI Interpretation: http://www.cdc.gov/nccdphp/dnpa/bmi/bmi-adult.htm
     <td width="100%">
 <font face="Verdana" size="2">
 <?php echo $BMIntpret ?><br />
-<?php echo $LDVitalCalcTxt[31]; ?> <font color="#FF3399"><?php echo $HTValue ?> </font><?php echo $LDcmsor; ?> <font color="#FF3399"><?php echo $INValue ?> </font><?php echo $LDinches; ?> <?php echo $SaluL ?> <?php echo $LDVitalCalcTxt[32]; ?> <font color="firebrick"><b><?php echo $BMIValue ?></b></font> <?php echo $BMInt ?> </font>
+<?php echo $LDVitalCalcTxt[31]; ?> <font color="#FF3399"><?php echo $HTValue ?> </font><?php echo $LDcmsor; ?> <font color="#FF3399"><?php echo $INValue ?> </font><?php echo $LDinches; ?> <?php echo $SaluC ?> <?php echo $LDVitalCalcTxt[32]; ?> <font color="firebrick"><b><?php echo $BMIValue ?></b></font> <?php echo $BMInt ?> </font>
     </td>
   </tr>
 </table>
@@ -402,7 +411,7 @@ BMI Interpretation: http://www.cdc.gov/nccdphp/dnpa/bmi/bmi-adult.htm
   <tr>
     <td width="100%">
 <font face="Verdana" size="2">
-<b><u><div align="center"><?php echo v; ?></div></u></b></td>
+<b><u><div align="center"><?php echo $LDVitalCalcBPHeading; ?></div></u></b></td>
   </tr>
   <tr>
     <td width="100%">
@@ -475,6 +484,6 @@ BMI Interpretation: http://www.cdc.gov/nccdphp/dnpa/bmi/bmi-adult.htm
   </font>
   </p>
 </form>
-<font face="Verdana" size="1">©Sudisa - 2004 to 2014</font></DIV>
+<font face="Verdana" size="1">&copy; Gjergj Sheldija - 2004 to 2014</font></DIV>
 </BODY>
 </HTML>

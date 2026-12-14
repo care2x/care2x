@@ -4,7 +4,7 @@ require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
 
 # Switch to the selected dicom viewer module
-switch($_SESSION['sess_dicom_viewer']){
+switch(($_SESSION['sess_dicom_viewer'] ?? '') ?? 'nagoyatech'){
 	case 'raimjava':
 			header("location:raimjava/raimjava_launch.php".URL_REDIRECT_APPEND."&pid=$pid&img_nr=$img_nr&fn=$fn");
 			exit;
@@ -36,11 +36,11 @@ if(isset($img_nr) && $img_nr){
 # Get the dicom image
 	include_once($root_path.'include/care_api_classes/class_image.php');
 	$img_obj=new Image;
-	$dicom=&$img_obj->getDicomImage($img_nr);
+	$dicom=$img_obj->getDicomImage($img_nr);
 	//echo $img_obj->getLastQuery();
 	$imgpath=$root_path.'uploads/radiology/dicom_img/'.$dicom['pid'].'/'.$img_nr;
 	if($count=$img_obj->LastRecordCount()){
-		if($files=&$img_obj->FilesListArray($imgpath,FILE_DISCRIM)){
+		if($files=$img_obj->FilesListArray($imgpath,FILE_DISCRIM)){
 			$NUM=$img_obj->LastRecordCount();
 		}else{
 			$nogo=true;
@@ -101,7 +101,7 @@ if(isset($pop_only) && $pop_only){
 <?php
 if($NUM){
 	$z=0;
-	foreach( as =>){
+	foreach($files as $x=>$v){
 		echo '<PARAM NAME = "imgURL'.$z.'" VALUE = "'.$dicom_img_http.$dicom['pid'].'/'.$img_nr.'/'.$v.'">
 		';
 		$z++;

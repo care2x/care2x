@@ -14,13 +14,13 @@ define('LANG_FILE','editor.php');
 $local_user='ck_cafenews_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 /* Set navigation paths for this page*/
-$breakfile=$_SESSION['sess_file_break'].URL_APPEND;
+$breakfile=($_SESSION['sess_file_break'] ?? '').URL_APPEND;
 $returnfile='cafenews-edit-select.php'.URL_APPEND;
 
 /* Set the new return file for the suceeding page */
 $_SESSION['sess_file_return']=basename(__FILE__);
 
-$title= (isset($title)&&!empty($title)) ? $title : $_SESSION['sess_title'];
+$title= (isset($title)&&!empty($title)) ? $title : ($_SESSION['sess_title'] ?? '');
 ?>
 <?php html_rtl($lang); ?>
 <head>
@@ -67,11 +67,11 @@ function chkForm(d)
 
   <tr>
     <td>
-	<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+	<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 	</td>
     <td >
-<input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-	<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+	<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
   </td>
     <td align=right>&nbsp;
   </td>

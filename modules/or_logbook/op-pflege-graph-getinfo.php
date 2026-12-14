@@ -5,7 +5,7 @@ error_reporting($ErrorLevel);
 /*if(!$lang)
 	if(!$ck_language) include("../chklang.php");
 		else $lang=$ck_language;
-if (!$sid||($sid!=${$ck_sid_buffer})||!$ck_op_pflegelogbuch_user||!$winid||!$patnum) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+if (!$sid||($sid!=${$ck_sid_buffer})||!$ck_op_pflegelogbuch_user||!$winid||!$patnum) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 require("../language/".$lang."/lang_".$lang."_or.php");
 */
 define('LANG_FILE','or.php');
@@ -47,7 +47,7 @@ switch($winid)
 							$endid=$LDEnd;
 							$maxelement=10;
 							break;
-	default:{header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+	default:{header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 }
 
 /* Establish db connection */
@@ -196,7 +196,7 @@ function isnum(val,idx)
 			}
 
 
-//			alert("Zeitangabe ist ungültig! (ausserhalb des 24H Zeitrahmens)");
+//			alert("Zeitangabe ist ungï¿½ltig! (ausserhalb des 24H Zeitrahmens)");
 
 		}
 		switch(v3.length)
@@ -307,10 +307,10 @@ function isgdatum(val,idx)
 function updatebar(x)
 {
 	if(x=="main"){
-		window.opener.parent.LOGINPUT.location.replace('<?php echo "oploginput.php?sid=$sid&lang=$lang&mode=edit&enc_nr=$enc_nr".$_SESSION['sess_comdat']; ?>');
-		window.opener.parent.OPLOGMAIN.location.replace("<?php echo "oplogmain.php?sid=$sid&lang=$lang&gotoid=$enc_nr".$_SESSION['sess_comdat']; ?>");
+		window.opener.parent.LOGINPUT.location.replace('<?php echo "oploginput.php?sid=$sid&lang=$lang&mode=edit&enc_nr=$enc_nr".($_SESSION['sess_comdat'] ?? ''); ?>');
+		window.opener.parent.OPLOGMAIN.location.replace("<?php echo "oplogmain.php?sid=$sid&lang=$lang&gotoid=$enc_nr".($_SESSION['sess_comdat'] ?? ''); ?>");
 	}else{
-		window.opener.parent.OPLOGIMGBAR.location.replace('<?php echo "oplogtimebar.php?sid=$sid&lang=$lang&winid=$winid&enc_nr=$enc_nr".$_SESSION['sess_comdat']; ?>');
+		window.opener.parent.OPLOGIMGBAR.location.replace('<?php echo "oplogtimebar.php?sid=$sid&lang=$lang&winid=$winid&enc_nr=$enc_nr".($_SESSION['sess_comdat'] ?? ''); ?>');
 	}
 }
 //$imgsrc="../imgcreator/log-timebar.php?sid=$sid&winid=$winid&patnum=$patnum&op_nr=$op_nr&dept=$dept&saal=$saal&pyear=$pyear&pmonth=$pmonth&pday=$pday";
@@ -337,8 +337,8 @@ onLoad="<?php if($saved)
 				}
 			?>if (window.focus) window.focus(); window.focus();" >
 
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>" align="right">
-</a><a href="javascript:gethelp('oplog.php','time','<?php echo $winid ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?> alt="<?php echo $LDHelp ?>" align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>
+</a><a href="javascript:gethelp('oplog.php','time','<?php echo $winid ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar','title'=>($LDHelp ?? ''))); ?></a>
 
 <font face=verdana,arial size=5 color=maroon>
 <b>
@@ -382,9 +382,9 @@ onLoad="<?php if($saved)
 				parse_str(trim($b[$i]),$bb);
 				echo '
  						 <tr>
-   						 <td class="v12">'.strtolower($LDFrom).': <input type="text" name="tstart'.$i.'" size=6 maxlength=5 value="'.$bb[s].'"  onKeyUp="isnum(this.value,this.name)">&nbsp;&nbsp;
+   						 <td class="v12">'.strtolower($LDFrom).': <input type="text" name="tstart'.$i.'" size=6 maxlength=5 value="'.$bb['s'].'"  onKeyUp="isnum(this.value,this.name)">&nbsp;&nbsp;
         				</td>
-   						 <td class="v12">'.strtolower($LDTo).': <input type="text" name="tend'.$i.'" size=6 maxlength=5 value="'.$bb[e].'"  onKeyUp="isnum(this.value,this.name)"></td>
+   						 <td class="v12">'.strtolower($LDTo).': <input type="text" name="tend'.$i.'" size=6 maxlength=5 value="'.$bb['e'].'"  onKeyUp="isnum(this.value,this.name)"></td>
   						</tr>
  						 ';
 				}
@@ -406,7 +406,7 @@ onLoad="<?php if($saved)
 <?php
 	$cbuf="sd=$yr$mo$dy&rd=$dy.$mo.$yr";
 	$arr=explode("_",$result[$element]);
-		foreach( as =>)
+		foreach($arr as $x=>$v)
 		{
 			if(stristr($v,$cbuf))
 			{
@@ -433,7 +433,7 @@ onLoad="<?php if($saved)
 </form>
 <p>
 <div align=right>
-<a href="javascript:document.infoform.submit();"><img <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> alt="<?php echo $LDSave ?>"></a>
+<a href="javascript:document.infoform.submit();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'',array('title'=>($LDSave ?? ''))); ?></a>
 </div>
 </BODY>
 

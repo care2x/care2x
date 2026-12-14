@@ -48,7 +48,7 @@ function prepareTestElements()
 		/* Prepare the sampling minutes */
 		for($i=15;$i<46;$i=$i+15){
 			$hmin="min_".$i;
-			if($_POST[$hmin]){
+			if(($_POST[$hmin] ?? '')){
 				$tmin=$i;
 				break;
 			}
@@ -63,7 +63,7 @@ function prepareTestElements()
 		/* Prepare the sampling one hours */
 		for($i=0;$i<10;$i++){
 			$h1s='hrs_'.$i;
-			if($_POST[$h1s]){
+			if(($_POST[$h1s] ?? '')){
 				$to=$i;
 				break;
 			}
@@ -73,7 +73,7 @@ function prepareTestElements()
 		/* Prepare the weekday */
 		for($i=0;$i<7;$i++){
 			$tday="day_".$i;
-			if($_POST[$tday]){
+			if(($_POST[$tday] ?? '')){
 				$sday=$i;
 				break;
 			}
@@ -89,6 +89,19 @@ function prepareTestElements()
 }
 
 /* Start initializations */
+# Initialize request/control variables (PHP 8 warns when undefined)
+$user_origin = ($_REQUEST['user_origin'] ?? '') ?? '';
+$target = ($_REQUEST['target'] ?? '') ?? 'chemlabor';
+$pn = ($_REQUEST['pn'] ?? '') ?? '';
+$station = ($_REQUEST['station'] ?? '') ?? '';
+$edit = ($_REQUEST['edit'] ?? '') ?? '';
+$mode = ($_REQUEST['mode'] ?? '') ?? '';
+$konsil = ($_REQUEST['konsil'] ?? '') ?? '';
+$no_proc_assist = 0;
+$tdbgcolor = '';
+$full_en = '';
+$result = array('patnum'=>'');
+$batch_nr = '';
 define('LANG_FILE','konsil_chemlabor.php');
 
 /* We need to differentiate from where the user is coming:
@@ -110,7 +123,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php'); ///* invoke th
 $thisfile='nursing-station-patientdaten-doconsil-chemlabor.php';
 
 $bgc1='#fff3f3'; /* The main background color of the form */
-$abtname=get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid");
+$abtname=file_exists($root_path."global_conf/$lang/konsil_tag_dept.pid") ? get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid") : array();
 $edit_form=0;
 $read_form=0;
 $db_request_table=$target;
@@ -120,7 +133,7 @@ $sday='';
 $sample_time='';
 $data=array();
 
-$formtitle=$abtname[$konsil];
+$formtitle=$abtname[$konsil] ?? '';
 define('_BATCH_NR_INIT_',10000000);
 /*
 *  The following are  batch nr inits for each type of test request
@@ -173,9 +186,9 @@ if(isset($pn) && $pn) {
 					$data['sample_weekday']=$sday;
 					$data['status']=$status;
 					$data['urgent']=$urgent;
-					$data['history']="Create: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n";
-					$data['modify_id']=$_SESSION['sess_user_name'];
-					$data['create_id']=$_SESSION['sess_user_name'];
+					$data['history']="Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n";
+					$data['modify_id']=($_SESSION['sess_user_name'] ?? '');
+					$data['create_id']=($_SESSION['sess_user_name'] ?? '');
 					$data['create_time']='NULL';
 					$diag_obj->setDataArray($data);
 				    if($diag_obj->insertDataFromInternalArray()){
@@ -220,8 +233,8 @@ if(isset($pn) && $pn) {
 					$data['sample_weekday']=$sday;
 					$data['status']=$status;
 					$data['urgent']=$urgent;
-					$data['history']="CONCAT(history,'Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n')";
-					$data['modify_id']=$_SESSION['sess_user_name'];
+					$data['history']="CONCAT(history,'Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n')";
+					$data['modify_id']=($_SESSION['sess_user_name'] ?? '');
 					$diag_obj->setDataArray($data);
 					$diag_obj->setWhereCond(" batch_nr=$batch_nr");
 					if($diag_obj->updateDataFromInternalArray($batch_nr)){
@@ -337,8 +350,8 @@ if(!isset($edit)) $edit=FALSE;
 
  # Prepare new form start button
  if($user_origin=='lab' && $pn){
- 	$smarty->assign('gifAux1',createLDImgSrc($root_path,'newpat2.gif','0'));
 	$smarty->assign('pbAux1',$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize");
+	$smarty->assign('sAux1Button',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDStartNew','Start new'),$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize",array('class'=>'care2x-btn-titlebar')));
 }
 
 # Prepare Body onLoad javascript code
@@ -511,7 +524,7 @@ if($edit){
 	    <input type="text" name="room_nr" size=10 maxlength=10
 	    value="<?php
 	                    if($edit_form||$read_form) echo stripslashes($stored_request['room_nr']);
-						 else   echo $_COOKIE['ck_thispc_room']
+						 else   echo ($_COOKIE['ck_thispc_room'] ?? '')
 				   ?>">
 		<?php
 		}
@@ -952,11 +965,11 @@ ob_start();
 for($i=0;$i<=$max_row;$i++) {
 	echo '<tr class="lab">';
 	for($j=0;$j<=$column;$j++) {
-			if($LD_Elements[$j][$i]['type']=='top') {
+			if(($LD_Elements[$j][$i]['type'] ?? '')=='top') {
 				echo '<td bgcolor="#ee6666" colspan="2" onclick="selectAllParams(\''.$LD_Elements[$j][$i]['id'].'\');"><font color="white" style="cursor : pointer;">&nbsp;<b>'.$LD_Elements[$j][$i]['value'].'</b></font></td>';
 
 			} else {
-				if($LD_Elements[$j][$i]['value']) {
+				if(!empty($LD_Elements[$j][$i]['value'])) {
 					echo '<td>';
 					if($edit) {
 						if( isset($stored_param[$LD_Elements[$j][$i]['id']]) && !empty($stored_param[$LD_Elements[$j][$i]['id']])) {

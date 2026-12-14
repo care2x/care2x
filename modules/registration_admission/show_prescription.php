@@ -14,17 +14,17 @@ error_reporting($ErrorLevel);
 ///$db->debug=1;
 
 $thisfile=basename(__FILE__);
-if(!isset($mode)){
+if(empty($mode)){
 	$mode='show';
 } elseif($mode=='create'||$mode=='update') {
 	include_once($root_path.'include/care_api_classes/class_prescription.php');
 	if(!isset($obj)) $obj=new Prescription;
 	include_once($root_path.'include/core/inc_date_format_functions.php');
 
-	if($_POST['prescribe_date']) $_POST['prescribe_date']=@formatDate2STD($_POST['prescribe_date'],$date_format);
+	if(($_POST['prescribe_date'] ?? '')) $_POST['prescribe_date']=@formatDate2STD(($_POST['prescribe_date'] ?? ''),$date_format);
 	else $_POST['prescribe_date']=date('Y-m-d');
 
-	$_POST['create_id']=$_SESSION['sess_user_name'];
+	$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 
 	//$db->debug=true;
 	# Check the important items
@@ -51,16 +51,16 @@ if($parent_admit){
 		  	   care_person AS p,
 		  	   care_encounter_prescription AS pr,
 		  	   care_encounter_prescription_sub prs
-		WHERE p.pid=".$_SESSION['sess_pid']."
+		WHERE p.pid=".($_SESSION['sess_pid'] ?? '')."
 			AND p.pid=e.pid
-			AND e.encounter_nr=".$_SESSION['sess_en']."
+			AND e.encounter_nr=".($_SESSION['sess_en'] ?? '')."
 			AND e.encounter_nr=pr.encounter_nr
 			AND pr.nr = prs.prescription_nr
 		ORDER BY pr.modify_time DESC";
 }else{
 	$sql="SELECT prs.*, pr.*, e.encounter_class_nr FROM care_encounter AS e, care_person AS p, care_encounter_prescription AS pr,
 		  	   care_encounter_prescription_sub prs
-		WHERE p.pid=".$_SESSION['sess_pid']." AND p.pid=e.pid AND e.encounter_nr=pr.encounter_nr AND pr.nr = prs.prescription_nr
+		WHERE p.pid=".($_SESSION['sess_pid'] ?? '')." AND p.pid=e.pid AND e.encounter_nr=pr.encounter_nr AND pr.nr = prs.prescription_nr
 		ORDER BY pr.modify_time DESC";
 }
 //end : gjergji
@@ -76,6 +76,8 @@ $notestype='prescription';
 
 $_SESSION['sess_file_return']=$thisfile;
 
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 

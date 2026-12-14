@@ -187,10 +187,10 @@ if(!$force_no_cache&&$is_cached){
 	if(in_array($v['nr'],$quicklist)){
 		if($dutyplan=$pers_obj->getDOCDutyplan($v['nr'],$pyear,$pmonth)){
 
-			$a=unserialize($dutyplan['duty_1_txt']);
-			$r=unserialize($dutyplan['duty_2_txt']);
-			$ha=unserialize($dutyplan['duty_1_pnr']);
-			$hr=unserialize($dutyplan['duty_2_pnr']);
+			$a=unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_txt'] ?? '') : '');
+			$r=unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_txt'] ?? '') : '');
+			$ha=unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_pnr'] ?? '') : '');
+			$hr=unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_pnr'] ?? '') : '');
 			if(isset($ha['ha'.($plan_day-1)])) {
 				$DOC_1=$pers_obj->getPersonellInfo($ha['ha'.($plan_day-1)]);
 			} else {
@@ -271,7 +271,7 @@ echo str_replace('URLREDIRECTAPPEND',URL_REDIRECT_APPEND,$temp_out);
 ?>
 </table>
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseAlt ?>">
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>
 </a>
 
 <?php

@@ -20,25 +20,13 @@ if(!isset($notabs)||!$notabs){
 		$sNewPatientButtonGray ='admit-gray.gif';
 	}
 
-	if($target=="entry") $img=$sNewPatientButton; //echo '<img '.createLDImgSrc($root_path,'register_green.gif','0').' alt="'.$LDAdmit.'">';
-								else{ $img=$sNewPatientButtonGray;}
-	$pbBuffer='<a href="patient_register.php'.URL_APPEND.'&target=entry"><img '.createLDImgSrc($root_path,$img,'0').' alt="'.$LDRegisterNewPerson.'"  title="'.$LDRegisterNewPerson.'"';
-	if($cfg['dhtml']) $pbBuffer.='class="fadeOut" ';
-	$pbBuffer.=' align=middle></a>';
+	$pbBuffer=createCssButton($LDRegisterNewPerson,'patient_register.php'.URL_APPEND.'&target=entry',array('title'=>$LDRegisterNewPerson,'class'=>($target=="entry"?'care2x-btn-active':'')));
 	$smarty->assign('pbNew',$pbBuffer);
 
-	if($target=="search") $img='search_green.gif'; //echo '<img '.createLDImgSrc($root_path,'search_green.gif','0').' alt="'.$LDSearch.'">';
-								else{ $img='such-gray.gif';}
-	$pbBuffer='<a href="patient_register_search.php'.URL_APPEND.'&target=search"><img '.createLDImgSrc($root_path,$img,'0').' alt="'.$LDSearch.'" title="'.$LDSearch.'"';
-	if($cfg['dhtml']) $pbBuffer.='class="fadeOut" ';
-	$pbBuffer.=' align=middle></a>';
+	$pbBuffer=createCssButton($LDSearch,'patient_register_search.php'.URL_APPEND.'&target=search',array('title'=>$LDSearch,'class'=>($target=="search"?'care2x-btn-active':'')));
 	$smarty->assign('pbSearch',$pbBuffer);
 
-	if($target=="archiv") $img='advsearch_green.gif'; //echo '<img '.createLDImgSrc($root_path,'archive_green.gif','0').'  alt="'.$LDArchive.'">';
-								else{$img='advsearch_gray.gif'; }
-	$pbBuffer='<a href="patient_register_archive.php'.URL_APPEND.'&target=archiv"><img '.createLDImgSrc($root_path,$img,'0').' alt="'.$LDAdvancedSearch.'" title="'.$LDAdvancedSearch.'" ';
-	if($cfg['dhtml']) $pbBuffer.='class="fadeOut" '; 
-	$pbBuffer.=' align=middle></a>';
+	$pbBuffer=createCssButton($LDAdvancedSearch,'patient_register_archive.php'.URL_APPEND.'&target=archiv',array('title'=>$LDAdvancedSearch,'class'=>($target=="archiv"?'care2x-btn-active':'')));
 	$smarty->assign('pbAdvSearch',$pbBuffer);
 
 	$smarty->assign('sHSpacer','<img src="'.$root_path.'gui/img/common/default/pixel.gif" height=1 width=25>');
@@ -46,10 +34,7 @@ if(!isset($notabs)||!$notabs){
 	#
 	# Starting at version 2.0.2, the button is named  "admission" and links to search admission page
 	#
-	//$pbBuffer='<a href="aufnahme_start.php'.URL_APPEND.'&target=entry"><img '.createLDImgSrc($root_path,'admit-gray.gif','0').' alt="'.$LDAdmit.'"  title="'.$LDAdmit.'" ';
-	$pbBuffer='<a href="aufnahme_daten_such.php'.URL_APPEND.'&target=search"><img '.createLDImgSrc($root_path,'ein-gray.gif','0').' alt="'.$LDAdmit.'"  title="'.$LDAdmit.'" ';
-	if($cfg['dhtml']) $pbBuffer.='class="fadeOut" ';
-	$pbBuffer.=' align=middle></a>';
+	$pbBuffer=createCssButton($LDAdmit,'aufnahme_daten_such.php'.URL_APPEND.'&target=search',array('title'=>$LDAdmit));
 	$smarty->assign('pbSwitchMode',$pbBuffer);
 }
 

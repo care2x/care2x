@@ -45,7 +45,7 @@ if(($mode=='')||($mode=='fresh')){
 
 		@$enc_obj->loadEncounterData();
 		if($enc_obj->is_loaded) {
-			$encounter=&$enc_obj->encounter;
+			$encounter=$enc_obj->encounter;
 		}else{
 			$encounter=array();
 		}
@@ -66,7 +66,7 @@ if(($mode=='')||($mode=='fresh')){
 		require_once($root_path.'include/core/inc_photo_filename_resolve.php');
 
 		# Get billing type
-		$billing_type=&$enc_obj->getInsuranceClassInfo($encounter['insurance_class_nr']);
+		$billing_type=$enc_obj->getInsuranceClassInfo($encounter['insurance_class_nr']);
 		$breakfile='javascript:window.close()'; # Set default breakfile
 
 }elseif($mode=='save'){
@@ -228,8 +228,8 @@ if($encounter['current_dept_nr']!=$dept_nr){
 <p>
 <table border=0 width=100%>
   <tr>
-    <td align=left><a href="javascript:admitOutpatient()"><img <?php echo createLDImgSrc($root_path,$ack_but,'0'); ?>></a></td>
-    <td align=right><a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a></td>
+    <td align=left><a href="javascript:admitOutpatient()"><?php echo createCssButton($ack_but=='admit.gif'?care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit'):care2xLangLabel($root_path,$lang,'nursing','LDTakeoverList','Takeover'),'',array('title'=>$ack_but=='admit.gif'?care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit'):'')); ?></a></td>
+    <td align=right><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a></td>
   </tr>
 </table>
 

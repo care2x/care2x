@@ -32,7 +32,7 @@ if(isset($fwd_nr) && $fwd_nr){
 }
 $thisfile=basename(__FILE__);
 $toggle=0;
-if($_COOKIE['ck_login_logged'.$sid]) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
+if(($_COOKIE['ck_login_logged'.$sid] ?? '')) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
 	else $breakfile='personell_admin_pass.php'.URL_APPEND.'&target='.$target;
  /* Set color values for the search mask */
 $searchmask_bgcolor='#f3f3f3';
@@ -47,7 +47,7 @@ if(!isset($mode)) $mode='';
 
 # Initialize page´s control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 }else{
 	# Reset paginator variables
 	$pgx=0;
@@ -57,7 +57,7 @@ if($mode=='paginate'){
 }
 #Load and create paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 if(isset($mode)&&($mode=='search'||$mode=='paginate')&&isset($searchkey)&&($searchkey)){
 
@@ -114,13 +114,13 @@ if(isset($mode)&&($mode=='search'||$mode=='paginate')&&isset($searchkey)&&($sear
 
 			# Arrange the values, ln= lastname, fn=first name, bd = birthday
 			if($lastnamefirst){
-				$fn=$comp[1];
-				$ln=$comp[0];
-				$bd=$comp[2];
+				$fn=$comp[1] ?? '';
+				$ln=$comp[0] ?? '';
+				$bd=$comp[2] ?? '';
 			}else{
-				$fn=$comp[0];
-				$ln=$comp[1];
-				$bd=$comp[2];
+				$fn=$comp[0] ?? '';
+				$ln=$comp[1] ?? '';
+				$bd=$comp[2] ?? '';
 			}
 
 			if(empty($oitem)) $oitem='name_last';
@@ -145,7 +145,7 @@ if(isset($mode)&&($mode=='search'||$mode=='paginate')&&isset($searchkey)&&($sear
 
 				$sql2=" WHERE (p.name_last $sql_LIKE '".strtr($suchwort,'+',' ')."%'
 			                		OR p.name_first $sql_LIKE '".strtr($suchwort,'+',' ')."%'";
-				if($DOB) $sql2.=" OR p.date_birth = '$DOB' ";
+				if(!empty($DOB)) $sql2.=" OR p.date_birth = '$DOB' ";
 					else $sql2.=')';
 				if(empty($odir)) $odir='ASC'; # default, ascending alphabetic
 			}
@@ -261,7 +261,7 @@ $target='personell_search';
    </table>
 
 <p>
-<a href="<?php  echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDCancel','Cancel'),$breakfile); ?>
 <p>
 
 <?php
@@ -358,7 +358,7 @@ if($mode=='search'||$mode=='paginate'){
                         echo '</td>
 					    <td align=right>&nbsp; &nbsp;'.$zeile['addr_zip'].'</td>';
 
-					    if($_COOKIE[$local_user.$sid]) echo '
+					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
 						<td>&nbsp;
 							<a href="personell_register_show.php'.URL_APPEND.'&from=such&personell_nr='.$zeile['nr'].'&target=personell_search">
 							<img '.$img_options.' alt="'.$LDShowData.'"></a>&nbsp;';

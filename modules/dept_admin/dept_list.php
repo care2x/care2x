@@ -106,7 +106,7 @@ foreach($deptarray as $dept){
 
 <p>
 
-<a href="javascript:history.back()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a>
+<a href="javascript:history.back()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 
 <?php
 

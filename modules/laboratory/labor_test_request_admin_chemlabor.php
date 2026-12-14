@@ -318,49 +318,25 @@ if ($batchrows) {
 	?>
 		</td>
 		<!-- right block for the form -->
-		<td><!-- Here begins the form  --> <a href="javascript:printOut()"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'printout.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDPrintOut?>"></a> <a
+		<td><!-- Here begins the form  --> <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a> <a
 			href="<?php
 	echo 'labor_datainput.php' . URL_APPEND . '&encounter_nr=' . $pn . '&job_id=' . $batch_nr . '&mode=' . $mode . '&update=0&user_origin=lab_mgmt';
-	?>"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'enterresults.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDEnterResult?>"></a> <a
+	?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a> <a
 			href="<?php
 	echo $thisfile . URL_APPEND . "&edit=" . $edit . "&mode=done&target=" . $target . "&subtarget=" . $subtarget . "&batch_nr=" . $batch_nr . "&pn=" . $pn . "&formtitle=" . $formtitle . "&user_origin=" . $user_origin . "&noresize=" . $noresize;
-	?>"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'done.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDDone?>"></a>
+	?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))); ?></a>
 
 <?php
 	require_once ('includes/inc_test_request_printout_chemlabor.php');
 	?>
 
-     <a href="javascript:printOut()"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'printout.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDPrintOut?>"></a> <a
+     <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a> <a
 			href="<?php
 	echo 'labor_datainput.php' . URL_APPEND . '&encounter_nr=' . $pn . '&job_id=' . $batch_nr . '&mode=' . $mode . '&update=1&user_origin=lab_mgmt';
-	?>"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'enterresults.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDEnterResult?>"></a> <a
+	?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a> <a
 			href="<?php
 	echo $thisfile . URL_APPEND . "&edit=" . $edit . "&mode=done&target=" . $target . "&subtarget=" . $subtarget . "&batch_nr=" . $batch_nr . "&pn=" . $pn . "&formtitle=" . $formtitle . "&user_origin=" . $user_origin . "&noresize=" . $noresize;
-	?>"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'done.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDDone?>"></a></td>
+	?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))); ?></a></td>
 	</tr>
 </table>
 
@@ -373,9 +349,7 @@ if ($batchrows) {
 <font size=3 face="verdana,arial" color="#990000"><b><?php
 	echo $LDNoPendingRequest?></b></font>
 <p><a href="<?php
-	echo $breakfile?>"><img
-	<?php
-	echo createLDImgSrc ( $root_path, 'back2.gif', '0' )?>></a>
+	echo $breakfile?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 <?php
 }
 

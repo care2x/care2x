@@ -344,6 +344,7 @@ function printOut()
 	echo $subtarget ?>&batch_nr=<?php
 	echo $batch_nr ?>&pn=<?php
 	echo $pn ?>&entry_date=<?php
+	$entry_date = $entry_date ?? '';
 	echo $entry_date ?>";
 	findings_printout<?php
 	echo $sid ?>=window.open(urlholder,"findings_printout<?php
@@ -380,15 +381,15 @@ require_once ('includes/inc_test_findings_form_patho.php') ;
 echo '&nbsp;<br>' ;
 if ($edit) {
 	echo '
-         <input type="image" ' . createLDImgSrc ( $root_path, 'savedisc.gif' ) . '>' ;
+         '.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'' ;
 }
 
-echo '<a href="javascript:printOut()"><img ' . createLDImgSrc ( $root_path, 'printout.gif', '0' ) . '></a>' ;
+echo '<a href="javascript:printOut()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'').'</a>' ;
 
 if (isset ( $stored_findings [ 'status' ] ) && $stored_findings [ 'status' ] != 'done') {
 
 	echo '
-         <a href="' . $thisfile . '?sid=' . $sid . '&lang=' . $lang . '&edit=' . $edit . '&mode=done&target=' . $target . '&subtarget=' . $subtarget . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&user_origin=' . $user_origin . '&entry_date=' . $entry_date . '"><img ' . createLDImgSrc ( $root_path, 'done.gif', '0' ) . ' alt="' . $LDDone . '"></a>' ;
+         <a href="' . $thisfile . '?sid=' . $sid . '&lang=' . $lang . '&edit=' . $edit . '&mode=done&target=' . $target . '&subtarget=' . $subtarget . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&user_origin=' . $user_origin . '&entry_date=' . $entry_date . '">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))).'</a>' ;
 }
 
 if ($edit) {

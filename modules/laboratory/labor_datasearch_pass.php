@@ -22,6 +22,7 @@ $allowedarea=&$allow_area['lab_r'];
 $fileforward='labor_data_patient_such.php?sid='.$sid.'&lang='.$lang;
 $thisfile='labor_datasearch_pass.php';
 
+ $pdatencookie = $pdatencookie ?? '';
  if ($pdatencookie=='ja')
  	$breakfile='javascript:window.history.go(-(window.history.length))';
 	else
@@ -42,7 +43,7 @@ require($root_path.'include/core/inc_passcheck_internchk.php');
 if (isset($pass) && $pass=='check')
 	include($root_path.'include/core/inc_passcheck.php');
 
-$errbuf=$title;
+$errbuf=($title ?? '');
 $minimal=1;
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
@@ -57,7 +58,7 @@ require($root_path.'include/core/inc_passcheck_head.php');
 
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
-<td colspan=3><img <?php echo createLDImgSrc($root_path,'such-b.gif','0') ?>><a href="labor_datainput_pass.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute"><img <?php echo createLDImgSrc($root_path,'newdata-gray.gif','0') ?>></a></td>
+<td colspan=3><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('class'=>'care2x-btn-active')); ?><a href="labor_datainput_pass.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute"><img <?php echo createLDImgSrc($root_path,'newdata-gray.gif','0') ?>></a></td>
 </tr>
 
 <?php require($root_path.'include/core/inc_passcheck_mask.php') ?>

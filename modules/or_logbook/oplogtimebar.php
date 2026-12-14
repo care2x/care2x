@@ -15,6 +15,10 @@ $template=array();
 
 //setcookie(opfclic_rt,"timebar");
 //setcookie(opfclic_filename,$filename);
+$enc_nr = $enc_nr ?? '';
+$op_nr = $op_nr ?? '';
+$saal = $saal ?? '';
+$winid = $winid ?? '';
 $imgsrc=$root_path."main/imgcreator/log-timebar.php?sid=$sid&lang=$lang&winid=$winid&enc_nr=$enc_nr&op_nr=$op_nr&dept_nr=$dept_nr&saal=$saal&pyear=$pyear&pmonth=$pmonth&pday=$pday";
 //setcookie(ck_comdat,"enc_nr=$enc_nr&op_nr=$op_nr&dept_nr=$dept_nr&saal=$saal&pyear=$pyear&pmonth=$pmonth&pday=$pday");
 
@@ -53,8 +57,8 @@ $minute="05";
 <script language="javascript">
 function refreshparent()
 {
-	window.top.LOGINPUT.location.replace("<?php echo "oploginput.php?sid=$sid&lang=$lang&enc_nr=$enc_nr&mode=notimereset".$_SESSION['sess_comdat']; ?>");
-	window.top.OPLOGMAIN.location.replace("<?php echo "oplogmain.php?sid=$sid&lang=$lang&gotoid=$enc_nr".$_SESSION['sess_comdat']; ?>");
+	window.top.LOGINPUT.location.replace("<?php echo "oploginput.php?sid=$sid&lang=$lang&enc_nr=$enc_nr&mode=notimereset".($_SESSION['sess_comdat'] ?? ''); ?>");
+	window.top.OPLOGMAIN.location.replace("<?php echo "oplogmain.php?sid=$sid&lang=$lang&gotoid=$enc_nr".($_SESSION['sess_comdat'] ?? ''); ?>");
 }
 function pruf(t)
 {
@@ -102,7 +106,9 @@ function s(h,m,x)
 <BODY  topmargin=0 leftmargin=0 marginwidth=0 marginheight=0 bgcolor=#cde1ec alink="navy" vlink="navy"
 onLoad="
 <?php
+$resetmainput = $resetmainput ?? '';
 if($resetmainput) echo 'refreshparent();';
+	$scrolltab = $scrolltab ?? '';
 	if($scrolltab) echo 'scroll2input(\''.$scrolltab.'\');setTimeout(\'scroll2time()\',30000);';
 	 else echo 'scroll2time();';
 ?>setInterval('scroll2time()',900000);">

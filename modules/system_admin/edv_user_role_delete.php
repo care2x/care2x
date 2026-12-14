@@ -1,6 +1,8 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$LDRoleOptions = $LDRoleOptions ?? '';
+$itemname = $itemname ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -22,7 +24,7 @@ $returnfile='edv_user_role_list.php'.URL_APPEND;
 //$_SESSION['sess_file_return']='edv.php';
 
 require_once($root_path.'include/care_api_classes/class_access.php');
-$role =  Access();
+$role =  new Access();
 $role->loadRole($itemname);
 
 if($role->roleExists($itemname)){
@@ -80,7 +82,7 @@ if($role->roleExists($itemname)){
 <td align=right><font face=verdana,arial size=2 color=#000080><?php echo $LDRole ?>:
 </td><td><font face=verdana,arial size=2 color=#800000>
 <?php
-echo $role->role['role_name'];
+echo ($role->role['role_name'] ?? '');
 ?>
 </td>
 </tr>
@@ -88,9 +90,9 @@ echo $role->role['role_name'];
 <td align=right><font face=verdana,arial size=2 color=#000080><?php echo $LDRoleOptions ?>:</td>
 <td><font face=verdana,arial size=2 color=#800000>
 <?php
-$area=explode(' ',$role->role['permission']);
+$area=explode(' ',($role->role['permission'] ?? ''));
 for($n=0;$n<sizeof($area);$n++) {
-	echo $area_opt[$area[$n]].'<br>';
+	echo $area_opt[($area[$n] ?? '')].'<br>';
 }
 ?>
 </td>
@@ -104,7 +106,7 @@ for($n=0;$n<sizeof($area);$n++) {
 <input type="hidden" name="lang" value="<?php echo $lang;?>">
 <INPUT type="submit" name="versand" value="<?php echo $LDYesDelete ?>"></font></FORM>
 <p>
-<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>  alt="<?php echo $LDCancel ?>" align="middle"></a>
+<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 </center>
 

@@ -160,11 +160,11 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
     </tr>
 	<tr><td><select name="adrs" size=5>
 <?php
-$a_info=explode("_",$content[addr_book]);
+$a_info=explode("_",$content['addr_book']);
 	for ($i=0;$i<sizeof($a_info);$i++)
 	{
 		parse_str($a_info[$i],$c);
-		echo' <option value="'.trim($c[e]).'">'.trim($c[e]).'</option>';
+		echo' <option value="'.trim($c['e']).'">'.trim($c['e']).'</option>';
 	}
 ?>
         </select>
@@ -176,7 +176,7 @@ $a_info=explode("_",$content[addr_book]);
 <?php
 echo '
 	<select name="quick" size=5>';
-	$c=explode("; ",trim($result[addr_quick]));
+	$c=explode("; ",trim($result['addr_quick']));
 	$maxrow=sizeof($c);
 	if(($maxrow==1)&&(trim($c[0])=="")) $maxrow=0;
 	for ($i=0;$i<$maxrow;$i++)

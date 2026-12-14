@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$imm = $imm ?? array();
 error_reporting($ErrorLevel);
 define('LANG_FILE','aufnahme.php');
 $local_user='aufnahme_user';
@@ -14,6 +15,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 if(!isset($db) || !$db) include_once($root_path.'include/core/inc_db_makelink.php');
 
 
+$nr = $nr ?? '';
 $sql="SELECT encounter_nr,date,type,notes FROM care_encounter_immunization WHERE nr=$nr";
 if($result=$db->Execute($sql)){
 	if($rows=$result->RecordCount()) $imm=$result->FetchRow();
@@ -28,7 +30,7 @@ if($result=$db->Execute($sql)){
 </head>
 <body onBlur="window.close()"><font face=arial>
 
- <font size=3 color="#000099"><b><?php echo $_SESSION['sess_full_en']; ?></b></font><br>
+ <font size=3 color="#000099"><b><?php echo ($_SESSION['sess_full_en'] ?? ''); ?></b></font><br>
  <font size=2 color="#000099"><b><?php echo @formatDate2Local($imm['date'],$date_format); ?></b></font>
 
 
@@ -41,7 +43,7 @@ if($result=$db->Execute($sql)){
 
    <tr>
      <td background="../../gui/img/common/default/tableHeaderbg.gif">
-	 <font face=arial color="#efefef" size=3><b><?php echo $LDImmunization.' '.$LDNotes.' ('.$imm['type'].')';  ?> </b>
+	 <font face=arial color="#efefef" size=3><b><?php echo $LDImmunization.' '.$LDNotes.' ('.($imm['type'] ?? '').')';  ?> </b>
 	 </td>
    </tr>
 

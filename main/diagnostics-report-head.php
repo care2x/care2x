@@ -13,7 +13,7 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-//if($edit&&!$_COOKIE[$local_user.$sid]) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+//if($edit&&!$_COOKIE[$local_user.$sid]) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 require_once($root_path.'include/core/inc_config_color.php'); // load color preferences
 
 $thisfile=basename(__FILE__);

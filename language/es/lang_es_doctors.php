@@ -126,4 +126,33 @@ $LDSureToDeleteEntry='¿Está seguro que quiere borrar este registro?';
 /* 2003-03-18 EL */
 $LDChangeOnlyDept='Cambiar el Departamento';
 $LDCreateNursesList='Crear el listado de enfermeras';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDTabElements[0]='Departamentos';
+$LDTabElements[1]='DOC1';
+$LDTabElements[2]='Buscapersonas/Teléfono';
+$LDTabElements[3]='DOC2';
+$LDTabElements[4]='Buscapersonas/Teléfono';
+$LDTabElements[5]='Plan de guardias';
+$LDShortDay[0]='Do';
+$LDShortDay[1]='Lu';
+$LDShortDay[2]='Ma';
+$LDShortDay[3]='Mi';
+$LDShortDay[4]='Ju';
+$LDShortDay[5]='Vi';
+$LDShortDay[6]='Sá';
+$LDFullDay[0]='Domingo';
+$LDFullDay[1]='Lunes';
+$LDFullDay[2]='Martes';
+$LDFullDay[3]='Miércoles';
+$LDFullDay[4]='Jueves';
+$LDFullDay[5]='Viernes';
+$LDFullDay[6]='Sábado';
+$LDPerElements[0]='Apellido';
+$LDPerElements[1]='Nombre';
+$LDPerElements[2]='Fecha de nacimiento';
+$LDPerElements[3]='Buscapersonas';
+$LDPerElements[4]='Teléfono';
+$LDPerElements[5]='Beeper';
+$LDPerElements[6]='Teléfono';
 ?>

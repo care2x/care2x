@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$entry_date = $entry_date ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.2 - 2006-07-10
@@ -59,7 +60,7 @@ $enc_obj=new Encounter;
 				default: $full_en = ($pn + $GLOBAL_CONFIG['patient_inpatient_nr_adder']);
 			}
 
-			$result=&$enc_obj->encounter;
+			$result=$enc_obj->encounter;
 		}
 	   else
 	   {
@@ -93,8 +94,8 @@ $enc_obj=new Encounter;
 										   '".addslashes(htmlspecialchars($findings))."','".addslashes(htmlspecialchars($diagnosis))."',
 										   '".htmlspecialchars($doctor_id)."', '".formatDate2STD($findings_date,$date_format)."', '".date('H:i:s')."',
 										   'initial',
-										   'Create: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n',
-										  '".$_SESSION['sess_user_name']."',
+										   'Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n',
+										  '".($_SESSION['sess_user_name'] ?? '')."',
 										  '".date('YmdHis')."'
 										   )";
 
@@ -122,8 +123,8 @@ $enc_obj=new Encounter;
 										   doctor_id='".htmlspecialchars($doctor_id)."',
 										   findings_date='".formatDate2STD($findings_date,$date_format)."',
 										   findings_time='".date('H:i:s')."',
-										   history=".$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-										   modify_id = '".$_SESSION['sess_user_name']."',
+										   history=".$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										   modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 										   modify_time='".date('YmdHis')."'
 										   WHERE batch_nr = '".$batch_nr."'";
 
@@ -146,8 +147,8 @@ $enc_obj=new Encounter;
 
 							      $sql="UPDATE care_test_findings_".$db_request_table." SET
 										   status='done',
-										   history=".$enc_obj->ConcatHistory("Done: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-										   modify_id = '".$_SESSION['sess_user_name']."',
+										   history=".$enc_obj->ConcatHistory("Done: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										   modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 										   modify_time='".date('YmdHis')."'
 										   WHERE batch_nr = '".$batch_nr."'";
 
@@ -156,8 +157,8 @@ $enc_obj=new Encounter;
 									//echo $sql;
 							          $sql="UPDATE care_test_request_".$db_request_table." SET
 										   status='done',
-										   history=".$enc_obj->ConcatHistory("Done: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-										   modify_id = '".$_SESSION['sess_user_name']."',
+										   history=".$enc_obj->ConcatHistory("Done: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										   modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 										   modify_time='".date('YmdHis')."'
 										   WHERE batch_nr = '".$batch_nr."'";
 
@@ -214,6 +215,7 @@ $enc_obj=new Encounter;
 
 		  }// end of switch($mode)
 
+$tracker = $tracker ?? '';
 if($edit) $returnfile.='&batch_nr='.$batch_nr.'&pn='.$pn.'&tracker='.$tracker;
 
 # Start Smarty templating here
@@ -343,18 +345,18 @@ echo '&nbsp;<br>';
 if ($edit)
 {
    echo'
-         <input type="image" '.createLDImgSrc($root_path,'savedisc.gif','0').'>';
+         '.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'';
 
 }
 
 ?>
 
-<a href="javascript:printOut()"><img <?php echo createLDImgSrc($root_path,'printout.gif','0') ?>></a>
+<a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),''); ?></a>
 <?php
 if (isset($stored_findings['status']) && $stored_findings['status']!='done' )
 {
   echo'
-         <a href="'. $thisfile.'?sid='.$sid.'&lang='.$lang.'&edit='.$edit.'&mode=done&target='.$target.'&subtarget='.$subtarget.'&batch_nr='.$batch_nr.'&pn='.$pn.'&user_origin='.$user_origin.'&entry_date='.$entry_date.'"><img '.createLDImgSrc($root_path,'done.gif','0').' alt="'.$LDDone.'"></a>';
+         <a href="'. $thisfile.'?sid='.$sid.'&lang='.$lang.'&edit='.$edit.'&mode=done&target='.$target.'&subtarget='.$subtarget.'&batch_nr='.$batch_nr.'&pn='.$pn.'&user_origin='.$user_origin.'&entry_date='.$entry_date.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))).'</a>';
 }
 ?>
 

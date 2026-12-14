@@ -33,7 +33,7 @@ $personell_obj = new Personell;
 
 $thisfile=basename(__FILE__);
 
-if($_COOKIE['ck_login_logged'.$sid]) $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+if(($_COOKIE['ck_login_logged'.$sid] ?? '')) $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 	else $breakfile='aufnahme_pass.php'.URL_APPEND.'&target=entry';
 
 //$breakfile='aufnahme_pass.php'.URL_APPEND;
@@ -63,7 +63,7 @@ $dbtable='care_encounter';
 	/* Get the care service classes*/
 		$care_service=$encounter_obj->AllCareServiceClassesObject();
 
-		if($buff=&$encounter_obj->CareServiceClass()){
+		if($buff=$encounter_obj->CareServiceClass()){
 		    $care_class=$buff->FetchRow();
 			extract($care_class);
 			reset($care_class);
@@ -73,7 +73,7 @@ $dbtable='care_encounter';
 	/* Get the room service classes */
 		$room_service=$encounter_obj->AllRoomServiceClassesObject();
 
-		if($buff=&$encounter_obj->RoomServiceClass()){
+		if($buff=$encounter_obj->RoomServiceClass()){
 			$room_class=$buff->FetchRow();
 			extract($room_class);
 			reset($room_class);
@@ -83,9 +83,9 @@ $dbtable='care_encounter';
 		/* Get the attending doctor service classes */
 		$att_dr_service=$encounter_obj->AllAttDrServiceClassesObject();
 
-		if($buff=&$encounter_obj->AttDrServiceClass()){
+		if($buff=$encounter_obj->AttDrServiceClass()){
 			$att_dr_class=$buff->FetchRow();
-			//foreach( as =>)	${$x}=$v;
+			//foreach($att_dr_class as $x=>$v)	${$x}=$v;
 			extract($att_dr_class);
 			reset($att_dr_class);
 		}
@@ -103,7 +103,7 @@ $dbtable='care_encounter';
 		$insurance_class=$encounter_obj->getInsuranceClassInfo($insurance_class_nr);
 		$encounter_class=$encounter_obj->getEncounterClassInfo($encounter_class_nr);
 
-		//if($data_obj=&$person_obj->getAllInfoObject($pid))
+		//if($data_obj=$person_obj->getAllInfoObject($pid))
 		$list='title,name_first,name_last,name_2,name_3,name_middle,name_maiden,name_others,date_birth,
 		         sex,addr_str,addr_str_nr,addr_zip,addr_citytown_nr,photo_filename';
 
@@ -135,7 +135,7 @@ $dbtable='care_encounter';
 			//$current_dept_name=$dept_obj->FormalName($current_dept_nr);
 			$current_dept_LDvar=$dept_obj->LDvar($current_dept_nr);
 
-			if(isset(${$current_dept_LDvar})&&!empty(${$current_dept_LDvar})) $current_dept_name=${$current_dept_LDvar};
+			if(!empty($current_dept_LDvar) && isset(${$current_dept_LDvar}) && !empty(${$current_dept_LDvar})) $current_dept_name=${$current_dept_LDvar};
 				else $current_dept_name=$dept_obj->FormalName($current_dept_nr);
 		}
 
@@ -144,7 +144,7 @@ $dbtable='care_encounter';
 	include_once($root_path.'include/core/inc_date_format_functions.php');
 
 	/* Update History */
-	if(!isset($newdata) || empty($newdata)) $encounter_obj->setHistorySeen($_SESSION['sess_user_name'],$encounter_nr);
+	if(!isset($newdata) || empty($newdata)) $encounter_obj->setHistorySeen(($_SESSION['sess_user_name'] ?? ''),$encounter_nr);
 	/* Get insurance firm name*/
 	if (isset($insurance_firm_id)) {
 		$insurance_firm_name=$insurance_obj->getFirmName($insurance_firm_id);
@@ -337,38 +337,13 @@ $smarty->assign('LDAdmitShowTypeInput',$LDAdmitShowTypeInput);
 $smarty->assign('sAdmitShowTypeInput',$sTemp);
 
 //start simple triage
-if (isset($triage)) {
-	if($triage == 'white') {
-		$smarty->assign('sAdmitTriageWhite',$sAdmitTriageWhite);
-		$smarty->assign('sAdmitTriageGreen','');
-		$smarty->assign('sAdmitTriageYellow','');
-		$smarty->assign('sAdmitTriageRed','');
-	}elseif($triage == 'green') {
-		$smarty->assign('sAdmitTriageWhite','');
-		$smarty->assign('sAdmitTriageGreen',$sAdmitTriageGreen);
-		$smarty->assign('sAdmitTriageYellow','');
-		$smarty->assign('sAdmitTriageRed','');
-	}elseif ($triage == 'yellow') {
-		$smarty->assign('sAdmitTriageWhite','');
-		$smarty->assign('sAdmitTriageGreen','');
-		$smarty->assign('sAdmitTriageYellow',$sAdmitTriageYellow);
-		$smarty->assign('sAdmitTriageRed','');
-	}elseif ($triage == 'red') {
-		$smarty->assign('sAdmitTriageWhite','');
-		$smarty->assign('sAdmitTriageGreen','');
-		$smarty->assign('sAdmitTriageYellow','');
-		$smarty->assign('sAdmitTriageRed',$sAdmitTriageRed);
-	}
-}else {
-	$smarty->assign('sAdmitTriageWhite','');
-	$smarty->assign('sAdmitTriageGreen','');
-	$smarty->assign('sAdmitTriageYellow','');
-	$smarty->assign('sAdmitTriageRed','');
-}
+$smarty->assign('sAdmitTriageWhite', isset($triage)&&$triage=='white' ? 'White' : '');
+$smarty->assign('sAdmitTriageGreen', isset($triage)&&$triage=='green' ? 'Green' : '');
+$smarty->assign('sAdmitTriageYellow', isset($triage)&&$triage=='yellow' ? 'Yellow' : '');
+$smarty->assign('sAdmitTriageRed', isset($triage)&&$triage=='red' ? 'Red' : '');
 $smarty->assign('sAdmitTriage','');
 $smarty->assign('sDeptInput','');
-$smarty->assign('LDShowTriageData','');
-
+$smarty->assign('LDShowTriageData',1);
 //end simple triage
 //end : gjergji
 
@@ -403,7 +378,8 @@ if($encounter_class_nr==1){
 	$smarty->assign('LDDepartment',"$LDClinic/$LDDepartment");
 	$smarty->assign('LDWard',"");
 
-	$smarty->assign('sWardInput','<a href="'.$root_path.'modules/ambulatory/'.strtr('amb_clinic_patients_pass.php'.URL_APPEND.'&rt=pflege&edit=1&dept='.${$current_dept_LDvar}.'&location_id='.${$current_dept_LDvar}.'&dept_nr='.$current_dept_nr,' ',' ').'">'.$current_dept_name.'</a>');
+	$dept_label=(!empty($current_dept_LDvar) && isset(${$current_dept_LDvar})) ? ${$current_dept_LDvar} : ($current_dept_name ?? '');
+	$smarty->assign('sWardInput','<a href="'.$root_path.'modules/ambulatory/'.strtr('amb_clinic_patients_pass.php'.URL_APPEND.'&rt=pflege&edit=1&dept='.$dept_label.'&location_id='.$dept_label.'&dept_nr='.$current_dept_nr,' ',' ').'">'.$current_dept_name.'</a>');
 
 }
 
@@ -418,8 +394,8 @@ $smarty->assign('referrer_notes',$referrer_notes);
 
 $smarty->assign('LDBillType',$LDBillType);
 
-if (isset(${$insurance_class['LD_var']})&&!empty(${$insurance_class['LD_var']})) $smarty->assign('sBillTypeInput',${$insurance_class['LD_var']});
-    else $smarty->assign('sBillTypeInput',$insurance_class['name']);
+if (is_array($insurance_class) && !empty($insurance_class['LD_var']) && isset(${$insurance_class['LD_var']}) && !empty(${$insurance_class['LD_var']})) $smarty->assign('sBillTypeInput',${$insurance_class['LD_var']});
+    else $smarty->assign('sBillTypeInput',is_array($insurance_class) ? ($insurance_class['name'] ?? '') : '');
 
 $smarty->assign('LDInsuranceNr',$LDInsuranceNr);
 if(isset($insurance_nr) && $insurance_nr) {
@@ -524,7 +500,7 @@ if(isset($GLOBAL_CONFIG['show_doctors_list']) && $encounter_class_nr == 2){
 //end gjergji : refered to doctor
 
 $smarty->assign('LDAdmitBy',$LDAdmitBy);
-if (empty($encoder)) $encoder = $_COOKIE[$local_user.$sid];
+if (empty($encoder)) $encoder = ($_COOKIE[$local_user.$sid] ?? '');
 $smarty->assign('encoder',$encoder);
 $smarty->assign('pbRefresh','');
 $smarty->assign('pbSave','');
@@ -558,7 +534,7 @@ if(!$is_discharged){
 	$smarty->assign('sAdmitBottomControls',$sTemp);
 }
 
-$smarty->assign('pbBottomClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0').'  title="'.$LDCancel.'"  align="absmiddle"></a>');
+$smarty->assign('pbBottomClose',createCssButton($LDClose,$breakfile,array('title'=>$LDCancel)));
 
 $smarty->assign('sAdmitLink','<img '.createComIcon($root_path,'varrow.gif','0').'> <a href="aufnahme_start.php'.URL_APPEND.'&mode=?">'.$LDAdmWantEntry.'</a>');
 $smarty->assign('sSearchLink','<img '.createComIcon($root_path,'varrow.gif','0').'> <a href="aufnahme_daten_such.php'.URL_APPEND.'">'.$LDAdmWantSearch.'</a>');

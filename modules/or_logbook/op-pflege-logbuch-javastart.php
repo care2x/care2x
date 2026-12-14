@@ -1,7 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
-error_reporting($ErrorLevel);
+error_reporting($ErrorLevel ?? E_ALL);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
 * GNU General Public License
@@ -16,7 +16,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $internok = isset($internok) ? $internok : '';
 $retpath = isset($retpath) ? $retpath : '';
-if (!$internok&&!$_COOKIE['ck_op_pflegelogbuch_user'.$sid]) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;}
+if (!$internok&&!($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;}
 
 require_once($root_path.'include/core/inc_config_color.php'); // load color preferences
 
@@ -35,7 +35,7 @@ if(!isset($dept_nr)||!$dept_nr){
 
 function makelogbuch()
 {
-<?php if($cfg['dhtml'])
+<?php if(!empty($cfg['dhtml']))
 	echo '
 	w=window.parent.screen.width;
 	h=window.parent.screen.height;';

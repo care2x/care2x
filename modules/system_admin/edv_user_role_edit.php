@@ -1,6 +1,7 @@
 <?php
 require ('./roots.php') ;
 require ($root_path . 'include/core/inc_environment_global.php') ;
+$id = $id ?? '';
 error_reporting($ErrorLevel);
 /**
  * CARE2X Integrated Hospital Information System Deployment 2.2 - 2006-07-10
@@ -212,7 +213,7 @@ if (($mode == "") and (isset($remark) and $remark != 'fromlist')) {
 </form>
 <p>
 <form method="post" action="edv_user_role_edit.php" name="user">
-	<input type="image" <?php echo createLDImgSrc ( $root_path, 'savedisc.gif', '0', 'absmiddle' ) ?>>
+	<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 <?php
 if ($mode == 'data_saved' || $edit) {
@@ -288,6 +289,7 @@ if ($errorbereich) {
 <?php
 
 /* Loop through the elements of the access area tags */
+$access_areas = (isset($area_opt) && is_array($area_opt)) ? $area_opt : array();
 foreach($access_areas as $x => $v) {
 	echo '<tr  bgcolor="white">' ;
 
@@ -366,7 +368,7 @@ foreach($access_areas as $x => $v) {
 		echo 'update' ; else
 		echo 'save' ;
 ?>">
-<input type="image"  <?php echo createLDImgSrc ( $root_path, 'savedisc.gif', '0', 'absmiddle' ) ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 <input type="reset"  value="<?php echo $LDReset ?>">
 </td>
 </tr>
@@ -380,9 +382,7 @@ foreach($access_areas as $x => $v) {
 
 <p>
 <a href="<?php
-echo $breakfile ?>" ><img <?php
-echo createLDImgSrc ( $root_path, 'cancel.gif', '0' ) ?> alt="<?php
-echo $LDCancel ?>" align="middle"></a>
+echo $breakfile ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 </ul>
 

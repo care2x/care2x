@@ -34,13 +34,13 @@ $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 if(isset($mode) && $mode=='save'){
 
 	# Validate time values
-	if(!is_numeric($_POST['thours'])||$_POST['thours']>24) $_POST['thours']=0;
-	if(!is_numeric($_POST['tmins'])||$_POST['tmins']>59||$_POST['tmins']<1) $_POST['tmins']=$def_max_mins;
-	if(!is_numeric($_POST['tsecs'])||$_POST['tsecs']>59) $_POST['tsecs']=$def_max_tsecs;
+	if(!is_numeric(($_POST['thours'] ?? ''))||($_POST['thours'] ?? '')>24) $_POST['thours']=0;
+	if(!is_numeric(($_POST['tmins'] ?? ''))||($_POST['tmins'] ?? '')>59||($_POST['tmins'] ?? '')<1) $_POST['tmins']=$def_max_mins;
+	if(!is_numeric(($_POST['tsecs'] ?? ''))||($_POST['tsecs'] ?? '')>59) $_POST['tsecs']=$def_max_tsecs;
 
 	# combine the values to final format HoursMinsSecs
 	//$_POST['timeout_time']=$_POST['thours'].$_POST['tmins'].$_POST['tsecs'];
-	$_POST['timeout_time']=date('His',mktime($_POST['thours'],$_POST['tmins'],$_POST['tsecs'],1,1,1971));
+	$_POST['timeout_time']=date('His',mktime(($_POST['thours'] ?? ''),($_POST['tmins'] ?? ''),($_POST['tsecs'] ?? ''),1,1,1971));
 
 	$filter='timeout_'; # The index filter
 
@@ -126,10 +126,9 @@ echo $LDEnterInfo;
 	</tr>
 </table>
 <p>
-<?php if($item_no) $save_button='update.gif'; else $save_button='savedisc.gif'; ?>
-<input type="image" <?php echo createLDImgSrc($root_path,$save_button,'0') ?>>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
-<?php if($item_no) : ?>
+<?php echo createCssSubmitButton(!empty($item_no)?care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update'):care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
+<?php if(!empty($item_no)) : ?>
 <a href="<?php echo $thisfile.''.URL_APPEND.'&from='.$from ?>"><img <?php echo createLDImgSrc($root_path,'newcurrency.gif','0') ?>></a>
 <?php endif ?>
 <input type="hidden" name="sid" value="<?php echo $sid;?>">

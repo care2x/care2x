@@ -97,6 +97,29 @@ if(!empty($top_rs) && isset($top_rs)) {
 		}
 	}
 }
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDCoagulation='Coagulazione';
+$LDShortMonth[0]='';
+$LDShortMonth[1]='Gen';
+$LDShortMonth[2]='Feb';
+$LDShortMonth[3]='Mar';
+$LDShortMonth[4]='Apr';
+$LDShortMonth[5]='Maggio';
+$LDShortMonth[6]='Giu';
+$LDShortMonth[7]='Lug';
+$LDShortMonth[8]='Ago';
+$LDShortMonth[9]='Set';
+$LDShortMonth[10]='Ott';
+$LDShortMonth[11]='Nov';
+$LDShortMonth[12]='Dic';
+$LDShortDay[0]='Do';
+$LDShortDay[1]='Lu';
+$LDShortDay[2]='Ma';
+$LDShortDay[3]='Me';
+$LDShortDay[4]='Gi';
+$LDShortDay[5]='Ve';
+$LDShortDay[6]='Sa';
+$LDShortDay[7]='Do';
 ?>
 
 

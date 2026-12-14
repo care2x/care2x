@@ -21,7 +21,7 @@ if(isset($mode)&&($mode=='cancel')&&isset($encounter_nr) && $encounter_nr){
 
 	include_once($root_path.'include/care_api_classes/class_access.php');
 	# Create user access object
-	$user= Access($cby,$pw);
+	$user= new Access($cby,$pw);
 
 	if($user->isKnown() && $user->hasValidPassword() && $user->isNotLocked()){
 		$is_cancelled=0;
@@ -69,7 +69,7 @@ if(isset($is_cancelled) && $is_cancelled){
 	<form action="aufnahme_start.php" method="post">
 	 <input type="hidden" name="sid" value="<?php echo $sid ?>">
  	<input type="hidden" name="lang" value="<?php echo $lang ?>">
-	<input type="submit" value="<?php echo $LDOk ?>">
+	<?php echo createCssSubmitButton($LDOk); ?>
  	</form>
 	</td>
   </tr>
@@ -90,7 +90,7 @@ if(isset($is_cancelled) && $is_cancelled){
 	 <input type="hidden" name="sid" value="<?php echo $sid ?>">
  	<input type="hidden" name="lang" value="<?php echo $lang ?>">
  	<input type="hidden" name="encounter_nr" value="<?php echo $encounter_nr ?>">
-	<input type="submit" value="<?php echo $LDOk ?>">
+	<?php echo createCssSubmitButton($LDOk); ?>
  	</form>
 	</td>
   </tr>

@@ -11,12 +11,12 @@ error_reporting($ErrorLevel);
 * See the file "copy_notice.txt" for the licence notice
 */
 $thisfile=basename(__FILE__);
-if(!isset($mode)){
+if(empty($mode)){
 	$mode='show';
 } elseif($mode=='create'||$mode=='update') {
 	//$db->debug=true;
 
-	$_POST['create_id']=$_SESSION['sess_user_name'];
+	$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 
 	include('./include/save_immunization.inc.php');
 }
@@ -29,7 +29,7 @@ if(isset($current_encounter) && $current_encounter) {
 }
 if($mode=='show'){
 	$sql="SELECT i.*, t.LD_var AS \"app_LD_var\", t.name AS app_type_name FROM care_encounter AS e, care_person AS p, care_encounter_immunization AS i, care_type_application AS t
-		WHERE p.pid=".$_SESSION['sess_pid']." AND p.pid=e.pid AND e.encounter_nr=i.encounter_nr  AND i.application_type_nr=t.nr
+		WHERE p.pid=".($_SESSION['sess_pid'] ?? '')." AND p.pid=e.pid AND e.encounter_nr=i.encounter_nr  AND i.application_type_nr=t.nr
 		ORDER BY i.modify_time DESC";
 
 	if($result=$db->Execute($sql)){
@@ -42,6 +42,8 @@ $notestype='immunization';
 $subtitle=$LDImmunization;
 $_SESSION['sess_file_return']=$thisfile;
 
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 

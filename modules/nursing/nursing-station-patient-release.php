@@ -16,7 +16,15 @@ $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'global_conf/inc_remoteservers_conf.php');
 //$db->debug=true;
-if(!$encoder) $encoder=$_COOKIE[$local_user.$sid];
+$encoder = $encoder ?? '';
+$lock = $lock ?? '';
+$info = $info ?? '';
+$x_date = $x_date ?? '';
+$x_time = $x_time ?? '';
+$relart = $relart ?? '';
+$dept = $dept ?? '';
+$dept_nr = $dept_nr ?? '';
+if(!$encoder) $encoder=($_COOKIE[$local_user.$sid] ?? '');
 
 $breakfile="nursing-station.php".URL_APPEND."&edit=1&station=$station&ward_nr=$ward_nr";
 $thisfile=basename(__FILE__);
@@ -28,7 +36,7 @@ $enc_obj=new Encounter;
 
 if( $enc_obj->loadEncounterData($pn)) {
 
-	if(($mode=='release')&&!(isset($lock)||$lock)){
+	if(($mode=='release')&&empty($lock)){
 		$date=(empty($x_date))?date('Y-m-d'):formatDate2STD($x_date,$date_format);
 		$time=(empty($x_time))?date('H:i:s'):convertTimeToStandard($x_time);
 		switch($relart)
@@ -82,14 +90,14 @@ if( $enc_obj->loadEncounterData($pn)) {
 		$glob_obj->getConfig('patient_%');
 		$glob_obj->getConfig('person_%');
 
-		$result=&$enc_obj->encounter;
+		$result=$enc_obj->encounter;
 		/* Check whether config foto path exists, else use default path */
 		$default_photo_path='uploads/photos/registration';
 		$photo_filename=$result['photo_filename'];
 		$photo_path = (is_dir($root_path.$GLOBAL_CONFIG['person_photo_path'])) ? $GLOBAL_CONFIG['person_photo_path'] : $default_photo_path;
 		require_once($root_path.'include/core/inc_photo_filename_resolve.php');
 		/* Load the discharge types */
-		$discharge_types=&$enc_obj->getDischargeTypesData();
+		$discharge_types=$enc_obj->getDischargeTypesData();
 
 		$patient_ok=TRUE;
 }else{
@@ -124,6 +132,7 @@ if( $enc_obj->loadEncounterData($pn)) {
 
  # Collect extra javascrit code if patient is not released yet
 
+ $released = $released ?? '';
  if(!$released){
 
 	ob_start();
@@ -143,6 +152,7 @@ function pruf(d){
 		}
 		if (!d.x_date.value){ alert("<?php echo "$LDAlertNoDate ";
  $dfbuffer="LD_".strtr($date_format,".-/","phs");
+  $LD_ddsMMsyyyy = $LD_ddsMMsyyyy ?? '';
   echo ${$dfbuffer};
 ?>"); d.x_date.focus();return false;}
 		if (!d.x_time.value){ alert("<?php echo $LDAlertNoTime ?>"); d.x_time.focus();return false;}
@@ -242,7 +252,7 @@ if($patient_ok){
 	if(!(($mode=='release')&&($released))) {
 
 		$smarty->assign('bShowValidator',TRUE);
-		$smarty->assign('pbSubmit','<input type="submit" value="'.$LDRelease.'">');
+		$smarty->assign('pbSubmit',createCssSubmitButton($LDRelease));
 		$smarty->assign('sValidatorCheckBox','<input type="checkbox" name="sure" value="1">');
 		$smarty->assign('LDYesSure',$LDYesSure);
 	}
@@ -272,8 +282,8 @@ if($patient_ok){
 	$smarty->assign('sPrompt',"$LDErrorOccured $LDTellEdpIfPersist");
 }
 
-if(($mode=='release')&&($released)) $sBreakButton= '<img '.createLDImgSrc($root_path,'close2.gif','0').'>';
-	else $sBreakButton= '<img '.createLDImgSrc($root_path,'cancel.gif','0').' border="0">';
+if(($mode=='release')&&($released)) $sBreakButton= ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'';
+	else $sBreakButton= ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'';
 
 $smarty->assign('pbCancel','<a href="'.$breakfile.'">'.$sBreakButton.'</a>');
 

@@ -33,6 +33,7 @@ if(!isset($sickform_style)){
 	$TP_img_3='<img '.createLDImgSrc($root_path,'sickform_plain.gif','0').'>';
 	$TP_img_4='<img '.createLDImgSrc($root_path,'sickform_data.gif','0').'>';
 
+	$get_nr = $get_nr ?? '';
 	$url_prepend=$thisfile.URL_APPEND."&dept_nr=$dept_nr&get_nr=$get_nr&sickform_style=";
 
 	$TP_href_1=$url_prepend;
@@ -40,7 +41,7 @@ if(!isset($sickform_style)){
 	$TP_href_3=$url_prepend.'_plain';
 	$TP_href_4=$url_prepend.'_data';
 
-	$TP_selector=&$TP_obj->load('registration_admission/tp_sick_confirm_selectstyle.htm');
+	$TP_selector=$TP_obj->load('registration_admission/tp_sick_confirm_selectstyle.htm');
 	eval("echo $TP_selector;");
 	exit;
 }
@@ -52,16 +53,16 @@ require_once($root_path.'include/care_api_classes/class_person.php');
 
 # Load the encounter class
 require_once($root_path.'include/care_api_classes/class_encounter.php');
-$enc_obj=new Encounter($_SESSION['sess_full_en']);
+$enc_obj=new Encounter(($_SESSION['sess_full_en'] ?? ''));
 
 if(!isset($mode)||empty($mode)){
 
-	$sickconfirm_obj=&$enc_obj->allSicknessConfirm();
+	$sickconfirm_obj=$enc_obj->allSicknessConfirm();
 	if($rows=$enc_obj->LastRecordCount()){
 		$mode='show';
 		# If $get_nr is non-empty, get the  single record
 		if(isset($get_nr) && $get_nr){
-			if(!$single_obj=&$enc_obj->getSicknessConfirm($get_nr)) $get_nr=0;
+			if(!$single_obj=$enc_obj->getSicknessConfirm($get_nr)) $get_nr=0;
 		}else{
 			$get_nr=0;
 		}
@@ -81,8 +82,8 @@ if($insure_obj=$enc_obj->EncounterInsuranceData()){
 
 
 
-if((!isset($pid)||!$pid) && $_SESSION['sess_pid']) $pid=$_SESSION['sess_pid'];
-	elseif((isset($pid) && $pid)&&!$_SESSION['sess_pid']) $_SESSION['sess_pid']=$pid;
+if((!isset($pid)||!$pid) && ($_SESSION['sess_pid'] ?? '')) $pid=($_SESSION['sess_pid'] ?? '');
+	elseif((isset($pid) && $pid)&&!($_SESSION['sess_pid'] ?? '')) $_SESSION['sess_pid']=$pid;
 
 
 if(!isset($user_id) || !$user_id)
@@ -93,9 +94,9 @@ if(!isset($user_id) || !$user_id)
 
 if(isset($pid) && ($pid!='')) {
 	$person_obj=new Person($pid);
-	if($data_obj=&$person_obj->getAllInfoObject()){
+	if($data_obj=$person_obj->getAllInfoObject()){
 		$zeile=$data_obj->FetchRow();
-		//foreach( as =>)	${$x}=$v;
+		//foreach($zeile as $x=>$v)	${$x}=$v;
 		extract($zeile);
 	}
 }

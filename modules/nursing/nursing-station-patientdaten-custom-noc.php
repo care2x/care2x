@@ -1,7 +1,9 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$vars = $vars ?? '';
 error_reporting($ErrorLevel);
+$custom_lang_file = $custom_lang_file ?? '';
 if (file_exists($custom_lang_file)) {include "./lang_en_custom.php";}
 
 /**
@@ -16,7 +18,7 @@ $lang_tables=array('actions.php');
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if($edit&&!$_COOKIE[$local_user.$sid]) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
+if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
 $thisfile=basename(__FILE__);
 $breakfile="nursing-station-patientdaten.php?sid=$sid&lang=$lang&station=$station&pn=$pn&edit=$edit";
@@ -53,7 +55,7 @@ if($dblink_ok)
 
 		if(($indatetime_time&&$verbal&&$moton&&$eyes)){
 
-			if ($_POST['editid'] != "") {
+			if (($_POST['editid'] ?? '') != "") {
 
 			    // Load the editor functions
 				include_once($root_path.'modules/news/includes/inc_editor_fx.php');
@@ -61,14 +63,14 @@ if($dblink_ok)
 				include_once($root_path.'include/core/inc_visual_signalling_fx.php');
 				// Prepare  the date
 				$indatetime_date=formatDate2STD($indatetime_date,$date_format);
-				$indatetime_time=$_POST['indatetime_time'].':00';
+				$indatetime_time=($_POST['indatetime_time'] ?? '').':00';
 
 				// PDO update
 				$updateSql = "UPDATE care_encounter_custom_noc SET indatetime = :indatetime, createid = :createid, verbal = :verbal, moton = :moton, eyes = :eyes WHERE nr = :nr";
 				$stmt = Database::pdo()->prepare($updateSql);
 				$stmt->execute([
 					':indatetime' => $indatetime_date." ".$indatetime_time,
-					':createid' => $_SESSION['sess_login_userid'],
+					':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 					':verbal' => $verbal,
 					':moton' => $moton,
 					':eyes' => $eyes,
@@ -84,13 +86,13 @@ if($dblink_ok)
 				include_once($root_path.'include/core/inc_visual_signalling_fx.php');
 				// Prepare  the date
 				$indatetime_date=formatDate2STD($indatetime_date,$date_format);
-				$indatetime_time=$_POST['indatetime_time'].':00';
+				$indatetime_time=($_POST['indatetime_time'] ?? '').':00';
 				// PDO insert
 				$insertSql = "INSERT INTO care_encounter_custom_noc (encounter_nr, createid, indatetime, verbal, moton, eyes) VALUES (:encounter_nr, :createid, :indatetime, :verbal, :moton, :eyes)";
 				$stmt = Database::pdo()->prepare($insertSql);
 				$stmt->execute([
 					':encounter_nr' => $pn,
-					':createid' => $_SESSION['sess_login_userid'],
+					':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 					':indatetime' => $indatetime_date." ".$indatetime_time,
 					':verbal' => $verbal,
 					':moton' => $moton,
@@ -205,7 +207,7 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo $_COOKIE[$local_user.$sid].'"' ?>;
+	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo ($_COOKIE[$local_user.$sid] ?? '').'"' ?>;
 	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
 	}
 function sethilite(d){
@@ -277,29 +279,53 @@ echo '<font size="7">'.$NOC_title.' <p><font size=2>';
 		</script>
   <?php
 
+		$row_top = $row_top ?? '';
 		$row_top.="<tr bgcolor='#99ccff'><td></td><td><b>".$LDTimeScore."</b></td>";
+		$time_top = $time_top ?? '';
 		$time_top.="<tr bgcolor='#99ccff'><td></td><td></td>";
+		$row_verbal = $row_verbal ?? '';
 		$row_verbal.="<tr bgcolor='#00ccff'><td><b>".$LDVerbalResponse."</b></td><td></td>";
+		$row_verbal_5 = $row_verbal_5 ?? '';
 		$row_verbal_5.="<tr bgcolor='#99ccff'><td>".$LDOriented."</td><td align=center>5</td>";
+		$row_verbal_4 = $row_verbal_4 ?? '';
 		$row_verbal_4.="<tr bgcolor='#99ccff'><td>".$LDConfused."</td><td align=center>4</td>";
+		$row_verbal_3 = $row_verbal_3 ?? '';
 		$row_verbal_3.="<tr bgcolor='#99ccff'><td>".$LDappropriatewords."</td><td align=center>3</td>";
+		$row_verbal_2 = $row_verbal_2 ?? '';
 		$row_verbal_2.="<tr bgcolor='#99ccff'><td>".$LDcomprehensivesound."</td><td align=center>2</td>";
+		$row_verbal_1 = $row_verbal_1 ?? '';
 		$row_verbal_1.="<tr bgcolor='#99ccff'><td>".$LDNone."</td><td align=center>1</td>";
+		$row_verbal_t = $row_verbal_t ?? '';
 		$row_verbal_t.="<tr bgcolor='#99ccff'><td><b>".$LDTotal."</b></td><td align=right><b><span id='verbal_total'></span></b></td>";
+		$row_moton = $row_moton ?? '';
 		$row_moton.="<tr bgcolor='#00ccff'><td><b>".$LDMotonResponse."</b></td><td></td>";
+		$row_moton_6 = $row_moton_6 ?? '';
 		$row_moton_6.="<tr bgcolor='#99ccff'><td>".$LDObeycommand."</td><td align=center>6</td>";
+		$row_moton_5 = $row_moton_5 ?? '';
 		$row_moton_5.="<tr bgcolor='#99ccff'><td>".$LDLocalaisePain."</td><td align=center>5</td>";
+		$row_moton_4 = $row_moton_4 ?? '';
 		$row_moton_4.="<tr bgcolor='#99ccff'><td>".$LDWithdrawlPain."</td><td align=center>4</td>";
+		$row_moton_3 = $row_moton_3 ?? '';
 		$row_moton_3.="<tr bgcolor='#99ccff'><td>".$LDFlexionPain."</td><td align=center>3</td>";
+		$row_moton_2 = $row_moton_2 ?? '';
 		$row_moton_2.="<tr bgcolor='#99ccff'><td>".$LDExtensionPain."</td><td align=center>2</td>";
+		$row_moton_1 = $row_moton_1 ?? '';
 		$row_moton_1.="<tr bgcolor='#99ccff'><td>".$LDNone."</td><td align=center>1</td>";
+		$row_moton_t = $row_moton_t ?? '';
 		$row_moton_t.="<tr bgcolor='#99ccff'><td><b>".$LDTotal."</b></td><td align=right><b><span id='moton_total'></span></b></td>";
+		$row_eyes = $row_eyes ?? '';
 		$row_eyes.="<tr bgcolor='#22ccff'><td><b>".$LDEyesopening."</b></td><td></td>";
+		$row_eyes_4 = $row_eyes_4 ?? '';
 		$row_eyes_4.="<tr bgcolor='#99ccff'><td>".$LDTospontaneous."</td><td align=center>4</td>";
+		$row_eyes_3 = $row_eyes_3 ?? '';
 		$row_eyes_3.="<tr bgcolor='#99ccff'><td>".$LDTovoice."</td><td align=center>3</td>";
+		$row_eyes_2 = $row_eyes_2 ?? '';
 		$row_eyes_2.="<tr bgcolor='#99ccff'><td>".$LDTopain."</td><td align=center>2</td>";
+		$row_eyes_1 = $row_eyes_1 ?? '';
 		$row_eyes_1.="<tr bgcolor='#99ccff'><td>".$LDNone."</td><td align=center>1</td>";
+		$row_eyes_t = $row_eyes_t ?? '';
 		$row_eyes_t.="<tr bgcolor='#99ccff'><td><b>".$LDTotal."</b></td><td align=right><b><span id='eyes_total'></span></b></td>";
+		$row_eyes_st = $row_eyes_st ?? '';
 		$row_eyes_st.="<tr bgcolor='#99ccff'><td><b><u>".$LDScoreTotal."</u></b></td><td align=right><b><span id='score_total'></span></b></td>";
 
 
@@ -417,7 +443,7 @@ if($edit) {
   <p>
   <table width="650"  cellpadding="0" cellspacing="0">
     <tr>
-      <td><input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> width=99 height=24 alt="<?php echo $LDSave ?>">
+      <td><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
       </td>
       <td></td>
     </tr>

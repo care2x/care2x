@@ -80,7 +80,7 @@ class Access extends Core {
 	* For example:
 	*
 	* <code>
-	* $user =   Access('Smith','Cocapabana');
+	* $user =   new Access('Smith','Cocapabana');
 	* if( $user->isKnown() && $user->hasValidPassword && $user->isNotLocked()){
 	* ...
 	* }
@@ -105,6 +105,7 @@ class Access extends Core {
 	 * @return boolean
 	 */
 	function roleAccess($id){
+		$tb_role = $tb_role ?? '';
 		$this->coretable=$tb_role;
 		return $this->loadRole($id);
 	}
@@ -234,7 +235,7 @@ class Access extends Core {
 	* @return string
 	*/
 	function Name(){
-		return $this->user['name'];
+		return $this->user['name'] ?? '';
 	}
 	/**
 	* Returns the user's login name ( login username ).
@@ -243,7 +244,7 @@ class Access extends Core {
 	* @return string
 	*/
 	function LoginName(){
-		return $this->user['login_id'];
+		return $this->user['login_id'] ?? '';
 	}
 	/**
 	* Returns the permission areas of the user. No interpretation is returned.
@@ -252,7 +253,7 @@ class Access extends Core {
 	* @return string
 	*/
 	function PermissionAreas(){
-		return $this->user['permission'];
+		return $this->user['permission'] ?? '';
 	}
 	/**
 	* Returns the permission dept of the user. No interpretation is returned.
@@ -261,7 +262,7 @@ class Access extends Core {
 	* @return string
 	*/
 	function PermittedDepartment(){
-		return unserialize($this->user['dept_nr']);
+		return unserialize(($this->user['dept_nr'] ?? ''));
 	}
 	/**
 	* Checks if the user is permitted in a given protected area.
@@ -273,7 +274,7 @@ class Access extends Core {
 	*/
 	function isPermitted($area=''){
 		if(empty($area)) return false;
-		return (stristr($this->user['permission'],$area));
+		return (stristr($this->user['permission'] ?? '',$area));
 	}
 	/**
 	* Sets the allowed hierarchical areas.
@@ -335,7 +336,7 @@ class Access extends Core {
 		if ($this->res['_ud']=$db->Execute($this->sql)) {
 			if ($this->res['_ud']->RecordCount()) {
 				$this->user = $this->res['_ud']->FetchRow();
-				$this->lock_status = $this->user['lockflag'];
+				$this->lock_status = $this->user['lockflag'] ?? 0;
 				return TRUE;
 			} else {
 				$this->usr_status=FALSE;

@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$img = $img ?? '';
 error_reporting($ErrorLevel);
 ?>
 <!-- Runs ImageJ as an Apple -->

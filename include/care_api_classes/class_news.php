@@ -419,8 +419,8 @@ class News extends Core {
 							'".$news['author']."',
 							'".date('Y-m-d H:i:s')."',
 							'".$news['publish_date']."',
-							'".$_SESSION['sess_user_name']."',
-							'".$_SESSION['sess_user_name']."',
+							'".($_SESSION['sess_user_name'] ?? '')."',
+							'".($_SESSION['sess_user_name'] ?? '')."',
 							".$ts."
 							)";
 			//echo $this->sql."<p>";

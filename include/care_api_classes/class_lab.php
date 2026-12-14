@@ -221,7 +221,7 @@ class Lab extends Encounter {
 	*/
 	function hideResultIfExists($enc_nr,$job_id){
 		global $_SESSION;
-		$this->sql="UPDATE $this->tb_find_chemlab_sub SET status='hidden',history=".$this->ConcatHistory("Hide ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n")."
+		$this->sql="UPDATE $this->tb_find_chemlab_sub SET status='hidden',history=".$this->ConcatHistory("Hide ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n")."
 								WHERE encounter_nr='$enc_nr' AND job_id='$job_id' AND status NOT IN ($this->dead_stat)";
 		return $this->Transact();
 	}
@@ -468,6 +468,7 @@ class Lab extends Encounter {
 	*/
 	function ResultExists($enc_nr=''){
 		global $db;
+		$buf = $buf ?? '';
 		$buf;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT nr FROM $this->tb_find_chemlab WHERE encounter_nr='$this->enc_nr' AND status NOT IN ($this->dead_stat)";
@@ -545,7 +546,8 @@ class Lab extends Encounter {
 						OR p.name_last $sql_LIKE '$key%'
 						OR p.name_first $sql_LIKE '$key%'
 						OR p.date_birth $sql_LIKE '$key%') ";
-			if($enc_class) $sql.="	AND e.encounter_class_nr=$enc_class";
+			$enc_class = $enc_class ?? '';
+			if($enc_class) $this->sql.="	AND e.encounter_class_nr=$enc_class";
 		}
 		# Append the common condition
 		$this->sql.=" GROUP BY f.encounter_nr, e.encounter_class_nr, p.pid, p.name_last, p.name_first, p.date_birth, p.sex  $add_opt";
@@ -592,7 +594,9 @@ class Lab extends Encounter {
 	*/
 	function getLastModifyTime($enc_nr=0){
 		global $db;
+		$buf = $buf ?? '';
 		$buf;
+		$row = $row ?? array();
 		$row;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT modify_time FROM $this->tb_find_chemlab WHERE encounter_nr='$this->enc_nr' AND status NOT IN ($this->dead_stat) ORDER BY modify_time DESC";

@@ -1,12 +1,15 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$internok = $internok ?? '';
+$saal = $saal ?? '';
 error_reporting($ErrorLevel);
 define('LANG_FILE','or.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$enc_nr = $enc_nr ?? ''; $op_nr = $op_nr ?? ''; $thisday = $thisday ?? date('Y-m-d'); $dept_nr = $dept_nr ?? '';
 
-if (!$internok&&!$_COOKIE['ck_op_pflegelogbuch_user'.$sid]) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+if (!$internok&&!($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 ?>
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
 <?php html_rtl($lang); ?>

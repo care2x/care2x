@@ -1,7 +1,10 @@
 <?php if(!$lang)
+$lang = $lang ?? '';
+	$ck_language = $ck_language ?? '';
 	if(!$ck_language) include("../chklang.php");
 		else $lang=$ck_language;
-if (!$sid||($sid!=${$ck_sid_buffer})||!$ck_pflege_user) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+$sid = $sid ?? '';
+if (!$sid||($sid!=${$ck_sid_buffer})||!$ck_pflege_user) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 require("../language/".$lang."/lang_".$lang."_nursing.php");
 require_once($root_path.'include/core/inc_config_color.php'); // load color preferences
 
@@ -49,8 +52,8 @@ if($dblink_ok)
 						{
 							mysql_data_seek($ergebnis,0);
 							$content=$ergebnis->FetchRow();
-							$report=$content[report]."_".$report;
-							$np_report=$content[np_report]."_".$np_report;
+							$report=$content['report']."_".$report;
+							$np_report=$content['np_report']."_".$np_report;
 
 							$sql="UPDATE $dbtable SET report='$report', np_report='$np_report',le_date='$dateput'
 									WHERE patnum='$pn'";
@@ -215,7 +218,7 @@ topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" >
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG><?php echo "$LDRootData $station"; ?></STRONG></FONT>
 </td>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right ><nobr><a href="javascript:gethelp()"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php echo $breakfile ?>" ><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></nobr></td>
+<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right ><nobr><a href="javascript:gethelp()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></nobr></td>
 </tr>
 <tr>
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> colspan=2>
@@ -227,11 +230,11 @@ echo '
 		<table   cellpadding="0" cellspacing=1 border="0" width=700>';
 echo '
 		<tr  valign="top">
-		<td  bgcolor="#ffffff" ><div class=fva2b_ml10><span style="background:yellow"><b>'.$result[patnum].'</b></span><br>
-		<b>'.$result[name].', '.$result[vorname].'</b> <br>
-		<font color=maroon>'.$result[gebdatum].'</font> <p><font size=1>
-		'.nl2br($result[address]).'<p>
-		'.$station.'&nbsp;'.$result[kasse].' '.$result[kassename].'</div></td>';
+		<td  bgcolor="#ffffff" ><div class=fva2b_ml10><span style="background:yellow"><b>'.$result['patnum'].'</b></span><br>
+		<b>'.$result['name'].', '.$result['vorname'].'</b> <br>
+		<font color=maroon>'.$result['gebdatum'].'</font> <p><font size=1>
+		'.nl2br($result['address']).'<p>
+		'.$station.'&nbsp;'.$result['kasse'].' '.$result['kassename'].'</div></td>';
 echo '
 		<td bgcolor="#ffffff"  class=fva2_ml10><div   class=fva2_ml10><font size=5 color="#0000ff"><b>Stammblatt</b>
 		<table border=0 cellspacing=0 cellpadding=0>
@@ -328,12 +331,12 @@ echo '
 
 <table width="650"  cellpadding="0" cellspacing="0">
 <tr><td>
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> width=99 height=24 alt="<?php echo $LDSave ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
 </td>
 <td align=right>
-<a href="javascript:resetinput()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?>  width=156 height=24 alt="<?php echo $LDReset ?>"></a>
+<a href="javascript:resetinput()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDReset','Reset'),'',array('title'=>($LDReset ?? ''))); ?></a>
 &nbsp;&nbsp;
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </td>
 </tr>
 </table>

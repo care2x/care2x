@@ -34,12 +34,12 @@ $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 $glob_obj->getConfig('kwamoja%');
 
 //gjergji
-$current_dept_nr = $_SESSION['department_nr'];
+$current_dept_nr = ($_SESSION['department_nr'] ?? '');
 //end: gjergji
 $thisfile=basename(__FILE__);
 if($origin=='patreg_reg') $breakfile = 'patient_register_show.php'.URL_APPEND.'&pid='.$pid;
-elseif($_COOKIE["ck_login_logged".$sid]) $breakfile = $root_path.'main/startframe.php'.URL_APPEND;
-elseif(!empty($_SESSION['sess_path_referer'])) $breakfile=$root_path.$_SESSION['sess_path_referer'].URL_APPEND.'&pid='.$pid;
+elseif(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile = $root_path.'main/startframe.php'.URL_APPEND;
+elseif(!empty($_SESSION['sess_path_referer'])) $breakfile=$root_path.($_SESSION['sess_path_referer'] ?? '').URL_APPEND.'&pid='.$pid;
 else $breakfile = "aufnahme_pass.php".URL_APPEND."&target=entry";
 
 $newdata=1;
@@ -92,21 +92,21 @@ if($pid!='' || $encounter_nr!=''){
 	$glob_obj->getConfig('show_billable_items');
 	$glob_obj->getConfig('show_doctors_list');
 
-	if(!$GLOBAL_CONFIG['patient_service_care_hide']){
+	if(!($GLOBAL_CONFIG['patient_service_care_hide'] ?? '')){
 		/* Get the care service classes*/
 		$care_service=$encounter_obj->AllCareServiceClassesObject();
 	}
-	if(!$GLOBAL_CONFIG['patient_service_room_hide']){
+	if(!($GLOBAL_CONFIG['patient_service_room_hide'] ?? '')){
 		/* Get the room service classes */
 		$room_service=$encounter_obj->AllRoomServiceClassesObject();
 	}
-	if(!$GLOBAL_CONFIG['patient_service_att_dr_hide']){
+	if(!($GLOBAL_CONFIG['patient_service_att_dr_hide'] ?? '')){
 		/* Get the attending doctor service classes */
 		$att_dr_service=$encounter_obj->AllAttDrServiceClassesObject();
 	}
 
 	/* Check whether config path exists, else use default path */
-	$photo_path = (is_dir($root_path.$GLOBAL_CONFIG['person_photo_path'])) ? $GLOBAL_CONFIG['person_photo_path'] : $default_photo_path;
+	$photo_path = (is_dir($root_path.($GLOBAL_CONFIG['person_photo_path'] ?? ''))) ? ($GLOBAL_CONFIG['person_photo_path'] ?? '') : $default_photo_path;
 
 	if ($pid)
 	{
@@ -133,6 +133,11 @@ if($pid!='' || $encounter_nr!=''){
 
 
 		if (($mode=='save') || ($forcesave!='')) {
+			foreach(array('pid','encounter_class_nr','encounter_type','current_ward_nr','current_room_nr','current_dept_nr','insurance_nr','insurance_class_nr','insurance_firm_id','referrer_diagnosis','referrer_dr','referrer_notes','encoder') as $f) if(!isset($_POST[$f]) && isset($_REQUEST[$f])) $_POST[$f]=$_REQUEST[$f];
+			if(empty($_POST['pid']) && !empty($pid)) $_POST['pid']=$pid;
+			if(!isset($encoder) || $encoder==='') $encoder=$_POST['encoder'] ?? ($_SESSION['sess_user_name'] ?? '');
+			if(!isset($insurance_nr)) $insurance_nr=$_POST['insurance_nr'] ?? '';
+			if(!isset($encounter_class_nr)) $encounter_class_nr=$_POST['encounter_class_nr'] ?? '';
 			if(!$forcesave) {
 				//clean and check input data variables
 				/**
@@ -190,22 +195,22 @@ if($pid!='' || $encounter_nr!=''){
 
 
 			if(!$error) {
-				if(!$GLOBAL_CONFIG['patient_service_care_hide']){
+				if(!($GLOBAL_CONFIG['patient_service_care_hide'] ?? '')){
 					if(!empty($sc_care_start)) $sc_care_start=formatDate2STD($sc_care_start,$date_format);
 					if(!empty($sc_care_end)) $sc_care_end=formatDate2STD($sc_care_end,$date_format);
 					$care_class=compact('sc_care_nr','sc_care_class_nr', 'sc_care_start', 'sc_care_end','encoder');
 				}
-				if(!$GLOBAL_CONFIG['patient_service_room_hide']){
+				if(!($GLOBAL_CONFIG['patient_service_room_hide'] ?? '')){
 					if(!empty($sc_room_start)) $sc_room_start=formatDate2STD($sc_room_start,$date_format);
 					if(!empty($sc_room_end)) $sc_room_end=formatDate2STD($sc_room_end,$date_format);
 					$room_class=compact('sc_room_nr','sc_room_class_nr', 'sc_room_start', 'sc_room_end','encoder');
 				}
-				if(!$GLOBAL_CONFIG['patient_service_att_dr_hide']){
+				if(!($GLOBAL_CONFIG['patient_service_att_dr_hide'] ?? '')){
 					if(!empty($sc_att_dr_start)) $sc_att_dr_start=formatDate2STD($sc_att_dr_start,$date_format);
 					if(!empty($sc_att_dr_end)) $sc_att_dr_end=formatDate2STD($sc_att_dr_end,$date_format);
 					$att_dr_class=compact('sc_att_dr_nr','sc_att_dr_class_nr','sc_att_dr_start', 'sc_att_dr_end','encoder');
 				}
-				if ($GLOBAL_CONFIG['show_doctors_list'] && $encounter_class_nr == 2){
+				if (($GLOBAL_CONFIG['show_doctors_list'] ?? '') && $encounter_class_nr == 2){
 					if(!$update)
 						if(!empty($referred_dr_list) ) { $_POST['referred_dr'] = $referred_dr_list; }
 						else { $_POST['referred_dr'] = '0'; }
@@ -226,13 +231,13 @@ if($pid!='' || $encounter_nr!=''){
 					$encounter_obj->setDataArray($_POST);
 					if($encounter_obj->updateEncounterFromInternalArray($encounter_nr)) {
 						/* Save the service classes */
-						if(!$GLOBAL_CONFIG['patient_service_care_hide']){
+						if(!($GLOBAL_CONFIG['patient_service_care_hide'] ?? '')){
 							$encounter_obj->updateCareServiceClass($care_class);
 						}
-						if(!$GLOBAL_CONFIG['patient_service_room_hide']){
+						if(!($GLOBAL_CONFIG['patient_service_room_hide'] ?? '')){
 							$encounter_obj->updateRoomServiceClass($room_class);
 						}
-						if(!$GLOBAL_CONFIG['patient_service_att_dr_hide']){
+						if(!($GLOBAL_CONFIG['patient_service_att_dr_hide'] ?? '')){
 							$encounter_obj->updateAttDrServiceClass($att_dr_class);
 						}
 						header("Location: aufnahme_daten_zeigen.php".URL_REDIRECT_APPEND."&encounter_nr=$encounter_nr&origin=admit&target=entry&newdata=$newdata");
@@ -243,13 +248,13 @@ if($pid!='' || $encounter_nr!=''){
 
 					$newdata=1;
 					/* Determine the format of the encounter number */
-					if($GLOBAL_CONFIG['encounter_nr_fullyear_prepend']) $ref_nr=(int)date('Y').$GLOBAL_CONFIG['encounter_nr_init'];
-					else $ref_nr=$GLOBAL_CONFIG['encounter_nr_init'];
+					if(($GLOBAL_CONFIG['encounter_nr_fullyear_prepend'] ?? '')) $ref_nr=(int)date('Y').($GLOBAL_CONFIG['encounter_nr_init'] ?? '');
+					else $ref_nr=($GLOBAL_CONFIG['encounter_nr_init'] ?? '');
 					//echo $ref_nr;
-					switch($_POST['encounter_class_nr']) {
-						case '1': $_POST['encounter_nr']=$encounter_obj->getNewEncounterNr($ref_nr+$GLOBAL_CONFIG['patient_inpatient_nr_adder'],1);
+					switch(($_POST['encounter_class_nr'] ?? '')) {
+						case '1': $_POST['encounter_nr']=$encounter_obj->getNewEncounterNr($ref_nr+($GLOBAL_CONFIG['patient_inpatient_nr_adder'] ?? ''),1);
 						break;
-						case '2': $_POST['encounter_nr']=$encounter_obj->getNewEncounterNr($ref_nr+$GLOBAL_CONFIG['patient_outpatient_nr_adder'],2);
+						case '2': $_POST['encounter_nr']=$encounter_obj->getNewEncounterNr($ref_nr+($GLOBAL_CONFIG['patient_outpatient_nr_adder'] ?? ''),2);
 					}
 
 					$_POST['encounter_date']=date('Y-m-d H:i:s');
@@ -258,7 +263,7 @@ if($pid!='' || $encounter_nr!=''){
 					$_POST['create_id']=$encoder;
 					$_POST['create_time']=date('YmdHis');
 					$_POST['history']='Create: '.date('Y-m-d H:i:s').' = '.$encoder;
-					if($_POST['encounter_nr']==1) {
+					if(($_POST['encounter_nr'] ?? '')==1) {
 						$_POST['status']='in_ward';
 					} else {
 						$_POST['status']='in_dept';
@@ -275,8 +280,8 @@ if($pid!='' || $encounter_nr!=''){
 							$encounter_nr = $encounter_obj->postgre_Insert_ID($dbtable,'encounter_nr',$db->Insert_ID());
 						}
 						# If appointment number available, mark appointment as "done"
-						if(isset($appt_nr) && $appt_nr) $encounter_obj->markAppointmentDone($appt_nr,$_POST['encounter_class_nr'],$encounter_nr);
-						if ($GLOBAL_CONFIG['show_billable_items'] && $encounter_class_nr == 2 ){
+						if(isset($appt_nr) && $appt_nr) $encounter_obj->markAppointmentDone($appt_nr,($_POST['encounter_class_nr'] ?? ''),$encounter_nr);
+						if (($GLOBAL_CONFIG['show_billable_items'] ?? '') && $encounter_class_nr == 2 ){
 							if(!empty($billable_item_list)) {
 								$itemPrice = $eComBill_obj->listServiceItemsByCode($billable_item_list);
 								$itemUnitCost = $itemPrice->Fields("item_unit_cost");
@@ -298,7 +303,7 @@ if($pid!='' || $encounter_nr!=''){
 		/* Load encounter data */
 		$encounter_obj->loadEncounterData();
 		if($encounter_obj->is_loaded) {
-			$zeile=&$encounter_obj->encounter;
+			$zeile=$encounter_obj->encounter;
 			//load data
 			extract($zeile);
 
@@ -309,24 +314,24 @@ if($pid!='' || $encounter_nr!=''){
 
 			if(!empty($GLOBAL_CONFIG['patient_financial_class_single_result'])) $encounter_obj->setSingleResult(true);
 
-			if(!$GLOBAL_CONFIG['patient_service_care_hide']){
-				if($buff=&$encounter_obj->CareServiceClass()){
+			if(!($GLOBAL_CONFIG['patient_service_care_hide'] ?? '')){
+				if($buff=$encounter_obj->CareServiceClass()){
 					while($care_class=$buff->FetchRow()){
 						extract($care_class);
 					}
 					reset($care_class);
 				}
 			}
-			if(!$GLOBAL_CONFIG['patient_service_room_hide']){
-				if($buff=&$encounter_obj->RoomServiceClass()){
+			if(!($GLOBAL_CONFIG['patient_service_room_hide'] ?? '')){
+				if($buff=$encounter_obj->RoomServiceClass()){
 					while($room_class=$buff->FetchRow()){
 						extract($room_class);
 					}
 					reset($room_class);
 				}
 			}
-			if(!$GLOBAL_CONFIG['patient_service_att_dr_hide']){
-				if($buff=&$encounter_obj->AttDrServiceClass()){
+			if(!($GLOBAL_CONFIG['patient_service_att_dr_hide'] ?? '')){
+				if($buff=$encounter_obj->AttDrServiceClass()){
 					while($att_dr_class=$buff->FetchRow()){
 						extract($att_dr_class);
 					}
@@ -352,7 +357,7 @@ if($pid!='' || $encounter_nr!=''){
 
 	$person_obj->setPID($pid);
 	if($data=$person_obj->BasicDataArray($pid)){
-		//foreach( as =>)	${$x}=$v;
+		//foreach($data as $x=>$v)	${$x}=$v;
 		extract($data);
 	}
 
@@ -600,7 +605,7 @@ if(!isset($pid) || !$pid){
 		$smarty->assign('name_3','');
 	}
 
-	if($GLOBAL_CONFIG['patient_name_middle_show']&&$name_middle){
+	if(($GLOBAL_CONFIG['patient_name_middle_show'] ?? '')&&$name_middle){
 		$smarty->assign('LDNameMid',$LDNameMid);
 		$smarty->assign('name_middle',$name_middle);
 		$iRowSpan++;
@@ -647,34 +652,11 @@ if(!isset($pid) || !$pid){
 	$smarty->assign('sAdmitShowTypeInput',$sTemp);
 	//end : simple admission type, how the patietnt came in
 	//start simple triage
-	if (isset($triage)) {
-		if($triage == 'white') {
-			$smarty->assign('sAdmitTriageWhite',$sAdmitTriageWhite);
-			$smarty->assign('sAdmitTriageGreen','');
-			$smarty->assign('sAdmitTriageYellow','');
-			$smarty->assign('sAdmitTriageRed','');
-		}elseif($triage == 'green') {
-			$smarty->assign('sAdmitTriageWhite','');
-			$smarty->assign('sAdmitTriageGreen',$sAdmitTriageGreen);
-			$smarty->assign('sAdmitTriageYellow','');
-			$smarty->assign('sAdmitTriageRed','');
-		}elseif ($triage == 'yellow') {
-			$smarty->assign('sAdmitTriageWhite','');
-			$smarty->assign('sAdmitTriageGreen','');
-			$smarty->assign('sAdmitTriageYellow',$sAdmitTriageYellow);
-			$smarty->assign('sAdmitTriageRed','');
-		}elseif ($triage == 'red') {
-			$smarty->assign('sAdmitTriageWhite','');
-			$smarty->assign('sAdmitTriageGreen','');
-			$smarty->assign('sAdmitTriageYellow','');
-			$smarty->assign('sAdmitTriageRed',$sAdmitTriageRed);
-		}
-	}else {
-		$smarty->assign('sAdmitTriageWhite','');
-		$smarty->assign('sAdmitTriageGreen','');
-		$smarty->assign('sAdmitTriageYellow','');
-		$smarty->assign('sAdmitTriageRed','');
-	}
+	$smarty->assign('sAdmitTriageWhite','White');
+	$smarty->assign('sAdmitTriageGreen','Green');
+	$smarty->assign('sAdmitTriageYellow','Yellow');
+	$smarty->assign('sAdmitTriageRed','Red');
+	$smarty->assign('sAdmitTriageChecked', isset($triage)?$triage:'');
 	$smarty->assign('sAdmitTriage','');
 	$smarty->assign('sDeptInput','');
 	$smarty->assign('LDShowTriageData','');
@@ -779,7 +761,7 @@ if(!isset($pid) || !$pid){
 	$smarty->assign('LDSpecials',$LDSpecials);
 	$smarty->assign('referrer_notes','<input name="referrer_notes" type="text" size="60" value="'.$referrer_notes.'">');
 
-	if($GLOBAL_CONFIG['kwamoja_database']!='') {
+	if(($GLOBAL_CONFIG['kwamoja_database'] ?? '')!='') {
 		$smarty->assign('LDBillingClass',False);
 		$smarty->assign('LDInsuranceCompany',True);
 		if (isset($errorinsclass)) $smarty->assign('LDBillType',"<font color=red>$LDBillType</font>");
@@ -823,7 +805,7 @@ if(!isset($pid) || !$pid){
 		$smarty->assign('insurance_firm_name','');
 	}
 
-	if (!$GLOBAL_CONFIG['patient_service_care_hide']&& is_object($care_service)){
+	if (!($GLOBAL_CONFIG['patient_service_care_hide'] ?? '')&& is_object($care_service)){
 		$smarty->assign('LDCareServiceClass',$LDCareServiceClass);
 		$sTemp = '';
 
@@ -859,7 +841,7 @@ if(!isset($pid) || !$pid){
 		$smarty->assign('LDTo','');
 	}
 
-	if (!$GLOBAL_CONFIG['patient_service_room_hide']&& is_object($room_service)){
+	if (!($GLOBAL_CONFIG['patient_service_room_hide'] ?? '')&& is_object($room_service)){
 		$smarty->assign('LDRoomServiceClass',$LDRoomServiceClass);
 		$sTemp = '';
 
@@ -897,7 +879,7 @@ if(!isset($pid) || !$pid){
 		$smarty->assign('sRSHidden','');
 	}
 
-	if (!$GLOBAL_CONFIG['patient_service_att_dr_hide']&& is_object($att_dr_service)){
+	if (!($GLOBAL_CONFIG['patient_service_att_dr_hide'] ?? '')&& is_object($att_dr_service)){
 		$smarty->assign('LDAttDrServiceClass',$LDAttDrServiceClass);
 		$sTemp = '';
 
@@ -929,7 +911,7 @@ if(!isset($pid) || !$pid){
 		$smarty->assign('LDAttDrServiceClass','');
 	}
 
-	if (isset($GLOBAL_CONFIG['show_billable_items']) && $encounter_class_nr == 2){
+	if (!empty($GLOBAL_CONFIG['show_billable_items']) && $encounter_class_nr == 2){
 		$smarty->assign('LDAdmitBillItem',$LDAdmitBillItem);
 		$eComBillItems = $eComBill_obj->listServiceItems();
 		$eComBillsForPatient = $eComBill_obj->listBillsByEncounter($encounter_nr);
@@ -957,7 +939,7 @@ if(!isset($pid) || !$pid){
 		$smarty->assign('LDAdmitBillItem','');
 	}
 
-	if (isset($GLOBAL_CONFIG['show_doctors_list']) && $encounter_class_nr == 2){
+	if (!empty($GLOBAL_CONFIG['show_doctors_list']) && $encounter_class_nr == 2){
 		$smarty->assign('LDAdmitDoctorRefered',$LDAdmitDoctorRefered);
 		$personellItems = $personell_obj->_getAllPersonellByRole(17);
 
@@ -987,7 +969,7 @@ if(!isset($pid) || !$pid){
 	}
 
 	$smarty->assign('LDAdmitBy',$LDAdmitBy);
-	if (empty($encoder)) $encoder = $_COOKIE[$local_user.$sid];
+	if (empty($encoder)) $encoder = ($_COOKIE[$local_user.$sid] ?? '');
 	$smarty->assign('encoder','<input  name="encoder" type="text" value="'.$encoder.'" size="28" readonly>');
 
 	if (!isset($appt_nr)) {$appt_nr='';}
@@ -1007,19 +989,14 @@ if(!isset($pid) || !$pid){
 
 	$smarty->assign('sHiddenInputs',$sTemp);
 
-	$smarty->assign('pbSave','<input  type="image" '.createLDImgSrc($root_path,'savedisc.gif','0').' title="'.$LDSaveData.'" align="absmiddle">');
+	$smarty->assign('pbSave',createCssSubmitButton($LDSave,'','',array('title'=>$LDSaveData)));
 
-	$smarty->assign('pbRegData','<a href="patient_register_show.php'.URL_APPEND.'&pid='.$pid.'"><img '.createLDImgSrc($root_path,'reg_data.gif','0').'  title="'.$LDRegistration.'"  align="absmiddle"></a>');
-	$smarty->assign('pbCancel','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'cancel.gif','0').'  title="'.$LDCancel.'"  align="absmiddle"></a>');
-	//<!-- Note: uncomment the ff: line if you want to have a reset button  -->
-	/*<!--
-	$smarty->assign('pbRefresh','<a href="javascript:document.aufnahmeform.reset()"><img '.createLDImgSrc($root_path,'reset.gif','0').' alt="'.$LDResetData.'"  align="absmiddle"></a>');
-	-->
-	*/
+	$smarty->assign('pbRegData',createCssButton($LDRegistration,'patient_register_show.php'.URL_APPEND.'&pid='.$pid,array('title'=>$LDRegistration)));
+	$smarty->assign('pbCancel',createCssButton($LDCancel,$breakfile,array('title'=>$LDCancelClose)));
+	// Reset capsule intentionally not shown (pbRefresh stays empty)
 	$smarty->assign('pbRefresh','');
 	if($error==1) {
-		$smarty->assign('sErrorHidInputs','<input type="hidden" name="forcesave" value="1">
-				<input  type="submit" value="'.$LDForceSave.'">');
+		$smarty->assign('sErrorHidInputs','<input type="hidden" name="forcesave" value="1">'.createCssSubmitButton($LDForceSave));
 	} else {
 		$smarty->assign('sErrorHidInputs','');
 	}
@@ -1034,7 +1011,7 @@ if(!isset($pid) || !$pid){
 		<input type="hidden" name=sid value='.$sid.'>
 		<input type="hidden" name=patnum value="">
 		<input type="hidden" name="lang" value="'.$lang.'">
-		<input type=submit value="'.$LDNewForm.'">
+		'.createCssSubmitButton($LDNewForm).'
 		</form>';
 
 		$smarty->assign('sNewDataForm',$sTemp);

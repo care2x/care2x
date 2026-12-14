@@ -7,6 +7,7 @@ if(isset($cfg['css']) && !empty($cfg['css']) && file_exists($root_path.'gui/css/
 }
 
 echo '<link rel="stylesheet" href="'.$sCssFile.'" type="text/css">';
+echo '<link rel="stylesheet" href="'.$root_path.'gui/css/care2x-buttons.css" type="text/css">';
 
 if($cfg['dhtml']){
 

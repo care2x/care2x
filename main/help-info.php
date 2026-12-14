@@ -25,6 +25,12 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 <?php
 # Resolve the help file to include
+$helpidx = $helpidx ?? '';
+$src = $src ?? '';
+$x1 = $x1 ?? '';
+$x2 = $x2 ?? '';
+$x3 = $x3 ?? '';
+$x4 = $x4 ?? '';
 if($helpidx=='') {
 	if(file_exists('../help/'.$lang.'/help_'.$lang.'_main.php')){
 		include('../help/'.$lang.'/help_'.$lang.'_main.php');
@@ -42,7 +48,7 @@ if($helpidx=='') {
 ?>
 <hr>
 <ul>
-<a href="javascript:window.parent.close()"><img <?php echo createLDImgSrc($root_path,'closehelp.gif','0') ?> alt="<?php echo $LDCloseHelpWin ?>"></a>
+<a href="javascript:window.parent.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </ul>
 </body>
 </html>

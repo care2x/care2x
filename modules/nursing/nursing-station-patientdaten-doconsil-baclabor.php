@@ -35,7 +35,7 @@ function prepareSampleDate()
 								for($i=0;$i<7;$i++)
 								{
 								   $tday="day_".$i;
-								   if($_POST[$tday])
+								   if(($_POST[$tday] ?? ''))
 								   {
 									  $sday=$i;
 									  break;
@@ -45,7 +45,7 @@ function prepareSampleDate()
 								for($i=1;$i<13;$i++)
 								{
 								   $tmon="month_".$i;
-								   if($_POST[$tmon])
+								   if(($_POST[$tmon] ?? ''))
 								   {
 									  $smon=$i;
 									  break;
@@ -103,7 +103,7 @@ define('_BATCH_NR_INIT_',30000000);
 	    if( $enc_obj->loadEncounterData($pn)) {
 			$full_en=$pn;
 			if($enc_obj->is_loaded){
-				$result=&$enc_obj->encounter;
+				$result=$enc_obj->encounter;
 			}
 			include_once($root_path.'include/care_api_classes/class_diagnostics.php');
 			$bac_obj=new Diagnostics;
@@ -135,8 +135,8 @@ define('_BATCH_NR_INIT_',30000000);
 									$data['send_date'] = date('Y-m-d');
 									$data['sample_date'] = date('Y-m-d');
 									$data['status'] = $status;
-									$data['history'] = 'Create: '.date('Y-m-d H:i:s').' = '.$_SESSION['sess_user_name'].'\n';
-									$data['create_id'] = $_SESSION['sess_user_name'];
+									$data['history'] = 'Create: '.date('Y-m-d H:i:s').' = '.($_SESSION['sess_user_name'] ?? '').'\n';
+									$data['create_id'] = ($_SESSION['sess_user_name'] ?? '');
 									$data['create_time'] = date('YmdHis');
 							  		$bac_obj->setDataArray($data);
 								    if($bac_obj->insertDataFromInternalArray()){
@@ -194,8 +194,8 @@ define('_BATCH_NR_INIT_',30000000);
 							  	$data['diagnosis_note']=htmlspecialchars($diagnosis_note);
 							  	$data['immune_supp']=$immune_supp;
 							  	$data['status']=$status;
-							  	$data['history']=$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n");
-							  	$data['modify_id']=$_COOKIE[$local_user.$sid];
+							  	$data['history']=$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n");
+							  	$data['modify_id']=($_COOKIE[$local_user.$sid] ?? '');
 							  	$data['modify_time']=date('YmdHis');
 								$bac_obj->setDataArray($data);
 								$bac_obj->setWhereCond(" batch_nr=$batch_nr");
@@ -323,8 +323,8 @@ define('_BATCH_NR_INIT_',30000000);
 
  # Prepare new form start button
  if($user_origin=='lab' && $pn){
- 	$smarty->assign('gifAux1',createLDImgSrc($root_path,'newpat2.gif','0'));
 	$smarty->assign('pbAux1',$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=baclabor&subtarget=baclabor&noresize=$noresize");
+	$smarty->assign('sAux1Button',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDStartNew','Start new'),$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=baclabor&subtarget=baclabor&noresize=$noresize",array('class'=>'care2x-btn-titlebar')));
 }
 
 # Prepare Body onLoad javascript code
@@ -409,6 +409,7 @@ ob_start();
 
 # Show actual form
 
+$noresize = $noresize ?? '';
 if(!$noresize){
 
 ?>
@@ -821,7 +822,7 @@ for($n=0;$n<8;$n++)
 	<input type="text" name="diagnosis_note" size=40 maxlength=40 value="<?php if($edit_form || $read_form) echo stripslashes($stored_request['diagnosis_note']); ?>"><br>
 	</font>
 	<font size=1 color="#990000" face="verdana,arial">
-	<input type="radio" name="immune_supp" value=1 <?php if(($edit_form || $read_form) && $stored_request['immune_supp']) echo "checked" ; ?>> <?php echo $LDYes ?>	<input type="radio" name="immune_supp" value=0  <?php if(!$mode || !$stored_request['immune_supp'] ) echo "checked" ; ?>> <?php echo $LDNo ?><br>
+	<input type="radio" name="immune_supp" value=1 <?php if(($edit_form || $read_form) && ($stored_request['immune_supp'] ?? '')) echo "checked" ; ?>> <?php echo $LDYes ?>	<input type="radio" name="immune_supp" value=0  <?php if(!$mode || !($stored_request['immune_supp'] ?? '') ) echo "checked" ; ?>> <?php echo $LDNo ?><br>
     </td>
 
 	</tr>

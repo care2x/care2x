@@ -299,3 +299,10 @@ $lab_TestResultId_2 = array('No growth after 48 hours', 'Aerobe like growth', 'A
 										   'Bacteria microscop.NonEvid', '', '',
 										   'NoG.oxacil.resist.Staphyloc.', '', '');
 
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDSMR[0]='R';
+$LDBAC[0]='Patho. I';
+$LDBAC[1]='Patho. II';
+$LDBAC[2]='Patho. III';
+?>

@@ -37,9 +37,9 @@ $thisfile=basename(__FILE__);
 
 if(isset($mode)){
 	/* Prepare the common data */
-	$_POST['history']="Create ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+	$_POST['history']="Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 	//$_POST['modify_id']=$_SESSION['sess_user_name'];
-	$_POST['create_id']=$_SESSION['sess_user_name'];
+	$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 	$_POST['create_time']=date('YmdHis');
 
 	switch($mode){
@@ -63,7 +63,7 @@ if(isset($mode)){
 		{
 			if(!$DRG_obj->EncounterDRGGroupExists($group_nr)){
 				$DRG_obj->useInternalDRG(); // Set the core variables to encounter DRG table
-				$_POST['clinician']=$_SESSION['sess_user_name'];
+				$_POST['clinician']=($_SESSION['sess_user_name'] ?? '');
 				$_POST['encounter_nr']=$pn;
 				$_POST['date']=date('Y-m-d H:i:s');
 				$DRG_obj->setDataArray($_POST); // transfer the data
@@ -125,7 +125,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
 
 
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 <FONT    SIZE=3  FACE="Arial" color="maroon">
 <b><?php echo $LDCreateInternDRGGroup ?></b>
@@ -154,12 +154,12 @@ if($saveok){
 	}
 
 	# Load the template
-	$tp=&$tp_obj->load('drg/tp_drg_group_create_show.htm');
+	$tp=$tp_obj->load('drg/tp_drg_group_create_show.htm');
 }else{
 	// Create the submit button
-	$TP_submit_src=createLDImgSrc($root_path,'savedisc.gif','0');
+	$TP_submit_src=createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'));
 	# Load the template
-	$tp=&$tp_obj->load('drg/tp_drg_group_create.htm');
+	$tp=$tp_obj->load('drg/tp_drg_group_create.htm');
 }
 eval("echo $tp;");
 ?>

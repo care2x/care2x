@@ -6,10 +6,13 @@ Note: this script works only properly when the calling script has a smarty templ
 # Load the news display configs
 require_once('inc_news_display_config.php');
 
-$picpath=$root_path.$news_fotos_path.$news['nr'].'.'.$news['pic_mime'];
+$news_fotos_path = $news_fotos_path ?? '';
+$news = $news ?? array();
+$picpath=$root_path.$news_fotos_path.($news['nr'] ?? '').'.'.($news['pic_mime'] ?? '');
 
 if(!isset($picalign) || empty($picalign)) {
-    $picalign=(!($news['art_num']%2))? 'right' : 'left';
+    $news = $news ?? array();
+    $picalign=(!(($news['art_num'] ?? 0)%2))? 'right' : 'left';
 }
 
 $smarty->assign('sImgAlign',$picalign);
@@ -17,7 +20,7 @@ $smarty->assign('sImgAlign',$picalign);
 
 		   $sBuffer = '<font size="'.$news_headline_title_font_size.'" face="'.$news_headline_title_font_face.'" color="'.$news_headline_title_font_color.'">';
 			if ($news_headline_title_font_bold)  $sBuffer = $sBuffer. '<b>';
-			 $sBuffer = $sBuffer. ucfirst(deactivateHotHtml(nl2br($news['title'])));
+			 $sBuffer = $sBuffer. ucfirst(deactivateHotHtml(nl2br(($news['title'] ?? ''))));
 			if ($news_headline_title_font_bold)  $sBuffer = $sBuffer. '</b>';
 
 			if(file_exists($picpath)&& !empty($news['body']))
@@ -39,7 +42,7 @@ $smarty->assign('sImgAlign',$picalign);
 		     $sBuffer =  '<font size="'.$news_headline_preface_font_size.'" face="'.$news_headline_preface_font_face.'" color="'.$news_headline_preface_font_color.'">';
 
 			if ($news_headline_preface_font_bold) $sBuffer = $sBuffer. '<b>';
-			$sBuffer = $sBuffer. ucfirst (deactivateHotHtml(nl2br($news['preface'])));
+			$sBuffer = $sBuffer. ucfirst (deactivateHotHtml(nl2br(($news['preface'] ?? ''))));
 			if ($news_headline_preface_font_bold) $sBuffer = $sBuffer. '</b>';
 
 			$sBuffer = $sBuffer. '</font>';
@@ -47,13 +50,14 @@ $smarty->assign('sImgAlign',$picalign);
 			$smarty->assign('sPreface',$sBuffer);
 
 		    $sBuffer =  '<font size="'.$news_headline_body_font_size.'" face="'.$news_headline_body_font_face.'" color="'.$news_headline_body_font_color.'">';
+			$news_headline_body_font_bold = $news_headline_body_font_bold ?? '';
 			if ($news_headline_body_font_bold) $sBuffer = $sBuffer. '<b>';
-			$sBuffer = $sBuffer.deactivateHotHtml(nl2br($news['body']));
+			$sBuffer = $sBuffer.deactivateHotHtml(nl2br(($news['body'] ?? '')));
 			if ($news_headline_body_font_bold) $sBuffer = $sBuffer. '</b>';
 			$sBuffer = $sBuffer.'</font>';
 			$smarty->assign('sNewsPreview',$sBuffer);
 
-		 	$smarty->assign('sEditorLink',$LDWrittenFrom.' '.$news['author'].' '.$LDWrittenOn.' '.formatDate2Local($news['submit_date'],$date_format));
+		 	$smarty->assign('sEditorLink',$LDWrittenFrom.' '.($news['author'] ?? '').' '.$LDWrittenOn.' '.formatDate2Local(($news['submit_date'] ?? ''),$date_format));
 
 			$sBuffer = (isset($mode) and $mode == 'preview4saved') ? $returnfile : $breakfile;
 

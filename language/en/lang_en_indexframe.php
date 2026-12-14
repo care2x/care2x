@@ -4,6 +4,7 @@ $LDPatient='Patient';
 $LDAdmission='Admission';
 $LDSearch='Search';
 $LDArchive='Archive';
+$LDDischarge='Discharge';
 $LDRegistration='Registration';
 $LDAmbulatory='Ambulatory';
 $LDMedocs='Medocs';
@@ -13,6 +14,8 @@ $LDOR='OP Room';
 $LDLabs='Laboratories';
 $LDRadiology='Radiology';
 $LDPharmacy='Pharmacy';
+$LDPharmacyTZ='Pharmacy TZ';
+$LDStockTZ='Stock TZ';
 $LDMedDepot='Medical Depot';
 $LDDirectory='Directory';
 $LDTechSupport='Tech Support';
@@ -36,4 +39,11 @@ $LDUser='User';
 // 2010-09-16 APM
 $LDQuickView='Quick View';
 $LDWards='Wards';
+
+/* Added 2026-12-13: main-menu labels missing from every language (fell back to English DB names) */
+$LDInpatient='Inpatient';
+$LDBilling='Billing';
+$LDreporting='Reporting';
+$LDDhis='DHIS Export';
+$LDAAR='AAR';
 ?>

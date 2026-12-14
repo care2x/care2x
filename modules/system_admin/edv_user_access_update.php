@@ -1,6 +1,7 @@
 <?php
 define('LANG_FILE','edp.php');
 $local_user='ck_edv_user';
+$root_path = $root_path ?? '';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 error_reporting($ErrorLevel);
 
@@ -46,7 +47,7 @@ function gethelp(x,s,x1,x2,x3)
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="45"><FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial">
 <STRONG> &nbsp; <?php echo "$LDEDP $LDUpdateRight" ?></STRONG></FONT></td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
-<?php if($cfg['dhtml'])echo'<a href="javascript:window.history.back()"><img '.createLDImgSrc($root_path,'back2.gif','0').'  class="fadeOut" >';?></a><a href="javascript:gethelp('edp.php','access','update')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>"  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></td>
+<?php if($cfg['dhtml'])echo'<a href="javascript:window.history.back()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'';?></a><a href="javascript:gethelp('edp.php','access','update')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 </tr>
 	<tr bgcolor="<?php echo $cfg['body_bgcolor']?>">
 	<td colspan=2><p><br>
@@ -107,7 +108,7 @@ if($dblink_ok)
 								area10="'.$bereich10.'",
 								s_date="'.$curdate.'",
 								s_time="'.$curtime.'",
-								modify_id="'.$_COOKIE[$local_user.$sid].'"
+								modify_id="'.($_COOKIE[$local_user.$sid] ?? '').'"
 							WHERE name="'.$username.'"';
 
 						if($db->Execute($sql))

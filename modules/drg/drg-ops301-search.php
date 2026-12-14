@@ -148,7 +148,7 @@ document.searchdata.keyword.select();document.searchdata.keyword.focus();
 <FONT    SIZE=-1  FACE="Arial">
 <ul>
 <FORM action="drg-ops301-search.php" method="post" name="searchdata" onSubmit="return pruf(this)">
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php if(!$showonly) : ?>
 <FONT    SIZE=3  FACE="verdana,Arial" color="#006600"><b><?php echo $LDOps301 ?></b>&nbsp;
 </font>
@@ -241,7 +241,7 @@ function drawdata(&$data,&$advdata){
 						if($priocolor&&($data['code']!=$keyword)) echo '<u><a href="javascript:subsearch(\''.$data['code'].'\')">'.$data['code'].'</a></U>';
 						else echo $data['code'].'&nbsp;';
 						echo "&nbsp;</nobr></td>";
-						switch($data[sub_level])
+						switch($data['sub_level'])
 							{
 								case 0:echo '
 													<td colspan=7>';
@@ -280,26 +280,26 @@ function drawdata(&$data,&$advdata){
 							}
 						//echo '<font size=2>'.trim($data[description]);
 						echo '<font size=2>';
-						if($priocolor&&($data['code']!=$keyword)) echo '<u><a href="javascript:subsearch(\''.$data['code'].'\')">'.$data[description].'</a></U>';
+						if($priocolor&&($data['code']!=$keyword)) echo '<u><a href="javascript:subsearch(\''.$data['code'].'\')">'.$data['description'].'</a></U>';
 						else echo $data['description'].'&nbsp;';
 
-						if($data[inclusive])
+						if($data['inclusive'])
 						{
 							echo '&nbsp;<a href="javascript:ssm(\'i_'.cleandata($data['code']).'\');"><img '.$img['arrow'].' alt="'.$LDInclusive.'"></a>';
 							drawAdditional("i",$data['code'],$data['inclusive'],"00ffcc",$LDInclusive);
 						}
 						//if($data[inclusive]) echo '<br><font size=2 color="#00aa00">'.$data[inclusive].'</font>';
-						if($data[exclusive])
+						if($data['exclusive'])
 						{
 							echo '&nbsp;<a href="javascript:ssm(\'e_'.cleandata($data['code']).'\');"><img '.$img['warn'].' alt="'.$LDExclusive.'"></a>';
 							drawAdditional("e",$data['code'],$data['exclusive'],"ffccee",$LDExclusive);
 						}
-						if($data[notes])
+						if($data['notes'])
 						{
 							echo '&nbsp;<a href="javascript:ssm(\'n_'.cleandata($data['code']).'\');"><img '.$img['info'].' alt="'.$LDNotes.'"></a>';
 							drawAdditional("n",$data['code'],$data['notes'],"ffcc99",$LDNotes);
 						}
-						if($data[remarks])
+						if($data['remarks'])
 						{
 							echo '&nbsp;<a href="javascript:ssm(\'r_'.cleandata($data['code']).'\');"><img '.$img['bubble'].' alt="'.$LDRemarks.'"></a>';
 							drawAdditional("r",$data['code'],$data['remarks'],"cceeff",$LDRemarks);
@@ -412,7 +412,7 @@ if(!$showonly&&($linecount>0)) {
 /*
 ?>
 <p>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 
 <?php
@@ -424,7 +424,7 @@ if(!$showonly&&($linecount>0)) {
 
 <p>
 <FORM action="drg-ops301-search.php" method="post" onSubmit="return pruf(this)" name="form2">
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <font face="Arial,Verdana"  color="#000000" size=-1>
 <INPUT type="text" name="keyword" size="14" maxlength="25" value="<?php echo $keyword ?>">
 <br>

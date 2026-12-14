@@ -142,4 +142,16 @@ $LDRedList='Lista Roja';
 #2003-11-22 EL
 $LDAdvancedSearch='Advanced search';
 $LDNewPerson='Ingrese a una nueva persona';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDTestType['patho']='Anatomía patológica';
+$LDTestType['chemlabor']='Laboratorio médico';
+$LDTestType['baclabor']='Laboratorio bacteriológico';
+$LDTestType['blood']='Banco de sangre';
+$LDTestType['radio']='Radiología';
+$LDTestType['sono']='Ecografía';
+$LDTestType['allamb']='Ambulatorio general';
+$LDTestType['unfamb']='Urgencias';
+$LDTestType['nuklear']='Diagnóstico nuclear';
+$LDTestType['inmed']='Ambulatorio - Medicina interna';
 ?>

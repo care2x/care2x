@@ -23,7 +23,8 @@ define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 # Added intrusion trap
-if (!$internok&&!$_COOKIE['ck_op_pflegelogbuch_user'.$sid]) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+$internok = $internok ?? '';
+if (!$internok&&!($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
 //$db->debug=true;
 
@@ -40,7 +41,7 @@ $op_nr = isset($op_nr) ? $op_nr : '';
 $lname = isset($lname) ? $lname : '';
 $fname = isset($fname) ? $fname : '';
 $bdate = isset($bdate) ? $bdate : '';
-$op_pflegelogbuch_user = isset($_COOKIE['ck_op_pflegelogbuch_user'.$sid]) ? $_COOKIE['ck_op_pflegelogbuch_user'.$sid] : '';
+$op_pflegelogbuch_user = isset($_COOKIE['ck_op_pflegelogbuch_user'.$sid]) ? ($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '') : '';
 
 
 if(!isset($thisday)||empty($thisday)) $thisday=date('Y-m-d');
@@ -65,7 +66,7 @@ if($mode=='search'||$mode=='paginate'){
 
 		# Initialize page�s control variables
 		if($mode=='paginate'){
-			$sk=$_SESSION['sess_searchkey'];
+			$sk=($_SESSION['sess_searchkey'] ?? '');
 			//$searchkey='USE_SESSION_SEARCHKEY';
 			//$mode='search';
 		}else{
@@ -77,7 +78,7 @@ if($mode=='search'||$mode=='paginate'){
 		}
 		# Paginator object
 		require_once($root_path.'include/care_api_classes/class_paginator.php');
-		$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+		$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 		$GLOBAL_CONFIG=array();
 		require_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -103,7 +104,7 @@ if($mode=='search'||$mode=='paginate'){
 		# Convert other wildcards
 		$sk=strtr($sk,'*?','%_');
 
-		$result=&$enc_obj->searchLimitEncounterBasicInfo($sk,$pagen->MaxCount(),$pgx,$oitem,$odir);
+		$result=$enc_obj->searchLimitEncounterBasicInfo($sk,$pagen->MaxCount(),$pgx,$oitem,$odir);
 		//echo $enc_obj->getLastQuery();
 		# Get the resulting record count
 		$linecount=$enc_obj->LastRecordCount();
@@ -148,7 +149,7 @@ if($mode=='search'||$mode=='paginate'){
 							// $dbuf=htmlspecialchars($dbuf);
 							$content=$ergebnis->FetchRow();
 
-							$content[encoding].=' ~e='.$encoder.'&d='.date('Y-m-d').'&t='.date('H:i:s');
+							$content['encoding'].=' ~e='.$encoder.'&d='.date('Y-m-d').'&t='.date('H:i:s');
 
 							# create empty item update name
 							$updateitem='';
@@ -188,7 +189,7 @@ if($mode=='search'||$mode=='paginate'){
 							}
 
 							# Append update item names to history
-							$sql.= ",history = ".$enc_obj->ConcatHistory("Updated ".$updateitem." ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
+							$sql.= ",history = ".$enc_obj->ConcatHistory("Updated ".$updateitem." ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 
 							$sql.="	WHERE nr=".$item['nr'];
 
@@ -253,7 +254,7 @@ if($mode=='search'||$mode=='paginate'){
 										'$saal',
 										'$op_nr',
 										'$op_date',
-										'".date(Ymd)."',
+										'".date('Ymd')."',
 										'$enc_nr',
 										'".htmlspecialchars($diagnosis)."\n',
 										'$anesthesia',
@@ -264,8 +265,8 @@ if($mode=='search'||$mode=='paginate'){
 										'e=".$encoder."&d=".date('Y-m-d')."&t=".date('H:i:s')."',
 										'".date('Y-m-d')."',
 										'".date('H:i:s')."',
-										'Create ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n',
-										'".$_SESSION['sess_user_name']."',
+										'Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n',
+										'".($_SESSION['sess_user_name'] ?? '')."',
 										'".date('YmdHis')."'
 										)";
 
@@ -335,6 +336,7 @@ if($mode=='search'||$mode=='paginate'){
 if(!isset($_SESSION['sess_comdat'])) $_SESSION['sess_comdat'] = "";
 # Set the user origin
 $_SESSION['sess_user_origin']='op_room';
+$saal = $saal ?? '';
 $_SESSION['sess_comdat']="&enc_nr=".(isset($pdata['encounter_nr'])?$pdata['encounter_nr']:'')."&dept_nr=$dept_nr&saal=$saal&thisday=$pyear-$pmonth-$pday&op_nr=$op_nr&pyear=$pyear&pmonth=$pmonth&pday=$pday";
 
 ?>
@@ -555,7 +557,7 @@ function getinfo(m)
 	getinfowin=window.open(urlholder,"getinfo","width=800,height=500,menubar=no,resizable=yes,scrollbars=yes");
 }
 function openfolder(pid,pdata){
-	urlholder="<?php echo $root_path; ?>modules/nursing/nursing-station-patientdaten.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pid+"&patient=" + pdata + "&dept_nr=<?php echo "$dept_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&op_shortcut=".$_COOKIE['ck_op_pflegelogbuch_user'.$sid]; ?>";
+	urlholder="<?php echo $root_path; ?>modules/nursing/nursing-station-patientdaten.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pid+"&patient=" + pdata + "&dept_nr=<?php echo "$dept_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&op_shortcut=".($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? ''); ?>";
 	patientwin=window.open(urlholder,pid,"width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");
 	}
 
@@ -630,7 +632,7 @@ if(!$patientfound) echo 'document.oppflegepatinfo.enc_nr.focus();';
 if($datafound||$patientfound){
 ?>
 
-<a href="javascript:document.oppflegepatinfo.submit()"><img <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> width=99 height=24 align=absmiddle alt="<?php echo $LDSaveLatest ?>"></a>
+<a href="javascript:document.oppflegepatinfo.submit()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'',array('title'=>($LDSaveLatest ?? ''))); ?></a>
 <?php
 }
 ?>
@@ -651,9 +653,7 @@ if($datafound) {
     href="op-logbuch-material-parentframe.php?sid=<?php echo "$sid&lang=$lang&op_nr=$op_nr&enc_nr=".(isset($pdata['encounter_nr'])?$pdata['encounter_nr']:'')."&dept_nr=$dept_nr&saal=$saal&pday=$pday&pmonth=$pmonth&pyear=$pyear"; ?>" target="OPLOGMAIN"><img <?php echo createLDImgSrc($root_path,'material.gif','0','absmiddle') ?>
 	alt="<?php echo $LDUsedMaterial ?>"></a><!-- <A onClick="document.oppflegepatinfo.xx2.value='container'"
     href="op-logbuch-material-parentframe.php?sid=<?php echo "$sid&lang=$lang&mode=cont&op_nr=$op_nr&enc_nr=".(isset($pdata['encounter_nr'])?$pdata['encounter_nr']:'')."&dept_nr=$dept_nr&saal=$saal&pday=$pday&pmonth=$pmonth&pyear=$pyear"; ?>" target="OPLOGMAIN"><img <?php echo createLDImgSrc($root_path,'instrument.gif','0','absmiddle') ?>
-	alt="<?php echo $LDContainer ?>"></a>--><?php } ?> <a href="javascript:gethelp('oplog.php','create','<?php echo $mode ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0','absmiddle') ?>
-	alt="<?php echo $LDHelp ?>"></a><a href="javascript:if(!window.parent.opener.closed)window.parent.opener.focus();window.parent.close();"><img <?php echo createLDImgSrc($root_path,'close2.gif','0','absmiddle') ?>
-	alt="<?php echo $LDClose ?>"></a><br>
+	alt="<?php echo $LDContainer ?>"></a>--><?php } ?> <a href="javascript:gethelp('oplog.php','create','<?php echo $mode ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar','title'=>($LDHelp ?? ''))); ?></a><a href="javascript:if(!window.parent.opener.closed)window.parent.opener.focus();window.parent.close();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a><br>
 </td>
 </TR>
 
@@ -666,10 +666,7 @@ if($datafound) {
 	target="OPLOGMAIN"><img <?php echo createLDImgSrc($root_path,'showlogbook.gif','0','absmiddle') ?>
 	alt="<?php echo $LDClk2DropMenu ?>"></a><?php
 }
-?><a
-	href="oploginput.php?sid=<?php echo "$sid&lang=$lang&dept_nr=$dept_nr&saal=$saal" ?>&mode=fresh"><img <?php echo createLDImgSrc($root_path,'newpat2.gif','0','absmiddle') ?>
-	alt="<?php echo $LDStartNewDocu ?>"></a><A href="op-pflege-logbuch-xtsuch-start.php?sid=<?php echo "$sid&lang=$lang&internok=$internok&dept_nr=$dept_nr&saal=$saal"; ?>&user=<?php echo str_replace(' ','+',$op_pflegelogbuch_user); ?>" target="_parent"><img <?php echo createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle') ?>
-	alt="<?php echo $LDSearchPatient ?>"></a><A href="op-pflege-logbuch-arch-start.php?sid=<?php echo "$sid&lang=$lang&internok=$internok&dept_nr=$dept_nr&saal=$saal"; ?>&user=<?php echo str_replace(' ','+',$op_pflegelogbuch_user); ?>"
+?><?php echo createCssButton($LDStartNewDocu,"oploginput.php?sid=$sid&lang=$lang&dept_nr=$dept_nr&saal=$saal&mode=fresh",array('title'=>$LDStartNewDocu)); ?><A href="op-pflege-logbuch-xtsuch-start.php?sid=<?php echo "$sid&lang=$lang&internok=$internok&dept_nr=$dept_nr&saal=$saal"; ?>&user=<?php echo str_replace(' ','+',$op_pflegelogbuch_user); ?>" target="_parent"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),''); ?></a><A href="op-pflege-logbuch-arch-start.php?sid=<?php echo "$sid&lang=$lang&internok=$internok&dept_nr=$dept_nr&saal=$saal"; ?>&user=<?php echo str_replace(' ','+',$op_pflegelogbuch_user); ?>"
 	target="_parent"><img <?php echo createLDImgSrc($root_path,'archive.gif','0','absmiddle') ?>
 	alt="<?php echo $LDArchive ?>"></a><br>
 
@@ -782,7 +779,7 @@ if(($mode=='search'||$mode=='paginate')&&!$datafound){
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="internok" value="<?php echo $internok; ?>">
-<input type="hidden" name="encoder" value="<?php echo $_COOKIE['ck_op_pflegelogbuch_user'.$sid]; ?>">
+<input type="hidden" name="encoder" value="<?php echo ($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? ''); ?>">
 <input type="hidden" name="op_nr" value="<?php echo $op_nr; ?>">
 <input type="hidden" name="thisday"  value="<?php echo $thisday; ?>">
 <input type="hidden" name="op_date"  value="<?php echo $thisday; ?>">
@@ -862,8 +859,8 @@ if($datafound)
 		for($i=0;$i<sizeof($dbuf);$i++)
 		{
 			parse_str(trim($dbuf[$i]),$elems);
-			if($elems[n]=='') continue;
-			else echo '&nbsp;'.$elems[n]." ".$tbuf[$n].$elems[x]."<br>";
+			if($elems['n']=='') continue;
+			else echo '&nbsp;'.$elems['n']." ".$tbuf[$n].$elems['x']."<br>";
 		}
 	}
 }

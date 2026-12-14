@@ -2,6 +2,7 @@
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
+$custom_lang_file = $custom_lang_file ?? '';
 if (file_exists($custom_lang_file)) {include "./lang_en_custom.php";}
 
 /**
@@ -16,7 +17,7 @@ $lang_tables=array('actions.php');
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if($edit&&!$_COOKIE[$local_user.$sid]) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
+if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
 $thisfile=basename(__FILE__);
 $breakfile="nursing-station-patientdaten.php?sid=$sid&lang=$lang&station=$station&pn=$pn&edit=$edit";
@@ -53,7 +54,7 @@ if($dblink_ok)
 
 		if(($indatetime_date)){
 
-		if ($_POST['editid'] != "") {
+		if (($_POST['editid'] ?? '') != "") {
 
 		    // Load the editor functions
 			include_once($root_path.'modules/news/includes/inc_editor_fx.php');
@@ -69,9 +70,9 @@ if($dblink_ok)
 			$stmt = Database::pdo()->prepare($updateSql);
 			$stmt->execute([
 				':indatetime' => $indatetime_date." ".$indatetime_time,
-				':turntime' => $_POST['turntime'],
-				':position' => $_POST['pos'],
-				':createid' => $_SESSION['sess_login_userid'],
+				':turntime' => ($_POST['turntime'] ?? ''),
+				':position' => ($_POST['pos'] ?? ''),
+				':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 				':nr' => $editid
 			]);
 			if ($stmt->rowCount() > 0) { $saved = true; }
@@ -85,7 +86,7 @@ if($dblink_ok)
 			// Prepare  the date
 			$indatetime_date=formatDate2STD($indatetime_date,$date_format);
 			//$indatetime_time=$_POST['indatetime_time'].':00';
-			$indatetime_time=date("h:i",strtotime($_POST['turntime']));
+			$indatetime_time=date("h:i",strtotime(($_POST['turntime'] ?? '')));
 			// first, check if this date has been added before
 
 
@@ -94,10 +95,10 @@ if($dblink_ok)
 			$stmt = Database::pdo()->prepare($insertSql);
 			$stmt->execute([
 				':encounter_nr' => $pn,
-				':createid' => $_SESSION['sess_login_userid'],
+				':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 				':indatetime' => $indatetime_date." ".$indatetime_time,
-				':time' => $_POST['turntime'],
-				':position' => $_POST['pos']
+				':time' => ($_POST['turntime'] ?? ''),
+				':position' => ($_POST['pos'] ?? '')
 			]);
 			if (Database::pdo()->lastInsertId()) { $saved = true; }
 
@@ -228,7 +229,7 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo $_COOKIE[$local_user.$sid].'"' ?>;
+	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo ($_COOKIE[$local_user.$sid] ?? '').'"' ?>;
 	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
 	}
 function sethilite(d){
@@ -333,6 +334,7 @@ $alldates[$thisdate][]=$resd['time']."\t".$resd['position']."\t".$resd['nr'];
 
 }
 
+$alldates = $alldates ?? array();
 foreach ($alldates as $var => $val) {
 
 ?>
@@ -436,7 +438,7 @@ $tc++;
 <table width="650"  cellpadding="0" cellspacing="0">
 <tr>
 <td>
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> width=99 height=24 alt="<?php echo $LDSave ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
 </td>
 
 <td>

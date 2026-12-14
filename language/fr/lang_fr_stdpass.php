@@ -133,4 +133,16 @@ $LDRedList='Liste Rouge';
 #2003-11-22 EL
 $LDAdvancedSearch='Recherche avancée';
 $LDNewPerson='Inscrire une nouvelle personne';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDTestType['patho']='Pathologie';
+$LDTestType['chemlabor']='Laboratoire médical';
+$LDTestType['baclabor']='Laboratoire bactériologique';
+$LDTestType['blood']='Banque de sang';
+$LDTestType['radio']='Radiologie';
+$LDTestType['sono']='Échographie';
+$LDTestType['allamb']='Ambulatoire général';
+$LDTestType['unfamb']='Ambulatoire d\'urgence';
+$LDTestType['nuklear']='Diagnostic nucléaire';
+$LDTestType['inmed']='Médecine interne';
 ?>

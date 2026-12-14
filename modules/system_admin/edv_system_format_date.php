@@ -30,7 +30,7 @@ $new_date_ok=0;
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 
-if(($mode=='save')&&($date_format!='')&&(stristr($date_format,$validator))){
+if(($mode=='save')&&($date_format!='')&&(stristr($validator,$date_format))){
 	  $new_date_ok=$glob_obj->saveConfigItem('date_format',$date_format);
 }else{
 	if($glob_obj->getConfig('date_format')) $date_format=$GLOBAL_CONFIG['date_format'];
@@ -92,8 +92,8 @@ for($i=0;$i<sizeof($LDDateFormats);$i++)
 ?>
 </table>
 <p>
-<input type="image" <?php echo createLDImgSrc($root_path,'apply.gif','0') ?>>&nbsp;&nbsp;
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'specials','LDApply','Apply')); ?>&nbsp;&nbsp;
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <input type="hidden" name="sid" value="<?php echo $sid;?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="mode" value="save">

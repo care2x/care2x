@@ -1,24 +1,25 @@
 <?php if (($station=="")||($rt==NULL)||($rt!="pflege")||($sid==NULL)||($sid!=${$ck_sid_buffer}))
+$station = $station ?? '';
 { header("location: invalid-access-warning.php?mode=close"); exit;}
 
 /*
-$datum=strftime("%d.%m.%Y");
-$zeit=strftime("%H.%M");
+$datum=date('d.m.Y');
+$zeit=date('H.i');
 $toggler=0;
 */
 
 
-	if(($pyear==NULL)||($pyear=="")) $pyear=date(Y);
-	if(($pmonth==NULL)||($pmonth=="")) $pmonth=date(m);
-	if(($pday==NULL)||($pday=="")) $pday=date(d);
+	if(($pyear==NULL)||($pyear=="")) $pyear=date('Y');
+	if(($pmonth==NULL)||($pmonth=="")) $pmonth=date('m');
+	if(($pday==NULL)||($pday=="")) $pday=date('d');
 
 
 // if ($statdate=="") $statdate=$pyear.'-'.$pmonth.'-'.$pday;
 if ($filename=="") $filename=$pyear.'-'.$pmonth.'-'.$pday.'.bel';
 
-$monat=array("januar","februar","märz","april","mai","juni","juli","august","september","oktober","november","dezember");
+$monat=array("januar","februar","mï¿½rz","april","mai","juni","juli","august","september","oktober","november","dezember");
 
-//$xchars="!?*#/\&§+-_$;:~";
+//$xchars="!?*#/\&ï¿½+-_$;:~";
 
 $filename=$pyear.'-'.$pmonth.'-'.$pday.'.bel';
 $path="pflege/station/".strtolower($station)."/belegung/".$pyear."/".strtolower($monat[$pmonth-1])."/".strtolower($filename);
@@ -30,15 +31,15 @@ if (file_exists($path))
 		$statdata=get_meta_tags($path);
 		if($mode=="copylast")
 		{
-			$pyear=date(Y);
-			$pmonth=date(m);
-			$pday=date(d);
+			$pyear=date('Y');
+			$pmonth=date('m');
+			$pday=date('d');
 			$filename=$pyear.'-'.$pmonth.'-'.$pday.'.bel';
 			$path="pflege/station/".strtolower($station)."/belegung/".$pyear."/".strtolower($monat[$pmonth-1])."/".strtolower($filename);
 			//save to file
 			if($file=fopen($path,"w+"))
 			{
-				foreach( as =>)
+				foreach($statdata as $x=>$v)
 				{
 					$line='<meta name="'.$x.'" content="'.$v.'">';
 					fwrite($file,$line."\r\n");
@@ -50,7 +51,7 @@ if (file_exists($path))
 	else
 	{
 		 $path2="pflege/station/".$station."/template.bel";
-		 $statdata=get_meta_tags($path2);
+		 $statdata=file_exists($path2) ? get_meta_tags($path2) : array();
 		 $statdata['stationname']=$station;
 		 $statdata['stationid']=$station;
 		 $deffile=true;
@@ -63,7 +64,7 @@ if(file_exists($path)) $cfg=get_meta_tags($path);
 else
 {
 	$path="../userconfig/default.cfg";
-	$cfg=get_meta_tags($path);
+	$cfg=file_exists($path) ? get_meta_tags($path) : array();
 
 }
 //create unique id
@@ -132,14 +133,14 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 </td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
 <a href="#"><img src="../img/hilfe.gif" border=0  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
-<a href="#" onClick=window.close()><img src="../img/fenszu.gif" border=0  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></td></tr>
+<a href="#" onClick=window.close()><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>';?></a></td></tr>
 <tr valign=top >
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
  <ul>
 <?php
 if($deffile)
 		 	{
-			 echo'<font face="verdana,arial" size="2"  color=red>Die Belegung für heute ist noch nicht erstellt!</font><br>';
+			 echo'<font face="verdana,arial" size="2"  color=red>Die Belegung fï¿½r heute ist noch nicht erstellt!</font><br>';
 			 }
 
 //echo $statdata[$bd.$rm];
@@ -159,7 +160,7 @@ echo '</tr>';
 /*
 if($cfg['bname']=="netscape")
 {
-	foreach( as =>)
+	foreach($statdata as $x=>$v)
 	{
 		if($v=="") $statdata[$x]="test";
 	}
@@ -195,8 +196,8 @@ for ($i=$statdata['startnumber'];$i<=$statdata['endnumber'];$i++)
 	}
 	echo "\r\n</td>";
 	echo '<td><font face="verdana,arial" size="2" ><a href="#" onClick=';
-	if($buf[0]!="!") echo 'getinfo(\''.$buf[0].'\',\''.$buf2.'\') title="Click für mehr Info">';
-	else echo 'unlock(\''.strtoupper($j).'\',\''.$i.'\') title="Click für Info bzw. zum Aufheben der Sperre.">'; //$j=bed   $i=room number
+	if($buf[0]!="!") echo 'getinfo(\''.$buf[0].'\',\''.$buf2.'\') title="Click fï¿½r mehr Info">';
+	else echo 'unlock(\''.strtoupper($j).'\',\''.$i.'\') title="Click fï¿½r Info bzw. zum Aufheben der Sperre.">'; //$j=bed   $i=room number
 	echo str_replace("-"," ",$buf[1]).' <b>'.$buf[2].'</b> '.$buf[3].'</a>';
 	echo "\r\n";
 
@@ -216,7 +217,7 @@ for ($i=$statdata['startnumber'];$i<=$statdata['endnumber'];$i++)
 
 ?>
 <p>
-<a href="#" onClick=window.close()><img src="../img/close.gif" border="0"></a>
+<a href="#" onClick=window.close()><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </FONT>
 
 </ul>

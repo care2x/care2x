@@ -5,8 +5,10 @@ global $db;
 extract($_POST);
 
 # clean input data
-$keyword=addslashes(trim($_POST['bestellnum']));
+$keyword=addslashes(trim(($_POST['bestellnum'] ?? '')));
 //$db->debug=true;
+$dose = $dose ?? 0;
+$times = $times ?? 0;
 $totalQuantity = $times * $dose;
 
 //how many of bestellnum do i have on the pharmacy ?

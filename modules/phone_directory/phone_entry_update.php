@@ -31,13 +31,13 @@ if ($mode=='save'){
     if (($name!="")or($vorname!="")){
 
                 # Correctly map some indexes
-                $_POST['roomnr']=$_POST['zimmerno'];
+                $_POST['roomnr']=($_POST['zimmerno'] ?? '');
                 $_POST['date'] = $curdate;
                 $_POST['time'] = $curtime;
-                $_POST['modify_id'] = $_SESSION['sess_user_name'];
+                $_POST['modify_id'] = ($_SESSION['sess_user_name'] ?? '');
                 $_POST['modify_time'] = date('YmdHis');
-                $_POST['history'] = $phone->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
-                $_POST['title'] = $_POST['anrede'];
+                $_POST['history'] = $phone->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
+                $_POST['title'] = ($_POST['anrede'] ?? '');
 
                 $phone->setWhereCondition("item_nr='$itemname'");
                 $phone->setDataArray($_POST);
@@ -74,7 +74,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 </HEAD>
 
 	<BODY >
-	<FONT  COLOR="<?php echo $cfg[top_txtcolor] ?>"  SIZE=6  FACE="verdana"> <b><?php echo $LDPhoneDir ?></b></font>
+	<FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=6  FACE="verdana"> <b><?php echo $LDPhoneDir ?></b></font>
 
 	<table width=100% border=1>
 	<tr>
@@ -91,7 +91,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <table class="submenu" border="1" cellpadding="5" cellspacing="1">
 <tr>
 <td colspan="3">
-<b><?php  echo str_replace("~nr~",$zeile[item],$LDDirData); ?> </b>
+<b><?php  echo str_replace("~nr~",$zeile['item'],$LDDirData); ?> </b>
 </td>
 <td >
 &nbsp;
@@ -101,32 +101,32 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <td class="va12_b">
 
 <?php echo $LDEditFields[1] ?>&nbsp;
-<input name=anrede type=text size="5" value="<?php echo $zeile[title] ?>" maxlength=25><br>
+<input name=anrede type=text size="5" value="<?php echo $zeile['title'] ?>" maxlength=25><br>
 </td>
 <td class="va12_b">
 
 <?php echo $LDEditFields[2] ?>&nbsp;
-<input name=name type=text size="15" value="<?php echo $zeile[name] ?>" maxlength=45><br>
+<input name=name type=text size="15" value="<?php echo $zeile['name'] ?>" maxlength=45><br>
 </td>
 <td class="va12_b">
 <?php echo $LDEditFields[3] ?>&nbsp;
 
-<input type=text name=vorname size="15" value="<?php echo $zeile[vorname] ?>" maxlength=45><br>
+<input type=text name=vorname size="15" value="<?php echo $zeile['vorname'] ?>" maxlength=45><br>
 </td>
 <td class="va12_b">
 <?php echo $LDEditFields[4] ?>&nbsp;
-<input type=text name=beruf size="10" value="<?php echo $zeile[beruf] ?>" maxlength=25><br>
+<input type=text name=beruf size="10" value="<?php echo $zeile['beruf'] ?>" maxlength=25><br>
 </td>
 </tr>
 <tr>
 <td colspan=2 class="va12_b">
 <?php echo $LDEditFields[5] ?><br>
 
-<input type=text name=bereich1 size="10" value="<?php echo $zeile[bereich1] ?>" maxlength=25><br>
+<input type=text name=bereich1 size="10" value="<?php echo $zeile['bereich1'] ?>" maxlength=25><br>
 </td>
 <td class="va12_b">
 <?php echo $LDEditFields[6] ?><br>
-<input type=text name=bereich2 size="10" value="<?php echo $zeile[bereich2] ?>" maxlength=25><br>
+<input type=text name=bereich2 size="10" value="<?php echo $zeile['bereich2'] ?>" maxlength=25><br>
 </td>
 <td >
 &nbsp;
@@ -137,15 +137,15 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <td colspan=2 class="va12_b">
 <?php echo $LDEditFields[7] ?><br>
 
-<input type=text name=inphone1 size="20" value="<?php echo $zeile[inphone1] ?>" maxlength=15><br>
+<input type=text name=inphone1 size="20" value="<?php echo $zeile['inphone1'] ?>" maxlength=15><br>
 </td>
 <td class="va12_b">
 <?php echo $LDEditFields[8] ?><br>
-<input type=text name=inphone2 size="20" value="<?php echo $zeile[inphone2] ?>" maxlength=15><br>
+<input type=text name=inphone2 size="20" value="<?php echo $zeile['inphone2'] ?>" maxlength=15><br>
 </td>
 <td class="va12_b">
 <?php echo $LDEditFields[9] ?><br>
-<input type=text name=inphone3 size="20" value="<?php echo $zeile[inphone3] ?>" maxlength=15><br>
+<input type=text name=inphone3 size="20" value="<?php echo $zeile['inphone3'] ?>" maxlength=15><br>
 </td>
 </tr>
 
@@ -153,11 +153,11 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <td colspan=2 class="va12_b">
 <?php echo $LDEditFields[10] ?><br>
 
-<input type=text name=exphone1 size="20" value="<?php echo $zeile[exphone1] ?>" maxlength=25><br>
+<input type=text name=exphone1 size="20" value="<?php echo $zeile['exphone1'] ?>" maxlength=25><br>
 </td>
 <td class="va12_b">
 <?php echo $LDEditFields[11] ?><br>
-<input type=text name=exphone2 size="20" value="<?php echo $zeile[exphone2] ?>" maxlength=25><br>
+<input type=text name=exphone2 size="20" value="<?php echo $zeile['exphone2'] ?>" maxlength=25><br>
 </td>
 <td >
 &nbsp;
@@ -168,15 +168,15 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <td colspan=2 class="va12_b">
 <?php echo $LDEditFields[12] ?><br>
 
-<input type=text name=funk1 size="20" value="<?php echo $zeile[funk1] ?>" maxlength=15><br>
+<input type=text name=funk1 size="20" value="<?php echo $zeile['funk1'] ?>" maxlength=15><br>
 </td>
 <td class="va12_b">
 <?php echo $LDEditFields[13] ?><br>
-<input type=text name=funk2 size="20" value="<?php echo $zeile[funk2] ?>" maxlength=15><br>
+<input type=text name=funk2 size="20" value="<?php echo $zeile['funk2'] ?>" maxlength=15><br>
 </td>
 <td class="va12_b">
 <?php echo $LDEditFields[14] ?><br>
-<input type=text name=zimmerno size="20" value="<?php echo $zeile[roomnr] ?>" maxlength=10><br>
+<input type=text name=zimmerno size="20" value="<?php echo $zeile['roomnr'] ?>" maxlength=10><br>
 </td>
 </tr>
 <tr>
@@ -212,7 +212,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <input type="hidden" name="edit" value="<?php echo $edit ?>">
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
-<INPUT type="image"  <?php echo createLDImgSrc($root_path,'cancel.gif','0'); ?>></font></FORM>
+<?php echo createCssSubmitButton($LDCancel); ?></font></FORM>
 <p>
 </FONT>
 </ul>

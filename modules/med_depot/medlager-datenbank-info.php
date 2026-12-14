@@ -1,4 +1,5 @@
 <?php if(($sid==NULL)||($sid!=${$ck_sid_buffer})) { header("location:invalid-access-warning.php"); exit;}
+$sid = $sid ?? '';
 require_once($root_path.'include/core/inc_config_color.php');
 
 $thisfile="medlager-datenbank-info.php";
@@ -47,9 +48,9 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial">
 <STRONG> &nbsp; Medicallager Datenbank - Information</STRONG></FONT></td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
-<!-- <a href="#" onClick=history.back(1)><img src="../img/zuruck.gif" border=0 <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a> -->
+<!-- <a href="#" onClick=history.back(1)><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?>';?></a> -->
 <a href="#"><img src="../img/hilfe.gif" border=0 width=93 height=41  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
-<a href="apotheke.php?sid=<?php echo ${$ck_sid_buffer};?>"><img src="../img/fenszu.gif" border=0 width=93 height=41  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></td></tr>
+<a href="apotheke.php?sid=<?php echo ${$ck_sid_buffer};?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>';?></a></td></tr>
 <tr valign=top >
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
 <ul>
@@ -98,7 +99,7 @@ Wasser, Versorgung</b>
 
 <form action="<?php echo $breakfile?>" method="post" >
 <input type="hidden" name="sid" value="<?php echo $sid?>">
-<input  type="image" src="../img/abbrech.gif" border=0 width=103 height=24 alt="Zurück zu Datenbank Menuauswahl">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel')); ?>
 </form>
 <?php if ($from=="multiple")
 echo '

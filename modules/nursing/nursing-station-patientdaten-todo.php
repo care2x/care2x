@@ -13,7 +13,7 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if($edit&&!$_COOKIE[$local_user.$sid]) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
+if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
 $thisfile='nursing-station-patientdaten-todo.php';
 $breakfile="nursing-station-patientdaten.php?sid=$sid&lang=$lang&station=$station&pn=$pn&edit=$edit";
@@ -42,7 +42,7 @@ if($mode=='save'){
 
 		if($dateput&&$timeput&&$berichtput&&$author){
 			if($dateput)  $_POST['dateput']=formatDate2STD($dateput,$date_format);
-			$_POST['timeput']=$_POST['timeput'].':00'; // adjust time to 00:00:00 format
+			$_POST['timeput']=($_POST['timeput'] ?? '').':00'; // adjust time to 00:00:00 format
 			$_POST['berichtput']=deactivateHotHtml($berichtput);
 			if($report_obj->saveDirective($_POST)){
 				// Get the last insert id
@@ -56,7 +56,7 @@ if($mode=='save'){
 			}
 		}
 		if($dateput2&&$berichtput2&&$author2){
-			if(!$_POST['ref_notes_nr']) $_POST['timeput']=date('H:i:s');
+			if(!($_POST['ref_notes_nr'] ?? '')) $_POST['timeput']=date('H:i:s');
 			if($dateput2) $_POST['dateput2']=formatDate2STD($dateput2,$date_format);
 			$_POST['berichtput2']=deactivateHotHtml($berichtput2);
 			if($report_obj->saveInquiry($_POST)){
@@ -87,17 +87,18 @@ if($mode=='save'){
 			default: $full_en = ($pn + $GLOBAL_CONFIG['patient_inpatient_nr_adder']);
 		}
 		if( $enc_obj->is_loaded){
-			$result=&$enc_obj->encounter;
+			$result=$enc_obj->encounter;
 			$rows=$enc_obj->record_count;
 		}
 	}else{
+		$sql = $sql ?? '';
 		echo "$sql<br>$LDDbNoRead";
 		$mode='?';
 	}
 	// Load the nursing and effectivity reports in one instance
-	$dd_report=&$report_obj->getDirectivesAndInquiries($pn);
+	$dd_report=$report_obj->getDirectivesAndInquiries($pn);
 	// Load the date range
-	$dd_date_range=&$report_obj->getDoctorsDirectivesDateRange($pn);
+	$dd_date_range=$report_obj->getDoctorsDirectivesDateRange($pn);
 }
 
 # Start Smarty templating here
@@ -176,7 +177,7 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?<?php echo "sid=$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo $_COOKIE[$local_user.$sid].'"' ?>;
+	urlholder="nursing-station.php?<?php echo "sid=$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo ($_COOKIE[$local_user.$sid] ?? '').'"' ?>;
 	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
 	}
 function sethilite(d){
@@ -232,9 +233,9 @@ echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid
 
 echo '<font size="6"  >'.$LDDocsPrescription.' <p><font size=2>'.$LDPage.' 1/1
 		<br><font size=1>'.$LDFrom.'</font> ';
-		if($dd_date_range['fe_date']) echo formatDate2Local($dd_date_range['fe_date'],$date_format);
+		if(($dd_date_range['fe_date'] ?? '')) echo formatDate2Local(($dd_date_range['fe_date'] ?? ''),$date_format);
 		echo ' <font size=1>'.$LDTo.'</font> ';
-		if($dd_date_range['le_date']) echo formatDate2Local($dd_date_range['le_date'],$date_format).' ';
+		if(($dd_date_range['le_date'] ?? '')) echo formatDate2Local(($dd_date_range['le_date'] ?? ''),$date_format).' ';
 ?>
 </div></td></tr>
 <?php
@@ -256,7 +257,7 @@ if($cnt){
 	for ($i=0;$i<$cnt;$i++){
 
 		if(is_object($dd_report)) $buf=$dd_report->FetchRow();
-		if($buf['type_nr']==18){
+		if(($buf['type_nr'] ?? '')==18){
 			if($buf['ref_notes_nr']) continue;
 			$buf['eff_date']=$buf['date'];
 			$buf['date']='';
@@ -274,33 +275,33 @@ if($cnt){
 			//  Column for the nursing report
 			echo '
 			<td><div class=fa2_ml3>';
-			if($buf['date']) echo formatDate2Local($buf['date'],$date_format);
+			if(($buf['date'] ?? '')) echo formatDate2Local(($buf['date'] ?? ''),$date_format);
 			echo '&nbsp;</div>
 			</td>
-			<td><div class=fa2_ml3>'.$buf['time'].'</div>
+			<td><div class=fa2_ml3>'.($buf['time'] ?? '').'</div>
 			</td>
 			<td><div class=fva2_ml3><i>';
-			if(stristr($buf['aux_notes'],'warn')) echo '<img '.createComIcon($root_path,'warn.gif','0','absmiddle',TRUE).'> ';
-			$strbuf=str_replace('~~','</span>',stripcslashes(nl2br($buf['notes'])));
+			if(stristr(($buf['aux_notes'] ?? ''),'warn')) echo '<img '.createComIcon($root_path,'warn.gif','0','absmiddle',TRUE).'> ';
+			$strbuf=str_replace('~~','</span>',stripcslashes(nl2br(($buf['notes'] ?? ''))));
 			echo str_replace('~','<span style="background:yellow">',$strbuf).'</i></div>
 			</td>
 			<td>
-			<div class=fa2_ml3>'.$buf['personell_name'].'</div>
+			<div class=fa2_ml3>'.($buf['personell_name'] ?? '').'</div>
 			</td>';
 
 				// Column for the effectivity report
 				echo '
 				<td><div class=fa2_ml3>';
-				if($buf['eff_date']) echo formatDate2Local($buf['eff_date'],$date_format);
+				if(($buf['eff_date'] ?? '')) echo formatDate2Local(($buf['eff_date'] ?? ''),$date_format);
 				echo '&nbsp;</div>
 				</td>
 				<td><div class=fva2_ml3><i>';
-				if(stristr($buf['eff_aux_notes'],'warn')) echo '<img '.createComIcon($root_path,'warn.gif','0','absmiddle',TRUE).'> ';
-				$strbuf=str_replace('~~','</span>',stripcslashes(nl2br($buf['eff_notes'])));
+				if(stristr(($buf['eff_aux_notes'] ?? ''),'warn')) echo '<img '.createComIcon($root_path,'warn.gif','0','absmiddle',TRUE).'> ';
+				$strbuf=str_replace('~~','</span>',stripcslashes(nl2br(($buf['eff_notes'] ?? ''))));
 				echo str_replace('~','<span style="background:yellow">',$strbuf).'</i></div>
 				</td>
 				<td>
-				<div class=fa2_ml3>'.$buf['eff_personell_name'].'</div>
+				<div class=fa2_ml3>'.($buf['eff_personell_name'] ?? '').'</div>
 				</td>';
 		echo'</tr>';
 	}
@@ -378,17 +379,11 @@ if($cnt){
 <tr>
 <?php if($edit) : ?>
 <td >
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> width=99 height=24 alt="<?php echo $LDSave ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
 </td>
 <?php endif ?>
 <td>
-<!-- <?php if($edit) : ?>
-<a href="javascript:resetinput()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?>  width=156 height=24 alt="<?php echo $LDReset ?>"></a>
-&nbsp;&nbsp;
-<?php endif ?> -->
-
-<!-- Uncomment the following line if you want to show the cancel button at the bottom of the page -->
-<!--<a href="<?php //echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDClose ?>"></a>-->
+<!-- Reset/Cancel capsules intentionally not shown here (Save + title-bar Close only) -->
 
 </td>
 

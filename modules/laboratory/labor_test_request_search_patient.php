@@ -66,7 +66,7 @@ $append='&status='.$status.'&target='.$target.'&user_origin='.$user_origin;
 
 # Initialize page�s control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 	//$searchkey='USE_SESSION_SEARCHKEY';
 	//$mode='search';
 }else{
@@ -78,7 +78,7 @@ if($mode=='paginate'){
 }
 # Paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
@@ -99,7 +99,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
 	include_once($root_path.'include/care_api_classes/class_encounter.php');
 	$enc_obj=new Encounter;
 
-	$encounter=& $enc_obj->searchLimitEncounterBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
+	$encounter=$enc_obj->searchLimitEncounterBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
 	//echo $enc_obj->getLastQuery();
 	# Get the resulting record count
 	$linecount=$enc_obj->LastRecordCount();
@@ -144,7 +144,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
  $smarty->assign('pbHelp',"javascript:gethelp('request_search.php')");
 
  # href for close button
- if($_COOKIE["ck_login_logged".$sid]) $smarty->assign('breakfile',$root_path.'main/startframe.php'.URL_APPEND);
+ if(($_COOKIE["ck_login_logged".$sid] ?? '')) $smarty->assign('breakfile',$root_path.'main/startframe.php'.URL_APPEND);
 	else  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
@@ -159,7 +159,7 @@ $smarty->assign('sOnLoadJs','onLoad="document.searchform.searchkey.select()"');
 ?>
 
 <ul>
-<FONT  class="prompt"><?php echo $LDTestRequestFor.$LDTestType[$target] ?></font>
+<FONT  class="prompt"><?php echo $LDTestRequestFor.($LDTestType[$target] ?? '') ?></font>
 <table width=90% border=0 cellpadding="0" cellspacing="0">
 <tr bgcolor="<?php echo $entry_block_bgcolor ?>" >
 <td ><p><br>
@@ -179,14 +179,16 @@ $smarty->assign('sOnLoadJs','onLoad="document.searchform.searchkey.select()"');
    </table>
 
 <p>
-<a href="<?php	echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<a href="<?php	echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <p>
 
 <?php
 //echo $mode;
+$linecount = $linecount ?? '';
 if ($linecount) echo '<hr width=80% align=left>'.str_replace("~nr~",$totalcount,$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';
 		else echo str_replace('~nr~','0',$LDSearchFound);
-if ($enc_obj->record_count) {
+$enc_obj = $enc_obj ?? '';
+if (is_object($enc_obj) && $enc_obj->record_count) {
 	# Preload  common icon images
 	$img_male=createComIcon($root_path,'spm.gif','0','',TRUE);
 	$img_female=createComIcon($root_path,'spf.gif','0','',TRUE);
@@ -243,12 +245,12 @@ if ($enc_obj->record_count) {
 						echo "&nbsp;".$row['addr_zip'];
                         echo "</td>";
 
-					    if($_COOKIE[$local_user.$sid]) echo '
+					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
 						<td>&nbsp;';
 						echo "
 							<a href=\"".$root_path."modules/nursing/nursing-station-patientdaten-doconsil-".$target.".php".URL_APPEND."&pn=".$row['encounter_nr']."&edit=1&status=".$status."&target=".$target."&user_origin=".$user_origin."&noresize=1&mode=\">";
 						echo '
-							<img '.createLDImgSrc($root_path,'ok_small.gif','0').' alt="'.$LDTestThisPatient.'"></a>&nbsp;';
+							'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDTestThisPatient ?? ''))).'</a>&nbsp;';
 
                        if(!file_exists($root_path."cache/barcodes/en_".$full_en.".png"))
 	      		       {

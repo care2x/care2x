@@ -1,5 +1,5 @@
 <?php
-require('../../roots.php');
+require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
 /**
@@ -54,8 +54,9 @@ require($root_path.'include/core/inc_2level_reset.php');
 	$count=0;
  	while (FALSE!==($file = readdir($handle))) {
 
-     	if ($file != "." && $file != ".." && is_dir($file)){
+     	if ($file != "." && $file != ".." && is_dir($file) && file_exists("$file/tags.php")){
 
+			$sPluginStartLocator=''; $sPluginName=''; $sPluginDescription=''; $sPluginIconSmall='';
 			include("$file/tags.php");
 			if($cfg['icons'] != 'no_icon'){
 				if(empty($sPluginIconSmall)) $sImgSrc=createComIcon($root_path,'templates.gif','0');
@@ -71,7 +72,9 @@ require($root_path.'include/core/inc_2level_reset.php');
 			}
 
 			if($cfg['icons'] != 'no_icon') $smarty->assign('sIconImg','<img '.$sImgSrc.'>');
-			$smarty->assign('sSubMenuItem','<a href="'.$sPluginStartLocator.'">'.$sPluginName.'</a>');
+			$sPluginHref=$sPluginStartLocator;
+			if($sPluginHref && !preg_match('#^https?://#i',$sPluginHref)) $sPluginHref.=URL_APPEND;
+			$smarty->assign('sSubMenuItem','<a href="'.$sPluginHref.'">'.$sPluginName.'</a>');
 			$smarty->assign('sSubMenuText',$sPluginDescription);
 			$smarty->display('common/submenu_row.tpl');
 		}

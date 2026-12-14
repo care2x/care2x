@@ -44,12 +44,12 @@ $non_grouped=false;
 if(!isset($group_nr)) $group_nr=0;
 
 # Get the patient`s basic data
-if($enc=&$enc_obj->getBasic4Data()){
+if($enc=$enc_obj->getBasic4Data()){
 
 	$encounter=$enc->FetchRow();
 
 	# Get the internal drg groups for the encounter
-	$drg_rows=&$enc_obj->InternDRGGroups();
+	$drg_rows=$enc_obj->InternDRGGroups();
 
 	# Check for non grouped entries
 	if($enc_obj->nongroupedDiagnosisExists()){
@@ -187,7 +187,7 @@ echo $encounter['name_last'].", ".$encounter['name_first']." ".formatDate2Local(
 if($opnr) echo" - OP# $opnr - $dept_nr OP $oprm";
 ?>
 <?php if($display!="composite") : ?>
-<a href="javascript:window.history.back()" ><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?> width=110 height=24 align="right"></a>
+<a href="javascript:window.history.back()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 
 <b><?php echo $LDOps301 ?></b></font>&nbsp;
  <input type="button" value="<?php echo $LDSearch4OPS301 ?>" onClick="javascript:openOPSsearch()">&nbsp;
@@ -267,7 +267,7 @@ if($non_grouped){
 	</td>
 	<?php if($display!='composite') { ?>
 	 <td valign="top" bgcolor="#990000"><font size=2 color=#ffffff>
-	<a href="javascript:window.history.back()" ><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?> width=110 height=24></a>
+	<a href="javascript:window.history.back()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 	</td>
 	<?php }elseif($edit){ ?>
 	 <td valign="top" bgcolor="#990000"><font size=2 color=#ffffff>

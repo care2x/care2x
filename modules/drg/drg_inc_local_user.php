@@ -5,7 +5,7 @@ if (stristr($_SERVER['SCRIPT_NAME'],"inc_config_color.php"))
 
 # ------end-----
 
-switch($_SESSION['sess_user_origin'])
+switch(($_SESSION['sess_user_origin'] ?? ''))
 {
 	case 'nursing':
 	{

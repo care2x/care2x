@@ -16,10 +16,10 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 // reset all 2nd level lock cookies
 require($root_path.'include/core/inc_2level_reset.php');
 
-if(isset($_SESSION['sess_personell_nr']) && $_SESSION['sess_user_origin']=='personell_admin'){
-	$breakfile=$root_path.'modules/personell_admin/personell_admin_pass.php'.URL_APPEND.'&fwd_nr='.$_SESSION['sess_personell_nr'].'&target=personell_search';
-}elseif(file_exists($root_path.$_SESSION['sess_path_referer'])){
-	$breakfile=$root_path.$_SESSION['sess_path_referer'].URL_APPEND;
+if(isset($_SESSION['sess_personell_nr']) && ($_SESSION['sess_user_origin'] ?? '')=='personell_admin'){
+	$breakfile=$root_path.'modules/personell_admin/personell_admin_pass.php'.URL_APPEND.'&fwd_nr='.($_SESSION['sess_personell_nr'] ?? '').'&target=personell_search';
+}elseif(file_exists($root_path.($_SESSION['sess_path_referer'] ?? ''))){
+	$breakfile=$root_path.($_SESSION['sess_path_referer'] ?? '').URL_APPEND;
 }else{
 	$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 }
@@ -79,7 +79,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=6 > <b><?php echo "$LDPhoneDir $LDSearch" ?></b></font>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
-<td colspan=3><img <?php echo createLDImgSrc($root_path,'such-b.gif','0') ?>><a href="phone_list.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'phonedir-gray.gif','0') ?> <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="phone_edit_pass.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'newdata-gray.gif','0') ?> <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></td>
+<td colspan=3><?php echo createCssButton($LDSearch,'',array('class'=>'care2x-btn-active')); echo createCssButton(care2xLangLabel($root_path,$lang,'indexframe','LDDirectory','Directory'),'phone_list.php'.URL_APPEND); echo createCssButton($LDNewData,'phone_edit_pass.php'.URL_APPEND); ?></td>
 </tr>
 <tr >
 <td class="passborder" colspan=3>
@@ -99,13 +99,13 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <B><?php echo $LDKeywordPrompt ?></B></font><p>
 <font size=3><INPUT type="text" name="keyword" size="14" maxlength="40" onfocus=this.select() value="<?php echo $keyword ?>"></font>
 <!-- <INPUT type="submit" name="versand" value="<?php echo $LDSEARCH ?>"> -->
-<INPUT type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0') ?>>
+<?php echo createCssSubmitButton($LDSearch); ?>
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 </FORM>
 
 <p>
-<a href="<?php echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<?php echo createCssButton($LDCancel,$breakfile); ?>
 <p>
 
 <?php

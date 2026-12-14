@@ -27,10 +27,10 @@ define('ENCRYPT_PAGE_BASE64',FALSE);
 # SQL "no-date" values for different database types
 #Define the "no-date" values for the db date field
 #
-define('NODATE_MYSQL','0000-00-00');
+define('NODATE_MYSQL','1970-01-01');
 define('NODATE_POSTGRE','0001-01-01');
 define('NODATE_ORACLE','0001-01-01');
-define('NODATE_DEFAULT','0000-00-00');
+define('NODATE_DEFAULT','1970-01-01');
 
 #
 # Admission module�s extended tabs. Care2x >= 2.0.2
@@ -69,7 +69,45 @@ if (!ini_get('register_globals')) {
     foreach ($superglobals as $superglobal) {
         extract($superglobal, EXTR_SKIP);
     }
+    # Explicit request language wins over any stale session value
+    if(!empty($_GET['lang'])) $lang=$_GET['lang'];
+    elseif(!empty($_POST['lang'])) $lang=$_POST['lang'];
 }
+#
+# Defaults for common request/control variables. Pages were written for
+# register_globals and assume these exist; PHP 8 warns when they don't.
+# Only fills in variables that are not already set.
+#
+$care2x_var_defaults=array(
+	'mode'=>'','pn'=>'','pass'=>'','showlist'=>'','edit'=>'','target'=>'','subtarget'=>'',
+	'station'=>'','cat'=>'','dept_nr'=>'','keyword'=>'','searchkey'=>'',
+	'user_origin'=>'','userck'=>'','order_nr'=>'','batch_nr'=>'',
+	'origin'=>'','from'=>'','newdata'=>'','checkintern'=>'',
+	'screenall'=>'','passtag'=>'','lognote'=>'','breakfile'=>'',
+	'local_user'=>'','status'=>'','full_en'=>'','tdbgcolor'=>'',
+	'konsil'=>'','lang'=>'en','sid'=>'','searchform_count'=>0,
+	'read_form'=>0,'edit_form'=>0,'no_proc_assist'=>0,
+	'stored_request'=>array(),'retpath'=>'','ipath'=>'',
+	'pmonth'=>'','pyear'=>'','saved'=>'','ward_nr'=>'','station_nr'=>'','update'=>'','pid'=>'','personell_nr'=>'','remark'=>'','parent_admit'=>'','aux'=>'','hilitedept'=>'','addr_citytown_nr'=>'','encounter_class_nr'=>'','encounter_nr'=>'','pday'=>'','dept'=>'','userid'=>'','username'=>'','item'=>'','week'=>'','mday'=>'','mmonth'=>'','myear'=>'','rows'=>null,'row'=>null,'result'=>null,'content'=>array(),'toggler'=>0,'bgc'=>'','aufnahme_user'=>'','w_waitlist'=>0,'currDay'=>'','currMonth'=>'','currYear'=>'','such_date'=>'','such_dept'=>'','such_prio'=>'','ofset'=>0,'invalid'=>'','nrows'=>0,'dt'=>'','linecount'=>0,'saveok'=>'','updateok'=>'','sure'=>'','keytype'=>'','bcat'=>'','complete_info'=>'','nofocus'=>'','bestellnum'=>'','artikelname'=>'','artname'=>'','clerk'=>'','statseen'=>'','vpw'=>'','final_orderlist'=>'','lockflag'=>'','ref_bnum'=>'','ref_artnum'=>'','ref_indusnum'=>'','ref_artname'=>'','searchfile'=>'','returnfile'=>'',
+);
+foreach($care2x_var_defaults as $care2x_var=>$care2x_val){
+	if(!isset($$care2x_var)) $$care2x_var=$care2x_val;
+}
+unset($care2x_var_defaults,$care2x_var,$care2x_val);
+
+#
+# each() was removed in PHP 8; legacy code still calls it.
+#
+if(!function_exists('each')){
+	function each(&$array){
+		$key=key($array);
+		if($key===null) return false;
+		$value=current($array);
+		next($array);
+		return array(1=>$value,'value'=>$value,0=>$key,'key'=>$key);
+	}
+}
+
 #
 # Set global defines
 #
@@ -98,6 +136,11 @@ if(!defined('NOSTART_SESSION')||(defined('NOSTART_SESSION')&&!NOSTART_SESSION)){
 	# Set cache lifetime
 	//ini_set('session.cache_expire',1); # = 3 Hours
 	session_start();
+	# Defaults for session keys legacy pages read without isset() checks
+	foreach(array('sess_user_name','sess_pid','sess_en','sess_user_origin','sess_file_return','sess_searchkey','sess_path_referer','sess_login_userid','sess_full_en','department_nr','sess_full_pid','sess_parent_mod','sess_dept_nr','sess_dept_name','sess_file_break','sess_file_editor','sess_title','sess_comdat','current_order','sess_serial_buffer','sess_login_username','sess_dicom_viewer','sess_tos','sess_file_reader','sess_nursing_station','sess_login_pw','sess_file_forward','sess_date_process','sess_personell_nr','sess_pnr','sess_full_pnr','sess_user_id','sess_news_nr','sess_level2_user_id','sess_level1_user_id','ispopup','sess_opfclic_rt','sess_opfclic_filename','sess_level2_logged','sess_level1_logged','sess_appt_doc','sess_appt_dept_nr') as $care2x_sess_key){
+		if(!isset($_SESSION[$care2x_sess_key])) $_SESSION[$care2x_sess_key]='';
+	}
+	unset($care2x_sess_key);
 }
 
 #
@@ -152,5 +195,10 @@ function html_ret_rtl($lang){
 #
 function html_rtl($lang){
 	echo html_ret_rtl($lang);
+}
+
+# LD defaults for common strings missing from some language files
+foreach(array('LDCancel'=>'Cancel','LDClose'=>'Close','LDSave'=>'Save','LDSearch'=>'Search','LDCreate'=>'Create','LDEdit'=>'Edit','LDDelete'=>'Delete','LDName'=>'Name') as $ldk=>$ldv){
+	if(!isset($$ldk)) $$ldk=$ldv;
 }
 ?>

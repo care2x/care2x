@@ -12,11 +12,11 @@ $local_user='ck_supply_db_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 require_once($root_path.'include/care_api_classes/class_core.php');
-$core =  Core;
+$core = new Core;
 
 $thisfile=basename(__FILE__);
 
-if ($_COOKIE[$local_user.$sid]=='') $cat='';
+if (($_COOKIE[$local_user.$sid] ?? '')=='') $cat='';
 
 $title="$LDPharmacy - $LDOrderBotActivate $LDAck";
 $dbtable='care_supply';
@@ -46,7 +46,7 @@ if($ergebnis=$db->Execute($sql)) {
 
 		 switch($mode) {
 			case 'ack_print':
-				$history_txt=" by ".$_COOKIE[$local_user.$sid]." on ".date('Y-m-d H:i:s')."\n\r";
+				$history_txt=" by ".($_COOKIE[$local_user.$sid] ?? '')." on ".date('Y-m-d H:i:s')."\n\r";
 
 				$sql="UPDATE $dbtable SET status='ack_print',
                             history='".$content['history']." Received ".$history_txt."',
@@ -84,7 +84,7 @@ if($ergebnis=$db->Execute($sql)) {
 						$dstmp = explode('/',$r['expiry_date']);
 						$expiry_date = $dstmp[2] . '-' . $dstmp[1] . '-' . $dstmp[0];
 						$sql = "INSERT INTO $dbtableupdate( pcs, expiry_date, price, bestellnum, idcare_supply ) ";
-						$sql .= "VALUES ( " . $r[pcs] . ",'" . $expiry_date. "',". $r[price]. ",'" . $r['bestellnum'] . "'," . $idcare_supply . ")";
+						$sql .= "VALUES ( " . $r['pcs'] . ",'" . $expiry_date. "',". $r['price']. ",'" . $r['bestellnum'] . "'," . $idcare_supply . ")";
 						if($ergebnis=$core->Transact($sql)){
 								$status="";
 								$stat2seen=true;
@@ -188,7 +188,7 @@ for($n=0;$n<sizeof($artikeln);$n++)	{
 	else{ echo '<tr bgcolor="#ffffff">'; $tog=1; }
 	echo'<td><font face=Arial size=2 >'.$i.'</font></td>
 		<td><font face=Verdana,Arial size=2> &nbsp;'.$r['artikelname'].' &nbsp;</font></td>
-		<td><font face=Verdana,Arial size=2>'.$r[pcs].'</font></td>
+		<td><font face=Verdana,Arial size=2>'.$r['pcs'].'</font></td>
 		<td ><font face=Verdana,Arial size=2><nobr>X '.$r['proorder'].'</nobr></font></td>
 		<td><font face=Verdana,Arial size=2> &nbsp;'.$r['price'].'</font></td>
 		<td><font face=Verdana,Arial size=2> &nbsp;'.$r['value'].'</font></td>

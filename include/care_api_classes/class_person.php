@@ -217,7 +217,7 @@ class Person extends Core {
 		$this->data_array=NULL;
 		if(!isset($_POST['create_time'])||empty($_POST['create_time'])) $_POST['create_time']=date('YmdHis');
 		foreach($this->elems_array as $x=>$v) {
-	    	if(isset($_POST[$v])&&!empty($_POST[$v])) $this->data_array[$v]=$_POST[$v];
+	    	if(isset($_POST[$v])&&!empty($_POST[$v])) $this->data_array[$v]=($_POST[$v] ?? '');
 	    }
     }
 	/**
@@ -253,6 +253,8 @@ class Person extends Core {
 		$index='';
 		$values='';
 		if(!is_array($array)) return false;
+		if(empty($array['death_date'])) $array['death_date']='1970-01-01';
+		foreach($array as $k=>$val){ if(is_string($val) && strpos(trim($val),'0000-00-00')===0) $array[$k]='1970-01-01'; }
 		foreach($array as $x=>$v) {
 		    $index.="$x,";
 		    $values.="'$v',";
@@ -275,8 +277,8 @@ class Person extends Core {
 		$DataArray['date_birth'] = $array['date_birth'];
 		$DataArray['sex'] = $array['sex'];
 		$PIDResult = $this->PIDbyData($DataArray);
-		$PIDArray = $PIDResult ? $PIDResult->FetchRow() : ['pid'=>null];
-		$this->pid = $PIDArray['pid'];
+		$PIDArray = ($PIDResult && is_object($PIDResult) && method_exists($PIDResult,'FetchRow')) ? $PIDResult->FetchRow() : ['pid'=>null];
+		$this->pid = $PIDArray['pid'] ?? null;
 		if($GLOBAL_CONFIG['kwamoja_database'] != '') {
 			/* Insert into the KwaMoja database */
 			/* Get the city/town name */
@@ -843,6 +845,8 @@ class Person extends Core {
 	*/
 	function CityTownName($code_nr=''){
 	    global $db;
+		if(!$this->is_preloaded && !is_numeric($code_nr)) return false;
+		if($this->is_preloaded && !is_numeric($this->CityTownCode())) return false;
 		if(!$this->is_preloaded) $this->sql="SELECT name FROM $this->tb_citytown WHERE nr=$code_nr";
             else $this->sql="SELECT name FROM $this->tb_citytown WHERE nr=".$this->CityTownCode();
 
@@ -901,7 +905,7 @@ class Person extends Core {
 	function CurrentEncounter($pid){
 	    global $db;
 		if(!$pid) return false;
-		$this->sql="SELECT encounter_nr FROM $this->tb_enc WHERE pid='$pid' AND is_discharged=0 AND encounter_status <> 'cancelled' AND status NOT IN ($this->dead_stat)";
+		$this->sql="SELECT encounter_nr FROM $this->tb_enc WHERE pid='$pid' AND is_discharged=0 AND (encounter_status <> 'cancelled' OR encounter_status IS NULL) AND (status NOT IN ($this->dead_stat) OR status IS NULL)";
 		if($buf=$db->Execute($this->sql)){
 		    if($buf->RecordCount()) {
 				$buf2=$buf->FetchRow();
@@ -1232,8 +1236,12 @@ class Person extends Core {
 			$stmt->execute();
 			$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 			if($rows){
-				// mimic old adodb result by returning array; callers adjusted above
-				return (object)['FetchRow'=>function() use (&$rows){return array_shift($rows);},'RecordCount'=>count($rows)];
+				return new class($rows) {
+					private $rows; public $RecordCount;
+					function __construct($r){ $this->rows=$r; $this->RecordCount=count($r); }
+					function FetchRow(){ return array_shift($this->rows); }
+					function RecordCount(){ return $this->RecordCount; }
+				};
 			} else { return false; }
 		} catch(Throwable $e){ return false; }
 	}
@@ -1251,7 +1259,7 @@ class Person extends Core {
 		if(!$this->internResolvePID($pid)) return false;
 
 		 $this->sql="UPDATE $this->tb_person SET photo_filename='$fn',
-		 			history=".$this->ConcatHistory("\nPhoto set ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name'])." WHERE pid=$this->pid";
+		 			history=".$this->ConcatHistory("\nPhoto set ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? ''))." WHERE pid=$this->pid";
 		return $this->Transact($this->sql);
 	}
 }

@@ -23,7 +23,7 @@ if(empty($_COOKIE[$local_user.$sid])){
 /**
 * Set default values if not available from url
 */
-if (!isset($station)||empty($station)) { $station=$_SESSION['sess_nursing_station'];} # Default station must be set here !!
+if (!isset($station)||empty($station)) { $station=($_SESSION['sess_nursing_station'] ?? '');} # Default station must be set here !!
 if(!isset($pday)||empty($pday)) $pday=date('d');
 if(!isset($pmonth)||empty($pmonth)) $pmonth=date('m');
 if(!isset($pyear)||empty($pyear)) $pyear=date('Y');
@@ -43,8 +43,8 @@ $ward_obj= new Ward;
 require_once($root_path.'include/core/inc_date_format_functions.php');
 
 if(($mode=='')||($mode=='fresh')){
-	if($ward_info=&$ward_obj->getWardInfo($ward_nr)){
-		$room_obj=&$ward_obj->getRoomInfo($ward_nr,$ward_info['room_nr_start'],$ward_info['room_nr_end']);
+	if($ward_info=$ward_obj->getWardInfo($ward_nr)){
+		$room_obj=$ward_obj->getRoomInfo($ward_nr,$ward_info['room_nr_start'],$ward_info['room_nr_end']);
 		if(is_object($room_obj)) {
 			$room_ok=true;
 		}else{
@@ -53,8 +53,8 @@ if(($mode=='')||($mode=='fresh')){
 		# GEt the number of beds
 		$nr_beds=$ward_obj->countBeds($ward_nr);
 		# Get ward patients
-		if($is_today) $patients_obj=&$ward_obj->getDayWardOccupants($ward_nr);
-			else $patients_obj=&$ward_obj->getDayWardOccupants($ward_nr,$s_date);
+		if($is_today) $patients_obj=$ward_obj->getDayWardOccupants($ward_nr);
+			else $patients_obj=$ward_obj->getDayWardOccupants($ward_nr,$s_date);
 		if(is_object($patients_obj)){
 			# Prepare patients data into array matrix
 			while($buf=$patients_obj->FetchRow()){
@@ -79,7 +79,7 @@ if(($mode=='')||($mode=='fresh')){
 		$enc_obj=new Encounter($pn);
 		$enc_obj->loadEncounterData();
 		if($enc_obj->is_loaded) {
-			$encounter=&$enc_obj->encounter;
+			$encounter=$enc_obj->encounter;
 		}
 
 		# Set the foto filename
@@ -88,7 +88,7 @@ if(($mode=='')||($mode=='fresh')){
 		require_once($root_path.'include/core/inc_photo_filename_resolve.php');
 
 		# Get billing type
-		$billing_type=&$enc_obj->getInsuranceClassInfo($encounter['insurance_class_nr']);
+		$billing_type=$enc_obj->getInsuranceClassInfo($encounter['insurance_class_nr']);
 
 	}else{
 			$ward_ok=false;
@@ -441,13 +441,13 @@ if($ward_ok){
 			}else{
 				if(!$bed_locked){
 					if($transfer){
-						$as_img='transfer_sm.gif';
+						$as_label=care2xLangLabel($root_path,$lang,'actions','LDTransferHere','Transfer here');
 						$js_fx='transferBed';
 					}else{
-						$as_img='assign_here.gif';
+						$as_label=care2xLangLabel($root_path,$lang,'actions','LDAssignHere','Assign here');
 						$js_fx='belegen';
 					}
-					$sTransBuffer ='<a href="javascript:'.$js_fx.'(\''.$pn.'\',\''.$i.'\',\''.$j.'\')"><img '.createLDImgSrc($root_path,$as_img,'0','middle').' alt="'.$LDClk2Occupy.'"></a>';
+					$sTransBuffer ='<a href="javascript:'.$js_fx.'(\''.$pn.'\',\''.$i.'\',\''.$j.'\')">'.createCssButton($as_label,'',array('title'=>($LDClk2Occupy ?? ''))).'</a>';
 					$smarty->assign('sFamilyName',$sTransBuffer);
 				}else{
 					$smarty->assign('sFamilyName',$LDLocked);
@@ -510,7 +510,7 @@ if($ward_ok){
 ?>
 
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <p>
 
 		</td>

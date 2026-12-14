@@ -1,0 +1,42 @@
+<?php
+$LDPlsFindPersonFirst='Vui lòng tìm người trước';
+$LDSearchPersonell='Tìm một nhân viên';
+$LDPersonRegister='Đăng ký cá nhân';
+$LDShortID='Mã ngắn';
+$LDJobNr='Số công việc';
+$LDJobFunction='Chức năng công việc';
+$LDDateJoin='Ngày vào làm';
+$LDDateExit='Ngày nghỉ việc';
+$LDContractClass='Loại hợp đồng';
+$LDContractStart='Bắt đầu hợp đồng';
+$LDContractEnd='Kết thúc hợp đồng';
+$LDPayClass='Nhóm lương';
+$LDPaySubClass='Phân nhóm lương';
+$LDLocalPremiumID='Nhóm thưởng địa phương';
+$LDTaxAccountNr='Số tài khoản thuế';
+$LDInternalRevenueCode='Mã thuế nội địa';
+$LDNrWorkDay='Số ngày làm việc';
+$LDNrWeekHour='Số giờ tuần';
+$LDNrVacationDay='Số ngày nghỉ phép';
+$LDMultipleEmployer='Làm nhiều nơi?';
+$LDPersonellNr='Số nhân viên.';
+$LDPersonCurrentlyEmployed='Người hiện đang được thuê';
+$LDRecordedBy='Người ghi';
+$LDNrDependent='Số người phụ thuộc';
+$LDPersonellData='Dữ liệu nhân viên';
+$LDEnterNewEmployment='Nhập dữ liệu nhân viên mới';
+$LDRegNewPerson='Đăng ký dữ liệu cơ bản của người mới';
+$LDFindPersonell='Tìm một nhân viên';
+$LDPersonalID='Mã cá nhân';
+$LDAssignDoctorDept='Gán làm BÁC SĨ cho một khoa';
+$LDAssignNurseDept='Gán làm ĐIỀU DƯỠNG cho một khoa';
+$LDAddPhoneInfo='Thêm thông tin điện thoại/máy nhắn tin';
+$LDOptions4Employee='Tùy chọn cho nhân viên này';
+$LDPayrollOptions='Tùy chọn bảng lương';
+$LDLegalDocuments='Tài liệu pháp lý';
+$LDShowPersonalData='Hiển thị dữ liệu cá nhân';
+/* 2003-05-17 EL */
+$LDEnterEmployeeSearchKey='Nhập từ khóa tìm kiếm: ví dụ Số nhân viên, tên, hoặc họ.';
+$LDPersonnelManagement='Quản lý nhân sự';
+$LDNewEmployee='Nhân viên mới';
+?>

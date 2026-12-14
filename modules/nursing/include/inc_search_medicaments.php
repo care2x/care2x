@@ -7,13 +7,14 @@ $dbtable='care_pharma_products_main';
 $dbtablejoin='care_pharma_products_main_sub';	
 extract($_POST);
 $tmpBestellNum = '';
+$maxelements = $maxelements ?? '';
 for($i=0;$i<=$maxelements;$i++){
-	if($_POST['b'.$i])
-		$tmpBestellNum .=  "'" . $_POST['b'.$i] .'\',';
+	if(($_POST['b'.$i] ?? ''))
+		$tmpBestellNum .=  "'" . ($_POST['b'.$i] ?? '') .'\',';
 }
 if($tmpBestellNum) $tmpBestellNum = substr($tmpBestellNum, 0, -1);  
 # clean input data
-$keyword=addslashes(trim($_POST['search']));
+$keyword=addslashes(trim(($_POST['search'] ?? '')));
 ///$db->debug=true;
 
 $sql="SELECT DISTINCT $dbtable.* FROM $dbtable RIGHT JOIN $dbtablejoin ON $dbtable.bestellnum = $dbtablejoin.bestellnum 

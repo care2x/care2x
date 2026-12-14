@@ -104,12 +104,12 @@ $element=array("entry_out","cut_close","wait_time","bandage_time","repos_time");
 
 for($i=0,$j=1;$i<sizeof($element);$i++,$j++)
 {
-   $datarray=explode("~",trim($result[$element[$i]]));
+   $datarray=explode("~",trim(($result[$element[$i]] ?? '')));
    for($n=0;$n<sizeof($datarray);$n++)
    {
       parse_str($datarray[$n],$dat);
 
-      if((!$dat['s']&&!$dat['e'])) continue;
+      if((!($dat['s'] ?? '')&&!($dat['e'] ?? ''))) continue;
 
       if($dat['s']!=NULL)
       {

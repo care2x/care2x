@@ -11,6 +11,7 @@
 #
 $sql="SELECT nr,sort_nr,name,LD_var AS \"LD_var\",url,is_visible FROM care_menu_main WHERE is_visible=1 OR LD_var='LDEDP' OR LD_var='LDLogin' ORDER by sort_nr";
 
+$db = $db ?? '';
 $result=$db->Execute($sql);
 
 if($result){
@@ -31,7 +32,7 @@ if($result){
 	while($menu=$result->FetchRow()){
 		echo "<tr><td align=\"center\">\n";
 		if (stristr('LDLogin',$menu['LD_var'])){
-			if ($_COOKIE['ck_login_logged'.$sid]=='true'){
+			if (($_COOKIE['ck_login_logged'.$sid] ?? '')=='true'){
 				$menu['url']='main/logout_confirm.php';
 				$menu['LD_var']='LDLogout';
 			}

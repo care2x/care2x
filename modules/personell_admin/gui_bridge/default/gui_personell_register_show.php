@@ -1,4 +1,26 @@
 <?php
+$title = $title ?? '';
+$name_last = $name_last ?? '';
+$name_first = $name_first ?? '';
+$date_birth = $date_birth ?? '';
+$short_id = $short_id ?? '';
+$job_function_title = $job_function_title ?? '';
+$date_join = $date_join ?? '';
+$date_exit = $date_exit ?? '';
+$contract_class = $contract_class ?? '';
+$contract_start = $contract_start ?? '';
+$contract_end = $contract_end ?? '';
+$pay_class = $pay_class ?? '';
+$pay_class_sub = $pay_class_sub ?? '';
+$local_premium_id = $local_premium_id ?? '';
+$tax_account_nr = $tax_account_nr ?? '';
+$ir_code = $ir_code ?? '';
+$nr_workday = $nr_workday ?? '';
+$nr_weekhour = $nr_weekhour ?? '';
+$nr_vacation_day = $nr_vacation_day ?? '';
+$multiple_employer = $multiple_employer ?? '';
+$nr_dependent = $nr_dependent ?? '';
+$create_id = $create_id ?? '';
 
 # Start Smarty templating here
  /**
@@ -318,13 +340,13 @@ if ($addr_country) echo $addr_country.'<br>';
 </table>
 <p>
 &nbsp;
-<a href="<?php echo $updatefile.URL_APPEND.'&personell_nr='.$personell_nr.'&update=1'; ?>"><img <?php echo createLDImgSrc($root_path,'update_data.gif','0','top') ?>></a>
+<a href="<?php echo $updatefile.URL_APPEND.'&personell_nr='.$personell_nr.'&update=1'; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDUpdateData','Update data'),''); ?></a>
 </td>
 </tr>
 </table>        
 <p>
 &nbsp;
-<a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDCancel','Cancel'),$breakfile); ?>
 <p>
 
 <?php

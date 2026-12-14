@@ -7,6 +7,51 @@ define('LANG_FILE','products.php');
 $local_user='ck_supplier_db_user';
 $breakfile=$root_path.'modules/med_depot/medlager.php'.URL_APPEND;
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+
+# Initialize request/form variables. This register_globals-era page reads
+# them unguarded, so PHP 8 warns on a plain first load (no POST yet).
+foreach(array('mode','cat','userck','returnfile','bestellnum','supplier',
+	'telephone','fax','representative','picfilename','imgpath','lockflag',
+	'encoder','ref_bnum','update') as $care2x_v){
+	$$care2x_v=(isset($_REQUEST[$care2x_v])&&is_scalar($_REQUEST[$care2x_v]))
+		?(string)$_REQUEST[$care2x_v]
+		:((isset($$care2x_v)&&is_scalar($$care2x_v))?(string)$$care2x_v:'');
+}
+unset($care2x_v);
+# Address: the input form posts name="address", but the saveok hidden
+# field posts name="adresa" (see below); the save include reads $address.
+$address=(isset($_REQUEST['address'])&&is_scalar($_REQUEST['address']))
+	?(string)$_REQUEST['address']
+	:((isset($_REQUEST['adresa'])&&is_scalar($_REQUEST['adresa']))
+		?(string)$_REQUEST['adresa']:'');
+$adresa=$address;
+# Postal code: form field is name="kodipostar", DB column / save include
+# use $postal_code; keep both names in sync.
+$kodipostar=(isset($_REQUEST['kodipostar'])&&is_scalar($_REQUEST['kodipostar']))
+	?(string)$_REQUEST['kodipostar']
+	:((isset($_REQUEST['postal_code'])&&is_scalar($_REQUEST['postal_code']))
+		?(string)$_REQUEST['postal_code']:'');
+$postal_code=$kodipostar;
+# Picture filename round-trips as hidden name="picref"
+if($picfilename===''&&isset($_REQUEST['picref'])&&is_scalar($_REQUEST['picref']))
+	$picfilename=(string)$_REQUEST['picref'];
+# State flags the save include / template logic read; save include may set them
+$saveok=false;
+$updateok=false;
+$error='';
+if(!isset($ck_prod_db_user)) $ck_prod_db_user='';
+if(!isset($sid)) $sid='';
+if(!isset($lang)||$lang==='') $lang='en';
+# Label fallbacks if a language table is incomplete (labels now added to
+# language/*/lang_*_products.php; this only guards partial installs)
+foreach(array('LDNewSupplier'=>'New Supplier','LDAddress'=>'Address',
+	'LDTelephone'=>'Telephone','LDRepresentative'=>'Representative',
+	'LDClk2EnterNewSupplier'=>'Click to enter a new supplier',
+	'LDDbNoSave'=>'Save attempt to DB failed!') as $care2x_k=>$care2x_fallback){
+	if(!isset($$care2x_k)||$$care2x_k==='') $$care2x_k=$care2x_fallback;
+}
+unset($care2x_k,$care2x_fallback);
+
 # Create products object
 require_once($root_path.'include/care_api_classes/class_supplier.php');
 $supplier_obj=new Supplier();
@@ -45,7 +90,7 @@ if($mode=='save') include('includes/inc_supplier_db_save_mod.php');
  $smarty->assign('sWindowTitle',"$title::$LDSupplier::$LDNewSupplier");
 
  # Assign Body Onload javascript code
- if($mode!='save'&&$mode!='update') $smarty->assign('sOnLoadJs','onLoad="document.inputform.bestellnum.focus()"');
+ if($mode!='save'&&$mode!='update') $smarty->assign('sOnLoadJs','onLoad="if(document.inputform.bestellnum)document.inputform.bestellnum.focus()"');
 
  # Collect javascript code
 
@@ -112,8 +157,9 @@ if ($saveok){
 	$smarty->assign('sKodiPostar','<input type="text" name="kodipostar" value="'.$kodipostar.'">');
 	$smarty->assign('sRepresentative','<input type="text" name="representative" value="'.$representative.'">');
 
-	$smarty->assign('LDReset','<input type="reset" value="'.$LDReset.'" onClick="document.inputform.bestellnum.focus()" >');
-	$smarty->assign('LDSave','<input type="hidden" name="picref" value="'.$picfilename.'"><input type="submit" value="'.$LDSave.'">');
+	# CSS capsules (reset keeps type="reset" via createCssResetButton)
+	$smarty->assign('LDReset',createCssResetButton($LDReset,'','',array('onclick'=>'if(document.inputform.bestellnum)document.inputform.bestellnum.focus()')));
+	$smarty->assign('LDSave','<input type="hidden" name="picref" value="'.$picfilename.'">'.createCssSubmitButton($LDSave));
 }
 
 # Collect hidden inputs
@@ -127,9 +173,9 @@ $sTemp='';
   <input type="hidden" name="cat" value="<?php echo $cat?>">
   <input type="hidden" name="userck" value="<?php echo $userck?>">
   <input type="hidden" name="mode" value="<?php if($saveok) echo "update"; else echo "save"; ?>">
-  <input type="hidden" name="encoder" value="<?php echo  str_replace(" ","+",$HTTP_COOKIES_VARS[$local_user.$sid])?>">
-  <input type="hidden" name="dstamp" value="<?php echo  str_replace("_",".",date(Y_m_d))?>">
-  <input type="hidden" name="tstamp" value="<?php echo  str_replace("_",".",date(H_i))?>">
+  <input type="hidden" name="encoder" value="<?php echo  str_replace(" ","+",($_COOKIE[$local_user.$sid] ?? ''))?>">
+  <input type="hidden" name="dstamp" value="<?php echo  str_replace("_",".",date('Y_m_d'))?>">
+  <input type="hidden" name="tstamp" value="<?php echo  str_replace("_",".",date('H_i'))?>">
   <input type="hidden" name="lockflag" value="<?php echo  $lockflag?>">
   <input type="hidden" name="update" value="<?php if($saveok) echo "1"; else echo $update;?>">
 <?php
@@ -141,8 +187,8 @@ if($saveok){
 
 	$smarty->assign('sNewSupplier',"<a href=\"".$thisfile.URL_APPEND."&cat=$cat&userck=$userck&update=0\">$LDNewSupplier</a>");
 
-	# Show update button
-	$smarty->assign('sUpdateButton','<input type="image" '.createLDImgSrc($root_path,'update.gif','0').'>');
+	# Show update button (CSS capsule replacing update.gif image input)
+	$smarty->assign('sUpdateButton',createCssSubmitButton(care2xLangLabel($root_path,$lang,'aufnahme','LDUpdate','Update')));
 
 	$sBreakImg ='close2.gif';
 
@@ -152,7 +198,7 @@ if($saveok){
 }
 $smarty->assign('sHiddenInputs',$sTemp);
 
-$smarty->assign('sBreakButton','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,$sBreakImg,'0','left').' alt="'.$LDBack2Menu.'"></a>');
+$smarty->assign('sBreakButton','<a href="'.$breakfile.'">'.createCssButton($sBreakImg=='close2.gif'?care2xLangLabel($root_path,$lang,'actions','LDClose','Close'):care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'</a>');
 
 # Assign the form template to mainframe
 

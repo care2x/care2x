@@ -167,7 +167,7 @@ echo '
 <hr>
 <?php
 # get the actual order catalog
-$ergebnis=&$product_obj->ActualOrderCatalog($dept_nr,$cat);
+$ergebnis=$product_obj->ActualOrderCatalog($dept_nr,$cat);
 $rows= $product_obj->LastRecordCount();
 
 # show the actual order catalog
@@ -176,7 +176,7 @@ require("includes/inc_products_ordercatalog_show.php");
 <p>
 
 <p>
-<a href="<?php echo "$breakfile" ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  alt="<?php echo $LDClose ?>"></a>
+<a href="<?php echo "$breakfile" ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <p>
 </ul>
 

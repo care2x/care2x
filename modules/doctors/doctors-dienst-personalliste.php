@@ -18,7 +18,7 @@ define('MAX_BLOCK_ROWS',30);
 $lang_tables[]='search.php';
 $lang_tables[]='departments.php';
 define('LANG_FILE','doctors.php');
-if($_SESSION['sess_user_origin']=='personell_admin'){
+if(($_SESSION['sess_user_origin'] ?? '')=='personell_admin'){
 	$local_user='aufnahme_user';
 	$bShowSearchEntry = FALSE;
 	if(!isset($saved)||!$saved){
@@ -28,7 +28,7 @@ if($_SESSION['sess_user_origin']=='personell_admin'){
 	$breakfile=$root_path.'modules/personell_admin/personell_register_show.php'.URL_APPEND.'&target=personell_reg&personell_nr='.$nr;
 }else{
 	$local_user='ck_doctors_dienstplan_user';
-	$breakfile='javascript:history.back()';
+	$breakfile='doctors.php'.URL_APPEND;
 	$bShowSearchEntry = TRUE;
 }
 require_once($root_path.'include/core/inc_front_chain_lang.php');
@@ -43,17 +43,19 @@ if(!isset($dept_nr)||!$dept_nr){
 	}
 }
 
+$ipath = $ipath ?? '';
+$retpath = $retpath ?? '';
 $thisfile=basename(__FILE__);
 
 # Load the department list with oncall doctors
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
 $dept_obj->preloadDept($dept_nr);
-$dept_list=&$dept_obj->getAllMedical();
+$dept_list=$dept_obj->getAllMedical();
 # Load the dept doctors
 require_once($root_path.'include/care_api_classes/class_personell.php');
 $pers_obj=new Personell;
-$doctors=&$pers_obj->getDoctorsOfDept($dept_nr);
+$doctors=$pers_obj->getDoctorsOfDept($dept_nr);
 # Load global values
 $GLOBAL_CONFIG=array();
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -74,9 +76,9 @@ if(!empty($ipath)){
 	switch($ipath)
 	{
 		case 'menu': $breakfile="doctors.php".URL_APPEND; break;
-		case 'qview': $breakfile="doctors-shift-fastview.php".URL_APPEND."&hilitedept=$dept_nr"; break;
-		case 'plan': $breakfile="doctors-dienstplan-planen.php".URL_APPEND."&dept_nr=$dept_nr&pmonth=$pmonth&pyear=$pyear&retpath=$retpath"; break;
-		default: $breakfile="javascript:window.history.back()";
+		case 'qview': $breakfile="doctors.php".URL_APPEND; break;
+		case 'plan': $breakfile="doctors.php".URL_APPEND; break;
+		default: $breakfile="doctors.php".URL_APPEND;
 	}
 }
 
@@ -84,7 +86,7 @@ $append='&retpath='.$retpath.'&ipath='.$ipath;
 
 # Initialize page�s control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 	//$searchkey='USE_SESSION_SEARCHKEY';
 	//$mode='search';
 }else{
@@ -96,7 +98,7 @@ if($mode=='paginate'){
 }
 # Paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 
 # Get the max nr of rows from global config
@@ -114,7 +116,7 @@ if($mode=='search'||$mode=='paginate'){
 	# Save the search keyword for eventual pagination routines
 	if($mode=='search') $_SESSION['sess_searchkey']=$searchkey;
 
-	$search_result=&$pers_obj->searchLimitPersonellBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
+	$search_result=$pers_obj->searchLimitPersonellBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
 	//echo $pers_obj->getLastQuery();
 	# Get the resulting record count
 	$linecount=$pers_obj->LastRecordCount();
@@ -365,7 +367,7 @@ if($mode=='search'||$mode=='paginate'){
 						echo "&nbsp;".ucfirst($row['job_function_title']);
                         echo "</td>";
 
-					    if($_COOKIE[$local_user.$sid]) echo '
+					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
 						<td>&nbsp;
 							<a href="doctors-list-add.php'.URL_APPEND.'&nr='.$row['nr'].'&dept_nr='.$dept_nr.'&mode=save&retpath='.$retpath.'&ipath='.$ipath.'" title="'.$LDAddDoctorToList.'">
 							<img '.$img_options_add.' alt="'.$LDShowData.'"></a>&nbsp;';
@@ -434,7 +436,7 @@ foreach($dept_list as $x => $v)
 </form>
 
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0'); ?>></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 
 </ul>
 

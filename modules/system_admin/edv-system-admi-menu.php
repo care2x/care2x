@@ -181,7 +181,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   </tr>
   <tr>
  	<td bgcolor="#ffffff"><FONT  color="#0000cc" FACE="verdana,arial" size=2>&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>>
-	<a href="../<?php echo $strDbAdminUrl ?>/index.php?sid=<?php echo $sid."&lang=$lang" ?>" target="SYSADMIN_WFRAME"><?php  echo $strDbAdminItem ?>
+	<a href="<?php echo $root_path ?>../phpMyAdmin5/" target="_blank"><?php  echo $strDbAdminItem ?>
 	</a></FONT></td>
 <!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo $sid."&lang=$lang" ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
  -->
@@ -243,7 +243,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 </tr>
 </table>
 <p>
-<a href="<?php echo $breakfile ?>" target="_parent"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
+<a href="<?php echo $breakfile ?>" target="_parent"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 </FONT>
 </BODY>

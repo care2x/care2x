@@ -122,4 +122,24 @@ $LDInfoCat=array(
 						);
 $LDNoFound="Die Suche hat leider nichts gefunden, was dem Suchbegriff entspricht. <br>Bitte versuches Sie es noch mal und geben sie etwas ausführlicheres ein. Danke.";
 $LDSendInquiry="Frage senden";
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDInfoCat[0]='Anforderung für Reparatur';
+$LDInfoCat[1]='Anmeldung eines Schaden';
+$LDInfoCat[2]='Heizung';
+$LDInfoCat[3]='Entsorgung';
+$LDInfoCat[4]='EDV';
+$LDInfoCat[5]='IP Addresse von Rechner';
+$LDInfoCat[6]='Drucker';
+$LDInfoCat[7]='Klimaanlage';
+$LDInfoCat[8]='Reinigung';
+$LDInfoCat[9]='Strom, Elektrizität';
+$LDInfoCat[10]='Telefon';
+$LDInfoCat[11]='Wasser, Versorgung';
+$LDInfoCat[12]='Telefonsystem';
+$LDInfoCat[13]='Wasser';
+$LDInfoCat[14]='Versorgung';
+$LDCancel='Abbrechen';
+
+$LDShowReport='Bericht zeigen';
+$LDAckecho='Anforderung bestätigen und ausdrucken';
 ?>

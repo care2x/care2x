@@ -16,22 +16,24 @@ $thisfile=basename(__FILE__);
 require_once($root_path.'include/care_api_classes/class_medocs.php');
 $obj=new Medocs;
 
-if(!isset($mode)) $mode='show';
+if(empty($mode)) $mode='show';
 
 require('./include/init_show.php');
 
 if($parent_admit){
 	# Get the medocs records data of this encounter
-	$med_obj=$obj->encMedocsList($_SESSION['sess_en']);
+	$med_obj=$obj->encMedocsList(($_SESSION['sess_en'] ?? ''));
 }else{
 	# Get all medocs records  of this person
-	$med_obj=$obj->pidMedocsList($_SESSION['sess_pid']);
+	$med_obj=$obj->pidMedocsList(($_SESSION['sess_pid'] ?? ''));
 }
 $rows=$obj->LastRecordCount();
 $notestype='medocs';
 $subtitle=$LDMedocs;
 $_SESSION['sess_file_return']=$thisfile;
 
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 

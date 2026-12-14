@@ -36,7 +36,7 @@ require($root_path.'include/core/inc_passcheck_head.php');
 <?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
 <P>
 <img <?php echo createComIcon($root_path,'billing.jpg','0','absmiddle') ?> />
-<FONT  COLOR=<?php echo $cfg[top_txtcolor] ?>  SIZE=6  FACE="verdana">
+<FONT  COLOR=<?php echo $cfg['top_txtcolor'] ?>  SIZE=6  FACE="verdana">
 <b> <?php echo $LDBilling ?> </b>
 </font>
 <table width=100% border=0 cellpadding="0" cellspacing="0">

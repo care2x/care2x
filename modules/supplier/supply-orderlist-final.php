@@ -48,7 +48,7 @@ if(($mode=='send') && isset($order_nr) && $order_nr){
 	#Check authenticity of validator person
 
 	include_once($root_path.'include/care_api_classes/class_access.php');
-	$user =  Access($validator,$vpw);
+	$user =  new Access($validator,$vpw);
 
 	if($user->isKnown()){
 
@@ -186,7 +186,7 @@ echo '
 
 		echo formatDate2Local($content['order_date'],$date_format);
 
-		echo ' '.$LDTime.': '.convertTimeToLocal(str_replace('24','00',$content[order_time])).')</font>
+		echo ' '.$LDTime.': '.convertTimeToLocal(str_replace('24','00',$content['order_time'])).')</font>
 		<table border=0 cellspacing=0 cellpadding=0 bgcolor="#666666" width="100%"><tr><td>
 		<table border=0 cellspacing=1 cellpadding=3 width="100%">
   		<tr bgcolor="#ffffff">';
@@ -196,7 +196,7 @@ echo '
 	echo '</tr>';
 
 $i=1;
-$artikeln=explode(" ",$content[articles]);
+$artikeln=explode(" ",$content['articles']);
 for($n=0;$n<sizeof($artikeln);$n++)
  	{
 	parse_str($artikeln[$n],$r);
@@ -207,10 +207,10 @@ for($n=0;$n<sizeof($artikeln);$n++)
 	if($mode=='delete') echo '<a name="'.$i.'"></a>';
 	echo'
 				<font face=Arial size=1 color="#000080">'.$i.'</td>
-				<td><font face=Verdana,Arial size=1>'.$r[artikelname].'</td>
-				 <td><font face=Verdana,Arial size=1>'.$r[pcs].'</td>
-					<td ><font face=Verdana,Arial size=1><nobr>X '.$r[proorder].'</nobr></td>
-			<td><font face=Verdana,Arial size=1>'.$r[bestellnum].'</td>
+				<td><font face=Verdana,Arial size=1>'.$r['artikelname'].'</td>
+				 <td><font face=Verdana,Arial size=1>'.$r['pcs'].'</td>
+					<td ><font face=Verdana,Arial size=1><nobr>X '.$r['proorder'].'</nobr></td>
+			<td><font face=Verdana,Arial size=1>'.$r['bestellnum'].'</td>
 				</tr>';
 	$i++;
  	}
@@ -222,7 +222,7 @@ for($n=0;$n<sizeof($artikeln);$n++)
 			<form action="'.$thisfile.'" method="post" onSubmit="return checkform(this)">'.$LDListindex[4].'<br>
 			<input type="text" name="sender" size=30 maxlength=40 value="';
 
-		echo $_COOKIE[$local_user.$sid];
+		echo ($_COOKIE[$local_user.$sid] ?? '');
 
 		echo '">
 			 &nbsp;'.$LDNormal.'<input type="radio" name="prior" value="normal" ';

@@ -16,7 +16,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $thisfile=basename(__FILE__);
 $breakfile='technik.php'.URL_APPEND;
-$returnfile=$_SESSION['sess_file_return'].URL_APPEND;
+$returnfile=($_SESSION['sess_file_return'] ?? '').URL_APPEND;
 $_SESSION['sess_file_return']=basename(__FILE__);
 
 if(!isset($dept)) $dept='';
@@ -177,7 +177,7 @@ ob_start();
     </tr>
 
     <tr >
-      <td colspan=2><input type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0'); ?>>
+      <td colspan=2><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>
            </td>
     </tr>
   </table>
@@ -305,7 +305,7 @@ if($mode=='search') echo '
 
 ?>
 <p><br>
- <a> <?php echo'<a href="technik.php'.URL_APPEND.'"><img '.createLDImgSrc($root_path,'back2.gif','0').'>';?></a>
+ <a> <?php echo'<a href="technik.php'.URL_APPEND.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'';?></a>
 </ul>
 <?php
 

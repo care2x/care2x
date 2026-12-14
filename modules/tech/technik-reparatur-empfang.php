@@ -14,9 +14,10 @@ define('LANG_FILE','tech.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 $breakfile='technik.php'.URL_APPEND;
-$returnfile=$_SESSION['sess_file_return'].URL_APPEND;
+$returnfile=($_SESSION['sess_file_return'] ?? '').URL_APPEND;
 $_SESSION['sess_file_return']='technik.php';
 
+$repair = $repair ?? '';
 if($repair=='ask'){
  	$target=$LDRequest;
 	$returnfile='technik-reparatur-anfordern.php?sid='.$sid.'&lang='.$lang;
@@ -59,6 +60,7 @@ $smarty->assign('sButton','<img '.createComIcon($root_path,'varrow.gif','0').'>'
 $smarty->assign('LDAck',$LDAck);
 $smarty->assign('sMascotImg','<img '.createMascot($root_path,'mascot1_r.gif','0','bottom').' align=left>');
 $smarty->assign('LDThanksSir',$LDThanksSir);
+$reporter = $reporter ?? '';
 $smarty->assign('reporter',$reporter);
 $smarty->assign('LDYour',$LDYour);
 $smarty->assign('target',$target);

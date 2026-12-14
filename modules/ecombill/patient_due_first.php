@@ -22,6 +22,7 @@ require($root_path.'include/care_api_classes/class_encounter.php');
 $eComBill = new eComBill;
 $Encounter = new Encounter;
 
+$patientno = $patientno ?? '';
 $Encounter->loadEncounterData($patientno);
 
 $breakfile='patient_bill_links.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
@@ -35,6 +36,7 @@ if(is_object($ergebnis)) $cntergebnis=$ergebnis->RecordCount();
 $ybb=1;
 
 //check for empty set
+$cntergebnis = $cntergebnis ?? '';
 if($cntergebnis) {
 	$result=$ergebnis->FetchRow();
 	$bill_no=$result['bill_bill_no'];
@@ -54,6 +56,7 @@ $presdatetime=date("Y-m-d H:i:s");
 
 $resultlabquery = $eComBill->listBillsByEncounter($patientno);
 $cntLT=0;
+$cntHS=0;
 
 if(is_object($resultlabquery)){
 	$itemcnt=$resultlabquery->RecordCount();
@@ -70,6 +73,7 @@ if(is_object($resultlabquery)){
 	}
 }
 
+$cntHS = $cntHS ?? 0;
 if($cntLT>$cntHS)
 	$itemcnt=$cntLT;
 if($cntLT<=$cntHS)
@@ -135,36 +139,38 @@ $smarty->assign('sFormTag','<form name="patientbill" method="POST">');
 
 $smarty->assign('LDGeneralInfo',$LDGeneralInfo);
 $smarty->assign('LDPatientName',$LDPatientName);
-$smarty->assign('LDPatientNameData',$Encounter->encounter['title'] . ' - ' . $Encounter->encounter['name_first'].' '.$Encounter->encounter['name_last']);
+$smarty->assign('LDPatientNameData',($Encounter->encounter['title'] ?? '') . ' - ' . ($Encounter->encounter['name_first'] ?? '').' '.($Encounter->encounter['name_last'] ?? ''));
 $smarty->assign('LDReceiptNumber',$LDBillNo);
+$billid = $billid ?? '';
 if($billid == "currentbill") { $receiptid =  $billno; } else { $receiptid = $billid; }
 $smarty->assign('LDReceiptNumberData',$receiptid);
 $smarty->assign('LDPatientAddress',$LDPatientAddress);
-$smarty->assign('LDPatientAddressData',$Encounter->encounter['addr_str'].' '.$Encounter->encounter['addr_str_nr'].'<br>'.$Encounter->encounter['addr_zip'].' '.$Encounter->encounter['addr_citytown_nr']);
+$smarty->assign('LDPatientAddressData',($Encounter->encounter['addr_str'] ?? '').' '.($Encounter->encounter['addr_str_nr'] ?? '').'<br>'.($Encounter->encounter['addr_zip'] ?? '').' '.($Encounter->encounter['addr_citytown_nr'] ?? ''));
 
 $smarty->assign('LDPaymentDate', $LDBillDate);
 
+$billid = $billid ?? '';
 if($billid == "currentbill") {
 	$billDate = formatDate2Local($presdatetime,$date_format,1);
 } else {
 	$oldbillqueryresult = $eComBill->checkBillByBillId($billid);
-	$buffer = $oldbillqueryresult->FetchRow();
-	$oldbilldate = $buffer['bill_item_date'];
+	$buffer = is_object($oldbillqueryresult) ? $oldbillqueryresult->FetchRow() : false;
+	$oldbilldate = ($buffer['bill_item_date'] ?? '');
 
 	$billDate = formatDate2Local($oldbilldate,$date_format,1);
 }
 
 $smarty->assign('LDPaymentDateData', $billDate);
 $smarty->assign('LDPatientType', $LDPatientType );
-$smarty->assign('LDPatientTypeData', $Encounter->encounter['encounter_class_nr'] );
+$smarty->assign('LDPatientTypeData', ($Encounter->encounter['encounter_class_nr'] ?? '') );
 $smarty->assign('LDDateofBirth', $LDDateofBirth );
-$smarty->assign('LDDateofBirthData', formatDate2Local($Encounter->encounter['date_birth'],$date_format) );
+$smarty->assign('LDDateofBirthData', formatDate2Local(($Encounter->encounter['date_birth'] ?? ''),$date_format) );
 $smarty->assign('LDSex', $LDSex );
-$smarty->assign('LDSexData', $Encounter->encounter['sex'] );
+$smarty->assign('LDSexData', ($Encounter->encounter['sex'] ?? '') );
 $smarty->assign('LDPatientNumber', $LDPatientNumber);
 $smarty->assign('LDPatientNumberData', $full_en);
 $smarty->assign('LDDateofAdmission', $LDDateofAdmission);
-$smarty->assign('LDDateofAdmissionData', formatDate2Local($Encounter->encounter['encounter_date'],$date_format));
+$smarty->assign('LDDateofAdmissionData', formatDate2Local(($Encounter->encounter['encounter_date'] ?? ''),$date_format));
 $smarty->assign('LDPaymentInformation', $LDBillingInformation);
 
 $smarty->assign('LDBillList', TRUE);
@@ -176,12 +182,12 @@ $smarty->assign('LDTotalCost', $LDTotalCost);
 $smarty->assign('LDItemType', $LDItemType);
 
 if($billid == "currentbill") {
-	$smarty->assign('pbSubmit','<a href="javascript:savebill();"><input type="image"  '.createLDImgSrc($root_path,'savedisc.gif','0','middle').'></a>');
+	$smarty->assign('pbSubmit',createCssPlainButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),array('onclick'=>'savebill()')));
 } else {
-	$smarty->assign('pbSubmit','<a href="#" onclick=" return popitup(' .$patientno . ' , \'' .$receiptid . '\' );"><input type="image"  '.createLDImgSrc($root_path,'printout.gif','0','middle').'></a>');
+	$smarty->assign('pbSubmit',createCssPlainButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),array('onclick'=>'return popitup('.$patientno.',\''.$receiptid.'\');')));
 }
 
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'close2.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 $sListRows='';
 //current bill listing
@@ -232,6 +238,7 @@ if($billid == "currentbill") {
 	$oldbdqueryresult=$eComBill->checkBillByBillId($billid);
 	if(is_object($oldbdqueryresult)) $billitemcount=$oldbdqueryresult->RecordCount();
 
+	$billitemcount = $billitemcount ?? '';
 	for ($obc=0;$obc<$billitemcount;$obc++) {
 
 		$oldbd=$oldbdqueryresult->FetchRow();
@@ -280,10 +287,12 @@ $resultpaymentqry=$db->Execute($paymentqry);
 if(is_object($resultpaymentqry)){
 
 	$buffer=$resultpaymentqry->FetchRow();
-	$paidamt=$buffer['payment_amount_total'];
+	$paidamt=($buffer['payment_amount_total'] ?? 0);
 }
 
+$billedamt = $billedamt ?? 0;
 $outstanding = $billedamt-$paidamt;
+$total = $total ?? 0;
 $totaldue = $total + $outstanding;
 
 
@@ -291,7 +300,7 @@ $oldbillotherqry="SELECT bill_outstanding FROM care_billing_bill where bill_bill
 $oldbillotherqryresult=$db->Execute($oldbillotherqry);
 if(is_object($oldbillotherqryresult)){
 	$obo = $oldbillotherqryresult->FetchRow();
-	$oldbilloutstanding=$obo['bill_outstanding'];
+	$oldbilloutstanding=($obo['bill_outstanding'] ?? '');
 }
 
 $smarty->assign('LDTotalBillAmount',$LDTotalBillAmount);

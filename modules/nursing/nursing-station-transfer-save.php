@@ -23,7 +23,7 @@ if(empty($_COOKIE[$local_user.$sid])){
 /**
 * Set default values if not available from url
 */
-if (!isset($station)||empty($station)) { $station=$_SESSION['sess_nursing_station'];} # Default station must be set here !!
+if (!isset($station)||empty($station)) { $station=($_SESSION['sess_nursing_station'] ?? '');} # Default station must be set here !!
 if(!isset($pday)||empty($pday)) $pday=date('d');
 if(!isset($pmonth)||empty($pmonth)) $pmonth=date('m');
 if(!isset($pyear)||empty($pyear)) $pyear=date('Y');

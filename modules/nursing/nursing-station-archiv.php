@@ -15,17 +15,18 @@ define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 if(!isset($dept))
-	if(isset($_COOKIE['ck_thispc_dept'])) $dept=$_COOKIE['ck_thispc_dept'];
+	if(isset($_COOKIE['ck_thispc_dept'])) $dept=($_COOKIE['ck_thispc_dept'] ?? '');
 		else $dept='plop'; // set to default plop = plastic surgery op
 
 $breakfile="nursing.php".URL_APPEND;
 
-$datum=strftime("%d.%m.%Y");
-$zeit=strftime("%H.%M");
+$datum=date('d.m.Y');
+$zeit=date('H.i');
 $toggler=0;
-$pmonth=(int)$pmonth;
-if($pmonth=="") $pmonth=date("n");
-if($pyear=="") $pyear=date("Y");
+$pmonth=(int)($pmonth ?? 0);
+if($pmonth<1||$pmonth>12) $pmonth=(int)date("n");
+$pyear=(int)($pyear ?? 0);
+if($pyear<1) $pyear=(int)date("Y");
 
 $maxdays=date("t",mktime(0,0,0,$pmonth,1,$pyear));
 
@@ -199,7 +200,7 @@ for($x=0;$x<6;$x++)
 	if($pyear.$mn.$dn<=date('Ymd'))  echo '</a>';
 	echo '</b></td>'; 	$j++;
 	echo '</tr>';
-	if($daynumber[$j]=="") break;
+	if(empty($daynumber[$j])) break;
 
 }
 echo '</table>';
@@ -220,20 +221,17 @@ echo '</td></tr></table>';
 ?>
 </select>
 <?php echo $LDYear ?><input type="text" name="jahr" size=4 value="<?php echo $pyear; ?>" >
-<?php if($cfg['dhtml'])
-echo '
-<a href="#" onclick=cxjahr(\'1\')><img '.createComIcon($root_path,'varrow-u.gif','0').' alt="'.$LDPlusYear.'"></a>
-<a href="#" onClick=cxjahr(\'0\')><img '.createComIcon($root_path,'varrow-d.gif','0').' alt="'.$LDMinusYear.'"></a>';
-else echo'<input  type="button" value="+1" onClick=cxjahr(\'1\')> <input  type="button" value="-1" onClick=cxjahr(\'0\')>';
+<?php echo createCssPlainButton('+1',array('title'=>($LDPlusYear ?? ''),'onclick'=>"cxjahr('1')")); ?>
+<?php echo createCssPlainButton('-1',array('title'=>($LDMinusYear ?? ''),'onclick'=>"cxjahr('0')")); ?>
 ?>
-&nbsp;&nbsp;&nbsp;<input  type="submit" value="<?php echo $LDGo ?>">
+&nbsp;&nbsp;&nbsp;<?php echo createCssSubmitButton($LDGo); ?>
 <p>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 
 </form>
 <p>
-<a href="nursing.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancel ?>"></a>
+<a href="nursing.php<?php echo URL_APPEND; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 </ul>
 

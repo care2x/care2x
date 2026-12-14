@@ -3,7 +3,14 @@
 * This script is included by the barcode_img_wristband.php for non-arabic languages
 */
 	/* Load the barcode image*/
-    $bc = ImageCreateFrompng($root_path.'cache/barcodes/en_'.$full_en.'.png');
+    $full_en = $full_en ?? '';
+    $root_path = $root_path ?? '';
+    $bc_file=$root_path.'cache/barcodes/en_'.$full_en.'.png';
+    if(file_exists($bc_file)) { $bc = @ImageCreateFrompng($bc_file); } else { $bc = FALSE; }
+    if(!$bc) { $bc = ImageCreate(180,50); $bcw=ImageColorAllocate($bc,255,255,255); $bcb=ImageColorAllocate($bc,0,0,0); ImageString($bc,5,10,15,(string)$full_en,$bcb); }
+    $arial = $arial ?? ($root_path.'main/imgcreator/ARIAL.TTF');
+    $LDPrintPortraitFormat = $LDPrintPortraitFormat ?? '';
+    $LDClickImgToPrint = $LDClickImgToPrint ?? '';
 
 	/* Load the wristband images */
 	
@@ -17,6 +24,8 @@
 	$size_med = GetImageSize('wristband_medium.png');
 	$size_sml = GetImageSize('wristband_small.png');
 	$size_bby = GetImageSize('wristband_baby.png');
+	if(!$wb_lrg) $wb_lrg=ImageCreate(1,1); if(!$wb_med) $wb_med=ImageCreate(1,1); if(!$wb_sml) $wb_sml=ImageCreate(1,1); if(!$wb_bby) $wb_bby=ImageCreate(1,1);
+	if(!$size_lrg) $size_lrg=array(0,0); if(!$size_med) $size_med=array(0,0); if(!$size_sml) $size_sml=array(0,0); if(!$size_bby) $size_bby=array(0,0);
 
     $w=1085;  // The width of the image = equal to the DIN-A4 paper
     $h=700; // The height of the image = egual to the  DIN-A4 paper
@@ -36,11 +45,14 @@
 	$lmargin=10; # Left margin
 	$tmargin=2;  # Top margin
 	
+	$ttf_ok = $ttf_ok ?? '';
 	if($ttf_ok){
     	ImageTTFText($im,12,0,$lmargin,$tmargin+10,$black,$arial,$LDPrintPortraitFormat);
     	ImageTTFText($im,12,0,$lmargin,$tmargin+25,$black,$arial,$LDClickImgToPrint);
 	}else{
+		$LDPrintPortraitFormat = $LDPrintPortraitFormat ?? '';
 		ImageString($im,2,10,2,$LDPrintPortraitFormat,$black);
+    	$LDClickImgToPrint = $LDClickImgToPrint ?? '';
     	ImageString($im,2,10,15,$LDClickImgToPrint,$black);
 	}
 	
@@ -55,9 +67,11 @@
 	$lmargin=1; # Left margin
 	$tmargin=11;  # Top margin
 	
-	$dataline1=$result['name_last'].', '.utf8_encode($result['name_first']);
-	$dataline2=$result['date_birth'];
-	$dataline3=$result['current_ward'].' '.$result['current_dept'].' '.$result['insurance_co_id'].' '.$result['insurance_2_co_id'];
+	$result = $result ?? array();
+	$dataline1=($result['name_last'] ?? '').', '.($result['name_first'] ?? '');
+	$result = $result ?? array();
+	$dataline2=($result['date_birth'] ?? '');
+	$dataline3=($result['current_ward'] ?? '').' '.($result['current_dept'] ?? '').' '.($result['insurance_co_id'] ?? '').' '.($result['insurance_2_co_id'] ?? '');
 	//$ttf_ok=0;
 	
 	
@@ -72,8 +86,11 @@
 	}
 	
     //-------------- place the wristbands
+	    $topmargin = $topmargin ?? '';
 	    $topm=$topmargin;
+        $leftmargin = $leftmargin ?? '';
         ImageCopy($im,$wb_lrg,$leftmargin,$topm,0,0,$size_lrg[0],$size_lrg[1]);
+		$yoffset = $yoffset ?? '';
 		$topm+=$yoffset;
 		ImageCopy($im,$wb_med,$leftmargin,$topm,0,0,$size_med[0],$size_med[1]);
 		$topm+=$yoffset;
@@ -157,6 +174,7 @@
     ImageCopy($im,$namelabel,$leftmargin+210,$topm,0,0,144,39);
 	
 	/* Create the final image */
+    while(ob_get_level()>0) ob_end_clean(); 
     Imagepng ($im);
 	
 

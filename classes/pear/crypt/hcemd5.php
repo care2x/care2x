@@ -216,7 +216,7 @@ class Crypt_HCEMD5 {
      */
     function decodeMimeSelfRand($data)
     {
-        list($rand, $data_crypt) = explode('#', $data);
+        $parts = explode('#', (string)$data, 2); $rand = $parts[0]; $data_crypt = $parts[1] ?? null;
         if (isset($data_crypt)) {
             $rand = base64_decode($rand);
             $this->rand = $rand;

@@ -19,7 +19,7 @@ require($root_path.'include/care_api_classes/class_ecombill.php');
 $core=new Core;
 $eComBill=new eComBill;
 
-foreach( as =>) {
+foreach($_POST as $cle=>$val) {
 	if (substr($cle,0,6) == "itemnm") {
 		$no =$no."#".$val;
 	}
@@ -30,10 +30,14 @@ foreach( as =>) {
 		$no2 =$no2."#".$val;
 	}
 }
+$no = $no ?? '';
 $no=explode("#",$no);
+$no1 = $no1 ?? '';
 $no1=explode("#",$no1);
+$no2 = $no2 ?? '';
 $no2=explode("#",$no2);
 
+$itemcd = $itemcd ?? '';
 $itemcd="#".$itemcd;
 
 $j=1;

@@ -14,13 +14,21 @@ error_reporting($ErrorLevel);
 define('DEFAULT_NR_OF_BEDS',2); // Define here the default number of beds if the bed value is empty or 0
 
 define('LANG_FILE','nursing.php');
-$local_user='ck_edv_user';
+$local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $thisfile=basename(__FILE__);
 $breakfile='nursing-station-info.php?sid='.$sid.'&lang='.$lang;
 /* Load the ward object */
 require_once($root_path.'include/care_api_classes/class_ward.php');
+if(empty($ward_nr)){
+	# Fall back to the most recently created ward
+	$ward_nr = 0;
+	if($res=$db->Execute("SELECT MAX(nr) AS max_nr FROM care_ward")){
+		$row=$res->FetchRow();
+		if($row) $ward_nr=(int)$row['max_nr'];
+	}
+}
 $ward_obj = new Ward($ward_nr);
 
 //$db->debug=1;
@@ -30,9 +38,9 @@ if(isset($mode) && $mode=='save_beds'){
 
 	// Set the values common to all rooms
 	$_POST['date_create']=date('Y-m-d');
-	$_POST['history']="Created: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+	$_POST['history']="Created: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 	//$_POST['modify_id']=$_SESSION['sess_user_name'];
-	$_POST['create_id']=$_SESSION['sess_user_name'];
+	$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 	$_POST['create_time']=date('YmdHis');
 	//$db->debug=1;
 	for($i=$room_nr_start;$i<=$room_nr_end;$i++){
@@ -76,7 +84,7 @@ function checkForm(f){
 	var i;
 	var v;
 	var ret=true;
-	for(i=<?php echo $ward['room_nr_start']; ?>;i<=<?php echo $ward['room_nr_end']; ?>;i++){
+	for(i=<?php echo ($ward['room_nr_start'] ?? ''); ?>;i<=<?php echo ($ward['room_nr_end'] ?? ''); ?>;i++){
 		eval("v=f.beds"+i+".value;");
 		if(isNaN(v)||v==""||v==" "||v=="  "||v<1||!v){
 			ret=false;
@@ -86,7 +94,7 @@ function checkForm(f){
 	if(ret){
 		return true;
 	}else{
-		alert("<?php echo $LDNrOfBedsRoom.' '.$ward['roomprefix']; ?> "+i+" <?php echo $LDIsNotANumber; ?>!");
+		alert("<?php echo $LDNrOfBedsRoom.' '.($ward['roomprefix'] ?? ''); ?> "+i+" <?php echo $LDIsNotANumber; ?>!");
 		eval("f.beds"+i+".focus();");
 		eval("f.beds"+i+".select();");
 		return false;
@@ -122,7 +130,8 @@ div.pcont{ margin-left: 3; }
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp; <?php echo "$LDNursing $LDStation - $LDProfile" ?></STRONG></FONT></td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
 <?php
-if($cfg['dhtml'])echo'<a href="javascript:window.history.back()"><img '.createLDImgSrc($root_path,'back2.gif','0').'  class="fadeOut" >';?></a><a href="javascript:gethelp('nursing_ward_mng.php','<?php echo $mode ?>','<?php echo $edit ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseAlt ?>"  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></td>
+$LDCloseAlt = $LDCloseAlt ?? '';
+if($cfg['dhtml'])echo'<a href="'.($breakfile ?? 'nursing-station-manage.php'.URL_APPEND).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'';?></a><a href="javascript:gethelp('nursing_ward_mng.php','<?php echo $mode ?>','<?php echo $edit ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 </tr>
 <tr valign=top >
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
@@ -187,7 +196,7 @@ $toggle=0;
 <input type="hidden" name="room_nr_start" value="<?php echo $ward['room_nr_start'] ?>">
 <input type="hidden" name="room_nr_end" value="<?php echo $ward['room_nr_end'] ?>">
 <p>
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 </form>
 <p>
   <?php } ?>

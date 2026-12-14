@@ -12,7 +12,11 @@ class Database
         if (self::$pdo !== null) {
             return; // already initialized
         }
-        $dsn = "mysql:host={$host};dbname={$dbname};charset={$charset}";
+        $port = null;
+        if (strpos($host, ':') !== false) {
+            list($host, $port) = explode(':', $host, 2);
+        }
+        $dsn = "mysql:host={$host}" . ($port ? ";port={$port}" : "") . ";dbname={$dbname};charset={$charset}";
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

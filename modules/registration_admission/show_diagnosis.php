@@ -11,7 +11,7 @@ error_reporting($ErrorLevel);
 * See the file "copy_notice.txt" for the licence notice
 */
 $thisfile=basename(__FILE__);
-if(!isset($mode)){
+if(empty($mode)){
 	$mode='show';
 } elseif($mode=='create'||$mode=='update') {
 	/* empty temp */
@@ -39,14 +39,14 @@ $m_sql="SELECT d.*, c.description, pr.description AS parent_desc,
 
 if($parent_admit){
 
-	$sql=$m_sql." WHERE p.pid='".$_SESSION['sess_pid']."'
+	$sql=$m_sql." WHERE p.pid='".($_SESSION['sess_pid'] ?? '')."'
 		 	AND p.pid=e.pid
-		 	AND e.encounter_nr='".$_SESSION['sess_en']."'
+		 	AND e.encounter_nr='".($_SESSION['sess_en'] ?? '')."'
 			AND e.encounter_nr=d.encounter_nr
 		 	AND d.code=c.diagnosis_code
 		 ORDER BY d.modify_time DESC";
 }else{
-	$sql=$m_sql." WHERE  p.pid='".$_SESSION['sess_pid']."'
+	$sql=$m_sql." WHERE  p.pid='".($_SESSION['sess_pid'] ?? '')."'
 		 	AND p.pid=e.pid
 			AND e.encounter_nr=d.encounter_nr
 			AND d.code=c.diagnosis_code
@@ -62,6 +62,8 @@ if($result=$db->Execute($sql)){
 $subtitle=$LDDiagnoses;
 $_SESSION['sess_file_return']=$thisfile;
 
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 

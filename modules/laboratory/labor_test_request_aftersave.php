@@ -193,9 +193,11 @@ $smarty->assign ( 'body_bgcolor', $cfg ['body_bgcolor'] );
 $smarty->assign ( 'body_txtcolor', $cfg ['body_txtcolor'] );
 $smarty->assign ( 'bgc1', $bgc1 );
 
-$smarty->assign ( 'gifHilfeR', createLDImgSrc ( $root_path, 'hilfe-r.gif', '0' ) );
+$LDHelp='Help'; $LDClose='Close';
+if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_help.php')) include($root_path.'language/'.$lang.'/lang_'.$lang.'_help.php');
+$smarty->assign ( 'gifHilfeR', '<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars($LDHelp,ENT_QUOTES,'UTF-8',false).'</span>' );
 $smarty->assign ( 'LDCloseAlt', $LDCloseAlt );
-$smarty->assign ( 'gifClose2', createLDImgSrc ( $root_path, 'close2.gif', '0' ) );
+$smarty->assign ( 'gifClose2', '<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars($LDClose,ENT_QUOTES,'UTF-8',false).'</span>' );
 
 # Added for the common header top block
 
@@ -203,7 +205,7 @@ $smarty->assign ( 'gifClose2', createLDImgSrc ( $root_path, 'close2.gif', '0' ) 
 $smarty->assign ( 'sToolbarTitle', "$LDTestRequest ::  $formtitle" );
 
 $smarty->assign ( 'pbBack', 'javascript:window.history.back()' );
-$smarty->assign ( 'gifBack2', createLDImgSrc ( $root_path, 'back2.gif', '0' ) );
+$smarty->assign ( 'gifBack2', '<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),ENT_QUOTES,'UTF-8',false).'</span>' );
 
 # Added for the common header top block
 $smarty->assign ( 'pbHelp', 'javascript:gethelp(\'request_aftersave.php\')' );

@@ -23,6 +23,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
+ $nodoc = $nodoc ?? '';
  $smarty->assign('pbHelp',"javascript:gethelp('patient_folder.php',' $nodoc','','$station','Main folder')");
 
  # href for close button
@@ -42,7 +43,7 @@ $sTemp= '<ul><p><br>
 <input type="hidden" name="edit" value="'.$edit.'">
  <input type="hidden" name="station" value="'.$station.'">
  <input type="hidden" name="nodoc" value="">
- <input type="submit" value=" OK ">
+ '.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK')).'
      </form>
 	</center>
 	<p>

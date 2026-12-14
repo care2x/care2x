@@ -83,7 +83,7 @@ if($dblink_ok){
 						{
 
 							// $dbuf=htmlspecialchars($dbuf);
-							$result[encoding].=" ~e=".$encoder."&d=".date("d.m.Y")."&t=".date("H.i")."&a=".$element;
+							$result['encoding'].=" ~e=".$encoder."&d=".date("d.m.Y")."&t=".date("H.i")."&a=".$element;
 							if($delitem!="")
 							{
 								$elem=explode("~",trim($result[$element]));
@@ -244,7 +244,7 @@ div.box { border: double; border-width: thin; width: 100%; border-color: black; 
 <BODY   bgcolor="#cde1ec" TEXT="#000000" LINK="#0000FF" VLINK="#800080"  topmargin=2 marginheight=2
 onLoad="<?php if($mode=="saveok") echo "refreshparent();window.focus();"; ?>if (window.focus) window.focus();
 				window.focus();document.infoform.inputdata.focus();" >
-<a href="javascript:gethelp('oplog.php','person','<?php echo $winid ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?> alt="<?php echo $LDHelp ?>" align="right"></a>
+<a href="javascript:gethelp('oplog.php','person','<?php echo $winid ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar','title'=>($LDHelp ?? ''))); ?></a>
 <form name="infoform" action="op-pflege-log-getpersonell.php" method="post" onSubmit="return pruf(this)">
 
 <font face=verdana,arial size=5 color=maroon>
@@ -300,19 +300,19 @@ onLoad="<?php if($mode=="saveok") echo "refreshparent();window.focus();"; ?>if (
 				&nbsp;<a href="javascript:delete_item(\''.$i.'\')"><img '.createComIcon($root_path,'delete2.gif','0').' alt="'.$LDDeleteEntry.'"></a>
 				</td>
     			<td   class="v13" >
-				&nbsp;'.$elems[n].'
+				&nbsp;'.$elems['n'].'
 				</td>
     			<td class="v13" >
-				&nbsp;'.$title.' '.$elems[x].'
+				&nbsp;'.$title.' '.$elems['x'].'
 				</td>
     			<td class="v13" >
-				&nbsp;'.$elems[s].'<input type="text" name="ab" size=5 maxlength=5 value="">
+				&nbsp;'.$elems['s'].'<input type="text" name="ab" size=5 maxlength=5 value="">
 				</td>
     			<td class="v13" >
-				&nbsp;'.$elems[e].'<input type="text" name="bis" size=5 maxlength=5 value="">
+				&nbsp;'.$elems['e'].'<input type="text" name="bis" size=5 maxlength=5 value="">
 				</td>
     			<td class="v13" >
-				&nbsp;'.$elem[x].'<input type="text" name="x_info" size=30 maxlength=5 value="">
+				&nbsp;'.$elem['x'].'<input type="text" name="x_info" size=30 maxlength=5 value="">
 				</td>
   				</tr>';
 		}
@@ -350,7 +350,7 @@ echo'
   </tr>
 </table>
 
-<input type="hidden" name="encoder" value="<?php echo $_COOKIE[$local_user.$sid]; ?>">
+<input type="hidden" name="encoder" value="<?php echo ($_COOKIE[$local_user.$sid] ?? ''); ?>">
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="winid" value="<?php echo $winid ?>">
@@ -402,7 +402,7 @@ echo'
 			echo '
 	  		<tr bgcolor="#ffffff">
     			<td class="v13" >
-				&nbsp;<a href="javascript:savedata(\''.$qlist[name_last].'\',\''.$qlist[name_first].'\',document.quickselect.f'.$counter.',\''.$qlist[jof_function_title].'\')" title="'.str_replace("~tagword~",$title,$LDUseData).'">'.$qlist[name_last].', '.$qlist[name_first].'</a>
+				&nbsp;<a href="javascript:savedata(\''.$qlist['name_last'].'\',\''.$qlist['name_first'].'\',document.quickselect.f'.$counter.',\''.$qlist['jof_function_title'].'\')" title="'.str_replace("~tagword~",$title,$LDUseData).'">'.$qlist['name_last'].', '.$qlist['name_first'].'</a>
 				</td> ';
     			/*<td   class="v13" >
 				&nbsp;<a href="javascript:savedata(\''.$quicklist[lastname].'\',\''.$quicklist[firstname].'\',document.quickselect.f'.$counter.',\''.$quicklist[profession].'\')" title="'.str_replace("~tagword~",$title,$LDUseData).'">'.$quicklist[firstname].'</a>
@@ -426,7 +426,7 @@ echo'
 
 				</td>
     			<td   class="v13" >
-				&nbsp;<a href="javascript:savedata(\''.$qlist[name_last].'\',\''.$qlist[name_first].'\',document.quickselect.f'.$counter.',\''.$qlist['job_function_title'].'\')"><img '.createComIcon($root_path,'uparrowgrnlrg.gif','0').' align=absmiddle>
+				&nbsp;<a href="javascript:savedata(\''.$qlist['name_last'].'\',\''.$qlist['name_first'].'\',document.quickselect.f'.$counter.',\''.$qlist['job_function_title'].'\')"><img '.createComIcon($root_path,'uparrowgrnlrg.gif','0').' align=absmiddle>
 				'.str_replace("~tagword~",$title,$LDUseData).'..</a>
 				</td>
 
@@ -438,7 +438,7 @@ echo'
 </td>
   </tr>
 </table>
-<input type="hidden" name="encoder" value="<?php echo $_COOKIE[$local_user.$sid]; ?>">
+<input type="hidden" name="encoder" value="<?php echo ($_COOKIE[$local_user.$sid] ?? ''); ?>">
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="winid" value="<?php echo $winid ?>">
@@ -462,9 +462,9 @@ echo'
 &nbsp;&nbsp;
 <a href="javascript:window.close()">
 <?php if($mode=='saveok')  { ?>
-<img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>">
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>
 <?php }else{ ?>
-<img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0" alt="<?php echo $LDClose ?>">
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?>
 <?php } ?>
 </a></div>
 </BODY>

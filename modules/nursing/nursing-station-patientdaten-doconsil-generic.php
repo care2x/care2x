@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$controls_table_width = $controls_table_width ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System version deployment 1.1 (mysql) 2004-01-11
@@ -35,7 +36,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 $thisfile=basename(__FILE__);
 
 $bgc1='#bbdbc4'; // <= Set the background color of the form here
-$abtname=get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid");
+$abtname=file_exists($root_path."global_conf/$lang/konsil_tag_dept.pid") ? get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid") : array();
 
 $target='generic';
 
@@ -43,7 +44,7 @@ $target='generic';
 
 $db_request_table=$target;
 
-$formtitle=$abtname[$konsil];
+$formtitle=($abtname[$konsil] ?? '');
 /*
 *  The following are  batch nr inits for each type of test request
 *   chemlabor = 10000000;
@@ -81,7 +82,7 @@ $medical_depts=$dept_obj->getAllActiveSort( 'name_formal' );
 				default: $full_en = ($pn + $GLOBAL_CONFIG['patient_inpatient_nr_adder']);
 			}
 */			$full_en=$pn;
-			$result=&$enc_obj->encounter;
+			$result=$enc_obj->encounter;
 		}
 	   else
 	   {
@@ -109,8 +110,8 @@ $medical_depts=$dept_obj->getAllActiveSort( 'name_formal' );
 										 '".$batch_nr."','".$pn."','".$dept_nr."','".$visit."',
 										 '".$order_patient."','".addslashes($diagnosis_quiry)."','".formatDate2STD($send_date,$date_format)."',
 										 '".addslashes($send_doctor)."', 'pending',
-										 'Create: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n',
-										 '".$_SESSION['sess_user_name']."','".date('YmdHis')."'
+										 'Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n',
+										 '".($_SESSION['sess_user_name'] ?? '')."','".date('YmdHis')."'
 										 )";
 
 								if($ergebnis=$dept_obj->Transact($sql))
@@ -141,8 +142,8 @@ $medical_depts=$dept_obj->getAllActiveSort( 'name_formal' );
 											send_date = '".formatDate2STD($send_date,$date_format)."',
 											send_doctor = '".$send_doctor."',
 											status = '".$status."',
-										    history=".$dept_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-										    modify_id = '".$_SESSION['sess_user_name']."',
+										    history=".$dept_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										    modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 											modify_time='".date('YmdHis')."'
 											WHERE batch_nr = '".$batch_nr."' ";
 
@@ -224,7 +225,7 @@ $medical_depts=$dept_obj->getAllActiveSort( 'name_formal' );
  # Prepare start new form button and href
  if($user_origin=='lab' && $edit){
 	$smarty->assign('pbAux1',$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize");
-	$smarty->assign('gifAux1',createLDImgSrc($root_path,'newpat2.gif','0') );
+	$smarty->assign('sAux1Button',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDStartNew','Start new'),$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize",array('class'=>'care2x-btn-titlebar')));
  }
 
  # href for help button
@@ -301,7 +302,7 @@ function sendLater()
 
 function printOut()
 {
-	urlholder="labor_test_request_printpop.php?sid=<?php echo $sid ?>&lang=<?php echo $lang ?>&user_origin=<?php echo $user_origin ?>&target=<?php echo $target ?>&subtarget=<?php echo $stored_request['testing_dept'] ?>&batch_nr=<?php echo $batch_nr ?>&pn=<?php echo $pn; ?>";
+	urlholder="labor_test_request_printpop.php?sid=<?php echo $sid ?>&lang=<?php echo $lang ?>&user_origin=<?php echo $user_origin ?>&target=<?php echo $target ?>&subtarget=<?php echo ($stored_request['testing_dept'] ?? '') ?>&batch_nr=<?php echo $batch_nr ?>&pn=<?php echo $pn; ?>";
 	testprintout<?php echo $sid ?>=window.open(urlholder,"testprintout<?php echo $sid ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
     testprintout<?php echo $sid ?>.print();
 }
@@ -322,6 +323,7 @@ ob_start();
 
 # Show actual form
 
+$noresize = $noresize ?? '';
 if(!$noresize){
 
 ?>
@@ -378,7 +380,7 @@ elseif(!$read_form && !$no_proc_assist)
 <?php
 
 
-			foreach( as =>){
+			foreach($medical_depts as $x=>$v){
 				$subDepts = $dept_obj->getAllSubDepts($v['nr']);
 				echo'<option value="'.$v['nr'].'"';
 				if($v['nr']==$dept_nr) echo ' selected>';
@@ -389,7 +391,7 @@ elseif(!$read_form && !$no_proc_assist)
 				echo '</option>';
 			    //added subdepts
 				if($subDepts) {
-			    		foreach( as =>) {
+			    		foreach($subDepts as $y=>$sDept) {
             				echo'<option value="'.$sDept['nr'].'"';
             				if($sDept['nr']==$dept_nr) echo ' selected>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<sup>L</sup>&nbsp;';
             					else echo '>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<sup>L</sup>&nbsp;';
@@ -401,7 +403,7 @@ elseif(!$read_form && !$no_proc_assist)
 			    }
 			}
 
-/*		 foreach( as =>)
+/*		 foreach($abtname as $x=>$v)
 		 {
 		    echo '
 			<option value="'.$x.'" ';
@@ -455,7 +457,7 @@ elseif(!$read_form && !$no_proc_assist)
 				require_once ('../../js/jscalendar/calendar.php');
 				$calendar = new DHTML_Calendar('../../js/jscalendar/', $lang, 'calendar-system', true);
 				$calendar->load_files();
-	  			echo $calendar->show_calendar($calendar,$date_format,'send_date',$stored_request['send_date']);
+	  			echo $calendar->show_calendar($calendar,$date_format,'send_date',($stored_request['send_date'] ?? ''));
 				//end : gjergji
  			?>
   </div></td>
@@ -467,7 +469,7 @@ elseif(!$read_form && !$no_proc_assist)
 
 	<tr bgcolor="<?php echo $bgc1 ?>">
 		<td colspan=2><div class=fva2_ml10>&nbsp;<br><font color="#969696"><?php echo $LDDeptReport ?><br>
-		<img src="../../gui/img/common/default/gray_pixel.gif" height=75 width=<?php echo $controls_table_width-25; ?>></div><br>
+		<img src="../../gui/img/common/default/gray_pixel.gif" height=75 width=<?php echo (int)($controls_table_width ?? 0)-25; ?>></div><br>
 				</td>
 		</tr>
 		</table>

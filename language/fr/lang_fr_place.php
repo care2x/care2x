@@ -44,4 +44,8 @@ $LDWrongUneceLocCode = 'UNECE location code type accepts only numbers between 0 
 $LDEnterZero = 'If you do not know the value please enter 0';
 $LDEnterISOCountryCode = 'Please enter the ISO country code.';
 $LDEnterQMark ='If you do not know the code please enter a question mark (?)';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDNext='Suivant';
+$LDPrevious='Précédent';
 ?>

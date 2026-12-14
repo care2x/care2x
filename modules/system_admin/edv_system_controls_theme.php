@@ -28,7 +28,7 @@ $gc=new GlobalConfig($GCONFIG);
 
 if(isset($mode)&&($mode=='save')&&!empty($max_items)){
 
-	$gc->saveConfigItem('theme_control_buttons',$_POST['theme_control_buttons']);
+	$gc->saveConfigItem('theme_control_buttons',($_POST['theme_control_buttons'] ?? ''));
 	header('location:'.$thisfile.URL_REDIRECT_APPEND.'&mode=0');
 	exit;
 }
@@ -102,7 +102,7 @@ ob_start();
 
 ?>
   <tr >
-    <td colspan=3><input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?> border=0></td>
+    <td colspan=3><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?></td>
   </tr>
   <tr >
     <td colspan=3>&nbsp;</td>

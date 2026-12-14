@@ -23,7 +23,7 @@ $_SESSION['sess_user_origin']='dept';
 
 $default_url_news='modules/news/newscolumns.php';
 
-$returnfile=$root_path.$_SESSION['sess_path_referer'].URL_APPEND;
+$returnfile=$root_path.($_SESSION['sess_path_referer'] ?? '').URL_APPEND;
 $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 
 $_SESSION['sess_path_referer']=$top_dir.basename(__FILE__);
@@ -121,7 +121,7 @@ if($rows) {
 		</tr>
 	</table>
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  alt="<?php echo $LDClose ?>" align="absmiddle"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <p>
 </ul>
 

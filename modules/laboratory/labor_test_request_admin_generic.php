@@ -66,8 +66,8 @@ if(!isset($mode))   $mode='';
                                           result='".htmlentities(addslashes($result))."',
 										  result_date='".formatDate2STD($result_date,$date_format)."',
 										  result_doctor='".$result_doctor."',
-										   history=".$dept_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-										   modify_id = '".$_SESSION['sess_user_name']."',
+										   history=".$dept_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										   modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 										   modify_time = '".date('YmdHis')."'
 										   WHERE batch_nr = '".$batch_nr."'";
 
@@ -91,8 +91,8 @@ if(!isset($mode))   $mode='';
 		     case 'done':
 							      $sql="UPDATE care_test_request_".$db_request_table." SET
                                           status='done',
-										   history=".$dept_obj->ConcatHistory("Done: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-										   modify_id = '".$_SESSION['sess_user_name']."',
+										   history=".$dept_obj->ConcatHistory("Done: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										   modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 										   modify_time = '".date('YmdHis')."'
 										   WHERE batch_nr = '".$batch_nr."'";
 							      if($ergebnis=$dept_obj->Transact($sql))
@@ -157,7 +157,7 @@ if(!isset($mode))   $mode='';
 			}
 
 			if( $enc_obj->is_loaded) {
-				$result=&$enc_obj->encounter;
+				$result=$enc_obj->encounter;
 
 		        $sql="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr='".$batch_nr."'";
 		        if($ergebnis=$db->Execute($sql)){
@@ -176,7 +176,7 @@ if(!isset($mode))   $mode='';
 
 # Load the department info
 
-if($dept_obj->preloadDept($stored_request['testing_dept'])){
+if(!empty($stored_request['testing_dept']) && $dept_obj->preloadDept($stored_request['testing_dept'])){
 	$buffer=$dept_obj->LDvar();
 	if(isset(${$buffer})&&!empty(${$buffer})) $formtitle=${$buffer};
 		else $formtitle=$dept_obj->FormalName();
@@ -184,7 +184,7 @@ if($dept_obj->preloadDept($stored_request['testing_dept'])){
 
 # Prepare title
 $sTitle = $LDPendingTestRequest;
-if($stored_request['batch_nr']) $sTitle = $sTitle."  (".$stored_request['batch_nr']." ".$stored_request['room_nr']." ".$stored_request['dept'].")";
+if(!empty($stored_request['batch_nr'])) $sTitle = $sTitle."  (".$stored_request['batch_nr']." ".($stored_request['room_nr'] ?? '')." ".($stored_request['dept'] ?? '').")";
 
 # Start Smarty templating here
  /**
@@ -293,13 +293,13 @@ include_once('includes/inc_test_request_lister_fx.php');
 		<!--  right frame for the request form -->
 		<td >
         <form name="form_test_request" method="post" action="<?php echo $thisfile ?>" onSubmit="return chkForm(this)">
-		<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0','absmiddle') ?>  title="<?php echo $LDSaveEntry ?>">
-        <a href="javascript:printOut()"><img <?php echo createLDImgSrc($root_path,'printout.gif','0','absmiddle') ?> alt="<?php echo $LDPrintOut ?>"></a>
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSaveEntry ?? ''))); ?>
+        <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a>
 <?php
 if (($stored_request['result']!='') && $stored_request['status']!='done')
 {
   echo'
-         <a href="'. $thisfile.'?sid='.$sid.'&lang='.$lang.'&edit='.$edit.'&mode=done&target='.$target.'&subtarget='.$subtarget.'&batch_nr='.$batch_nr.'&pn='.$pn.'&user_origin='.$user_origin.'&entry_date='.$entry_date.'"><img '.createLDImgSrc($root_path,'done.gif','0','absmiddle').' alt="'.$LDDone.'"></a>';
+         <a href="'. $thisfile.'?sid='.$sid.'&lang='.$lang.'&edit='.$edit.'&mode=done&target='.$target.'&subtarget='.$subtarget.'&batch_nr='.$batch_nr.'&pn='.$pn.'&user_origin='.$user_origin.'&entry_date='.$entry_date.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))).'</a>';
 }
 
 	#  Start of the form
@@ -348,13 +348,13 @@ if (($stored_request['result']!='') && $stored_request['status']!='done')
 require($root_path.'modules/laboratory/includes/inc_test_request_hiddenvars.php');
 
 ?>	<br>
-		<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0','absmiddle') ?>  title="<?php echo $LDSaveEntry ?>">
-        <a href="javascript:printOut()"><img <?php echo createLDImgSrc($root_path,'printout.gif','0','absmiddle') ?> alt="<?php echo $LDPrintOut ?>"></a>
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSaveEntry ?? ''))); ?>
+        <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a>
 <?php
 if (($stored_request['result']!='') && $stored_request['status']!="done" )
 {
   echo'
-         <a href="'. $thisfile.'?sid='.$sid.'&lang='.$lang.'&edit='.$edit.'&mode=done&target='.$target.'&subtarget='.$subtarget.'&batch_nr='.$batch_nr.'&pn='.$pn.'&user_origin='.$user_origin.'&entry_date='.$entry_date.'"><img '.createLDImgSrc($root_path,'done.gif','0','absmiddle').' alt="'.$LDDone.'"></a>';
+         <a href="'. $thisfile.'?sid='.$sid.'&lang='.$lang.'&edit='.$edit.'&mode=done&target='.$target.'&subtarget='.$subtarget.'&batch_nr='.$batch_nr.'&pn='.$pn.'&user_origin='.$user_origin.'&entry_date='.$entry_date.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))).'</a>';
 }
 ?>
 			</form>
@@ -368,7 +368,7 @@ else
 ?>
 <img <?php echo createMascot($root_path,'mascot1_r.gif','0','bottom') ?> align="absmiddle"><font size=3 face="verdana,arial" color="#990000"><b><?php echo $LDNoPendingRequest ?></b></font>
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0','absmiddle') ?>></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 <?php
 }
 

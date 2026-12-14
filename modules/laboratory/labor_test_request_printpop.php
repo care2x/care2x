@@ -99,7 +99,7 @@ if($target=='generic') {
 			           break;
     }
 }
-//$abtname=get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid");
+//$abtname=file_exists($root_path."global_conf/$lang/konsil_tag_dept.pid") ? get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid") : array();
 $edit_form=0; /* Set form to non-editable*/
 $read_form=1; /* Set form to read */
 $edit=0; /* Set script mode to no edit*/
@@ -230,7 +230,7 @@ else
 
 require_once('includes/inc_test_request_printout_fx.php');
 
-if($show_print_button) echo '<a href="javascript:window.print()"><img '.createLDImgSrc($root_path,'printout.gif','0').'></a><p>';
+if($show_print_button) echo '<a href="javascript:window.print()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'').'</a><p>';
 
 
 /* Load the form for printing out */

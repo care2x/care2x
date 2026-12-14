@@ -113,7 +113,7 @@ while($test_request=$requests->FetchRow())
   if($batch_nr!=$test_request['batch_nr'])
   {
   	   	$enc_obj->loadEncounterData($test_request['encounter_nr']);
-  	   	$result=&$enc_obj->encounter;
+  	   	$result=$enc_obj->encounter;
   	 	//gjergji ... urgent is available only for chamlabor
   	 	if($subtarget == trim('chemlabor') ) {  	   	
 		  	$urgent = $lab_obj->GetTestUrgent($test_request['batch_nr']);

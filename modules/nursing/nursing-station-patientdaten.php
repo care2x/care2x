@@ -24,13 +24,13 @@ if(isset($op_shortcut) && $op_shortcut){
 	$_COOKIE['ck_pflege_user'.$sid]=$op_shortcut;
 	setcookie('ck_pflege_user'.$sid,$op_shortcut,0,'/');
 	$edit=1;
-}elseif($_COOKIE['ck_op_pflegelogbuch_user'.$sid]){
-	setcookie('ck_pflege_user'.$sid,$_COOKIE['ck_op_pflegelogbuch_user'.$sid],0,'/');
+}elseif(($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '')){
+	setcookie('ck_pflege_user'.$sid,($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? ''),0,'/');
 	$edit=1;
-}elseif($_COOKIE['aufnahme_user'.$sid]){
-	setcookie('ck_pflege_user'.$sid,$_COOKIE['aufnahme_user'.$sid],0,'/');
+}elseif(($_COOKIE['aufnahme_user'.$sid] ?? '')){
+	setcookie('ck_pflege_user'.$sid,($_COOKIE['aufnahme_user'.$sid] ?? ''),0,'/');
 	$edit=1;
-}elseif(!$_COOKIE['ck_pflege_user'.$sid]){
+}elseif(!($_COOKIE['ck_pflege_user'.$sid] ?? '')){
 	if($edit) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 }
 /* Load the visual signalling defined constants */
@@ -78,7 +78,7 @@ if($dblink_ok)
 			$full_en=$pn;
 
 			if( $enc_obj->is_loaded){
-				$result=&$enc_obj->encounter;
+				$result=$enc_obj->encounter;
 				$rows=$enc_obj->record_count;
 
 					if($result['is_discharged']) $edit=0;
@@ -227,6 +227,7 @@ if($dblink_ok)
 			   }
 			} // end of if($rows)
 	  }else{ // end of if ($ergebnis)
+	  	$sql = $sql ?? '';
 	  	echo "<p>$sql$LDDbNoRead";
 		exit;
 	}
@@ -259,7 +260,7 @@ $fr=strtolower(str_replace('.','-',($result['encounter_nr'].'_'.$result['name_la
  $smarty->assign('breakfile','javascript:window.close()');
 
  # Window bar title
- $smarty->assign('sWindowTitle',ucfirst($result[name_last]).",".ucfirst($result[name_first])." ".$result[date_birth]." ".$LDPatDataFolder);
+ $smarty->assign('sWindowTitle',ucfirst($result['name_last']).",".ucfirst($result['name_first'])." ".$result['date_birth']." ".$LDPatDataFolder);
 
  # Body Onload js
  $sOnLoadJs = 'onLoad="initwindow();';
@@ -400,8 +401,8 @@ function openDRGComposite(){
 			h=650;';
 ?>
 
-	drgcomp_<?php echo $_SESSION['sess_full_en']."_".$op_nr."_".$dept_nr."_".$saal ?>=window.open("<?php echo $root_path ?>modules/drg/drg-composite-start.php<?php echo URL_REDIRECT_APPEND."&display=composite&pn=".$pn."&edit=$edit&ln=$name_last&fn=$name_first&bd=$date_birth&dept_nr=$dept_nr&oprm=$saal"; ?>","drgcomp_<?php echo $encounter_nr."_".$op_nr."_".$dept_nr."_".$saal ?>","menubar=no,resizable=yes,scrollbars=yes, width=" + (w-15) + ", height=" + (h-60));
-	window.drgcomp_<?php echo $_SESSION['sess_full_en']."_".$op_nr."_".$dept_nr."_".$saal ?>.moveTo(0,0);
+	drgcomp_<?php echo ($_SESSION['sess_full_en'] ?? '')."_".$op_nr."_".$dept_nr."_".$saal ?>=window.open("<?php echo $root_path ?>modules/drg/drg-composite-start.php<?php echo URL_REDIRECT_APPEND."&display=composite&pn=".$pn."&edit=$edit&ln=$name_last&fn=$name_first&bd=$date_birth&dept_nr=$dept_nr&oprm=$saal"; ?>","drgcomp_<?php echo $encounter_nr."_".$op_nr."_".$dept_nr."_".$saal ?>","menubar=no,resizable=yes,scrollbars=yes, width=" + (w-15) + ", height=" + (h-60));
+	window.drgcomp_<?php echo ($_SESSION['sess_full_en'] ?? '')."_".$op_nr."_".$dept_nr."_".$saal ?>.moveTo(0,0);
 }
 
 //-->
@@ -501,44 +502,41 @@ function rx(){
 		<table cellpadding=0 width=100%>
 		<tr><td bgcolor=333333><font color=white><b>'.$LDCharts.'<b></font></td></tr>
 		<tr><td>
-		<table cellpadding=3><tr><td><input type="button" onClick="javascript:enlargewin();window.location.href=\'nursing-station-patientdaten-custom-inout.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'\'" value="'.$IO_title.'"></td>
-		<td><input type="button" onClick="javascript:enlargewin();window.location.href=\'nursing-station-patientdaten-custom-ddc.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'\'" value="'.$DDC_title.'"></td>
-		<td><input type="button" onClick="javascript:enlargewin();window.location.href=\'nursing-station-patientdaten-kurve.php'.URL_REDIRECT_APPEND.'&station='.$station.'&dept_nr='.$dept_nr.'&pn='.$pn.'&edit='.$edit.'\'" value="'.$LDFeverCurve.'"></td>
+		<table cellpadding=3><tr><td>'.createCssPlainButton($IO_title,array('onclick'=>"javascript:enlargewin();window.location.href='nursing-station-patientdaten-custom-inout.php".URL_REDIRECT_APPEND."&station=".$station."&pn=".$pn."&edit=".$edit."'")).'</td>
+		<td>'.createCssPlainButton($DDC_title,array('onclick'=>"javascript:enlargewin();window.location.href='nursing-station-patientdaten-custom-ddc.php".URL_REDIRECT_APPEND."&station=".$station."&pn=".$pn."&edit=".$edit."'")).'</td>
+		<td>'.createCssPlainButton($LDFeverCurve,array('onclick'=>"javascript:enlargewin();window.location.href='nursing-station-patientdaten-kurve.php".URL_REDIRECT_APPEND."&station=".$station."&dept_nr=".$dept_nr."&pn=".$pn."&edit=".$edit."'")).'</td>
 		</tr>
 		<tr><td>
-		<input type="button" onClick="javascript:enlargewin();window.location.href=\'nursing-station-patientdaten-custom-tc.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'\'" value="'.$TC_title.'"></td>
-		<td><input type="button" onClick="javascript:enlargewin();window.location.href=\'nursing-station-patientdaten-custom-noc.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'\'" value="'.$NOC_title.'"></td>
-		<td><input type="button" onClick="javascript:enlargewin();window.location.href=\'nursing-getmedx.php'.URL_REDIRECT_APPEND.'&station='.$station.'&dept_nr='.$dept_nr.'&pn='.$pn.'&edit='.$edit.'\'" value="'.$DailyTherapy.'"></td>
+		'.createCssPlainButton($TC_title,array('onclick'=>"javascript:enlargewin();window.location.href='nursing-station-patientdaten-custom-tc.php".URL_REDIRECT_APPEND."&station=".$station."&pn=".$pn."&edit=".$edit."'")).'</td>
+		<td>'.createCssPlainButton($NOC_title,array('onclick'=>"javascript:enlargewin();window.location.href='nursing-station-patientdaten-custom-noc.php".URL_REDIRECT_APPEND."&station=".$station."&pn=".$pn."&edit=".$edit."'")).'</td>
+		<td>'.createCssPlainButton($DailyTherapy,array('onclick'=>"javascript:enlargewin();window.location.href='nursing-getmedx.php".URL_REDIRECT_APPEND."&station=".$station."&dept_nr=".$dept_nr."&pn=".$pn."&edit=".$edit."'")).'</td>
 		</tr></table>
 		</td></tr>
 		<tr><td bgcolor=333333><font color=white><b>'.$LDReports.'<b></font></td></tr>
 		<tr><td>
 		<table cellpadding=3><tr>
-		<td><input type="button" onClick="javascript:enlargewin();window.location.href=\'nursing-station-patientdaten-pbericht.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'\'" value="'.$LDNursingReport.'"></td>
-		<td><input type="button" onClick="javascript:enlargewin();window.location.href=\''.$root_path.'main/diagnostics-report-start.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'&header='.$result['name_last'].',+'.$result['name_first'].'+'.formatDate2Local($result['date_birth'],$date_format).'\'" value="'.$LDReports.'"></td>
+		<td>'.createCssPlainButton($LDNursingReport,array('onclick'=>"javascript:enlargewin();window.location.href='nursing-station-patientdaten-pbericht.php".URL_REDIRECT_APPEND."&station=".$station."&pn=".$pn."&edit=".$edit."'")).'</td>
+		<td>'.createCssPlainButton($LDReports,array('onclick'=>"javascript:enlargewin();window.location.href='".$root_path."main/diagnostics-report-start.php".URL_REDIRECT_APPEND."&station=".$station."&pn=".$pn."&edit=".$edit."&header=".$result['name_last'].",+".$result['name_first']."+".formatDate2Local($result['date_birth'],$date_format)."'")).'</td>
 		';
-		echo '<td><input type="button" onClick="javascript:window.location.href=\''.$root_path.'modules/laboratory/labor_datalist_noedit.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&user_origin='.$user_origin.'&edit='.$edit.'\'" value="'.$LDLabReports.'"></td>';
+		echo '<td>'.createCssPlainButton($LDLabReports,array('onclick'=>"javascript:window.location.href='".$root_path."modules/laboratory/labor_datalist_noedit.php".URL_REDIRECT_APPEND."&station=".$station."&pn=".$pn."&user_origin=".$user_origin."&edit=".$edit."'")).'</td>';
 
-		//<input type="button" value="'.$LDRootData.'"><input
-		//type="button" value="'.$LDNursingPlan.'">
 		echo '</tr></table></td></tr>';
 		echo '<tr><td bgcolor=333333><font color=white><b>'.$LDOther.'<b></font></td></tr>';
 		echo '<tr><td><table cellpadding=3><tr><td>';
-		echo '<input
-		type="button" onClick="javascript:openDRGComposite()" value="'.$LDDRG.'"></td><td>';
-		echo '<td><input type="button" onClick="javascript:enlargewin();window.location.href=\'nursing-station-patientdaten-todo.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'\'" value="'.$LDDocsPrescription.'"></td>';
-		echo '<td><input type="button" onClick="javascript:enlargewin();window.location.href=\''.$root_path.'modules/fotolab/fotos-start.php'.URL_REDIRECT_APPEND.'&pn='.$pn.'&station='.$station.'&fileroot='.$fr.'&edit='.$edit.'\'" value="'.$LDPhotos.'"></td></tr></table></td></tr></table>';
+		echo createCssPlainButton($LDDRG,array('onclick'=>'javascript:openDRGComposite()')).'</td><td>';
+		echo '<td>'.createCssPlainButton($LDDocsPrescription,array('onclick'=>"javascript:enlargewin();window.location.href='nursing-station-patientdaten-todo.php".URL_REDIRECT_APPEND."&station=".$station."&pn=".$pn."&edit=".$edit."'")).'</td>';
+		echo '<td>'.createCssPlainButton($LDPhotos,array('onclick'=>"javascript:enlargewin();window.location.href='".$root_path."modules/fotolab/fotos-start.php".URL_REDIRECT_APPEND."&pn=".$pn."&station=".$station."&fileroot=".$fr."&edit=".$edit."'")).'</td></tr></table></td></tr></table>';
 
 
 		/* Create the select  menu in edit mode */
 /*		if($edit){
-			$ChkUpOptions=get_meta_tags($root_path.'global_conf/'.$lang.'/konsil_tag_dept.pid');
+			$ChkUpOptions=file_exists($root_path.'global_conf/'.$lang.'/konsil_tag_dept.pid') ? get_meta_tags($root_path.'global_conf/'.$lang.'/konsil_tag_dept.pid') : array();
 
 			echo '<select
 			name="konsiltyp" size="1" onChange=makekonsil(this.value)>
 			<option value="">'.$LDChkUpRequests.'</option>';
 
-			foreach( as =>)
+			foreach($ChkUpOptions as $x=>$v)
 			echo'
 			<option value="'.$x.'">'.$v.'</option>';
 			echo '
@@ -550,7 +548,7 @@ function rx(){
 			echo '<table cellpadding=3><tr><td><select name="konsiltyp" size="1" onChange=makekonsil(this.value)>
 			<option value="">'.$LDChkUpRequests.'</option>';
 
-			foreach( as =>){
+			foreach($medical_depts as $x=>$v){
 				$subDepts = $dept_obj->getAllSubDepts($v['nr']);
 				echo'<option value="'.$v['nr'].'~'.$v['id'].'">';
 				$buffer=$v['LD_var'];
@@ -559,7 +557,7 @@ function rx(){
 				echo '</option>';
 			    //added subdepts
 				if($subDepts) {
-			    		foreach( as =>) {
+			    		foreach($subDepts as $y=>$sDept) {
             				echo'<option value="'.$sDept['nr'].'~'.$sDept['id'].'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<sup>L</sup>&nbsp;';
             				$buffer=$sDept['LD_var'];
             				if(isset(${$buffer})&&!empty(${$buffer})) echo ${$buffer};
@@ -773,12 +771,11 @@ if($edit){
 	<input type="hidden" name="rose_23"
 		value="<?php echo $event['rose_23'] ?>"> <input type="hidden"
 		name="rose_24" value="<?php echo $event['rose_24'] ?>"> <input
-		type="hidden" name="mode" value="save_event_changes"> <input
-		type="submit" value="<?php echo $LDSaveChanges ?>">
+		type="hidden" name="mode" value="save_event_changes"> <?php echo createCssSubmitButton($LDSaveChanges); ?>
 <?php
 }
 
-  //echo '<a href="javascript:winClose()"><img '.createLDImgSrc($root_path,'close2.gif','0','absmiddle').'></a>';
+  //echo '<a href="javascript:winClose()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>';
 ?>
 
 </form>

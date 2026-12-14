@@ -18,16 +18,16 @@ $obj=new DRG;
 
 //$db->debug=1;
 
-if(!isset($mode)) $mode='show';
+if(empty($mode)) $mode='show';
 
 require('./include/init_show.php');
 
 if($parent_admit){
 	# Get the DRG records data of this encounter
-	$drg_obj=$obj->encDRGList($_SESSION['sess_en']);
+	$drg_obj=$obj->encDRGList(($_SESSION['sess_en'] ?? ''));
 }else{
 	# Get all DRG records  of this person
-	$drg_obj=$obj->pidDRGList($_SESSION['sess_pid']);
+	$drg_obj=$obj->pidDRGList(($_SESSION['sess_pid'] ?? ''));
 }
 $rows=$obj->LastRecordCount();
 //echo $obj->getLastQuery();
@@ -35,6 +35,8 @@ $notestype='drg';
 $subtitle=$LDDRG;
 $_SESSION['sess_file_return']=$thisfile;
 
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 

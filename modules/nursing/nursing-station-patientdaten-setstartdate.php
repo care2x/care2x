@@ -1,6 +1,9 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$title = $title ?? '';
+$dayback = $dayback ?? '';
+$tagname = $tagname ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -13,6 +16,8 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$winid = $winid ?? '';
+$thisfile = $thisfile ?? '';
 
 switch($winid)
 {
@@ -24,9 +29,9 @@ switch($winid)
 							break;
 }
 
-$dy=date(d);
-$mo=date(m);
-$yr=date(Y);
+$dy=date('d');
+$mo=date('m');
+$yr=date('Y');
 
 ?>
 
@@ -102,7 +107,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
         </select>
         </td>
     <td><select name="year">
- 	<?php for($i=1999;$i<2011;$i++)
+ 	<?php for($i=1999;$i<=(int)date('Y')+5;$i++)
 		{
 			echo '
         		<option value="'.$i.'" ';
@@ -111,7 +116,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 		 }
 	?>
         </select>&nbsp;
-<input type="submit" value="<?php echo "$LDGo" ?>">
+<?php echo createCssSubmitButton($LDGo); ?>
         </td>
   </tr>
 </table>
@@ -120,7 +125,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 <p>
 <br>
 &nbsp;<p>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>" border="0" alt="<?php echo $LDClose ?>">
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?>
 </a>
 
 

@@ -90,13 +90,11 @@ echo '
 
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
-<td colspan=3><?php if($target=="entry") echo '<img '.createLDImgSrc($root_path,'newdata-b.gif','0').' alt="'.$LDAdmit.'">';
-								else{ echo'<a href="medocs_pass.php?sid='.$sid.'&target=entry&lang='.$lang.'"><img '.createLDImgSrc($root_path,'newdata-gray.gif','0').' alt="'.$LDAdmit.'"'; if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-							if($target=="search") echo '<img '.createLDImgSrc($root_path,'such-b.gif','0').' alt="'.$LDSearch.'">';
-								else{ echo '<a href="medocs_pass.php?sid='.$sid.'&target=search&lang='.$lang.'"><img '.createLDImgSrc($root_path,'such-gray.gif','0').' alt="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-/*							if($target=="archiv") echo '<img '.createLDImgSrc($root_path,'arch-blu.gif','0').'  alt="'.$LDArchive.'">';
-								else{ echo '<a href="medocs_pass.php?sid='.$sid.'&target=archiv&lang='.$lang.'"><img '.createLDImgSrc($root_path,'arch-gray.gif','0').' alt="'.$LDArchive.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-*/						?></td>
+<td colspan=3><?php if($target=="entry") echo createCssButton($LDAdmit,'',array('class'=>'care2x-btn-active','title'=>$LDAdmit));
+								else{ echo createCssButton($LDAdmit,'medocs_pass.php?sid='.$sid.'&target=entry&lang='.$lang,array('title'=>$LDAdmit));}
+							if($target=="search") echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''),'class'=>'care2x-btn-active'));
+								else{ echo '<a href="medocs_pass.php?sid='.$sid.'&target=search&lang='.$lang.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''))).'</a>';}
+						?></td>
 </tr>
 
 <?php require($root_path.'include/core/inc_passcheck_mask.php') ?>

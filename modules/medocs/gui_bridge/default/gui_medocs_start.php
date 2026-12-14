@@ -21,7 +21,8 @@
  # Window bar title
  $smarty->assign('title',$headframe_title);
 
- if(!isset($encounter_nr) && !isset($pid)){
+ $onLoadJs='';
+ if(empty($encounter_nr) && empty($pid)){
 	$onLoadJs='onLoad="if(document.searchform.searchkey.focus) document.searchform.searchkey.focus();"';
 }
 
@@ -130,7 +131,7 @@ $entry_body_bgcolor='#ffffff';
 ?>
 
 <p>
-<a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+<a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>
 </ul>
 <p>
 

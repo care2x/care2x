@@ -145,9 +145,7 @@ echo $LDFullDayName [ $dyidx ] . ' (' . formatDate2Local ( date ( 'Y-m-d', mktim
 ?>
 	</font></b></td>
 		<td align="right" valign="top">
-			<a href="javascript:gethelp('nursing_feverchart_xp.php','medication_dailydose','','<?php echo $mdcsize ?>','<?php echo $title ?>')"><img <?php echo createLDImgSrc ( $root_path, 'hilfe-r.gif', '0' ) ?>
-				<?php if ($cfg [ 'dhtml' ]) echo 'class="fadeOut" >' ;?></a><a href="javascript:window.close()"><img <?php echo createLDImgSrc ( $root_path, 'close2.gif', '0' ) ?>
-				<?php if ($cfg [ 'dhtml' ]) echo 'class="fadeOut" >' ;?></a>
+			<a href="javascript:gethelp('nursing_feverchart_xp.php','medication_dailydose','','<?php echo $mdcsize ?>','<?php echo $title ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>' ;?></a>
 			</nobr>
 		</td>
 	</tr>
@@ -225,13 +223,9 @@ echo $LDFullDayName [ $dyidx ] . ' (' . formatDate2Local ( date ( 'Y-m-d', mktim
 if ($count) {
 	?>
 <a href="javascript:document.infoform.submit();">
-	<img <?php echo createLDImgSrc ( $root_path, 'savedisc.gif', '0' ) ?> alt="<?php echo $LDSave ?>">
+	<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'',array('title'=>($LDSave ?? ''))); ?>
 </a> &nbsp;&nbsp;
-<!--
-<a href="javascript:resetinput()">
-	<img <?php echo createLDImgSrc ( $root_path, 'reset.gif', '0' ) ?> alt="<?php echo $LDReset ?>">
-</a>
- -->&nbsp;&nbsp;
+&nbsp;&nbsp;
 <?php
 }
 ?>
@@ -240,13 +234,13 @@ if ($count) {
 if ($saved) {
 	?>
 <a href="javascript:window.close()">
- <img <?php echo createLDImgSrc ( $root_path, 'close2.gif', '0' ) ?> alt="<?php echo $LDClose ?>">
+ <?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>">
 </a>
 <?php
 } else {
 	?>
 <a href="javascript:window.close()">
-	<img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>" border="0" alt="<?php echo $LDClose ?>">
+	<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?>
 </a>
 <?php } ?>
 

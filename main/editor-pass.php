@@ -12,6 +12,7 @@ require_once($root_path.'global_conf/areas_allow.php');
 
 $allowedarea=&$allow_area['news'];
 
+$title = $title ?? '';
 $append="?sid=$sid&lang=$lang&target=$target&user_origin=$user_origin&title=".strtr($title," ","+");
 
 $default_forward='editor-4plus1-select-art.php'.$append;

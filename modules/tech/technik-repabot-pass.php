@@ -1,4 +1,5 @@
 <?php
+$sid = $sid ?? '';
 if(($sid==NULL)||($sid!=${$ck_sid_buffer})) { header("location:invalid-access-warning.php"); exit;}
 
 require_once($root_path.'include/core/inc_config_color.php');
@@ -22,14 +23,14 @@ if ($versand=="Abschicken")
 						$ergebnis=$db->Execute($sql);
 						if($ergebnis)
 							{$zeile=$ergebnis->FetchRow();
-								if (($zeile[mahopass_password]==$keyword)&&($zeile[mahopass_id]==$userid))
+								if (($zeile['mahopass_password']==$keyword)&&($zeile['mahopass_id']==$userid))
 								{
-									if (!($zeile[mahopass_lockflag]))
+									if (!($zeile['mahopass_lockflag']))
 									{
 										if (validarea($allowedarea,$zeile,mysql_num_fields($ergebnis)))
 										{
-										setcookie(ck_technik_repabot_user,$zeile[mahopass_name]);
-										setcookie(ck_technik_repabot_src,"repabotpass");
+										setcookie('ck_technik_repabot_user',$zeile['mahopass_name']);
+										setcookie('ck_technik_repabot_src',"repabotpass");
 										//logentry($zeile[mahopass_name],"*","IP:".$REMOTE_ADDR."Technik Repabot Launch OK'd",$thisfile,$fileforward);
 										header("Location: $fileforward?sid=$sid&stb=1");
 										exit;
@@ -143,13 +144,13 @@ Benutzername eingeben:<br></font>
 <INPUT type="password" name="keyword" size="14" maxlength="25">
 <input type="hidden" name="versand" value="Abschicken">
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
-<input type="image" src="../img/abschic.gif" border=0 width=110 height=24>
+<?php if(!function_exists('createCssSubmitButton')){ if(empty($root_path)) $root_path='../../'; if(!isset($cfg)||!is_array($cfg)) $cfg=array(); foreach(array('control_buttons','mascot','icons') as $care2x_cfg_key){ if(empty($cfg[$care2x_cfg_key])) $cfg[$care2x_cfg_key]='default'; } require_once($root_path.'include/core/inc_img_fx.php'); } echo createCssSubmitButton(care2xLangLabel((!empty($root_path)?$root_path:'../../'),(!empty($lang)?$lang:'en'),'actions','LDSend','Send')); ?>
 </font>
 </FORM>
 
 <FORM action="<?php echo $breakfile;?>"  name=cancelbut>
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
-<input type="image" src="../img/abbrech.gif" border=0 width=103 height=24>
+<?php echo createCssSubmitButton(care2xLangLabel((!empty($root_path)?$root_path:'../../'),(!empty($lang)?$lang:'en'),'actions','LDCancel','Cancel')); ?>
                                                        </font></FORM>
 
 </td>

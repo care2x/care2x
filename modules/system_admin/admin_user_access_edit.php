@@ -12,7 +12,7 @@ error_reporting($ErrorLevel);
  */
 $lang_tables [] = 'access.php' ;
 define ( 'LANG_FILE', 'edp.php' ) ;
-$local_user = 'ck_admin_user' ;
+$local_user = 'ck_edv_user' ;
 require_once ($root_path . 'include/helpers/inc_front_chain_lang.php') ;
 ///$db->debug=true;
 /**
@@ -21,18 +21,19 @@ require_once ($root_path . 'include/helpers/inc_front_chain_lang.php') ;
  */
 require ($root_path . 'include/helpers/inc_accessplan_areas_functions.php') ;
 
+$remark = $remark ?? '';
 $breakfile = 'admin_system-admi-welcome.php' . URL_APPEND ;
 $returnfile = $_SESSION [ 'sess_file_return' ] . URL_APPEND ;
 $_SESSION [ 'sess_file_return' ] = basename ( __FILE__ ) ;
 
 //gjergji : load the department list
-require_once ($root_path . 'modules/dept_admin/model/class_department.php') ;
+require_once ($root_path . 'include/care_api_classes/class_department.php') ;
 $dept_obj = new Department ( ) ;
 $deptarray = $dept_obj->getAllActiveSort ( 'name_formal' ) ;
 
 //gjergji : load the access roles
-require_once($root_path.'include/core/class_access.php');
-$role_obj =  Access();
+require_once($root_path.'include/care_api_classes/class_access.php');
+$role_obj =  new Access();
 $roles = $role_obj->loadAllRoles();
 
 $edit = 0 ;
@@ -84,7 +85,7 @@ if ($mode != '') {
 
 /*		$p_areas = '' ;
 
-		foreach( as =>) {
+		foreach($_POST as $x=>$v) {
 			if (! ereg ( '_a_', $x ))
 				continue ;
 
@@ -248,7 +249,7 @@ if (($mode == "") and ($remark != 'fromlist')) {
 
 
 	<form method="post" action="admin_user_access_edit.php" name="user">
-		<input type="image" <?php echo createLDImgSrc ( $root_path, 'savedisc.gif', '0', 'absmiddle' ) ?>>
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 <?php
 if ($mode == 'data_saved' || $edit) {
@@ -346,7 +347,7 @@ if ($edit)
 <td valign="top"><b> <?php echo $LDRole ?> : </b>
    	<select name="permission">
 		<?php
-		foreach( as =>) {
+		foreach($roles as $x=>$v) {
 			?>
 		   	<option value="<?php echo $v['permission'] ?>" onclick="document.getElementById('selected_role').value = <?php echo $v['id'] ?>;"<?php
 		   		if ($v['id'] ==  $user['user_role'] ) echo ' selected' ?>>
@@ -361,8 +362,8 @@ if ($edit)
 </td>
 <td colspan="2"><b> <?php echo $LDDept ?> : </b><br>
 <?php
-foreach( as =>){
-	$actualDept = unserialize($user['dept_nr']);
+foreach($deptarray as $x=>$dept){
+	$actualDept = unserialize(is_array($user) ? ($user['dept_nr'] ?? '') : '');
 	$subDepts = $dept_obj->getAllSubDepts($dept['nr']);
 ?>
 	<label>
@@ -371,7 +372,7 @@ foreach( as =>){
 		if(isset(${$dept['LD_var']})&&!empty(${$dept['LD_var']})) echo ${$dept['LD_var']} . '</label><br>';
 				else echo $dept['name_formal'] . '</label><br>';
 		if($subDepts) {
-			foreach( as =>) {
+			foreach($subDepts as $y=>$sDept) {
 			?>
 			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<sup>L</sup>&nbsp;
 				<label>
@@ -397,7 +398,7 @@ foreach( as =>){
 	reset($roles);
 	echo '<input type="hidden" name="selected_role" id="selected_role"';
     $found = false;
-	foreach( as =>) {
+	foreach($roles as $x=>$v) {
     	if ($v['id'] ==  $user['user_role'] ) {
     		echo ' value="'.$v['id'].'">';
     		$found = true;
@@ -411,8 +412,7 @@ if ($edit || $mode == 'data_saved' || $mode == 'edit')
 	echo 'update' ; else
 	echo 'save' ;
 ?>">
-<input type="image"  <?php
-echo createLDImgSrc ( $root_path, 'savedisc.gif', '0', 'absmiddle' ) ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
  <input type="reset"  value="<?php
 echo $LDReset ?>">
 </td>
@@ -426,7 +426,7 @@ echo $LDReset ?>">
 </form>
 
 <p>
-<a href="<?php echo $breakfile ?>" ><img <?php echo createLDImgSrc ( $root_path, 'cancel.gif', '0' ) ?> alt="<?php echo $LDCancel ?>" align="middle"></a>
+<a href="<?php echo $breakfile ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 </ul>
 

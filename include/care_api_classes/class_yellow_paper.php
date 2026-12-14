@@ -211,9 +211,9 @@ class YellowPaper extends Core {
 		//if(empty($this->data_array['time'])) $this->data_array['time']=date('H:i:s');
 		//$this->data_array['type_nr']=$type_nr;
 		//$this->data_array['modify_id']=$_SESSION['sess_user_name'];
-		$this->data_array['create_id']=$_SESSION['sess_user_name'];
+		$this->data_array['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['create_time']=date('YmdHis');
-		$this->data_array['history']="Create: ".date('Y-m-d H-i-s')." ".$_SESSION['sess_user_name']."\n\r";
+		$this->data_array['history']="Create: ".date('Y-m-d H-i-s')." ".($_SESSION['sess_user_name'] ?? '')."\n\r";
         	return $this->insertDataFromInternalArray();
 	}
 	/**
@@ -226,9 +226,9 @@ class YellowPaper extends Core {
 	*/
 	function _updateNotesFromInternalArray($nr){
 		global $_SESSION;
-		$this->data_array['modify_id']=$_SESSION['sess_user_name'];
+		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['modify_time']=date('YmdHis');
-		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H-i-s')." ".$_SESSION['sess_user_name']."\n\r");
+		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H-i-s')." ".($_SESSION['sess_user_name'] ?? '')."\n\r");
 		return $this->updateDataFromInternalArray($nr);
 		/*
 		if($this->updateDataFromInternalArray($nr)){
@@ -273,6 +273,7 @@ class YellowPaper extends Core {
 	}
 
 	function saveDailyWardNotes(&$data){
+		$buf = $buf ?? '';
 		$buf;
 		if(empty($data)){
 			return false;
@@ -327,6 +328,7 @@ class YellowPaper extends Core {
 	}
 
 	function updateDailyWardNotes(&$data){
+		$buf = $buf ?? '';
 		$buf;
 		if(empty($data)){
 			return false;

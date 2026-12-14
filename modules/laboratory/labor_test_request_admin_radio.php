@@ -60,7 +60,7 @@ switch($mode){
 	{
 		# Create a core object
 		include_once($root_path.'include/core/inc_front_chain_lang.php');
-		$core =  Core;
+		$core = new Core;
 
 		$sql="UPDATE care_test_request_".$db_request_table." SET
 										  xray_nr='".$xray_nr."',
@@ -71,8 +71,8 @@ switch($mode){
                                           results_date='".formatDate2STD($results_date,$date_format)."',
 										  results_doctor='".htmlspecialchars($results_doctor)."',
 										  status='received',
-										  history=".$core->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",
-										  modify_id = '".$_SESSION['sess_user_name']."',
+										  history=".$core->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										  modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 										  modify_time='".date('YmdHis')."'
 					WHERE batch_nr = '".$batch_nr."'";
 
@@ -128,7 +128,7 @@ if($batchrows && $pn){
 		}
 
 		if( $enc_obj->is_loaded){
-			$result=&$enc_obj->encounter;
+			$result=$enc_obj->encounter;
 
 			$sql="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr='".$batch_nr."'";
 			if($ergebnis=$db->Execute($sql)){
@@ -256,9 +256,9 @@ require('includes/inc_test_request_lister_fx.php');
     <td>
 
 	<form name="form_test_request" method="post" action="<?php echo $thisfile ?>" onSubmit="return chkForm(this)">
-		<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?>  title="<?php echo $LDSaveEntry ?>">
-		<a href="javascript:printOut()"><img <?php echo createLDImgSrc($root_path,'printout.gif','0') ?> alt="<?php echo $LDPrintOut ?>"></a>
-        <a href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['xray_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><img <?php echo createLDImgSrc($root_path,'enter_result.gif','0') ?> alt="<?php echo $LDEnterResult ?>"></a>
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSaveEntry ?? ''))); ?>
+		<a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a>
+        <a href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['xray_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
 
 	   <!--  outermost table creating form border -->
 <table border=0 bgcolor="#000000" cellpadding=1 cellspacing=0>
@@ -422,9 +422,9 @@ require('includes/inc_test_request_lister_fx.php');
   </tr>
 </table>
 <p>
-		<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?>  title="<?php echo $LDSaveEntry ?>">
-		<a href="javascript:printOut()"><img <?php echo createLDImgSrc($root_path,'printout.gif','0') ?> alt="<?php echo $LDPrintOut ?>"></a>
-        <a href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['xray_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><img <?php echo createLDImgSrc($root_path,'enter_result.gif','0') ?> alt="<?php echo $LDEnterResult ?>"></a>
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSaveEntry ?? ''))); ?>
+		<a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a>
+        <a href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['xray_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
 
 <?php
 
@@ -443,7 +443,7 @@ else
 ?>
 <img <?php echo createMascot($root_path,'mascot1_r.gif','0','bottom') ?> align="absmiddle"><font size=3 face="verdana,arial" color="#990000"><b><?php echo $LDNoPendingRequest ?></b></font>
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 <?php
 }
 

@@ -1,6 +1,15 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$name = $name ?? '';
+$zip_code = $zip_code ?? '';
+$iso_country_id = $iso_country_id ?? '';
+$info_url = $info_url ?? '';
+$unece_locode = $unece_locode ?? '';
+$unece_modifier = $unece_modifier ?? '';
+$unece_locode_type = $unece_locode_type ?? '';
+$unece_coordinates = $unece_coordinates ?? '';
+$nr = $nr ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -158,8 +167,8 @@ function check(d)
     <td class="adm_input"><input type="text" name="unece_coordinates" size=50 maxlength=60 value="<?php echo $unece_coordinates ?>"><br></td>
   </tr>
   <tr>
-    <td><input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>></td>
-    <td  align=right><a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a></td>
+    <td><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?></td>
+    <td  align=right><?php echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDCancel','Cancel'),$breakfile); ?></td>
   </tr>
 </table>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">

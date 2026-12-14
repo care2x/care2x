@@ -1,6 +1,6 @@
 <?php
 require ('./roots.php') ;
-$pidbarcode = $root_path . 'cache/barcodes/pn_' . $_GET['pid'] . '.png' ;
+$pidbarcode = $root_path . 'cache/barcodes/pn_' . ($_GET['pid'] ?? '') . '.png' ;
 //echo $pidbarcode;
 # Include AgataAPI class
 include_once('../../../classes/agata/classes/core/AgataAPI.class');
@@ -13,7 +13,7 @@ $api->setProject('admission_printout');
 $api->setOutputPath(tmpfile());
 
 #How to set parameters, if they exist
-$api->setParameter('$pid', $_GET['pid']);
+$api->setParameter('$pid', ($_GET['pid'] ?? ''));
 $api->setParameter('$barcode1', $pidbarcode);
 $api->setParameter('$barcode2', $pidbarcode);
 

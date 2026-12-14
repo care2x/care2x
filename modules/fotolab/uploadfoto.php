@@ -17,8 +17,8 @@ if(!$dblink_ok) {
   exit;
 }
 
-$userid = $_REQUEST['userid'];
-$keyword = $_REQUEST['keyword'];
+$userid = ($_REQUEST['userid'] ?? '');
+$keyword = ($_REQUEST['keyword'] ?? '');
 
 
 // if $GUI not set, use text/plain for answers
@@ -34,7 +34,7 @@ $sql='SELECT * FROM care_users WHERE login_id="'.addslashes($userid).'"';
 if($ergebnis=$db->Execute($sql))
 {
   $zeile=$ergebnis->FetchRow();  
-  if( !(($zeile['password']==md5($keyword))&&($zeile['login_id']==$userid)) )
+  if( !((($zeile['password'] ?? '')==md5($keyword))&&(($zeile['login_id'] ?? '')==$userid)) )
     {
       print "ERROR: Authorization failed$CRLF";
       if( !isset($_REQUEST['GUI']) )
@@ -44,24 +44,24 @@ if($ergebnis=$db->Execute($sql))
 
 
 
-if( $_REQUEST["function"]=="save" )
+if( ($_REQUEST["function"] ?? '')=="save" )
 {
 
   // check for encounter
   $sql = "SELECT * FROM care_encounter ".
-    " WHERE encounter_nr='".$_REQUEST["encounter_nr"]."'";
+    " WHERE encounter_nr='".($_REQUEST["encounter_nr"] ?? '')."'";
   $result = $db->Execute( $sql );
   if( !($row = $result->FetchRow()) )
     {
       print "ERROR$CRLF".
-	"no patient folder for encounter no '".$_REQUEST["encounter_nr"]."'$CRLF";
+	"no patient folder for encounter no '".($_REQUEST["encounter_nr"] ?? '')."'$CRLF";
       if( !isset($_REQUEST['GUI']) )
 	  exit;
     }
   else
     {
       // Set the encounter as the directory name		
-      $picdir = $_REQUEST["encounter_nr"];
+      $picdir = ($_REQUEST["encounter_nr"] ?? '');
       
       if($disc_pix_mode){
 	$d = $root_path.$fotoserver_localpath.$picdir;
@@ -72,7 +72,7 @@ if( $_REQUEST["function"]=="save" )
 
       if( $img->isValidUploadedImage($_FILES['imagefile']) )
 	{ 
-	  $data=array('encounter_nr'=>$_REQUEST["encounter_nr"],
+	  $data=array('encounter_nr'=>($_REQUEST["encounter_nr"] ?? ''),
 		      'upload_date'=>date('Y-m-d'),
 		      'history'=>"Upload ".date('Y-m-d H:i:s')." ".$userid."\n",
 		      'modify_time'=>0,
@@ -136,14 +136,14 @@ if( $_REQUEST["function"]=="save" )
     }
 } 
 
-else if( $_REQUEST["function"]=="getinfo" )
+else if( ($_REQUEST["function"] ?? '')=="getinfo" )
 {
   // check for encounter
   $sql = "SELECT e.encounter_nr, e.pid, e.encounter_date, ".
     "            p.name_first, p.name_last, p.date_birth ".
     " FROM care_encounter e, care_person p ".
     " WHERE p.pid=e.pid ".
-    " AND e.encounter_nr='".$_REQUEST["encounter_nr"]."'";
+    " AND e.encounter_nr='".($_REQUEST["encounter_nr"] ?? '')."'";
 
   $result = $db->Execute( $sql );
 if(is_object($result)){
@@ -158,7 +158,7 @@ if(is_object($result)){
     }
   else
     {
-      print "ERROR: no encounter with id='".$_REQUEST["encounter_nr"]."'$CRLF";
+      print "ERROR: no encounter with id='".($_REQUEST["encounter_nr"] ?? '')."'$CRLF";
       if( !isset($_REQUEST['GUI']) )
 	  exit;
     }

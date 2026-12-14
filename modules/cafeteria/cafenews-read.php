@@ -14,10 +14,10 @@ define('LANG_FILE','editor.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-require_once('inc_cafe_get_menu.php');
+require_once('includes/inc_cafe_get_menu.php');
 
-$returnfile=$_SESSION['sess_file_return'].URL_APPEND;
-$breakfile=$_SESSION['sess_file_break'].URL_APPEND;
+$returnfile=($_SESSION['sess_file_return'] ?? '').URL_APPEND;
+$breakfile=($_SESSION['sess_file_break'] ?? '').URL_APPEND;
 
 $dept_nr=2; /* 2= cafeteria */
 
@@ -26,7 +26,8 @@ if(!isset($mode)) $mode='';
 /* Get the news article */
 require_once($root_path.'include/care_api_classes/class_news.php');
 $newsobj=new News;
-$news=&$newsobj->getNews($nr);
+$nr = $nr ?? '';
+$news=$newsobj->getNews($nr);
 
 
 # Start Smarty templating here
@@ -110,7 +111,7 @@ $smarty->assign('sCafeEditorialLink','<a href="cafenews-edit-pass.php'.URL_APPEN
 if(!isset($picalign) || empty($picalign)) {
 	$smarty->assign('sCafeNewsIncludeFile','news/headline_newslist_item.tpl');
 }else{
-	if(!($news['art_num']%2)) $smarty->assign('sCafeNewsIncludeFile','news/headline_newslist_item2.tpl');
+	if(!(($news['art_num'] ?? '')%2)) $smarty->assign('sCafeNewsIncludeFile','news/headline_newslist_item2.tpl');
 		else $smarty->assign('sCafeNewsIncludeFile','news/headline_newslist_item.tpl');
 }
 

@@ -85,7 +85,12 @@ function goDept(t) {
 
 $TP_SELECT_BLOCK='<select name="dept_nr" size="1"><option value=""></option>';
 
-if(!isset($_SESSION['department_nr']) || $_SESSION['department_nr'] == '') {
+$show_all_depts = empty($_SESSION['department_nr']) || !is_array(($_SESSION['department_nr'] ?? ''));
+if(!$show_all_depts){
+    $show_all_depts = true;
+    foreach($medical_depts as $v){ if(is_array(($_SESSION['department_nr'] ?? '')) && in_array($v['nr'],($_SESSION['department_nr'] ?? ''))){ $show_all_depts=false; break; } }
+}
+if($show_all_depts) {
     foreach($medical_depts as $k => $v){
     	$subDepts = $dept_obj->getAllSubDepts($v['nr']);
     	$TP_SELECT_BLOCK.='<option value="'.$v['nr'].'" >';
@@ -105,7 +110,7 @@ if(!isset($_SESSION['department_nr']) || $_SESSION['department_nr'] == '') {
     }
 } else {
     foreach($medical_depts as $k => $v){
-    	if(in_array($v['nr'],$_SESSION['department_nr']))  {
+    	if(is_array(($_SESSION['department_nr'] ?? '')) && in_array($v['nr'],($_SESSION['department_nr'] ?? '')))  {
         	$TP_SELECT_BLOCK.='<option value="'.$v['nr'].'" selected >';
         	$buffer=$v['LD_var'];
         	if(isset(${$buffer})&&!empty(${$buffer})) $TP_SELECT_BLOCK.=${$buffer};
@@ -120,7 +125,7 @@ $TP_SELECT_BLOCK.='</select>';
 #Prepare hidden inputs
 $TP_HIDDENS='';
 reset($medical_depts);
-if(!isset($_SESSION['department_nr']) || $_SESSION['department_nr'] == '') {
+if($show_all_depts) {
 	foreach($medical_depts as $k => $v){
 		$subDepts = $dept_obj->getAllSubDepts($v['nr']);
 		$buffer=$v['LD_var'];
@@ -165,7 +170,7 @@ $TP_HINPUTS='<input type="hidden" name="sid" value="'.$sid.'">
  $smarty->assign('TP_HREF_PWL1','<a href="javascript:goDept(\'amb_clinic_patients_pass.php\')">'.$LDOutpatientClinic.'</a>');
  $smarty->assign('TP_HREF_PREQ1','<a href="javascript:goDept(\''.$root_path.'modules/laboratory/labor_test_request_pass.php\')">'.$LDPendingRequest.'</a>');
  $smarty->assign('TP_HREF_NEWS1','<a href="javascript:goDept(\''.$root_path.'modules/news/newscolumns.php\')">'.$LDNews.'</a>');
-if(!isset($_SESSION['department_nr']) || $_SESSION['department_nr'] == '') {
+if(!isset($_SESSION['department_nr']) || ($_SESSION['department_nr'] ?? '') == '') {
     # Create the top left submenu block
      $smarty->assign('sBlockTitle',$LDEmergency);
      $smarty->assign('sApptLink',"<a href=\"".$root_path."modules/appointment_scheduler/appt_main_pass.php".URL_APPEND."&target=14&dept_nr=14&user_origin=amb&dept=".strtr($LDEmergency,' ','+')."\">$LDAppointments</a>");

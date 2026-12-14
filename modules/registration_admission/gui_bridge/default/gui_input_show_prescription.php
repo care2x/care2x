@@ -1,4 +1,5 @@
 <?php
+$LDApplication = $LDApplication ?? '';
 include_once($root_path.'include/care_api_classes/class_prescription.php');
 if(!isset($pres_obj)) $pres_obj=new Prescription;
 $app_types=$pres_obj->getAppTypes();
@@ -55,7 +56,7 @@ function chkform(d) {
      <td><select name="prescription_type_nr">
          	<option value=""></option>
 		<?php
-			foreach( as =>){
+			foreach($pres_types as $x=>$v){
 				echo '<option value="'.$v['nr'].'">';
 				if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
 					else echo $v['name'];
@@ -84,7 +85,7 @@ function chkform(d) {
      <td><select name="application_type_nr">
          	<option value=""></option>
 		<?php
-			foreach( as =>){
+			foreach($app_types as $x=>$v){
 				echo '<option value="'.$v['nr'].'">';
 				if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
 					else echo $v['name'];
@@ -106,17 +107,17 @@ function chkform(d) {
    </tr>
    <tr bgcolor="#f6f6f6">
      <td><FONT SIZE=-1  FACE="Arial" color="#000066"><?php echo $LDPrescribedBy; ?></td>
-     <td><input type="text" name="prescriber" size=50 maxlength=60 value="<?php echo $_SESSION['sess_user_name']; ?>" readonly></td>
+     <td><input type="text" name="prescriber" size=50 maxlength=60 value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>" readonly></td>
    </tr>
  </table>
-<input type="hidden" name="encounter_nr" value="<?php echo $_SESSION['sess_en']; ?>">
-<input type="hidden" name="pid" value="<?php echo $_SESSION['sess_pid']; ?>">
-<!--<input type="hidden" name="modify_id" value="<?php echo $_SESSION['sess_user_name']; ?>">-->
-<!--<input type="hidden" name="create_id" value="<?php echo $_SESSION['sess_user_name']; ?>">-->
+<input type="hidden" name="encounter_nr" value="<?php echo ($_SESSION['sess_en'] ?? ''); ?>">
+<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">
+<!--<input type="hidden" name="modify_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">-->
+<!--<input type="hidden" name="create_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">-->
 <!--<input type="hidden" name="create_time" value="null">-->
 <input type="hidden" name="mode" value="create">
 <input type="hidden" name="target" value="<?php echo $target; ?>">
-<input type="hidden" name="history" value="Created: <?php echo date('Y-m-d H:i:s'); ?> : <?php echo $_SESSION['sess_user_name']."\n"; ?>">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<input type="hidden" name="history" value="Created: <?php echo date('Y-m-d H:i:s'); ?> : <?php echo ($_SESSION['sess_user_name'] ?? '')."\n"; ?>">
+<?php echo createCssSubmitButton($LDSave,'','',array('title'=>$LDSaveData)); ?>
 
 </form>

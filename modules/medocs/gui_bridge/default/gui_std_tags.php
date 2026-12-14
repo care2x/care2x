@@ -1,4 +1,5 @@
 <?php
+$lang = $lang ?? '';
 
 function StdHeader()
 {

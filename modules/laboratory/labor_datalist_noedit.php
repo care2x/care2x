@@ -91,7 +91,7 @@ if($user_origin=='lab'||$user_origin=='lab_mgmt'){
   	$breakfile=$root_path.'modules/nursing/nursing-station-patientdaten.php'.URL_APPEND.'&pn='.$pn.'&edit='.$edit;
 	$encounter_nr=$pn;
 }
-if(!$_COOKIE[$local_user.$sid]) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+if(!($_COOKIE[$local_user.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
 if(!$encounter_nr) header("location:".$root_path."modules/laboratory/labor_data_patient_such.php?sid=$sid&lang=$lang");
 
@@ -114,11 +114,11 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 
 $enc_obj->setWhereCondition("encounter_nr='$encounter_nr'");
 
-if($encounter=&$enc_obj->getBasic4Data($encounter_nr)) {
+if($encounter=$enc_obj->getBasic4Data($encounter_nr)) {
 
 	$patient=$encounter->FetchRow();
 
-	$recs=&$lab_obj->getAllResults($encounter_nr);
+	$recs=$lab_obj->getAllResults($encounter_nr);
 
 	if ($rows=$lab_obj->LastRecordCount()){
 
@@ -130,7 +130,7 @@ if($encounter=&$enc_obj->getBasic4Data($encounter_nr)) {
 		if(empty($cache)){
 			$records=array();
 			$dt=array();
-			while($buffer=&$recs->FetchRow()){
+			while($buffer=$recs->FetchRow()){
 				# Prepare the values
 				$tmp = array($buffer['paramater_name'] => $buffer['parameter_value']);
 				$records[$buffer['job_id']][] = $tmp;
@@ -265,7 +265,7 @@ function wichOne(nr) {
 
 function openReport() {
 	enc = <?php echo $encounter_nr ?>;
-	userId = '<?php echo $_SESSION['sess_user_name']; ?>';
+	userId = '<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>';
 	urlholder="<?php echo $root_path ?>modules/pdfmaker/laboratory/report_all.php<?php echo URL_REDIRECT_APPEND; ?>&encounter_nr="+enc+"&skipme="+skipme+"&userId="+userId;
 	window.open(urlholder,'<?php echo $LDOpenReport; ?>',"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");
 }
@@ -426,7 +426,7 @@ ob_end_clean();
 
 $smarty->assign('sLabResultsTable',$sTemp);
 
-$smarty->assign('sClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0','absmiddle').' alt="'.$LDClose.'"></a>');
+$smarty->assign('sClose','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 # Assign the include file to main frame template
 

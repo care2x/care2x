@@ -5,7 +5,7 @@ error_reporting($ErrorLevel);
 /*if(!$lang)
 	if(!$ck_language) include("../chklang.php");
 		else $lang=$ck_language;
-if (!$sid||($sid!=${$ck_sid_buffer})||!$ck_op_pflegelogbuch_user||!$winid||!$patnum) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+if (!$sid||($sid!=${$ck_sid_buffer})||!$ck_op_pflegelogbuch_user||!$winid||!$patnum) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 require("../language/".$lang."/lang_".$lang."_or.php");
 */
 define('LANG_FILE','or.php');
@@ -31,7 +31,7 @@ $dbtable='care_encounter_op';
 if($mode=='save'){
 
 	require_once($root_path.'include/care_api_classes/class_core.php');
-	$core =  Core;
+	$core = new Core;
 
 				// check if entry is already existing
 				$sql="SELECT nr,$element FROM $dbtable
@@ -277,7 +277,7 @@ function isgdatum(val,idx)
 
 function updatebar()
 {
-	window.opener.parent.OPLOGIMGBAR.location.replace('<?php echo "oplogtimebar.php?sid=$sid&winid=$winid&enc_nr=$enc_nr".$_SESSION['sess_comdat'];;?>');
+	window.opener.parent.OPLOGIMGBAR.location.replace('<?php echo "oplogtimebar.php?sid=$sid&winid=$winid&enc_nr=$enc_nr".($_SESSION['sess_comdat'] ?? '');;?>');
 }
 //$imgsrc="../imgcreator/log-timebar.php?sid=$sid&winid=$winid&patnum=$patnum&op_nr=$op_nr&dept=$dept&saal=$saal&pyear=$pyear&pmonth=$pmonth&pday=$pday";
 //-->
@@ -299,8 +299,8 @@ div.box { border: double; border-width: thin; width: 100%; border-color: black; 
 <BODY  bgcolor="#dfdfdf" TEXT="#000000" LINK="#0000FF" VLINK="#800080"
 onLoad="<?php if($saved) echo "updatebar();"; ?>if (window.focus) window.focus(); window.focus();" >
 
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>" align="right">
-</a><a href="javascript:gethelp('oplog.php','time','<?php echo $winid ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?> alt="<?php echo $LDHelp ?>" align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>
+</a><a href="javascript:gethelp('oplog.php','time','<?php echo $winid ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar','title'=>($LDHelp ?? ''))); ?></a>
 
 <font face=verdana,arial size=5 color=maroon>
 <b>
@@ -346,16 +346,16 @@ onLoad="<?php if($saved) echo "updatebar();"; ?>if (window.focus) window.focus()
 				parse_str(trim($b[$i]),$bb);
 				echo '
  						 <tr>
-   						 <td class="v12">'.$LDFrom.': <input type="text" name="tstart'.$i.'" size=6 maxlength=5 value="'.$bb[s].'"  onKeyUp="isnum(this.value,this.name)">&nbsp;&nbsp;
+   						 <td class="v12">'.$LDFrom.': <input type="text" name="tstart'.$i.'" size=6 maxlength=5 value="'.$bb['s'].'"  onKeyUp="isnum(this.value,this.name)">&nbsp;&nbsp;
         				</td>
-   						 <td class="v12">'.$LDTo.': <input type="text" name="tend'.$i.'" size=6 maxlength=5 value="'.$bb[e].'"  onKeyUp="isnum(this.value,this.name)"></td>
+   						 <td class="v12">'.$LDTo.': <input type="text" name="tend'.$i.'" size=6 maxlength=5 value="'.$bb['e'].'"  onKeyUp="isnum(this.value,this.name)"></td>
    						 <td class="v12">&nbsp;
 						 <select name="reason'.$i.'">';
 				for($j=0;$j<$optsize;$j++)
 				{
 					echo '
        						<option value="'.$j.'" ';
-							if(trim($bb[r])==$j) echo 'selected';
+							if(trim($bb['r'])==$j) echo 'selected';
 					echo '> '.$opts[$j].'</option>';
 				}
        			echo '
@@ -389,7 +389,7 @@ onLoad="<?php if($saved) echo "updatebar();"; ?>if (window.focus) window.focus()
 </form>
 <p>
 <div align=right>
-<a href="javascript:document.infoform.submit();"><img <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> alt="<?php echo $LDSave ?>"></a>
+<a href="javascript:document.infoform.submit();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'',array('title'=>($LDSave ?? ''))); ?></a>
 </div>
 </BODY>
 

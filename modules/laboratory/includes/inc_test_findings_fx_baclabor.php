@@ -15,9 +15,9 @@ function processFindings(&$indx,$offset=0)
     
    if($offset)
    {
-      foreach( as =>)
+      foreach($indx as $x=>$v)
 	  {	
-	    if(isset($_POST[$v]) && $_POST[$v])
+	    if(isset($_POST[$v]) && ($_POST[$v] ?? ''))
 		{
 		  if($ret_str=='') $ret_str=$v.'=1';
 		    else $ret_str.='&'.$v.'=1';
@@ -26,9 +26,9 @@ function processFindings(&$indx,$offset=0)
 	}
 	else
 	{
-      foreach( as =>)
+      foreach($indx as $x=>$v)
 	  {	
-	    if(isset($_POST[$x]) && $_POST[$x])
+	    if(isset($_POST[$x]) && ($_POST[$x] ?? ''))
 		{
 		  if($ret_str=='') $ret_str=$x.'=1';
 		    else $ret_str.='&'.$x.'=1';

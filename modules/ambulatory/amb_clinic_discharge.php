@@ -15,7 +15,14 @@ define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-if(!$encoder) $encoder=$_SESSION['sess_user_name'];
+$encoder = $encoder ?? '';
+$released = $released ?? '';
+$lock = $lock ?? '';
+$info = $info ?? '';
+$x_date = $x_date ?? '';
+$x_time = $x_time ?? '';
+$relart = $relart ?? '';
+if(!$encoder) $encoder=($_SESSION['sess_user_name'] ?? '');
 
 $breakfile="amb_clinic_patients.php".URL_APPEND."&edit=$edit&dept_nr=$dept_nr";
 $thisfile=basename(__FILE__);
@@ -28,7 +35,7 @@ $enc_obj=new Encounter;
 if($enc_obj->loadEncounterData($pn)){
 	//$db->debug=1;
 
-	if(($mode=='release')&&!(isset($lock)||$lock)){
+	if(($mode=='release')&&empty($lock)){
 		$date=(empty($x_date))?date('Y-m-d'):formatDate2STD($x_date,$date_format);
 		$time=(empty($x_time))?date('H:i:s'):convertTimeToStandard($x_time);
 		# Check the discharge type
@@ -77,7 +84,7 @@ if($enc_obj->loadEncounterData($pn)){
 		$glob_obj->getConfig('patient_%');
 		$glob_obj->getConfig('person_%');
 
-		$result=&$enc_obj->encounter;
+		$result=$enc_obj->encounter;
 
 		/* Check whether config foto path exists, else use default path */
 		$default_photo_path='uploads/photos/registration';
@@ -85,7 +92,7 @@ if($enc_obj->loadEncounterData($pn)){
 		$photo_path = (is_dir($root_path.$GLOBAL_CONFIG['person_photo_path'])) ? $GLOBAL_CONFIG['person_photo_path'] : $default_photo_path;
 		require_once($root_path.'include/core/inc_photo_filename_resolve.php');
 		/* Load the discharge types */
-		$discharge_types=&$enc_obj->getDischargeTypesData();
+		$discharge_types=$enc_obj->getDischargeTypesData();
 
 		if(!isset($dept)||empty($dept)){
 			# Create nursing notes object
@@ -260,8 +267,8 @@ $calendar->load_files();
 	$smarty->assign('sHiddenInputs',$sTemp);
 
 
-if(($mode=='release')&&($released)) $sBreakButton= '<img '.createLDImgSrc($root_path,'close2.gif','0').'>';
-	else $sBreakButton= '<img '.createLDImgSrc($root_path,'cancel.gif','0').' border="0">';
+if(($mode=='release')&&($released)) $sBreakButton= ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'';
+	else $sBreakButton= ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'';
 
 $smarty->assign('pbCancel','<a href="'.$breakfile.'">'.$sBreakButton.'</a>');
 

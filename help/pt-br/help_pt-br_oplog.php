@@ -240,8 +240,8 @@ Como mudar para outro departamento e/ou Centro Cir�rgico?</b>
  	<b>Passo 1: </b>Selecione o departmento da caixa de sele��o 
 				<select name="dept" size=1>
 				<?php
-$Or2Dept=get_meta_tags("../global_conf/resolve_or2ordept.pid");
-					$opabt=get_meta_tags("../global_conf/$lang/op_tag_dept.pid");
+$Or2Dept=file_exists("../global_conf/resolve_or2ordept.pid") ? get_meta_tags("../global_conf/resolve_or2ordept.pid") : array();
+					$opabt=file_exists("../global_conf/$lang/op_tag_dept.pid") ? get_meta_tags("../global_conf/$lang/op_tag_dept.pid") : array();
 
 					foreach($opabt as $x=>$v)
 					{

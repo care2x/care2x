@@ -23,23 +23,23 @@ $obj = new Measurement();
 $unit_types=$obj->getUnits();
 # Prepare unit ids in array
 $unit_ids=array();
-foreach( as =>){
+foreach($unit_types as $x=>$v){
 	$unit_ids[$v['nr']]=$v['id'];
 }
 reset($unit_types);
 
-if(!isset($mode)){
+if(empty($mode)){
 	$mode='show';
 }elseif($mode=='create'||$mode=='update') {
 
 	include_once($root_path.'include/core/inc_date_format_functions.php');
-	if($_POST['msr_date']) 	$_POST['msr_date']=@formatDate2STD($_POST['msr_date'],$date_format);
+	if(($_POST['msr_date'] ?? '')) 	$_POST['msr_date']=@formatDate2STD(($_POST['msr_date'] ?? ''),$date_format);
 		else $_POST['msr_date']=date('Y-m-d');
 
 	# Non standard time format
 	$_POST['msr_time']=date('H.i');
 	$_POST['create_time']=date('YmdHis'); # Create the timestamp to group the values
-	$_POST['create_id']=$_SESSION['sess_user_name'];
+	$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 
 	if($weight||$height||$head_c){
 		# Set to no redirect
@@ -70,7 +70,7 @@ if(!isset($mode)){
 			include('./include/save_admission_data.inc.php');
 		}
 
-		header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&allow_update=1&pid=".$_SESSION['sess_pid']);
+		header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&allow_update=1&pid=".($_SESSION['sess_pid'] ?? ''));
 		exit;
 	}
 }
@@ -88,7 +88,7 @@ if($mode=='show'){
 		FROM 	care_encounter AS e,
 					care_person AS p,
 					care_encounter_measurement AS m
-		WHERE p.pid=".$_SESSION['sess_pid']."
+		WHERE p.pid=".($_SESSION['sess_pid'] ?? '')."
 			AND p.pid=e.pid
 			AND e.encounter_nr=m.encounter_nr
 			AND (m.msr_type_nr=6 OR m.msr_type_nr=7 OR m.msr_type_nr=9)
@@ -125,6 +125,8 @@ $notestype='msr';
 
 $_SESSION['sess_file_return']=$thisfile;
 
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 

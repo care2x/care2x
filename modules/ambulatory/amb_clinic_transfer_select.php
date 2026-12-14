@@ -19,7 +19,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'include/care_api_classes/class_department.php');
 ## Load all wards info
 $dept_obj=new Department;
-$allmed=&$dept_obj->getAllMedical();
+$allmed=$dept_obj->getAllMedical();
 $dept_count=$dept_obj->LastRecordCount();
 
 # Start Smarty templating here
@@ -111,7 +111,7 @@ ob_start();
 
 # Note: the $allmed is an array
 
-foreach( as =>){
+foreach($allmed as $x=>$v){
 	if($v['nr']==$dept_nr) continue;
 	echo '<tr bgcolor="#f6f6f6"><td>&nbsp;';
 	 if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};

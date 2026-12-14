@@ -29,7 +29,7 @@ class Image extends Core{
 	* Default filter string for allowed file extensions
 	* @var string
 	*/
-	var $mimefilter='jpg,jpeg,gif,png,bmp';
+	var $mimefilter='jpg,jpeg,gif,png,bmp,webp';
 	/**
 	* Holder for the uploaded file' extension/mime type
 	* @var string

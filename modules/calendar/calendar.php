@@ -23,8 +23,8 @@ require_once($root_path.'include/core/inc_config_color.php');
 if($retpath=='home') $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 	else $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
 
-$datum=strftime("%d.%m.%Y");
-$zeit=strftime("%H.%M");
+$datum=date('d.m.Y');
+$zeit=date('H.i');
 $toggler=0;
 
 if($pmonth=='') $pmonth=date('n');
@@ -183,13 +183,13 @@ for($x=0;$x<6;$x++)
 
 		for($n=0;$n<6;$n++)
 		{
-			if($daynumber[$j].$pmonth.$pyear==date(jnY)) echo '<td bgcolor=orange>'; else echo '<td bgcolor=white>';
+			if($daynumber[$j].$pmonth.$pyear==date('jnY')) echo '<td bgcolor=orange>'; else echo '<td bgcolor=white>';
 			echo '<FONT face="times new roman"   SIZE=8  color=navy><b>&nbsp;<a href="javascript:optionwin(\''.$daynumber[$j].'\',\''.$pmonth.'\',\''.$pyear.'\')" title="'.$LDClk4Options.'">'.$daynumber[$j].' </a></b></td>'; $j++;
 		}
-	if($daynumber[$j].$pmonth.$pyear==date(jnY)) echo '<td bgcolor=orange>'; else echo '<td bgcolor=white>';
+	if($daynumber[$j].$pmonth.$pyear==date('jnY')) echo '<td bgcolor=orange>'; else echo '<td bgcolor=white>';
 	echo '<b>&nbsp;<a href="javascript:optionwin(\''.$daynumber[$j].'\',\''.$pmonth.'\',\''.$pyear.'\')" title="'.$LDClk4Options.'"><FONT  face="times new roman"   SIZE=8  color=red>'.$daynumber[$j].'</a></b></td>'; 	$j++;
 	echo '</tr>';
-	if($daynumber[$j]=="") break;
+	if(($daynumber[$j] ?? '')=="") break;
 
 }
 echo '</table>';

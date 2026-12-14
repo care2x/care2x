@@ -10,7 +10,7 @@ require($root_path.'include/core/inc_css_a_sublinker_d.php');
 <script language="javascript">
 function changeLanguage(lang)
 {
-    <?php if(($cfg[mask]==1)||($cfg[mask]==""))  echo "window.top.location.replace(\"../index.php?lang=\"+lang+\"&mask=$cfg[mask]&sid=$sid&egal=1&_chg_lang_=1\");";
+    <?php if(($cfg['mask']==1)||($cfg['mask']==""))  echo "window.top.location.replace(\"../index.php?lang=\"+lang+\"&mask=$cfg[mask]&sid=$sid&egal=1&_chg_lang_=1\");";
 	 else echo "window.opener.top.location.replace(\"../index.php?lang=\"+lang+\"&mask=$cfg[mask]&sid=$sid&egal=1\");";
 	 ?>
 	return false;
@@ -40,7 +40,7 @@ echo 'bgcolor='.$cfg['idx_bgcolor'];
 if($result){
 	while($menu=$result->FetchRow()){
 		if (preg_match('/LDLogin/i',$menu['LD_var'])){
-			if ($_COOKIE['ck_login_logged'.$sid]=='true'){
+			if (($_COOKIE['ck_login_logged'.$sid] ?? '')=='true'){
 				$menu['url']='main/logout_confirm.php';
 				$menu['LD_var']='LDLogout';
 			}

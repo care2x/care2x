@@ -32,6 +32,7 @@ require('includes/inc_products_search_mod_datenbank.php');
  $smarty = new smarty_care('common',TRUE,FALSE);
 
 # Title in the title bar
+ $title_art = $title_art ?? '';
  $smarty->assign('sToolbarTitle',$title_art);
 
  # hide back button
@@ -52,10 +53,11 @@ require('includes/inc_products_search_mod_datenbank.php');
  # Load the search result in form
  require('includes/inc_products_search_result_mod.php');
 
+ $goback = $goback ?? '';
  if($goback) $sTemp= "javascript:window.history.back()";
  	else $sTemp= "javascript:window.close()";
 
- $smarty->assign('sBreakButton','<a href="'.$sTemp.'"><img '.createLDImgSrc($root_path,'close2.gif','0').'"></a>');
+ $smarty->assign('sBreakButton','<a href="'.$sTemp.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
  # Assign the form template to mainframe
 

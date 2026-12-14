@@ -34,7 +34,7 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
 
 	# Initialize page�s control variables
 	if($mode=='paginate'){
-		$searchkey=$_SESSION['sess_searchkey'];
+		$searchkey=($_SESSION['sess_searchkey'] ?? '');
 	}else{
 		# Reset paginator variables
 		$pgx=0;
@@ -50,7 +50,7 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
 	#Load and create paginator object
 	include_once($root_path.'include/care_api_classes/class_paginator.php');
 	$thisfile=basename(__FILE__);
-	$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+	$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 	$GLOBAL_CONFIG=array();
 	include_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -212,7 +212,9 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
  # that the smarty script can use the user configured template theme
 
  require_once($root_path.'gui/smarty_template/smarty_care.class.php');
- $smarty = new smarty_care('nursing');
+ $rows=$rows ?? 0;
+$totalcount=$totalcount ?? 0;
+$smarty = new smarty_care('nursing');
  require_once($root_path.'include/core/inc_default_smarty_values.php');
 
 # Title in toolbar
@@ -274,7 +276,7 @@ ob_start();
 
 <?php
 
-if(isset($rows)){
+if(!empty($rows) && isset($pagen)){
 
 ?>
 	<table border=0>
@@ -390,13 +392,7 @@ if(isset($rows)){
 	$buf="javascript:gotoWard('".$result['ward_nr']."','".addslashes($result['ward_name'])."','$pyear','$pmonth','$pday')";
 
   echo '>';
-/*  echo '
-    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">';
-	if($result['s_date'] <> (date('Y-m-d'))) echo '<img '.createComIcon($root_path,'bul_arrowblusm.gif','0').'>';
-		else echo '<img '.createComIcon($root_path,'r_arrowgrnsm.gif','0').'>';
-	echo'
-	</a></td>';
-*/	if($usenum){
+	if($usenum){
 	echo '
     <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$full_enr.'</a>&nbsp;</td>';
 	}
@@ -458,7 +454,7 @@ if(isset($rows)){
 			</tr>
 			<tr>
 				<td align=right>
-				<input type="submit" value="<?php echo $LDSearch ?>" align="right">
+				<?php echo createCssSubmitButton($LDSearch); ?>
 				</td>
 			</tr>
 			</table>
@@ -478,7 +474,7 @@ if(isset($rows)){
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="javascript:gethelp('nursing_how2search.php','<?php echo $mode ?>','<?php echo $rows ?>','search')"><?php echo $LDHow2Search ?></a><br>
 
 <p>
-<a href="nursing.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>  alt="<?php echo $LDCancel ?>"></a>
+<a href="nursing.php<?php echo URL_APPEND; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 </ul>
 
 <?php

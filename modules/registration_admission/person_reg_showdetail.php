@@ -20,7 +20,7 @@ $thisfile=basename(__FILE__);
 $breakfile='patient.php';
 $admissionfile='aufnahme_start.php'.URL_APPEND;
 
-if((!isset($pid)||!$pid) && $_SESSION['sess_pid']) $pid=$_SESSION['sess_pid'];
+if((!isset($pid)||!$pid) && ($_SESSION['sess_pid'] ?? '')) $pid=($_SESSION['sess_pid'] ?? '');
 
 $_SESSION['sess_path_referer']=$top_dir.$thisfile;
 $_SESSION['sess_file_return']=$thisfile;
@@ -58,8 +58,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 </td>
 
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align="right">
-<a href="javascript:gethelp('person_details.php')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a
-href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWin ?>"   <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
+<?php echo createCssButton($LDHelp,"javascript:gethelp('person_details.php')",array('title'=>$LDHelp)); echo createCssButton($LDClose,'javascript:window.close()',array('title'=>$LDCloseWin)); ?>
 </td>
 </tr>
 
@@ -89,7 +88,7 @@ href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'clos
 <p>
 <ul>
 
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWin ?>"></a>
+<?php echo createCssButton($LDClose,'javascript:window.close()',array('title'=>$LDCloseWin)); ?>
 </ul>
 <p>
 <?php

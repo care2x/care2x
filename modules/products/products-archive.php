@@ -227,7 +227,7 @@ $curtime=date('H.i');
 if ($curtime<'9.00') echo $LDGoodMorning;
 if (($curtime>'9.00')and($curtime<'18.00')) echo $LDGoodDay;
 if ($curtime>'18.00') echo $LDGoodEvening;
-echo ' '.$_COOKIE[$local_user.$sid];
+echo ' '.($_COOKIE[$local_user.$sid] ?? '');
 }else echo '<br>';
 ?>
 </font>
@@ -242,7 +242,7 @@ if($linecount>0){
 	# Create the department object
 	include_once($root_path.'include/care_api_classes/class_department.php');
 	$dept_obj=new Department;
-	if($depts=&$dept_obj->getAllActiveObject()){
+	if($depts=$dept_obj->getAllActiveObject()){
 		while($buf=$depts->FetchRow()){
 			$dept[$buf['nr']]=$buf;
 		}
@@ -388,7 +388,7 @@ if($invalid) echo'
 	 ?>
 <p><br>
 
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  alt="<?php echo $LDClose ?>"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 </ul>
 

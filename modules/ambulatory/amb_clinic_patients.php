@@ -26,7 +26,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 /**
 * Set default values if not available from url
 */
-if (!isset($dept_nr)||empty($dept_nr)) { $dept_nr=$_SESSION['sess_dept_nr'];} # Default station must be set here !!
+if (!isset($dept_nr)||empty($dept_nr)) { $dept_nr=($_SESSION['sess_dept_nr'] ?? '');} # Default station must be set here !!
 if(!isset($pday)||empty($pday)) $pday=date('d');
 if(!isset($pmonth)||empty($pmonth)) $pmonth=date('m');
 if(!isset($pyear)||empty($pyear)) $pyear=date('Y');
@@ -96,8 +96,8 @@ if(($mode=='')||($mode=='fresh')){
 		$pers_obj=new Personell;
 
 		if($result=$pers_obj->getDOCDutyplan($dept_nr,$pyear,$pmonth,$elem)){
-			$duty1=unserialize($result['duty_1_pnr']);
-			if(SHOW_DOC_2) $duty2=unserialize($result['duty_2_pnr']);
+			$duty1=unserialize(is_array($result) ? ($result['duty_1_pnr'] ?? '') : '');
+			if(SHOW_DOC_2) $duty2=unserialize(is_array($result) ? ($result['duty_2_pnr'] ?? '') : '');
 					//echo $sql."<br>";
 		} else {
 			$duty1 = array();
@@ -273,6 +273,7 @@ if($rows){
 
 	# Initialize list rows container string
 	$sListRows='';
+	$sEncNrBuffer='';
 
 	# Loop trough patients
 
@@ -359,7 +360,7 @@ if($rows){
 			if(isset($sln) && $sln) $sFamNameBuffer = str_ireplace($sln,'<span style="background:yellow">'.ucfirst($sln).'</span>',ucfirst($patient['name_last']));
 				else $sFamNameBuffer = ucfirst($patient['name_last']);
 
-			if($bed['name_last']) $smarty->assign('cComma',',');
+			if(!empty($patient['name_last'])) $smarty->assign('cComma',',');
 				else $smarty->assign('cComma','');
 
 			if(isset($sfn) && $sfn) $sNameBuffer = str_ireplace($sfn,'<span style="background:yellow">'.ucfirst($sln).'</span>',ucfirst($patient['name_first']));
@@ -431,7 +432,7 @@ if($rows){
 }
 
 # Assign href  for  bottom close button
-$smarty->assign('pbClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0','absmiddle').'></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp');
+$smarty->assign('pbClose','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp');
 
 /*
 if($rows){
@@ -584,6 +585,11 @@ $TP_DOC2_BLOCK='';
 $TP_ICON1='';
 $TP_ICON2='';
 $TP_Legend1_BLOCK='';
+$TP_WLIST_BLOCK='';
+$TP_Legend2_BLOCK='';
+$males=$males ?? 0;
+$females=$females ?? 0;
+$w_waitlist=$w_waitlist ?? 0;
 
 //$buf1='<img '.createComIcon($root_path,'powdot.gif','0','absmiddle').'>';
 # Create waiting list block

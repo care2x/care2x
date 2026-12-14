@@ -47,8 +47,8 @@ if(isset($mode)&&($mode=='save')){
 							'fax'=>$fax,
 							'postal_code'=>$postal_code,
 							'representative'=>$representative,
-							'history'=>"Created ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n",
-							'create_id'=>$_SESSION['sess_user_name'],
+							'history'=>"Created ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n",
+							'create_id'=>($_SESSION['sess_user_name'] ?? ''),
 							'create_time'=>date('YmdHis')
 							 );
 							
@@ -72,8 +72,8 @@ if(isset($mode)&&($mode=='save')){
 							telephone='$telephone',
 							postal_code='$postal_code',
 							representative='$representative',
-							history=".$supplier_obj->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",
-							create_id = '".$_SESSION['sess_user_name']."',
+							history=".$supplier_obj->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
+							create_id = '".($_SESSION['sess_user_name'] ?? '')."',
 							create_time = '".date('YmdHis')."'";
 
 						$sql="UPDATE $dbtable SET ";

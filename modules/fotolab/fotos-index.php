@@ -166,7 +166,7 @@ if(is_object($all_image)){
  ?>
  </table>
 <p>
-<a href="javascript:window.parent.location.replace('<?php echo $breakfile ?>');"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
+<a href="javascript:window.parent.location.replace('<?php echo $breakfile ?>');"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 </nobr>
 </td>

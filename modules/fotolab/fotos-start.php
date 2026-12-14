@@ -1,6 +1,8 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$LDPhotos = $LDPhotos ?? '';
+$fileroot = $fileroot ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02

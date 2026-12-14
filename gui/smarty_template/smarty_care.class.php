@@ -48,10 +48,28 @@ class smarty_care extends Smarty {
 
 //		$this->smarty();
 		parent::__construct();
+		# Templates reference many optional variables; on PHP 8 each
+		# unassigned one warns. Suppress warnings inside templates only
+		# (real PHP warnings outside templates still show).
+		$this->error_reporting = E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED;
 		$this->root_path = $root_path;
 
 		# Set the root path
 		$this->assign('root_path',$root_path);
+
+		# Defaults for optional template variables (pages may override)
+		$this->assign('bHideTitleBar',FALSE);
+		$this->assign('sTitleImage','');
+		$this->assign('Subtitle','');
+		$this->assign('sToolbarTitle','');
+		$this->assign('pbAux1',FALSE);
+		$this->assign('pbAux2',FALSE);
+		$this->assign('pbBack',FALSE);
+		$this->assign('pbHelp',FALSE);
+		$this->assign('breakfile','');
+		$this->assign('sCloseTarget','');
+		$this->assign('sMainBlockIncludeFile','');
+		$this->assign('sMainFrameBlockData','');
 
 		# Path to the smarty care templates and classes
 		$this->sDocRoot = $root_path.'gui/smarty_template';
@@ -76,7 +94,8 @@ class smarty_care extends Smarty {
 
 			# If the global config template is not available, use hard coded template theme
 			if(!isset($GLOBAL_CONFIG['template_smarty'])||empty($GLOBAL_CONFIG['template_smarty'])){
-				if(isset($template_theme)) $this->templatedir=$template_theme; // use this theme if the global item is not available
+				$template_theme = $template_theme ?? '';
+				if(!empty($template_theme)) $this->templatedir=$template_theme; // use this theme if the global item is not available
 					 else $this->templatedir = $this->default_template;
 			}else{
 				$this->templatedir=$GLOBAL_CONFIG['template_smarty'];
@@ -146,6 +165,7 @@ class smarty_care extends Smarty {
 
 		# collect JavaScript for Smarty. By default collect the help javascript and css stylesheets
 
+		$sTemp = '';
 		if($this->bLoadJS){
 			ob_start();
 				include($this->root_path.'include/core/inc_js_gethelp.php');
@@ -166,10 +186,15 @@ class smarty_care extends Smarty {
 		$this->assign('body_txtcolor',$this->cfg['body_txtcolor']);
 		$this->assign('bot_bgcolor',$this->cfg['bot_bgcolor']);
 
-		# Set title bar buttons
-		$this->assign('gifBack2',createLDImgSrc($this->root_path,'back2.gif','0') );
-		$this->assign('gifHilfeR',createLDImgSrc($this->root_path,'hilfe-r.gif','0') );
-		$this->assign('gifClose2',createLDImgSrc($this->root_path,'close2.gif','0') );
+		# Set title bar buttons (Back/Help/Close are CSS capsules with
+		# translated text; variable names kept for template compatibility)
+		$LDHelp='Help'; $LDClose='Close';
+		$sHelpLangFile=$this->root_path.'language/'.$lang.'/lang_'.$lang.'_help.php';
+		if(file_exists($sHelpLangFile)) include($sHelpLangFile);
+		$LDBack=care2xLangLabel($this->root_path,$lang,'actions','LDBack','Back');
+		$this->assign('gifBack2','<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars($LDBack,ENT_QUOTES,'UTF-8',false).'</span>' );
+		$this->assign('gifHilfeR','<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars($LDHelp,ENT_QUOTES,'UTF-8',false).'</span>' );
+		$this->assign('gifClose2','<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars($LDClose,ENT_QUOTES,'UTF-8',false).'</span>' );
 		$this->assign('LDCloseAlt',$this->LDCloseAlt );
 
 		# Set default href of the title bar buttons

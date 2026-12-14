@@ -20,7 +20,7 @@ $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 
 if(!isset($_SESSION['sess_path_referer'])) $_SESSION['sess_path_referer'] = "";
 
-$returnfile=$root_path.$_SESSION['sess_path_referer'].URL_APPEND;
+$returnfile=$root_path.($_SESSION['sess_path_referer'] ?? '').URL_APPEND;
 
 $_SESSION['sess_file_return']=basename(__FILE__);
 $_SESSION['sess_user_origin']='it';

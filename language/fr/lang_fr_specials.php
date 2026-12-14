@@ -263,4 +263,8 @@ $LDMainMenuTree = 'Main Menu Styles';
 $LDMainMenuTreeTxt = 'Select the main menu style';
 $LDStyle = 'Style';
 $LDRefreshBrowser = 'Refresh your browser to see the change(s)';
+$LDImmunizationMngr='Immunisation';
+$LDImmunizationMngrTxt='Immunisation';
+$LDStartNew='Commencer nouveau';
+$LDLogIn='Se connecter';
 ?>

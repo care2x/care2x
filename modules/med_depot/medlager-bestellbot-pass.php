@@ -37,7 +37,7 @@ $allowedarea[] = '_a_2_meddepotreception';
 if ($pass=='check') include($root_path.'include/core/inc_passcheck.php');
 //end gjergji
 
-$errbuf=$title;
+$errbuf=($title ?? '');
 
 $minimal=1;
 require($root_path.'include/core/inc_passcheck_head.php');
@@ -49,7 +49,7 @@ require($root_path.'include/core/inc_passcheck_head.php');
 
 <P>
 <img src="../../gui/img/common/default/box_arrow.gif" border=0 align="middle">
-<FONT  COLOR="<?php echo $cfg[top_txtcolor] ?>"  SIZE=5  FACE="verdana"> <b> <?php echo $title; ?></b></font>
+<FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=5  FACE="verdana"> <b> <?php echo $title; ?></b></font>
 <p>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 

@@ -17,7 +17,7 @@ if($dblink_ok)
   	$new_main_currency=0;
 
        $sql="UPDATE care_currency SET status='main',
-       		modify_id='".$_COOKIE['ck_cafenews_user'.$sid]."',
+       		modify_id='".($_COOKIE['ck_cafenews_user'.$sid] ?? '')."',
 		modify_time='".date('YmdHis')."'
 		WHERE item_no=".$new_main_item;
 
@@ -44,7 +44,7 @@ if($dblink_ok)
 
  }
 
- if($GLOBAL_CONFIG['kwamoja_database']=='') {
+ if(($GLOBAL_CONFIG['kwamoja_database'] ?? '')=='') {
   $sql="SELECT * FROM care_currency WHERE status<>'hidden' ORDER BY short_name";
 } else {
 	 $sql = "SELECT currabrev AS item_no,

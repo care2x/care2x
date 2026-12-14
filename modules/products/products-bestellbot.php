@@ -5,18 +5,18 @@ error_reporting($ErrorLevel);
 $lang_tables[] = 'departments.php';
 define('LANG_FILE', 'products.php');
 if (!isset($userck))
-    if (isset($_GET['userck'])) $userck = $_GET['userck'];
-        elseif (isset($_POST['userck'])) $userck = $_POST['userck'];
+    if (isset($_GET['userck'])) $userck = ($_GET['userck'] ?? '');
+        elseif (isset($_POST['userck'])) $userck = ($_POST['userck'] ?? '');
     $local_user = $userck;
     require_once($root_path . 'include/core/inc_front_chain_lang.php');
 
     switch ($cat) {
-        case 'pharma': if ($_COOKIE[$local_user . $sid] == null) $cat = "";
+        case 'pharma': if (($_COOKIE[$local_user . $sid] ?? '') == null) $cat = "";
             $title = "$LDPharmacy - $LDOrderBotActivate";
             $bot_name = $LDPharmaOrderBot;
             $dbtable = 'care_pharma_orderlist';
             break;
-        case 'medlager':if ($_COOKIE[$local_user . $sid] == null) $cat = "";
+        case 'medlager':if (($_COOKIE[$local_user . $sid] ?? '') == null) $cat = "";
             $title = "$LDMedDepot - $LDOrderBotActivate";
             $bot_name = $LDDepotOrderBot;
             $dbtable = 'care_med_orderlist';
@@ -26,7 +26,7 @@ if (!isset($userck))
     // Create the product object
     include_once($root_path . 'include/care_api_classes/class_product.php');
     $product = new Product;
-    $ergebnis = &$product->PendingOrders($cat);
+    $ergebnis = $product->PendingOrders($cat);
     $rows = $product->LastRecordCount();
 
     ?>
@@ -68,7 +68,7 @@ function show_order(d,o,s,t) {
 <body <?php if ($rows && !$nofocus) echo ' bgcolor="#ffffee"  onLoad="goactive()" ';?>>
 <?php
 if ($rows) {
-        if ($showlist) {
+        if (!empty($showlist)) {
         // Load the date formatter
         include_once($root_path . 'include/core/inc_date_format_functions.php');
         // Create the department object
@@ -139,7 +139,7 @@ if ($rows) {
         			</center>';
     }
 } else {
-if ($showlist) {
+if (!empty($showlist)) {
 $showlist = 0;
 echo '<script language="javascript">	self.resizeTo(200,180);	</script>';
 }

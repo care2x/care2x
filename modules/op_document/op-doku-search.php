@@ -21,6 +21,7 @@ $lang_tables[]='actions.php';
 define('LANG_FILE','or.php');
 $local_user='ck_opdoku_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$rows=$rows ?? 0;
 
 # Check if department nr and OR nr are available from user config
 if(!isset($dept_nr)||!$dept_nr){
@@ -76,9 +77,9 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 
 if($mode=='match'||$mode=='search'||$mode=='paginate'){
 
-	# Initialize page´s control variables
+	# Initialize pages control variables
 	if($mode=='paginate'){
-		$matchcode=$_SESSION['sess_searchkey'];
+		$matchcode=($_SESSION['sess_searchkey'] ?? '');
 		//$searchkey='USE_SESSION_SEARCHKEY';
 		//$mode='search';
 	}else{
@@ -91,7 +92,7 @@ if($mode=='match'||$mode=='search'||$mode=='paginate'){
 	}
 	# Paginator object
 	require_once($root_path.'include/care_api_classes/class_paginator.php');
-	$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+	$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 	require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 	$glob_obj=new GlobalConfig($GLOBAL_CONFIG);
@@ -206,7 +207,7 @@ if($mode=='match'||$mode=='search'||$mode=='paginate'){
 		echo "$LDDbNoRead<p> $sql <p>";
 	}
 }else{
-	if($_COOKIE['ck_login_logged'.$sid]) $mode='dummy';
+	if(($_COOKIE['ck_login_logged'.$sid] ?? '')) $mode='dummy';
 }
 
 
@@ -222,7 +223,7 @@ if($mode=='match'||$mode=='search'||$mode=='paginate'){
 
 # Added for the common header top block
 
- $smarty->assign('sToolbarTitle',"$LDOrDocument :: $LDSearch (".$_SESSION['sess_dept_name'].")");
+ $smarty->assign('sToolbarTitle',"$LDOrDocument :: $LDSearch (".($_SESSION['sess_dept_name'] ?? '').")");
 
  $smarty->assign('pbHelp',"javascript:gethelp('opdoc.php','search','$mode','$rows')");
 
@@ -233,7 +234,7 @@ if($mode=='match'||$mode=='search'||$mode=='paginate'){
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$LDOrDocument :: $LDSearch (".$_SESSION['sess_dept_name'].")");
+ $smarty->assign('sWindowTitle',"$LDOrDocument :: $LDSearch (".($_SESSION['sess_dept_name'] ?? '').")");
 
 $smarty->assign('sOnLoadJs','onLoad="if(window.focus) window.focus();document.matchform.matchcode.focus();"');
 
@@ -287,7 +288,7 @@ ob_start();
 <form method="post"  name="matchform" onSubmit="return lookmatch(this)">
 <?php echo $LDSearchKeyword ?>: <input name="matchcode" type="text" size="20">&nbsp;<br>
 <input type="checkbox" name="all_depts" <?php if ($all_depts=='true') echo 'checked' ?>> <?php echo $LDSearchInAllDepts ?><br>
-<input type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle') ?> alt="<?php echo $LDSearch ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="dept_nr" value="<?php echo $dept_nr ?>">
@@ -407,7 +408,7 @@ $append="&dept_nr=$dept_nr&target=search&all_depts=$all_depts";
 <td><?php echo $LDSrcListElements[6] ?>:<br>
 </td>
 <td>
-<?php  echo '<font color="#800000">'.$_SESSION['sess_dept_name'];
+<?php  echo '<font color="#800000">'.($_SESSION['sess_dept_name'] ?? '');
 ?>
 </td>
 </tr>
@@ -547,7 +548,7 @@ $buf="op-doku-start.php?sid=$sid&lang=$lang&mode=update&update=1&nr=".$row['nr']
 ?>
 <!-- <p><input type="button" value="<?php echo $LDUpdateData ?>" onClick="window.location.href='<?php echo $buf ?>'"> &nbsp;
  -->
- <p><input type="image" <?php echo createLDImgSrc($root_path,'update_data.gif') ?>>
+ <p><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDUpdateData','Update data')); ?>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="nr" value="<?php echo $row['nr'] ?>">
@@ -587,12 +588,12 @@ $buf="op-doku-start.php?sid=$sid&lang=$lang&mode=update&update=1&nr=".$row['nr']
 <hr>
 <ul>
 <FONT    SIZE=2  FACE="Arial">
-<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-doku-start.php<?php echo URL_APPEND."&target=entry&dept_nr=$dept_nr" ?>&mode=dummy"><?php echo $LDStartNewDocu ?></a><br>
+<?php echo createCssButton($LDStartNewDocu,'op-doku-start.php'.URL_APPEND."&target=entry&dept_nr=$dept_nr&mode=dummy"); ?><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-doku-archiv.php<?php echo URL_APPEND."&target=archiv&dept_nr=$dept_nr" ?>&mode=dummy"><?php echo $LDResearchArchive ?></a><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-doku-select-dept.php<?php echo URL_APPEND."&target=$target&dept_nr=$dept_nr"; ?>&mode=dummy"><?php echo $LDChangeOnlyDept ?></a><br>
 <p>
 
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  alt="<?php echo $LDClose ?>"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </ul><p>
 
 <?php

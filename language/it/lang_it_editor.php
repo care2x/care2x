@@ -118,4 +118,9 @@ $LDDelete='Cancella';
 $LDDeleteCurrency='Sei sicuro? Vuoi realmente cancellare questa valuta? ';
 $LDNoMainDelete='Non è possibile cancellare la valuta principale. \nPer favore imposta inizialmente una valuta principale.';
 $LDCurrencyExisting='Questa valuta esiste già!';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDNewsDummy[1]='primo';
+$LDNewsDummy[2]='secondo';
+$LDNewsDummy[3]='terzo';
+$LDNewsDummy[4]='quarto';
 ?>

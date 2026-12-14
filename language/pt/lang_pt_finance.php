@@ -1,0 +1,41 @@
+<?php
+/* 2003-04-27 EL */
+$LDInsuranceCo='Operadora do plano de saúde';
+$LDInsuranceCoName='Nome da operadora do plano de saúde';
+$LDInsuranceCoID='ID da operadora do plano de saúde';
+$LDMainPhoneNr='Nº do telefone'; 
+$LDMainFaxNr='Nº do fax';
+$LDAuxPhoneNr='Nº do telefone (aux.)'; 
+$LDAuxFaxNr='Nº do fax (aux.)';
+$LDAddress='Endereço principal';
+$LDEmailAddress='Endereço de e-mail';
+$LDMailingAddress='Endereço para correspondência';
+$LDBillingAddress='Endereço de faturamento';
+$LDContactPerson='Pessoa de contato';
+$LDContactPersonPhoneNr='Nº do telefone da pessoa de contato';
+$LDContactPersonFaxNr='Nº do fax da pessoa de contato';
+$LDContactPersonEmailAddr='Endereço de e-mail da pessoa de contato.';
+$LDPlsEnterInfo='Digite as informações';
+$LDAlertFirmID='Falta o ID da operadora do plano de saúde!';
+$LDAlertFirmName='Falta o nome da operadora do plano de saúde!';
+$LDAlertBillingAddress='Falta o endereço de faturamento!';
+$LDAlertMailingAddress='Falta o endereço para correspondência!';
+$LDEnterAllFields='Preencha todos os campos marcados com <font color="red"><b>*</b></font>';
+$LDFirmID='ID da empresa';
+$LDNeedEmptyFormPls='Preciso de um formulário em branco, por favor.';
+$LDData='Data';
+$LDNewData='Novos dados';
+$LDUpdateData='Atualizar dados';
+$LDListAll='Listar todos';
+$LDFirmExists='O ID da operadora já existe no banco de dados.';
+$LDDataNoSave='Os dados inseridos não podem ser salvos.';
+$LDPlsChangeFirmID='Digite um ID de empresa diferente';
+$LDFirmInfoSaved='Os dados da empresa foram salvos com sucesso.';
+$LDPlsCheckData='Verifique os dados.';
+$LDManager='Gerenciador';
+$LDNewDataTxt='Inserir dados de nova operadora';
+$LDListAllTxt='Listar todas as operadoras disponíveis';
+$LDSearch='Buscar';
+$LDSearchTxt='Buscar uma operadora';
+$LDSearchPrompt='Digite o nome, ID ou endereço de e-mail da empresa';
+?>

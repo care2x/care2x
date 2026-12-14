@@ -28,10 +28,12 @@ $editorfile=$root_path.'modules/registration_admission/show_appointment.php';
 require_once($root_path.'include/care_api_classes/class_appointment.php');
 $appt_obj=new Appointment();
 
-if(!isset($mode)){
+if(!isset($mode)||$mode===''){
+	# inc_environment_global defaults $mode to '' when no mode is passed,
+	# so an isset() check alone never reaches 'show' and no query runs.
 	$mode='show';
 }elseif($mode=='appt_cancel'&&!empty($nr)){
-	if($appt_obj->cancelAppointment($nr,$reason,$_SESSION['sess_user_name'])){
+	if($appt_obj->cancelAppointment($nr,$reason,($_SESSION['sess_user_name'] ?? ''))){
 		header("location:$thisfile".URL_REDIRECT_APPEND."&currYear=$currYear&currMonth=$currMonth&currDay=$currDay");
 		exit;
 	}else{
@@ -59,6 +61,7 @@ if($mode=='show'){
 	}
 }
 
+if(!empty($_GET['apptdebug'])) echo '<pre>curr='.$currYear.'-'.$currMonth.'-'.$currDay.' dept='.($dept_nr ?? '').' count='.($appt_obj->count ?? '').' sql='.($appt_obj->sql ?? '').'</pre>';
 $_SESSION['sess_parent_mod']='';
 $_SESSION['sess_appt_dept_nr']='';
 $_SESSION['sess_appt_doc']='';
@@ -79,7 +82,7 @@ $dept_obj=new Department;
 $deptarray=$dept_obj->getAllMedical('name_formal');
 
 # Set the break (return) file
-switch($_SESSION['sess_user_origin']){
+switch(($_SESSION['sess_user_origin'] ?? '')){
 	case 'amb': $breakfile=$root_path.'modules/ambulatory/ambulatory.php'.URL_APPEND; break;
 	default: $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 }
@@ -218,7 +221,7 @@ if($appt_obj->count){
 $smarty->assign('sButton','<img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle',TRUE).'>');
 $smarty->assign('sNewApptLink','<a href="'.$root_path.'modules/registration_admission/patient_register_pass.php'.URL_APPEND.'&target=search">'.$LDScheduleNewAppointment.'</a>');
 
-$smarty->assign('pbClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0').' alt="'.$LDCloseAlt.'">');
+$smarty->assign('pbClose','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'');
 
 $smarty->assign('sMainBlockIncludeFile','appointment/appt_list.tpl');
 

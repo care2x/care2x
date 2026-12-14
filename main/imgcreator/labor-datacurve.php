@@ -17,9 +17,11 @@ $tabcols=100;
 
 if(!extension_loaded('gd')) dl('php_gd.dll');
 # Prepare data
+$d = $d ?? '';
 $data=explode('~',$d);
 
 # Graph total length in pixels (colums x column nr)
+$cols = $cols ?? 0;
 $tablen=$tabcols*$cols;
 # The x offset where the data will be plotted, default in the middle of column
 $ox=$tabcols/2;
@@ -29,16 +31,19 @@ $tabrows=$tabhi/10;
 $lopix=$tabrows*2;
 $hipix=$tabrows*8;
 # normal range in pixels
+$lowpix = $lowpix ?? 0;
 $normpix=$hipix-$lowpix;
-$Dn=sizeof($data);
+$Dn=sizeof(is_array($data ?? null) ? $data : array());
 $range=60;
 $yofset=20;
 
 
 # Get the max test value
+$hi = $hi ?? '';
 $nTmax=$hi;
 for($i=0;$i<$Dn;$i++)        if(!empty($data[$i])&&($data[$i]>$nTmax)) $nTmax=$data[$i];
 # Get the min test value
+$lo = $lo ?? '';
 if($lo) $nTmin=$lo; else $nTmin=$nTmax;
 for($i=0;$i<$Dn;$i++)        if(!empty($data[$i])&&($data[$i]<$nTmin)) $nTmin=$data[$i];
 

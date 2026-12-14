@@ -21,7 +21,7 @@ $this_type=$obj->getType($type_nr);
 
 //$db->debug=1;
 
-if(!isset($mode)){
+if(empty($mode)){
 	$mode='show';
 } elseif(($mode=='create'||$mode=='update')
 				&&!empty($_POST['text_diagnosis'])
@@ -32,23 +32,23 @@ if(!isset($mode)){
 	if(empty($_POST['date'])){
 		$_POST['date']=date('Y-m-d');
 	}else{
-		$_POST['date']=@formatDate2STD($_POST['date'],$date_format);
+		$_POST['date']=@formatDate2STD(($_POST['date'] ?? ''),$date_format);
 	}
 
 	# Prune the aux_notes  data to max 255
-		$_POST['aux_notes']=substr($_POST['aux_notes'],0,255);
+		$_POST['aux_notes']=substr(($_POST['aux_notes'] ?? ''),0,255);
 
 	# Prepare history
-	$_POST['history']='Entry: '.date('Y-m-d H:i:s').' '.$_SESSION['sess_user_name'];
+	$_POST['history']='Entry: '.date('Y-m-d H:i:s').' '.($_SESSION['sess_user_name'] ?? '');
 	$_POST['time']=date('H:i:s');
 	$_POST['type_nr']=12; // 12 = text_diagnosis
-	$_POST['notes']=$_POST['text_diagnosis'];
+	$_POST['notes']=($_POST['text_diagnosis'] ?? '');
 	# Prevent redirection
 	$redirect=false;
 	include('./include/save_admission_data.inc.php');
 	$insid=$db->Insert_ID();
 	$_POST['ref_notes_nr']=$obj->LastInsertPK('nr',$insid);
-	$_POST['notes']=$_POST['text_therapy'];
+	$_POST['notes']=($_POST['text_therapy'] ?? '');
 	$_POST['type_nr']=13; // 13 = text_therapy
 	$_POST['short_notes']='';
 	$_POST['aux_notes']='';
@@ -72,7 +72,7 @@ $enc_class=$enc_obj->EncounterClass();
 $_SESSION['sess_full_en']=$encounter_nr;
 
 if(empty($encounter_nr)&&!empty($_SESSION['sess_en'])){
-	$encounter_nr=$_SESSION['sess_en'];
+	$encounter_nr=($_SESSION['sess_en'] ?? '');
 }elseif($encounter_nr) {
 	$_SESSION['sess_en']=$encounter_nr;
 }
@@ -94,7 +94,7 @@ if($mode=='show')
 	if($result=$db->Execute($sql)){
 		if($rows=$result->RecordCount()){
 			# Resync the encounter_nr
-			if($_SESSION['sess_en']!=$encounter_nr) $_SESSION['sess_en']=$encounter_nr;
+			if(($_SESSION['sess_en'] ?? '')!=$encounter_nr) $_SESSION['sess_en']=$encounter_nr;
 			if($rows==1){
 				$row=$result->FetchRow();
 				if($row['is_discharged']) $edit=0;
@@ -126,6 +126,8 @@ if($mode=='show')
 
 $subtitle=$LDMedocs;
 
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 $_SESSION['sess_file_return']=$thisfile;

@@ -1,0 +1,42 @@
+<?php
+$LDPlsFindPersonFirst='Tafadhali mtafute mtu kwanza';
+$LDSearchPersonell='Tafuta mfanyakazi';
+$LDPersonRegister='Usajili wa mtu';
+$LDShortID='Kitambulisho kifupi';
+$LDJobNr='Namba ya kazi';
+$LDJobFunction='Kazi/Wajibu';
+$LDDateJoin='Tarehe ya kuanza kazi';
+$LDDateExit='Tarehe ya kuondoka';
+$LDContractClass='Aina ya mkataba';
+$LDContractStart='Mwanzo wa mkataba';
+$LDContractEnd='Mwisho wa mkataba';
+$LDPayClass='Kundi la mshahara';
+$LDPaySubClass='Kikundi kidogo cha mshahara';
+$LDLocalPremiumID='Kundi la bonasi ya mahali';
+$LDTaxAccountNr='Namba ya akaunti ya kodi';
+$LDInternalRevenueCode='Msimbo wa mapato ya ndani';
+$LDNrWorkDay='Idadi ya siku za kazi';
+$LDNrWeekHour='Idadi ya saa za wiki';
+$LDNrVacationDay='Idadi ya siku za likizo';
+$LDMultipleEmployer='Ameajiriwa sehemu nyingi?';
+$LDPersonellNr='Namba ya mfanyakazi';
+$LDPersonCurrentlyEmployed='Mtu huyu ameajiriwa kwa sasa';
+$LDRecordedBy='Imeandikwa na';
+$LDNrDependent='Idadi ya wategemezi';
+$LDPersonellData='Taarifa za mfanyakazi';
+$LDEnterNewEmployment='Ingiza taarifa za mfanyakazi mpya';
+$LDRegNewPerson='Sajili taarifa za msingi za mtu mpya';
+$LDFindPersonell='Tafuta mfanyakazi';
+$LDPersonalID='Kitambulisho binafsi';
+$LDAssignDoctorDept='Mpange kama DAKTARI katika idara';
+$LDAssignNurseDept='Mpange kama MUUGUZI katika idara';
+$LDAddPhoneInfo='Ongeza taarifa za simu/beeper';
+$LDOptions4Employee='Chaguo za mfanyakazi huyu';
+$LDPayrollOptions='Chaguo za malipo ya mishahara';
+$LDLegalDocuments='Nyaraka za kisheria';
+$LDShowPersonalData='Onyesha taarifa binafsi';
+/* 2003-05-17 EL */
+$LDEnterEmployeeSearchKey='Ingiza neno la kutafuta: mf. namba ya ajira, jina la kwanza, au jina la ukoo.';
+$LDPersonnelManagement='Usimamizi wa wafanyakazi';
+$LDNewEmployee='Mfanyakazi mpya';
+?>

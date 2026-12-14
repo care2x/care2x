@@ -1,15 +1,18 @@
 <?php if(!$lang)
+$lang = $lang ?? '';
+	$ck_language = $ck_language ?? '';
 	if(!$ck_language) include("../chklang.php");
 		else $lang=$ck_language;
-if (!$sid||($sid!=${$ck_sid_buffer})) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+$sid = $sid ?? '';
+if (!$sid||($sid!=${$ck_sid_buffer})) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
 require("../language/".$lang."/lang_".$lang."_lab.php");
 require_once($root_path.'include/core/inc_config_color.php');
 
 $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 
-setcookie(firstentry,"");
-setcookie(ck_op_dienstplan_user,"");
+setcookie('firstentry',"");
+setcookie('ck_op_dienstplan_user',"");
 ?>
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
 <?php html_rtl($lang); ?>
@@ -48,8 +51,8 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10">
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp; <?php echo $LDOr ?></STRONG></FONT></td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
-<?php if($cfg['dhtml'])echo'<a href="javascript:window.history.back()"><img '.createLDImgSrc($root_path,'back2.gif','0').'  class="fadeOut" >';?></a>
-<a href="javascript:gethelp('submenu1.php','OR - Operation Room')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseAlt ?>"  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></td>
+<?php if($cfg['dhtml'])echo'<a href="javascript:window.history.back()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'';?></a>
+<a href="javascript:gethelp('submenu1.php','OR - Operation Room')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 </tr>
 <tr valign=top >
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2><p><br>
@@ -235,7 +238,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 		</TBODY>
 		</TABLE>
 		<p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  alt="<?php echo $LDCloseAlt ?>" align="middle"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 <p>
 </ul>
@@ -322,7 +325,7 @@ style=" VISIBILITY: hidden; POSITION: absolute;  ">
             </A><BR>
 			<A onmouseover=clearTimeout(timer)
             onmouseout="timer=setTimeout('hsm()',500)"
-            href="op-pflege-dienstplan-pass.php?sid=<?php echo ${$ck_sid_buffer}.'&pmonth='.date(m); ?>&retpath=menu"><?php echo "$LDCreate/$LDUpdate" ?>
+            href="op-pflege-dienstplan-pass.php?sid=<?php echo ${$ck_sid_buffer}.'&pmonth='.date('m'); ?>&retpath=menu"><?php echo "$LDCreate/$LDUpdate" ?>
             </A><BR>
 			<A onmouseover=clearTimeout(timer)
             onmouseout="timer=setTimeout('hsm()',500)"
@@ -414,7 +417,7 @@ style=" VISIBILITY: hidden; POSITION: absolute; ">
             </A><BR>
 			<A onmouseover=clearTimeout(timer)
             onmouseout="timer=setTimeout('hsm()',500)"
-            href="op-pflege-dienstplan-pass.php?sid=<?php echo ${$ck_sid_buffer}.'&pmonth='.date(m); ?>&dept=anaesth&retpath=menu"><?php echo $LDUpdate ?>
+            href="op-pflege-dienstplan-pass.php?sid=<?php echo ${$ck_sid_buffer}.'&pmonth='.date('m'); ?>&dept=anaesth&retpath=menu"><?php echo $LDUpdate ?>
             </A><BR>
 			<A onmouseover=clearTimeout(timer)
             onmouseout="timer=setTimeout('hsm()',500)"

@@ -154,4 +154,11 @@ $LDNoEmailAddress='Inserisci un indirizzo corretto';
 $LDLogout='Logout';
 $LDNameIsUsed='Casella in uso.';
 
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDYesSure='Sì, sono sicuro.';
+$LDWelcome='Benvenuto';
+$LDSubject='Oggetto';
+$LDAlertNoSubject='Oggetto mancante! Se vuoi inviare l\'e-mail senza oggetto, fai clic su OK.';
+$LDProfile='Profilo';
+$LDProfileTxt='Nome, alias, modifica, aggiorna';
 ?>

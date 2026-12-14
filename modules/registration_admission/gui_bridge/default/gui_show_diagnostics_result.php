@@ -22,7 +22,7 @@ while($row=$result->FetchRow()){
     <td><FONT color="#006600"><b>
 	<?php
 		$deptnr_ok=false;
-		foreach( as =>){
+		foreach($depts_array as $x=>$v){
 			if($v['nr']==$row['reporting_dept_nr']){
 				$deptnr_ok=true;
 				break;

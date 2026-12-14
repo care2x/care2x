@@ -44,6 +44,7 @@ $_SESSION['sess_path_referer'] = 'modules/registration_admission/patient.php';
  $smarty->assign('sToolbarTitle',$LDPerson );
 
  # href for help button
+ $LDDoctors = $LDDoctors ?? '';
  $smarty->assign('pbHelp',"javascript:gethelp('person_reg.php','$LDDoctors')");
 
 # Window title
@@ -103,7 +104,7 @@ $aSubMenuText = array($LDPatientRegisterTxt,
 
 $iRunner = 0;
 
-foreach( as =>){
+foreach($aSubMenuItem as $x=>$v){
 	$sTemp='';
 	ob_start();
 		if($cfg['icons'] != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');

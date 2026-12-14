@@ -27,7 +27,7 @@ require($root_path.'include/core/inc_2level_reset.php');
 setcookie('ck_2level_sid'.$sid,'',0,'/');
 
 require($root_path.'include/core/inc_passcheck_internchk.php');
-if(!isset($pass)) $pass = $_POST['pass'] ?? ($_GET['pass'] ?? '');
+if(!isset($pass)) $pass = ($_POST['pass'] ?? '') ?? (($_GET['pass'] ?? '') ?? '');
 if ($pass=='check') include($root_path.'include/core/inc_passcheck.php');
 
 $errbuf=$LDNursingManage;

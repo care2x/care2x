@@ -86,7 +86,7 @@ $radio1_file=$root_path.$top_dir."hauptdatei_schreiben.php";
       <input type="hidden" name="leere_seite" value="0">
 
 <!-- Button erstellen für "Ja, den da" -->
-   <input type="image" <?php if($cfg['dhtml'])echo 'img '.createLDImgSrc($root_path,'ok_small.gif','0').'  class="fadeOut" >';?></a>
+   <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK')); ?>
 	 <input type="reset" value="<?php echo $setback_fields;?>">
 </form>
 
@@ -94,14 +94,14 @@ $radio1_file=$root_path.$top_dir."hauptdatei_schreiben.php";
 <!-- Form für selbst eine neue Tabelle anlegen und diese dann gleich einbinden -->
 <li> <FONT FACE='ARIAL' color="<?php echo $cfg['top_txtcolor']; ?>"><?PHP echo $LD_wahl2;?></FONT><br></li>
 <?php$radio1_file=$root_path.$top_dir."radio1_memofeld.php?sid=".$sid."&lang=".$lang."&pid=".$pid."&ModulNeuBez=".$ModulNeuBez."&pid=".$pid."&pat_bez=".$pat_bez;
-		 if($cfg['dhtml'])echo ' <a href="'.$radio1_file.'"><img '.createLDImgSrc($root_path,'ok_small.gif','0').'  class="fadeOut" >';?></a>
+		 if($cfg['dhtml'])echo ' <a href="'.$radio1_file.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'').'';?></a>
 
 <br/><br/>
 <!--
 <li><FONT FACE='ARIAL' color="<?php echo $cfg['top_txtcolor']; ?>"><?PHP echo "Nichts, leere Seite";?></FONT></li><br/>
 <?php
 $radio1_file=$root_path.$root_path.$top_dir."leo.php?sid=".$sid."&lang=".$lang."&pid=".$pid."&ModulNeuBez=".$ModulNeuBez."&tab_name=".$tab_name."&pid=".$pid."&pat_bez=".$pat_bez;
-		 if($cfg['dhtml'])echo ' <a href="'.$radio1_file.'"><img '.createLDImgSrc($root_path,'ok_small.gif','0').'  class="fadeOut" >';?></a>
+		 if($cfg['dhtml'])echo ' <a href="'.$radio1_file.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'').'';?></a>
 -->
 
 <!-- Form für eine leere Seite anlegen -->
@@ -116,7 +116,7 @@ $radio1_file=$root_path.$root_path.$top_dir."leo.php?sid=".$sid."&lang=".$lang."
 	 <input type="hidden" name="leere_seite" value="1">
 
 <!-- Button erstellen für "Ja, den da" -->
-   </br><input type="image" <?php if($cfg['dhtml'])echo 'img '.createLDImgSrc($root_path,'ok_small.gif','0').'  class="fadeOut" >';?>
+   </br><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK')); ?>
 </form>
 </ul>
 
@@ -129,6 +129,6 @@ $radio1_file=$root_path.$root_path.$top_dir."leo.php?sid=".$sid."&lang=".$lang."
 
 <br/></br>
 <!-- Button erstellen für "Zurück" -->
-<?php if($cfg['dhtml'])echo'<a href="'.$returnfile.'"><img '.createLDImgSrc($root_path,'back2.gif','0').'  class="fadeOut" >';?></a>
+<?php if($cfg['dhtml'])echo'<a href="'.$returnfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'';?></a>
 
 </p>

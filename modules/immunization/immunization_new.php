@@ -1,6 +1,32 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$LDAlertType = $LDAlertType ?? '';
+$LDPlsEnterInfo = $LDPlsEnterInfo ?? '';
+$LDAlertName = $LDAlertName ?? '';
+$LDAlertTolerance = $LDAlertTolerance ?? '';
+$LDAlertDose = $LDAlertDose ?? '';
+$thisfile = $thisfile ?? '';
+$LDEnterAllFields = $LDEnterAllFields ?? '';
+$LDImmuType = $LDImmuType ?? '';
+$type = $type ?? '';
+$LDImmuName = $LDImmuName ?? '';
+$name = $name ?? '';
+$LDImmuPeriod = $LDImmuPeriod ?? '';
+$period = $period ?? '';
+$LDImmuTolerance = $LDImmuTolerance ?? '';
+$tolerance = $tolerance ?? '';
+$LDImmuDosage = $LDImmuDosage ?? '';
+$dosage = $dosage ?? '';
+$LDImmuMedicine = $LDImmuMedicine ?? '';
+$medicine = $medicine ?? '';
+$LDImmuTiter = $LDImmuTiter ?? '';
+$titer = $titer ?? '';
+$LDImmuNote = $LDImmuNote ?? '';
+$note = $note ?? '';
+$LDImmuApplication = $LDImmuApplication ?? '';
+$application = $application ?? '';
+$LDImmuStatus = $LDImmuStatus ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -36,12 +62,12 @@ if(!isset($mode)){
 		{
 			//$db->debug=true;
 			/* Validate important data */
-			$_POST['name']=trim($_POST['name']);
+			$_POST['name']=trim(($_POST['name'] ?? ''));
 			if(!empty($_POST['name'])){
 
 				# Check if insurance ID exists
 				//TODO : find how to use it..
-				if($immu_obj->ImmuExists($_POST['name'])){
+				if($immu_obj->ImmuExists(($_POST['name'] ?? ''))){
 
 				# Notify
 					$mode='immu_exists';
@@ -75,6 +101,8 @@ $bgc2='#eeeeee';
  $smarty = new smarty_care('system_admin');
 
 # Title in toolbar
+ $LDImmunization = $LDImmunization ?? '';
+ $LDNewData = $LDNewData ?? '';
  $smarty->assign('sToolbarTitle',"$LDImmunization :: $LDNewData");
 
  # href for help button
@@ -206,8 +234,8 @@ if(!empty($mode)){
     <td class="adm_input"><input type="text" name="status" size=50 maxlength=60 value="<?php echo $status ?>"><br></td>
   </tr>
   <tr>
-    <td><input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>></td>
-    <td  align=right><a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a></td>
+    <td><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?></td>
+    <td  align=right><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a></td>
   </tr>
 </table>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">

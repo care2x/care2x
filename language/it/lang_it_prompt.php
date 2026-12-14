@@ -88,4 +88,6 @@ $LDPlsORNr='Inserire il proprio numero identificativo';
 #2004-08-06 EL
 $LDInvalidDate ='La data inserita non è valida.';
 $LDNoPastDate = 'Non si possono inserire date nel passato.';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDPersonIsEmployed='Questa persona è attualmente dipendente di questo ospedale!';
 ?>

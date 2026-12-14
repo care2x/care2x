@@ -1,6 +1,9 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$LDOR = $LDOR ?? '';
+$person1 = $person1 ?? '';
+$person2 = $person2 ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System beta 1.0.03 - 2002-10-26
@@ -27,7 +30,7 @@ $offset_day=$pday-1;
 
 switch($retpath)
 {
-	case "menu": $rettarget=$root_path.'modules/main/op-doku.php'.URL_APPEND; break;
+	case "menu": $rettarget=$root_path.'main/op-doku.php'.URL_APPEND; break;
 	case "qview": $rettarget=$root_path.'modules/nursing_or/nursing-or-shift-fastview.php'.URL_APPEND; break;
 	case "calendar_opt": $rettarget=$root_path."modules/calendar/calendar-options.php".URL_APPEND."&dept_nr=$dept_nr&forcestation=1&day=$pday&month=$pmonth&year=$pyear";break;
 	default: $rettarget="javascript:window.history.back()";
@@ -46,8 +49,8 @@ $sql="SELECT duty_1_pnr,duty_2_pnr FROM $dbtable
 if($ergebnis=$db->Execute($sql)){
 	if($rows=$ergebnis->RecordCount()){
 		$result=$ergebnis->FetchRow();
-		$duty1=unserialize($result['duty_1_pnr']);
-		$duty2=unserialize($result['duty_2_pnr']);
+		$duty1=unserialize(is_array($result) ? ($result['duty_1_pnr'] ?? '') : '');
+		$duty2=unserialize(is_array($result) ? ($result['duty_2_pnr'] ?? '') : '');
 					//echo $sql."<br>";
 	}
 }
@@ -57,16 +60,18 @@ if($ergebnis=$db->Execute($sql)){
 require_once($root_path.'include/care_api_classes/class_personell.php');
 $pers_obj=new Personell;
 
-if($pnr=$duty1['ha'.$offset_day]){
-	$person1=&$pers_obj->getPersonellInfo($pnr);
+$duty1 = $duty1 ?? array();
+if($pnr=$duty1['ha'.$offset_day] ?? ''){
+	$person1=$pers_obj->getPersonellInfo($pnr);
 }
-if($pnr=$duty2['hr'.$offset_day]){
-	$person2=&$pers_obj->getPersonellInfo($pnr);
+$duty2 = $duty2 ?? array();
+if($pnr=$duty2['hr'.$offset_day] ?? ''){
+	$person2=$pers_obj->getPersonellInfo($pnr);
 }
 
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
-$dept=&$dept_obj->getPhoneInfo($dept_nr);
+$dept=$dept_obj->getPhoneInfo($dept_nr);
 /* Resolve the departments name "language dependent" */
 $dept_ldvar=$dept_obj->LDvar($dept_nr);
 if(isset(${$dept_ldvar})&&!empty(${$dept_ldvar})) $dept_name=${$dept_ldvar};
@@ -249,7 +254,7 @@ echo ucfirst($person2['name_last']).', '.ucfirst($person2['name_first']);
 
 <?php } ?>
 <p>
-<a href="<?php echo $rettarget ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+<a href="<?php echo $rettarget ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 </FONT>
 </BODY>
 </HTML>

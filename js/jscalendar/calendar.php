@@ -39,9 +39,12 @@ class DHTML_Calendar {
             $this->calendar_file = 'calendar.js';
             $this->calendar_setup_file = 'calendar-setup.js';
         }
-        $this->calendar_lang_file = 'lang/calendar-' . $lang . '.js';
-        $this->calendar_theme_file = $theme.'.css';
         $this->calendar_lib_path = preg_replace('/\/+$/', '/', $calendar_lib_path);
+        $this->calendar_lang_file = 'lang/calendar-' . $lang . '.js';
+        if (!file_exists($this->calendar_lib_path . $this->calendar_lang_file)) {
+            $this->calendar_lang_file = 'lang/calendar-en.js';
+        }
+        $this->calendar_theme_file = $theme.'.css';
         $this->calendar_options = array('ifFormat' => '%Y/%m/%d',
                                         'daFormat' => '%Y/%m/%d');
         $this->lang = $lang;
@@ -90,8 +93,8 @@ class DHTML_Calendar {
 
     	//date value check
 
-		if($value != DBF_NODATE && !empty($value)) {
-			$value = formatDate2Local($value,$date_format);
+		if($value != '0000-00-00' && !empty($value)) {
+			if(strpos($value,'-')!==false) $value = formatDate2Local($value,$date_format);
 		} else {
 			//$value = formatDate2Local(date('Y-m-d'),$date_format);
 			$value = '';

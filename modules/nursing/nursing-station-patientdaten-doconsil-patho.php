@@ -10,6 +10,17 @@ error_reporting($ErrorLevel);
 *
 * See the file "copy_notice.txt" for the licence notice
 */
+# Initialize request/control variables (PHP 8 warns when undefined)
+$user_origin = ($_REQUEST['user_origin'] ?? '') ?? '';
+$target = ($_REQUEST['target'] ?? '') ?? 'patho';
+$pn = ($_REQUEST['pn'] ?? '') ?? '';
+$station = ($_REQUEST['station'] ?? '') ?? '';
+$edit = ($_REQUEST['edit'] ?? '') ?? '';
+$mode = ($_REQUEST['mode'] ?? '') ?? '';
+$read_form = 0;
+$edit_form = 0;
+$no_proc_assist = 0;
+$stored_request = array('op_date'=>'');
 $lang_tables[]='departments.php';
 define('LANG_FILE','konsil.php');
 
@@ -61,7 +72,7 @@ $enc_obj=new Encounter;
 	    if( $enc_obj->loadEncounterData($pn)) {
 			$full_en=$pn;
 			if($enc_obj->is_loaded){
-				$result=&$enc_obj->encounter;
+				$result=$enc_obj->encounter;
 			}
 		}else{
 	      	$edit=0;
@@ -99,8 +110,8 @@ $enc_obj=new Encounter;
 										   '".addslashes($gyn_iud)."', '".addslashes($gyn_hormone_therapy)."',
 										   '".addslashes($doctor_sign)."', '".formatDate2STD($op_date,$date_format)."', '".date('Y-m-d H:i:s')."',
 										   '".$status."',
-										   'Create: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n',
-										   '".$_SESSION['sess_user_name']."', '".date('YmdHis')."'
+										   'Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n',
+										   '".($_SESSION['sess_user_name'] ?? '')."', '".date('YmdHis')."'
 										   )";
 
 
@@ -148,8 +159,8 @@ $enc_obj=new Encounter;
 										  doctor_sign = '".htmlspecialchars($doctor_sign)."',
 										  op_date = '".formatDate2STD($op_date,$date_format)."',
 										  status = '".$status."',
-										  history = ".$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-										  modify_id = '".$_SESSION['sess_user_name']."',
+										  history = ".$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										  modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 										  modify_time='".date('YmdHis')."'
 										   WHERE batch_nr = '".$batch_nr."'";
 
@@ -244,7 +255,7 @@ $enc_obj=new Encounter;
 
  if($user_origin=='lab' && $edit){
 	$smarty->assign('pbAux1',$thisfile."?sid=$sid&lang=$lang&station=$station&user_origin=$user_origin&status=$status&target=patho&noresize=$noresize");
-	$smarty->assign('gifAux1',createLDImgSrc($root_path,'newpat2.gif','0') );
+	$smarty->assign('sAux1Button',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDStartNew','Start new'),$thisfile."?sid=$sid&lang=$lang&station=$station&user_origin=$user_origin&status=$status&target=patho&noresize=$noresize",array('class'=>'care2x-btn-titlebar')));
  }
 
  # href for help button
@@ -338,6 +349,7 @@ if($pn=="") $smarty->assign('sOnLoadJs',$jsbuffer.' document.searchform.searchke
 	else $smarty->assign('sOnLoadJs',$jsbuffer.'"');
 
 # Set the javascript resizer code
+$noresize = $noresize ?? '';
 if(!$noresize){
 	$smarty->assign('js_noresize','
 <script>
@@ -426,7 +438,7 @@ if($edit){
  if($mode=="edit") $tpbuffer.=$stored_request['qd_phone'];
  $smarty->assign('input_qd_phone',$tpbuffer);
 
- $smarty->assign('LDSpecialNotice',$LDSpecialNotice);
+ $smarty->assign('LDSpecialNotice',$LDSpecialNotice ?? '');
  $smarty->assign('LDMatType',$LDMatType);
 
  $tpbuffer='<input type="radio" name="material_type" value="pe"';

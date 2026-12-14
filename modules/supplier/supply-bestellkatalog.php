@@ -169,7 +169,7 @@ if (isset($mode)&&($mode=='search')&&($keyword!='')) {
 						if($toggle) { echo 'wardlistrow2">'; $toggle=0;} else {echo 'wardlistrow1">'; $toggle=1;};
 						echo '
 									<td valign="top"><!--<a href="'.$thisfile.URL_APPEND.'&idcare_supply='.$idcare_supply.'&supplier_nr='.$supplier_nr.'&mode=save&cat='.$cat.'&artikelname='.str_replace("&","%26",strtr($zeile['artikelname']," ","+")).'&bestellnum='.$zeile['bestellnum'].'&minorder='.$zeile['minorder'].'&maxorder='.$zeile['maxorder'].'&proorder='.str_replace(" ","+",$zeile['proorder']).'&hit=0&userck='.$userck.'" onClick="add_update(\''.$zeile['bestellnum'].'\',\''.$searchvar.'\')"><img '.$img_leftarrow.' alt="'.$LDPut2BasketAway.'"></a>--></td>
-									<td valign="top"><a href="'.$thisfile.URL_APPEND.'&idcare_supply='.$idcare_supply.'&supplier_nr='.$supplier_nr.'&mode=save&cat='.$cat.'&artikelname='.str_replace("&","%26",strtr($zeile['artikelname']," ","+")).'&bestellnum='.$zeile['bestellnum'].'&minorder='.$zeile['minorder'].'&maxorder='.$zeile['maxorder'].'&proorder='.str_replace(" ","+",$zeile[proorder]).'&hit=0&userck='.$userck.'"><img '.$img_dwnarrow.' alt="'.$LDPut2Catalog.'"></a></td>
+									<td valign="top"><a href="'.$thisfile.URL_APPEND.'&idcare_supply='.$idcare_supply.'&supplier_nr='.$supplier_nr.'&mode=save&cat='.$cat.'&artikelname='.str_replace("&","%26",strtr($zeile['artikelname']," ","+")).'&bestellnum='.$zeile['bestellnum'].'&minorder='.$zeile['minorder'].'&maxorder='.$zeile['maxorder'].'&proorder='.str_replace(" ","+",$zeile['proorder']).'&hit=0&userck='.$userck.'"><img '.$img_dwnarrow.' alt="'.$LDPut2Catalog.'"></a></td>
 									<td valign="top"><a href="javascript:popinfo(\''.$zeile['bestellnum'].'\')" ><img '.$img_info.' alt="'.$complete_info.$zeile['artikelname'].' - '.$LDClk2See.'"></a></td>
 									<td valign="top"><a href="javascript:popinfo(\''.$zeile['bestellnum'].'\')" ><font color="#800000">'.$zeile['artikelname'].' - '.$zeile['dose']. ' - ' .$zeile['packing'] . '</font></a></td>
 									<td valign="top"><font size=1>'.$zeile['generic'].'</font></td>
@@ -192,7 +192,7 @@ echo '<p>';
 
 # get the actual order catalog
 
-$ergebnis=&$product_obj->ActualOrderCatalogSupply($supplier_nr,$cat);
+$ergebnis=$product_obj->ActualOrderCatalogSupply($supplier_nr,$cat);
 $rows= $product_obj->LastRecordCount();
 # show catalog
 if($rows){

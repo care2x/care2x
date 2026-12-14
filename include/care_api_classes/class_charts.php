@@ -219,10 +219,10 @@ class Charts extends NursingNotes {
 		global $_SESSION;
 		$this->coretable=$this->tb_measure;
 		$this->ref_array=$this->fld_measure;
-		$this->data_array['modify_id']=$_SESSION['sess_user_name'];
-		$this->data_array['create_id']=$_SESSION['sess_user_name'];
+		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
+		$this->data_array['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['create_time']=date('YmdHis');
-		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 	}
 	/**
 	* Saves a blood pressure data.
@@ -297,9 +297,9 @@ class Charts extends NursingNotes {
 		$this->data_array=$data;
 		$this->data_array['prescribe_date']=date('Y-m-d');
 		$this->data_array['modify_id']='';
-		$this->data_array['create_id']=$_SESSION['sess_user_name'];
+		$this->data_array['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['create_time']=date('YmdHis');
-		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 		if($this->insertDataFromInternalArray()){
 			return true;
 		}else{return false;}
@@ -316,9 +316,9 @@ class Charts extends NursingNotes {
 		$this->_usePrescriptionTable();
 		$this->data_array=$data;
 		if(isset($this->data_array['prescribe_date'])) unset($this->data_array['prescribe_date']);
-		$this->data_array['modify_id']=$_SESSION['sess_user_name'];
+		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
         $this->data_array['modify_time']=date('YmdHis');
-		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
+		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 		if($this->updateDataFromInternalArray($nr)){
 			return true;
 		}else{return false;}
@@ -334,8 +334,8 @@ class Charts extends NursingNotes {
 		$this->_usePrescriptionTable();
 		$this->data_array['is_stopped']=1;
 		$this->data_array['stop_date']=date('Y-m-d');
-		$this->data_array['modify_id']=$_SESSION['sess_user_name'];
-		$this->data_array['history']=$this->ConcatHistory("Ended: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
+		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
+		$this->data_array['history']=$this->ConcatHistory("Ended: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 		if($this->updateDataFromInternalArray($nr)){
 			return true;
 		}else{return false;}
@@ -404,9 +404,9 @@ class Charts extends NursingNotes {
 		$this->coretable=$this->tb_presc_notes;
 		$this->ref_array=$this->fld_presc_notes;
 		//$this->data_array['modify_id']=$_SESSION['sess_user_name'];
-		$this->data_array['create_id']=$_SESSION['sess_user_name'];
+		$this->data_array['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['create_time']=date('YmdHis');
-		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 		if($this->insertDataFromInternalArray()){
 			return true;
 		}else{return false;}
@@ -423,9 +423,9 @@ class Charts extends NursingNotes {
 		$this->data_array=$data;
 		$this->coretable=$this->tb_presc_notes;
 		$this->ref_array=$this->fld_presc_notes;
-		$this->data_array['modify_id']=$_SESSION['sess_user_name'];
+		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
         $this->data_array['modify_time']=date('YmdHis');
-		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
+		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 		if($this->updateDataFromInternalArray($nr)){
 			return true;
 		}else{return false;}
@@ -525,6 +525,7 @@ class Charts extends NursingNotes {
                             LEFT JOIN $this->tb_presc_notes AS n  ON p.nr=n.prescription_nr
                          WHERE p.encounter_nr=$enr
                          ORDER BY p.nr";
+        $sql = $sql ?? '';
         echo $sql;
         if($this->result=$db->Execute($this->sql)){
 			return $this->result;

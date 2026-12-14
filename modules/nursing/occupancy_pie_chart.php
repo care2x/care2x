@@ -14,6 +14,9 @@ if(!extension_loaded('gd')) dl('php_gd.dll');
 
 /* Load the pie chart generator */
 require($root_path.'classes/pie_chart/piechart.class.php');
+$qouta = $qouta ?? '';
+$used = $used ?? '';
+$uc = $uc ?? '';
 
 $chart=new piechart(
 					PIE_CHART_DIAMETER,

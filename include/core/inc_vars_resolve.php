@@ -107,7 +107,7 @@ if(empty($reg_glob_ini)||(!$reg_glob_ini)) {
 	/*  if(sizeof($global_vars=&importGlobalVariable('session')))
 	 {
 	 //foreach( as =>)
-	 foreach( as =>)
+	 foreach($global_vars as $x=>$v)
 	 {
 		${$x}=$v;
 		}

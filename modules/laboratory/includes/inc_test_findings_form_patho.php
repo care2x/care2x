@@ -5,7 +5,7 @@ function createDataBlock ( $param ) {
 	
 	if ($edit) {
 		echo '
-	 		<textarea name="' . $param . '" cols=82 rows=4 wrap="physical">' . stripslashes ( $stored_findings [ $param ] ) . '</textarea>' ;
+	 		<textarea name="' . $param . '" cols=82 rows=4 wrap="physical">' . stripslashes ( ($stored_findings [ $param ] ?? '') ) . '</textarea>' ;
 	} else {
 		echo '
 			<blockquote><font color="#000000" size=2>' . nl2br ( stripslashes ( $stored_findings [ $param ] ) ) . '</font></blockquote>' ;
@@ -35,7 +35,7 @@ function createInputBlock ( $param , $value ) {
 		<font size=3 color="#000099"><b><?php
 		echo $formtitle ?></b></font><br>
 		<font size=1 color="#000099"><?php
-		echo $global_address [ $subtarget ] . '<br>' . $LDTel . '&nbsp;' . $global_phone [ $subtarget ] ?></font>
+		echo ($global_address [ $subtarget ] ?? '') . '<br>' . $LDTel . '&nbsp;' . ($global_phone [ $subtarget ] ?? '') ?></font>
 		
 		</td>
 		<td align="right" width=65%><font size=1 color="#000099">
@@ -46,6 +46,7 @@ function createInputBlock ( $param , $value ) {
 		 <?php
 			
 			echo $LDEntryDate . '&nbsp;&nbsp;<br>' ;
+			$entry_date = $entry_date ?? '';
 			if ($entry_date != "0000-00-00")
 				echo formatDate2Local ( $entry_date, $date_format ) ;
 			
@@ -62,7 +63,7 @@ function createInputBlock ( $param , $value ) {
 		<td valign="top">
 		<div class="fva0_ml10"><font color="#000000" size=2>
 		<?php
-		echo $full_en . '<br>' . $result [ 'name_last' ] . '<br>' . $result [ 'name_first' ] . '<br>' . formatDate2Local ( $result [ 'date_birth' ], $date_format ) ;
+		echo $full_en . '<br>' . ($result [ 'name_last' ] ?? '') . '<br>' . ($result [ 'name_first' ] ?? '') . '<br>' . formatDate2Local ( ($result [ 'date_birth' ] ?? ''), $date_format ) ;
 		?>
 		 </div>
 		</td>
@@ -145,7 +146,7 @@ $calendar->load_files();
 			//#170
 		    //gjergji : new calendar
 			if ($edit) {
-				echo $calendar->show_calendar($calendar,$date_format,'findings_date',$stored_findings ['findings_date']);
+				echo $calendar->show_calendar($calendar,$date_format,'findings_date',($stored_findings ['findings_date'] ?? ''));
 			} else {
 				echo @formatDate2Local($stored_findings ['findings_date'],$date_format) ;
 			}		 
@@ -157,7 +158,7 @@ $calendar->load_files();
 		<?php
 		echo $LDReportingDoc ?>:
 		<?php
-		createInputBlock ( 'doctor_id', $stored_findings [ 'doctor_id' ] ) ;
+		createInputBlock ( 'doctor_id', ($stored_findings [ 'doctor_id' ] ?? '') ) ;
 		?>
         &nbsp;&nbsp;
 		</div>

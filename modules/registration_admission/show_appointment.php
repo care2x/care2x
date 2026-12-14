@@ -21,10 +21,10 @@ $bPastDateError = FALSE;
 #
 # Save PID to session. Patch as result of bug report from Francesco and Marco.
 #
-if((!isset($pid)||!$pid) && $_SESSION['sess_pid']) $pid=$_SESSION['sess_pid'];
+if((!isset($pid)||!$pid) && ($_SESSION['sess_pid'] ?? '')) $pid=($_SESSION['sess_pid'] ?? '');
 	elseif(isset($pid) && $pid) $_SESSION['sess_pid']=$pid;
 
-if(!isset($mode)){
+if(empty($mode)){
 	$mode='show';
 } else{
 
@@ -33,8 +33,8 @@ if(!isset($mode)){
 	#
 	if($mode=='create'||$mode=='update') {
 		include_once($root_path.'include/core/inc_date_format_functions.php');
-		$_POST['date']=@formatDate2STD($_POST['date'],$date_format);
-		$sBufDate = (int) str_replace('-','',$_POST['date']);
+		$_POST['date']=@formatDate2STD(($_POST['date'] ?? ''),$date_format);
+		$sBufDate = (int) str_replace('-','',($_POST['date'] ?? ''));
 		$sBufToday = (int) date('Ymd');
 		$sBufDate = ($sBufDate - $sBufToday);
 		#
@@ -49,32 +49,33 @@ if(!isset($mode)){
 
 	if($mode=='create'||$mode=='update') {
 
-		$_POST['time']=@convertTimeToStandard($_POST['time']);
+		$_POST['time']=@convertTimeToStandard(($_POST['time'] ?? ''));
 		if($mode=='update'){
 			if(!isset($_POST['remind_mail'])) $_POST['remind_mail']='0';
 			if(!isset($_POST['remind_email'])) $_POST['remind_email']='0';
 			if(!isset($_POST['remind_phone'])) $_POST['remind_phone']='0';
-            $_POST['modify_id']=$_SESSION['sess_user_name'];
+            $_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
             $_POST['modify_time'] = date('YmdHis');
-			$_POST['history']= $obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." : ".$_SESSION['sess_user_name']."\n");
+			$_POST['history']= $obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." : ".($_SESSION['sess_user_name'] ?? '')."\n");
 		}else{
 			$_POST['appt_status']='pending';
-            $_POST['create_id']=$_SESSION['sess_user_name'];
+			$_POST['status']='normal';
+            $_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
             $_POST['create_time'] = date('YmdHis');
-            $_POST['history'] = "Created: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+            $_POST['history'] = "Created: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 		}
 		include('./include/save_admission_data.inc.php');
 	}elseif(($mode=='select')&&!empty($nr)){
 		$appt_row=$obj->getAppointment($nr);
 		if(is_array($appt_row)){
 			extract($appt_row);
-			//foreach( as =>) ${$x}=$v;
+			//foreach($appt_row as $x=>$v) ${$x}=$v;
 		}
 	}elseif($mode=='appt_cancel'&&!empty($nr)){
-			$_POST['history']=$obj->ConcatHistory("Cancel: ".date('Y-m-d H:i:s')." : ".$_SESSION['sess_user_name']."\n");
+			$_POST['history']=$obj->ConcatHistory("Cancel: ".date('Y-m-d H:i:s')." : ".($_SESSION['sess_user_name'] ?? '')."\n");
 			$_POST['appt_status']='cancelled';
 			$_POST['cancel_reason']=$reason;
-            $_POST['modify_id']=$_SESSION['sess_user_name'];
+            $_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
             $_POST['modify_time'] = date('YmdHis');
 			$mode='update';
 		include('./include/save_admission_data.inc.php');
@@ -95,6 +96,8 @@ $enc_obj=new Encounter;
 /* Get all encounter classes */
 $encounter_classes=$enc_obj->AllEncounterClassesObject();
 
+# Planned admission type defaults to outpatient for a new appointment
+if($mode=='new' && empty($encounter_class_nr)) $encounter_class_nr=2;
 $subtitle=$LDAppointments;
 $_SESSION['sess_file_return']=$thisfile;
 
@@ -102,6 +105,8 @@ $_SESSION['sess_file_return']=$thisfile;
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
 $deptarray=$dept_obj->getAllMedical();
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordYet);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 $notestype='appointments';

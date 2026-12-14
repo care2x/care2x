@@ -18,6 +18,7 @@ $fileforward='cafenews-read.php';
 
 $dept_nr=2; /* 2  = cafeteria */
 
+$artnum = $artnum ?? '';
 if(($artnum)&&($mode=='save'))
 {
     include($root_path.'modules/news/includes/inc_news_save.php');

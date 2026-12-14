@@ -143,7 +143,7 @@ if($not_trans_id){
 ?>
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="mode" value="save">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?> border=0>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 </form>
 

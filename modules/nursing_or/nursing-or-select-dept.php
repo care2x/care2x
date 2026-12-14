@@ -13,7 +13,7 @@ error_reporting($ErrorLevel);
 $lang_tables=array('departments.php');
 define('LANG_FILE','doctors.php');
 
-switch($_SESSION['sess_user_origin'])
+switch(($_SESSION['sess_user_origin'] ?? ''))
 {
 	case 'personell_admin':
 		$local_user='aufnahme_user';
@@ -27,15 +27,16 @@ switch($_SESSION['sess_user_origin'])
 
 	default:
 		$local_user='ck_op_dienstplan_user';
-		if (!empty($_SESSION['sess_path_referer'])){
+		if (!empty($_SESSION['sess_path_referer']) && file_exists($root_path.$_SESSION['sess_path_referer'])){
 			$breakfile=$root_path.$_SESSION['sess_path_referer'].URL_APPEND;
 		} else {
 			/* default startpage */
-			$breakfile = $root_path.'op-doku.php'.URL_APPEND;
+			$breakfile = $root_path.'main/op-doku.php'.URL_APPEND;
 		}
 }
 
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+if(empty($breakfile)) $breakfile=$root_path.'main/op-doku.php'.URL_APPEND;
 
 /*
 switch($retpath)
@@ -113,8 +114,8 @@ if (is_array($dept_DOC)) { foreach($dept_DOC as $v){
 	if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
 		else echo $v['name_formal'];
 	echo $boldx.'&nbsp;</td>';
-	echo '<td >&nbsp; <a href="'.$fileforward.'&dept_nr='.$v['nr'].'&nr='.$nr.'">
-	<img '.createLDImgSrc($root_path,'ok_small.gif','0','absmiddle').' alt="'.$LDShowActualPlan.'" ></a> </td></tr>';
+	echo '<td >&nbsp; <a href="'.$fileforward.'&dept_nr='.$v['nr'].'&nr='.$v['nr'].'">
+	'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDShowActualPlan ?? ''))).'</a> </td></tr>';
 	echo "\n";
 }
 }
@@ -126,7 +127,7 @@ $sTemp = ob_get_contents();
 
  $smarty->assign('sDeptRows',$sTemp);
 
-$smarty->assign('sBackLink','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0').' alt="'.$LDCloseAlt.'">');
+$smarty->assign('sBackLink','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'');
 
  $smarty->assign('sMainBlockIncludeFile','or/select_dept.tpl');
 

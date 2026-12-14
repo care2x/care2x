@@ -32,6 +32,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
      <td><img <?php echo createMascot($root_path,'mascot1_r.gif') ?>></td>
      <td><font size=3 face="verdana,arial" color="#990000"><b>
 	 <?php
+	 	$ward_id = $ward_id ?? '';
 	 	echo str_replace('~str~',strtoupper($ward_id),$LDWardNoClose);
      ?></b>
 	 </font>

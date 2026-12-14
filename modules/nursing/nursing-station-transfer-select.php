@@ -19,7 +19,7 @@ require_once($root_path.'include/care_api_classes/class_ward.php');
 ## Load all wards info
 $ward_obj=new Ward;
 $items='nr,ward_id,name';
-$ward_info=&$ward_obj->getAllWardsItemsObject($items);
+$ward_info=$ward_obj->getAllWardsItemsObject($items);
 $ward_count=$ward_obj->LastRecordCount();
 
 # Start Smarty templating here
@@ -40,6 +40,8 @@ $ward_count=$ward_obj->LastRecordCount();
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
+ $element = $element ?? '';
+ $title = $title ?? '';
  $smarty->assign('pbHelp',"javascript:gethelp('inpatient_transfer_select.php','$element','','','$title')");
 
  # href for close button
@@ -101,7 +103,7 @@ ob_start();
 	<tr>
     <td colspan=2 bgcolor="#f6f6f6"><?php 	echo $LDTransferToBed.' ('.$station.')'; ?></td>
     <td bgcolor="#f6f6f6">
-<input type="submit" value="<?php echo $LDShowBeds; ?>">
+<?php echo createCssSubmitButton($LDShowBeds); ?>
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="pn" value="<?php echo $pn; ?>">
@@ -122,11 +124,11 @@ ob_start();
 
 <?php
 
-while($ward=$ward_info->FetchRow()){
+while(is_object($ward_info) && ($ward=$ward_info->FetchRow())){
 	if($ward['nr']==$ward_nr) continue;
 	echo '<tr bgcolor="#f6f6f6"><td>'.$ward['ward_id'].'</td>
 	 <td>'.$ward['name'].'</td>
-	 <td><a href="javascript:TransferWard(\''.$ward['nr'].'\')"><img '.createLDImgSrc($root_path,'transfer_sm.gif','0').'></a></td></tr>';
+	 <td><a href="javascript:TransferWard(\''.$ward['nr'].'\')">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDTransferHere','Transfer here'),'',array('title'=>($LDClkTransfer ?? ''))).'</a></td></tr>';
 }
 
 ?>

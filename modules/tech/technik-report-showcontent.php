@@ -67,7 +67,7 @@ $rows=0;
     if(isset($markseen) && $markseen) {
 
 		include_once($root_path.'include/care_api_classes/class_core.php');
-		$core =  Core;
+		$core = new Core;
 
 					$sql="UPDATE $dbtable SET seen=1
 							WHERE dept='$dept'
@@ -140,20 +140,18 @@ echo '
 <input type="hidden" name="sid" value="'.$sid.'">
 <input type="hidden" name="lang" value="'.$lang.'">
 <input type="hidden" name="markseen" value="1">
-<input type="hidden" name="dept" value="'.$content['dept'].'">
-<input type="hidden" name="reporter" value="'.$content['reporter'].'">
-<input type="hidden" name="tdate" value="'.$content['tdate'].'">
-<input type="hidden" name="ttime" value="'.$content['ttime'].'">
-<input type="hidden" name="tid" value="'.$content['tid'].'">
-<input type="hidden" name="job_id" value="'.$content['job_id'].'">
-<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'back2.gif','0','absmiddle').'</a>&nbsp;&nbsp;&nbsp;
-<input type="submit" value="'.$LDMarkRead.'">&nbsp;&nbsp;&nbsp;
-<input type="button" value="'.$LDPrint.'" onClick="javascript:window.print()"><a>
+<input type="hidden" name="dept" value="'.($content['dept'] ?? '').'">
+<input type="hidden" name="reporter" value="'.($content['reporter'] ?? '').'">
+<input type="hidden" name="tdate" value="'.($content['tdate'] ?? '').'">
+<input type="hidden" name="ttime" value="'.($content['ttime'] ?? '').'">
+<input type="hidden" name="tid" value="'.($content['tid'] ?? '').'">
+<input type="hidden" name="job_id" value="'.($content['job_id'] ?? '').'">
+<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'</a>&nbsp;&nbsp;&nbsp;<input type="button" value="'.$LDPrint.'" onClick="javascript:window.print()"><a>
 
 </form>
 ';
 }else{
-	echo '<p><a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'back2.gif','0','absmiddle').'</a>&nbsp;&nbsp;&nbsp;';
+	echo '<p><a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'</a>&nbsp;&nbsp;&nbsp;';
 }
  ?>
 

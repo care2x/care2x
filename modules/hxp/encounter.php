@@ -8,7 +8,7 @@ error_reporting($ErrorLevel);
 //require_once($root_path.'include/core/inc_front_chain_lang.php');
 # Create the encounter object
 include($root_path.'include/care_api_classes/class_encounter.php');
-$enc =  Encounter();
+$enc =  new Encounter();
 # Load the authentication functions
 require('./include/inc_access.php');
 

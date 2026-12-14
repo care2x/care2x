@@ -58,7 +58,7 @@ if( isset($mode) && $mode=='save' ){
 	$nbuf=array();
 	//Prepare parameter values
 	//gjergji
-	foreach( as =>) {
+	foreach($_POST as $z=>$y) {
 		if($result_tests = $lab_obj->GetTestsToDo($job_id))
 		while($row_tests = $result_tests->FetchRow()) {
 			if ($z == $row_tests['paramater_name'] ) {
@@ -71,11 +71,11 @@ if( isset($mode) && $mode=='save' ){
 	$dbuf['encounter_nr']=$encounter_nr;
 	if($allow_update == TRUE){
 
-		$dbuf['modify_id']=$_SESSION['sess_user_name'];
+		$dbuf['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$dbuf['modify_time']=date('YmdHis');
 
 		# Recheck the date, ! bug pat	$dbuf['modify_id']=$_SESSION['sess_user_name'];
-		if($_POST['std_date']==DBF_NODATE) $dbuf['test_date']=date('Y-m-d');
+		if(($_POST['std_date'] ?? '')==DBF_NODATE) $dbuf['test_date']=date('Y-m-d');
 
 		foreach( $nbuf as $key => $value) {
 			if(isset($value) && !empty($value) && !array_key_exists($key, $pdata)) {
@@ -86,8 +86,8 @@ if( isset($mode) && $mode=='save' ){
 				$parsedParamList['paramater_name']	= $key;
 				$parsedParamList['parameter_value']	= $value;
 				$parsedParamList['test_time']		= date('H:i:s');
-				$parsedParamList['history']			= "Create ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
-				$parsedParamList['create_id']		= $_SESSION['sess_user_name'];
+				$parsedParamList['history']			= "Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
+				$parsedParamList['create_id']		= ($_SESSION['sess_user_name'] ?? '');
 				$parsedParamList['create_time']		= date('YmdHis');
 				$lab_obj_sub->setDataArray($parsedParamList);
 				if($lab_obj_sub->insertDataFromInternalArray()){
@@ -121,11 +121,11 @@ if( isset($mode) && $mode=='save' ){
 		}else{
 		$dbuf['test_date']=formatDate2STD($_POST['test_date'],$date_format);
 		}*/
-		$dbuf['test_date']=formatDate2STD($_POST['test_date'],$date_format);
+		$dbuf['test_date']=formatDate2STD(($_POST['test_date'] ?? ''),$date_format);
 		$dbuf['test_time']=date('H:i:s');
 
-		$dbuf['history']="Create ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
-		$dbuf['create_id']=$_SESSION['sess_user_name'];
+		$dbuf['history']="Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
+		$dbuf['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$dbuf['create_time']=date('YmdHis');
 
 		# Insert new job record
@@ -325,11 +325,11 @@ $smarty->assign('sExamDate',$LDExamDate);
 
 $smarty->assign('sParamGroup',strtr($parametergruppe[$parameterselect],"_","-"));
 
-$smarty->assign('pbSave','<input  type="image" '.createLDImgSrc($root_path,'savedisc.gif','0').'>');
+$smarty->assign('pbSave',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'');
 $smarty->assign('pbShowReport','<a href="labor_datalist_noedit.php'.URL_APPEND.'&encounter_nr='.$encounter_nr.'&noexpand=1&from=input&job_id='.$job_id.'&parameterselect='.$parameterselect.'&allow_update='.$allow_update.'&nostat=1&user_origin='.$user_origin.'"><img '.createLDImgSrc($root_path,'showreport.gif','0','absmiddle').' alt="'.$LDClk2See.'"></a>');
 
-if($saved) $sCancelBut='<img '.createLDImgSrc($root_path,'close2.gif','0','absmiddle').'>';
-else $sCancelBut='<img  '.createLDImgSrc($root_path,'cancel.gif','0','absmiddle').'>';
+if($saved) $sCancelBut=''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'';
+else $sCancelBut=''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'';
 
 $smarty->assign('pbCancel',"<a href=\"$breakfile\">$sCancelBut</a>");
 
@@ -370,14 +370,14 @@ reset($requestData);
 //#169
 //display them
 $collimit=0;
-foreach( as =>) {
+foreach($requestData as $group=>$pm) {
 	$gName = $lab_obj->getGroupName($group ) ;
 	echo '
 	<tr>';
 	echo '<td colspan="'.COL_MAX.'" bgcolor="#ffffee" class="a10_a"><b>';
 	echo $gName->fields['name'];
 	echo '</b></td></tr><tr>';
-	foreach( as =>) {
+	foreach($pm as $pId=>$not) {
 		$pName = $lab_obj->TestParamsDetails($pId);
 		echo '<td bgcolor="#ffffee" class="a10_b"><b>';
 		echo $pName['name'] . '</b></td>';

@@ -8,6 +8,14 @@ define('LANG_FILE','prompt.php');
 $local_user='ck_supply_db_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
+# Initialize request variables / label fallbacks (PHP 8 undefined warnings)
+if(!isset($cat)||!is_scalar($cat)) $cat='';
+if(!isset($breakfile)||!is_scalar($breakfile)) $breakfile='';
+if(!isset($lang)||$lang==='') $lang='en';
+if(!isset($LDSelectSupplier)||$LDSelectSupplier==='') $LDSelectSupplier='Select Supplier';
+if(!isset($LDPlsSelectSupplier)||$LDPlsSelectSupplier==='') $LDPlsSelectSupplier='Please select a supplier';
+# Alt text copied from dept-select pages; not in prompt/products tables
+if(!isset($LDShowActualPlan)||$LDShowActualPlan==='') $LDShowActualPlan=$LDSelectSupplier;
 
 if(empty($pday)) $pday=date('j');
 if(empty($pmonth)) $pmonth=date('n');
@@ -20,7 +28,9 @@ $datum=date('d.m.Y');
 require_once($root_path.'include/care_api_classes/class_supplier.php');
 $supplier_obj=new Supplier;
 
+# Supplier::_getalldata() returns FALSE when care_supplier is empty
 $dept=$supplier_obj->getAllSupplier();
+if(!is_array($dept)) $dept=array();
 $title=$LDSelectSupplier;
 
 $fileforward=$root_path."modules/supplier/supply.php".URL_APPEND."&cat=$cat";
@@ -57,7 +67,7 @@ $smarty->assign('LDPlsSelectDept',$LDPlsSelectSupplier);
 
 $toggler=0;
 
-foreach( as =>){
+foreach((is_array($dept)?$dept:array()) as $x=>$v){
 
 	$bold='';
 	$boldx='';
@@ -69,10 +79,10 @@ foreach( as =>){
 			$toggler=0;
 	}
 	echo '<td>&nbsp;'.$bold;
-	echo $v['supplier'];
+	echo ($v['supplier'] ?? '');
 	echo $boldx.'&nbsp;</td>';
-	echo '<td >&nbsp; <a href="'.$fileforward.'&supplier_nr='.$v['idcare_supplier'].'">
-	<img '.createLDImgSrc($root_path,'ok_small.gif','0','absmiddle').' alt="'.$LDShowActualPlan.'" ></a> </td></tr>';
+	echo '<td >&nbsp; <a href="'.$fileforward.'&supplier_nr='.($v['idcare_supplier'] ?? '').'">
+	'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDShowActualPlan ?? ''))).'</a> </td></tr>';
 	echo "\n";
 
 	}
@@ -84,7 +94,7 @@ $sTemp = ob_get_contents();
 
  $smarty->assign('sDeptRows',$sTemp);
 
-$smarty->assign('sBackLink','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0').' alt="'.$LDCloseAlt.'">');
+$smarty->assign('sBackLink','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
  $smarty->assign('sMainBlockIncludeFile','or/select_dept.tpl');
 

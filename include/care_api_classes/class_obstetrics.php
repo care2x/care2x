@@ -316,7 +316,7 @@ class Obstetrics extends Core {
 	*/
 	function deactivateBirthDetails($pid){
 		global $_SESSION;
-		$this->sql="UPDATE  $this->tb_neonatal SET status='inactive', history=".$this->ConcatHistory("Deactivated ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n")." WHERE pid=$pid";
+		$this->sql="UPDATE  $this->tb_neonatal SET status='inactive', history=".$this->ConcatHistory("Deactivated ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n")." WHERE pid=$pid";
 		return $this->Transact();
 	}
 	/**
@@ -426,7 +426,7 @@ class Obstetrics extends Core {
 	*/
 	function deactivatePregnancy($nr){
 		global $_SESSION;
-		$this->sql="UPDATE  $this->tb_preg SET status='inactive', history=".$this->ConcatHistory("Deactivated ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n")."
+		$this->sql="UPDATE  $this->tb_preg SET status='inactive', history=".$this->ConcatHistory("Deactivated ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n")."
 							WHERE nr=$nr";
 		return $this->Transact();
 	}
@@ -625,7 +625,7 @@ class Obstetrics extends Core {
 			case '_NO_CHILD': # Update
 				$this->sql="UPDATE $this->tb_preg
 								SET child_encounter_nr=".$this->ConcatFieldString('child_encounter_nr', '".$child_nr."').",
-										history=".$this->ConcatHistory("Updated by child  ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n")."
+										history=".$this->ConcatHistory("Updated by child  ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n")."
 								WHERE encounter_nr=$parent_nr AND status NOT IN ($this->dead_stat)";
 				return $this->Transact();
 				break;
@@ -649,8 +649,8 @@ class Obstetrics extends Core {
 									'$child_nr',
 									'".$birth['delivery_mode']."',
 									'".$birth['outcome']."',
-									'Created by child ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n',
-									'".$_SESSION['sess_user_name']."',
+									'Created by child ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n',
+									'".($_SESSION['sess_user_name'] ?? '')."',
 									'".date('YmdHis')."')";
 				return $this->Transact();
 				break;

@@ -323,6 +323,7 @@ $LDEmergency='Emergencia';
 /* 2003-03-09 EL*/
 $LDCancelReason='Razón por la cual cancela';
 $LDSureCancelAppt='¿Está seguro que desea cancelar esta cita?';
+$LDCancelAppt='Cancelar cita';
 $LDEnterCancelReason='Ingrese la razón para la cancelación';
 $LDpending='pendiente';
 $LDcancelled='cancelado';
@@ -419,4 +420,36 @@ $LDNr='Número';
 $LDOtherHospitalNr='Otro número de Hospital';
 $LDSelectOtherHospital = 'Seleccione otro hospital para cambiar el número';
 $LDNoNrNoDelete = 'sin número = eliminar';
+$LDNoAddress='Aún no se ha definido ninguna ciudad. Vaya al menú principal y<br>haga clic en Herramientas especiales -> Administrador de direcciones -> Nuevos datos e <br>introduzca los datos de ciudad y código postal<br>.';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDElements[0]='';
+$LDElements[1]='Apellido';
+$LDElements[2]='Nombre';
+$LDElements[3]='Fecha de nacimiento';
+$LDElements[4]='N.º de paciente';
+$LDElements[5]='Fecha de ingreso';
+$LDMedocsElements[0]='';
+$LDMedocsElements[1]='Apellido';
+$LDMedocsElements[2]='Nombre';
+$LDMedocsElements[3]='Fecha de nacimiento';
+$LDMedocsElements[4]='N.º de paciente';
+$LDMedocsElements[5]='N.º de documento';
+$LDMedocsElements[6]='Departamentos';
+$LDMedocsElements[7]='Fecha';
+$LDMedocsElements[8]='Tiempo';
+$LDRegistration='Registrar';
+$LDAdmitShowTypeInput='Código de triaje';
+$LDTestThisPatient='Hacer pruebas a este paciente';
+$LDDoctor='Doctor';
+$LDPharmacist='Farmacéutico';
+$LDBed='$LDBed';
+$LDAllergy='Alergia';
+$LDHour='Hora';
+$LDQty='Cant.';
+$LDSpeed='Velocidad';
+$LDDose='Dosis';
+$LDApplicationType='Tipo';
+$LDDrug='Medicamento';
+$LDPrice='Precio';
 ?>

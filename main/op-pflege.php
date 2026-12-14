@@ -1,12 +1,12 @@
 <?php
 //reset cookie;
-setcookie(currentuser,"");
+setcookie('currentuser',"");
 ?>
 
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
-<?php html_rtl($lang); ?>
+<?php if(function_exists('html_rtl')) html_rtl($lang ?? 'en'); else echo '<HTML>'; ?>
 <HEAD>
-<?php echo setCharSet(); ?>
+<?php echo function_exists('setCharSet') ? setCharSet() : '<meta http-equiv="Content-Type" content="text/html; charset=utf8">'; ?>
  <TITLE>OP Pflege</TITLE>
 
 <style type="text/css">
@@ -34,7 +34,7 @@ setcookie(currentuser,"");
 <td bgcolor="navy" height="45">
 <FONT  COLOR="white"  SIZE=+3  FACE="Arial"><STRONG>&nbsp; OP Pflege</STRONG></FONT>
 </td>
-<td bgcolor="navy" height="10" align=right><a href="#" onClick=window.history.back()><img src="../img/zuruck.gif" border=0></a><a href="#"><img src="../img/hilfe.gif" border=0></a><a href="startframe.php"><img src="../img/fenszu.gif" border=0></a></td></tr>
+<td bgcolor="navy" height="10" align=right><a href="#" onClick=window.history.back()><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a href="#"><img src="../img/hilfe.gif" border=0></a><a href="startframe.php"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td></tr>
 
 <tr>
 <td valign=top bgcolor=#cde1ec colspan=2><p><br>

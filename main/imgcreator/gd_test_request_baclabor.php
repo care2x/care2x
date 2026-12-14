@@ -18,6 +18,7 @@ if (stristr($_SERVER['SCRIPT_NAME'],'inc_test_request_gd_baclabor.php'))
 */
 
 /* Load the variables elements */
+$root_path = $root_path ?? '';
 require_once($root_path.'modules/laboratory/includes/inc_test_request_vars_baclabor.php');
 
 /* Load additional language table */
@@ -122,6 +123,7 @@ $top_border=24; /* The top border for drawing of blocks */
 $mark_v_offset=1; /* Vertical offset of the marking blocks */
 
 	
+    $v_phone=FALSE; $fbc=FALSE; $batch_nr = $batch_nr ?? '';
     /* Load the batch nr barcode */
     if(file_exists('../cache/barcodes/form_'.$batch_nr.'.png'))
 	{
@@ -221,7 +223,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	/* Create the material  elements */
 	
 	$sy=($top_border+($vdiv*2));
-	foreach( as =>)
+	foreach($LDBacLabMaterialType as $x=>$v)
 	{
 	    $sx=$left_border;
 	
@@ -256,7 +258,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	/* Create the test type  elements */
 	
 	$sy=($top_border+($vdiv*2));
-	foreach( as =>)
+	foreach($LDBacLabTestType as $x=>$v)
 	{
 	    $sx=$left_border+($hdiv*5);
 	
@@ -453,7 +455,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
      $tr_tracker=0;
     $sx=$left_border;
 	$sy+=$vdiv;
-   	foreach( as =>)
+   	foreach($lab_TestType as $x=>$v)
 	{
 
 	   if($parsed_type[$x])
@@ -509,7 +511,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	doWriteTop('R');
 	
 	/* First column - anaerobes */
-	   	foreach( as =>)
+	   	foreach($lab_ResistANaerobAcro as $x=>$v)
 	{
 	   $sx=$left_border+($hdiv*34);
 	   
@@ -542,7 +544,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	 $sx+=$hdiv;
 	doWriteTop('R');
 	
-	   	foreach( as =>)
+	   	foreach($lab_ResistANaerobAcro as $x=>$v)
 	{
 	   $sx=$left_border+($hdiv*36);
 	      
@@ -572,7 +574,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	 $sx+=$hdiv;
 	doWriteTop('R');
 	
-	   	foreach( as =>)
+	   	foreach($lab_ResistANaerobAcro as $x=>$v)
 	{
 	   $sx=$left_border+($hdiv*38);
 	      
@@ -651,7 +653,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	
 	$sx=$left_border+($hdiv*27);
 	
-   	foreach( as =>)
+   	foreach($lab_ResistAerobAcro as $x=>$v)
 	{
 	
 	   $sy+=$vdiv;
@@ -682,7 +684,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
    /* 2nd column*/
 	$sx=$left_border+($hdiv*30);
 	$sy-=($vdiv*32);
-   	foreach( as =>)
+   	foreach($lab_ResistAerobAcro as $x=>$v)
 	{
 	
 	   $sy+=$vdiv;
@@ -712,7 +714,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	   /* 3rd column*/
 	$sx=$left_border+($hdiv*33);
 	$sy-=($vdiv*32);
-   	foreach( as =>)
+   	foreach($lab_ResistAerobAcro as $x=>$v)
 	{
 	
 	   $sy+=$vdiv;
@@ -745,7 +747,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
    $tr_tracker=0;
    $rx_tracker=0;
    
-   	foreach( as =>)
+   	foreach($lab_ResistAerobExtra as $x=>$v)
 	{
 	   $sx=$left_border+($hdiv*37);
 	   $sy+=$vdiv;
@@ -907,7 +909,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	$sx=$left_border;
 	$tr_tracker=0;
 	
-	foreach( as =>)
+	foreach($lab_TestResultId_1 as $x=>$v)
 	{
 
 
@@ -949,7 +951,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	$sy+=$vdiv;
 	$sx=$left_border;
 	
-   	foreach( as =>)
+   	foreach($lab_TestResultId_2 as $x=>$v)
 	{
 	       list($x2,$v2)=each($lab_TestResult_2);
 	       if($parsed_findings[$v2])
@@ -977,6 +979,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
     }	
 	
 	/* Output the image form */	
+	while(ob_get_level()>0) ob_end_clean(); 
 	Imagepng($im);
 	ImageDestroy($im);
 

@@ -4,6 +4,7 @@ $LDPatient='Patient';
 $LDAdmission='Aufnahme';
 $LDSearch='Suche';
 $LDArchive='Archiv';
+$LDDischarge='Entlassung';
 $LDRegistration='Registration';
 $LDAmbulatory='Ambulanz';
 $LDMedocs='Medocs';
@@ -50,4 +51,14 @@ $LDUser='User';
 // 2010-09-16 APM
 $LDQuickView='Quick View';
 $LDWards='Wards';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDPharmacyTZ='Pharmacy TZ';
+$LDStockTZ='Stock TZ';
+
+/* Added 2026-12-13: main-menu labels missing from every language (fell back to English DB names) */
+$LDInpatient='Stationär';
+$LDBilling='Abrechnung';
+$LDreporting='Berichtswesen';
+$LDDhis='DHIS Export';
+$LDAAR='AAR';
 ?>

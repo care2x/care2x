@@ -148,4 +148,22 @@ $LDUrgent='Urgente';
 $LDCheckParamFirst='Seleziona gli esami da visualizzare';
 
 
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDfieldname[0]='N. paziente';
+$LDfieldname[1]='Cognome';
+$LDfieldname[2]='Nome';
+$LDfieldname[3]='Data di nascita';
+$LDTestType["'chemlabor'"]='esame di laboratorio chimico';
+$LDTestType["'patho'"]='esame patologico';
+$LDTestType["'baclabor'"]='esame batteriologico';
+$LDTestType["'radio'"]='radiologia';
+$LDTestType["'blood'"]='prodotto ematico';
+$LDOpenReport='Stampa il referto';
+$LDWard='Reparto';
+$LDDepartment='Reparto';
+$LDRoom='Stanza';
+$LDBed='Letto';
+$LDNotes='Note';
+$LDDoctor='Medico';
+$LDTechnician='Tecnico';
 ?>

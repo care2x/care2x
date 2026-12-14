@@ -25,7 +25,7 @@ $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 $_SESSION['sess_path_referer']=$top_dir.basename(__FILE__);
 $_SESSION['sess_user_origin']='pharma';
 require ($root_path.'include/care_api_classes/class_access.php');
-$access = new Access($_SESSION['sess_login_userid'],$_SESSION['sess_login_pw']);
+$access = new Access(($_SESSION['sess_login_userid'] ?? ''),($_SESSION['sess_login_pw'] ?? ''));
 $hideOrder = 0;
 if(preg_match("/_a_1_pharmadbadmin/",$access->PermissionAreas()))
 	$hideOrder = 1;
@@ -72,7 +72,7 @@ function closewin() {
 }
 <?php
 
-if($stb)
+if(isset($stb) && $stb)
 echo '
 function startbot() {
 	pharmabotwin'.$sid.'=window.open("'.$root_path.'modules/products/products-bestellbot.php'.URL_REDIRECT_APPEND.'&cat=pharma&userck='.$userck.'","pharmabotwin'.$sid.'","width=200,height=180,menubar=no,resizable=yes,scrollbars=yes");
@@ -125,14 +125,13 @@ $aSubMenuItem=array('LDPharmaOrder' => "<a href=\"apotheke-pass.php".URL_APPEND.
 					'LDPharmaDb' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=dbank\">$LDPharmaDb</a>",
 					'LDOrderBotActivate' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=bot&user_origin=pharmabot\" >$LDOrderBotActivate</a>",
 					'LDNews' => "<a href=\"".$root_path."modules/news/newscolumns.php".URL_APPEND."&dept_nr=38\">$LDNews</a>",
-					'LDRaporteFarmaci' => "<a href=\"".$root_path."modules/pharmacy/reports/index.php\">$LDRaporteFarmaci</a>"
 					);
 
 # Create the submenu rows
 
 $iRunner = 0;
 
-foreach( as =>){
+foreach($aSubMenuItem as $x=>$v){
 	if($hideOrder == 1 && $iRunner == 0) {$hideOrder = 0;continue;}
 	$sTemp='';
 	ob_start();

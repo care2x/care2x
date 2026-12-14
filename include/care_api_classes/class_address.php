@@ -164,9 +164,9 @@ class Address extends Core {
 		$this->_useCityTown();
 		$this->data_array=$data;
 		$this->data_array['status']='normal';
-		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
-		$this->data_array['modify_id']=$_SESSION['sess_user_name'];
-		$this->data_array['create_id']=$_SESSION['sess_user_name'];
+		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
+		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
+		$this->data_array['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['create_time']='NULL';
 		$ReturnValue = $this->insertDataFromInternalArray();
 		return $ReturnValue;
@@ -188,8 +188,8 @@ class Address extends Core {
 		if(isset($this->data_array['create_id'])) unset($this->data_array['create_id']);
 		// clear the where condition
 		$this->where='';
-		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
-		$this->data_array['modify_id']=$_SESSION['sess_user_name'];
+		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
+		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		return $this->updateDataFromInternalArray($nr);
 	}
 	/**

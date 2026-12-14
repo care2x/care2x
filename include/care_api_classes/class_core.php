@@ -175,16 +175,16 @@ class Core {
 	function Transact($sql='') {
 		global $db;
 		if(!empty($sql)) $this->sql=$sql;
-		// PDO transaction replacement
+		// Route through the ADOdb shim so legacy inserts get the
+		// missing-default-column retry on strict-mode servers.
 		try {
-			$pdo = Database::pdo();
-			$pdo->beginTransaction();
-			$stmt = $pdo->prepare($this->sql);
-			$this->ok = $stmt->execute();
-			$this->last_insert = $pdo->lastInsertId();
-			if($this->ok) { $pdo->commit(); return TRUE; } else { $pdo->rollBack(); return FALSE; }
+			$db->BeginTrans();
+			$this->ok = $db->Execute($this->sql);
+			$this->last_insert = $db->Insert_ID();
+			if($this->ok) { $db->CommitTrans(); return TRUE; } else { $db->RollbackTrans(); return FALSE; }
 		} catch(Throwable $e){
-			if(isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+			$this->last_error = $e->getMessage();
+			try { $db->RollbackTrans(); } catch(Throwable $ignored) {}
 			return FALSE;
 		}
 		if($this->ok) {
@@ -494,7 +494,9 @@ class Core {
 	*/
 	function getDBCache($id,&$data,$bin=FALSE){
 		global $db;
+		$buf = $buf ?? array();
 		$buf;
+		$row = $row ?? array();
 		$row;
 		if($bin) $elem='cbinary';
 			else $elem='ctext';

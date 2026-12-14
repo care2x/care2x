@@ -25,7 +25,7 @@ $rows=0;
     /* Load the date formatter */
     include_once($root_path.'include/core/inc_date_format_functions.php');
     include_once($root_path.'include/care_api_classes/class_core.php');
-	$core =  Core;
+	$core = new Core;
 
 switch($mode)
 	{
@@ -291,7 +291,7 @@ else if($showlist)
 ?>
 <font face="Verdana, Arial" size=2 color=#800000>
 <MARQUEE dir=ltr scrollAmount=3 scrollDelay=120 width=150
-      height=10 align="middle"><b><?php echo $LDImQBot ?>...</b></MARQUEE></font>
+      height=18 align="middle" style="line-height:18px"><b><?php echo $LDImQBot ?>...</b></MARQUEE></font>
 <p>
 
 <?php

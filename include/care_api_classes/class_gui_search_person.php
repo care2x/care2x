@@ -153,6 +153,7 @@ class GuiSearchPerson {
 				$dbf_nodate,  $user_origin, $parent_admit, $status, $target, $origin;
 
 		if (isset($filename)) {
+			$filename = $filename ?? '';
 			$this->thisfile = $filename;
 		} else {
 			$this->filename='';
@@ -176,7 +177,7 @@ class GuiSearchPerson {
 
 		# Initialize pages control variables
 		if($mode=='paginate'){
-			$searchkey=$_SESSION['sess_searchkey'];
+			$searchkey=($_SESSION['sess_searchkey'] ?? '');
 		}else{
 			# Reset paginator variables
 			$pgx=0;
@@ -190,7 +191,7 @@ class GuiSearchPerson {
 
 		#Load and create paginator object
 		include_once($root_path.'include/care_api_classes/class_paginator.php');
-		$pagen=new Paginator($pgx,$this->thisfile,$_SESSION['sess_searchkey'],$root_path);
+		$pagen=new Paginator($pgx,$this->thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 		include_once($root_path.'include/care_api_classes/class_globalconfig.php');
 		$glob_obj=new GlobalConfig($GLOBAL_CONFIG);
@@ -211,9 +212,9 @@ class GuiSearchPerson {
 
 		if(SHOW_FIRSTNAME_CONTROLLER){
 			if(isset($_POST['firstname_too'])){
-				if($_POST['firstname_too']){
+				if(($_POST['firstname_too'] ?? '')){
 					$firstname_too=1;
-				}elseif($mode=='paginate'&&isset($_GET['firstname_too']) && $_GET['firstname_too']){
+				}elseif($mode=='paginate'&&isset($_GET['firstname_too']) && ($_GET['firstname_too'] ?? '')){
 					$firstname_too=1;
 				}
 			}elseif($mode!='search'){
@@ -237,7 +238,7 @@ class GuiSearchPerson {
 			//$sql='SELECT * FROM '.$dbtable.$sql2;
 
 			if($mode=='paginate'){
-				$fromwhere=$_SESSION['sess_searchkey'];
+				$fromwhere=($_SESSION['sess_searchkey'] ?? '');
 				$sql='SELECT pid, name_last, name_first, date_birth, addr_zip, sex, death_date, status FROM '.$fromwhere.$sql3;
 				$ergebnis=$db->SelectLimit($sql,$pagen->MaxCount(),$pagen->BlockStartIndex());
 				$linecount=$ergebnis->RecordCount();
@@ -280,7 +281,7 @@ class GuiSearchPerson {
 				$pagen->setSortItem($oitem);
 				$pagen->setSortDirection($odir);
 			}else{
-				if($show_sqlquery) echo $sql;
+				if(!empty($show_sqlquery)) echo $sql;
 			}
 
 		} else {
@@ -376,7 +377,7 @@ class GuiSearchPerson {
 		if (!isset($retpath)) $retpath='';
 		if (!isset($aux1)) $aux1='';
 		if (!isset($ipath)) $ipath='';
-		$this->smarty->assign('sHiddenInputs','<input type="image" '.createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle').'>
+		$this->smarty->assign('sHiddenInputs',createCssSubmitButton($LDSearch).'
 				<input type="hidden" name="sid" value="'.$sid.'">
 				<input type="hidden" name="lang" value="'.$lang.'">
 				<input type="hidden" name="noresize" value="'.$noresize.'">
@@ -388,7 +389,7 @@ class GuiSearchPerson {
 				<input type="hidden" name="ipath" value="'.$ipath.'">
 				<input type="hidden" name="mode" value="search">');
 
-		$this->smarty->assign('sCancelButton','<a href="'.$this->cancelfile.URL_APPEND.'"><img '.createLDImgSrc($root_path,'cancel.gif','0').'></a>');
+		$this->smarty->assign('sCancelButton',createCssButton($LDCancel,$this->cancelfile.URL_APPEND,array('title'=>$LDCancel)));
 
 		//include($root_path.'include/core/inc_patient_searchmask.php');
 		#
@@ -409,7 +410,7 @@ class GuiSearchPerson {
 		if (isset($linecount)){
 
 			$this->smarty->assign('bShowResult',TRUE);
-			$this->smarty->assign('sHiddenBarcode',TRUE);
+			$this->smarty->assign('sHiddenBarcode','');
 
 			$img_male=createComIcon($root_path,'spm.gif','0');
 			$img_female=createComIcon($root_path,'spf.gif','0');
@@ -463,7 +464,7 @@ class GuiSearchPerson {
 					if($withtarget){
 
 						$sTarget = "<a href=\"$this->targetfile".URL_APPEND."&pid=".$zeile['pid']."&edit=1&status=".$status."&target=".$target."&user_origin=".$user_origin."&noresize=1&mode=\">";
-						$sTarget=$sTarget.'<img '.createLDImgSrc($root_path,'ok_small.gif','0').' title="'.$LDShowDetails.'"></a>';
+						$sTarget=$sTarget.''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDShowDetails ?? ''))).'</a>';
 						$this->smarty->assign('sOptions',$sTarget);
 					}
 					if(!file_exists($root_path.'cache/barcodes/pn_'.$zeile['pid'].'.png')){

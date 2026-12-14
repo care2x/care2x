@@ -72,55 +72,54 @@ echo $LDEnterMaxRows;
 <table border=0 cellspacing=1 cellpadding=5>
 <tr>
 	<td class="adm_item"><FONT  color="#0000cc"><?php echo "<b>$LDAddressList</b><br><font color=#000000>$LDAddressListTxt</font><br>" ?></FONT></td>
-	<td class="adm_input"><input type="text" name="pagin_address_list_max_block_rows" size=2 maxlength=2 value="<?php echo $GLOBAL_CONFIG['pagin_address_list_max_block_rows'] ?>">
+	<td class="adm_input"><input type="text" name="pagin_address_list_max_block_rows" size=2 maxlength=2 value="<?php echo ($GLOBAL_CONFIG['pagin_address_list_max_block_rows'] ?? 20) ?>">
       </td>
 	</tr>
 <tr>
 	<td class="adm_item"><FONT  color="#0000cc"><?php echo "<b>$LDAddressSearch</b><br><font color=#000000>$LDAddressSearchTxt</font><br>" ?></FONT></td>
-	<td class="adm_input"><input type="text" name="pagin_address_search_max_block_rows" size=2 maxlength=2 value="<?php echo $GLOBAL_CONFIG['pagin_address_search_max_block_rows'] ?>">
+	<td class="adm_input"><input type="text" name="pagin_address_search_max_block_rows" size=2 maxlength=2 value="<?php echo ($GLOBAL_CONFIG['pagin_address_search_max_block_rows'] ?? 20) ?>">
       </td>
 	</tr>
 <tr>
 	<td class="adm_item"><FONT  color="#0000cc"><?php echo "<b>$LDInsuranceList</b><br><font color=#000000>$LDInsuranceListTxt</font><br>" ?></FONT></td>
-	<td class="adm_input"><input type="text" name="pagin_insurance_list_max_block_rows" size=2 maxlength=2 value="<?php echo $GLOBAL_CONFIG['pagin_insurance_list_max_block_rows'] ?>">
+	<td class="adm_input"><input type="text" name="pagin_insurance_list_max_block_rows" size=2 maxlength=2 value="<?php echo ($GLOBAL_CONFIG['pagin_insurance_list_max_block_rows'] ?? 20) ?>">
       </td>
 	</tr>
 <tr>
 	<td class="adm_item"><FONT  color="#0000cc"><?php echo "<b>$LDInsuranceSearch</b><br><font color=#000000>$LDInsuranceSearchTxt</font><br>" ?></FONT></td>
-	<td class="adm_input"><input type="text" name="pagin_insurance_search_max_block_rows" size=2 maxlength=2 value="<?php echo $GLOBAL_CONFIG['pagin_insurance_search_max_block_rows'] ?>">
+	<td class="adm_input"><input type="text" name="pagin_insurance_search_max_block_rows" size=2 maxlength=2 value="<?php echo ($GLOBAL_CONFIG['pagin_insurance_search_max_block_rows'] ?? 20) ?>">
       </td>
 	</tr>
 <tr>
 	<td class="adm_item"><FONT  color="#0000cc"><?php echo "<b>$LDPersonnelList</b><br><font color=#000000>$LDPersonnelListTxt</font><br>" ?></FONT></td>
-	<td class="adm_input"><input type="text" name="pagin_personell_list_max_block_rows" size=2 maxlength=2 value="<?php echo $GLOBAL_CONFIG['pagin_personell_list_max_block_rows'] ?>">
+	<td class="adm_input"><input type="text" name="pagin_personell_list_max_block_rows" size=2 maxlength=2 value="<?php echo ($GLOBAL_CONFIG['pagin_personell_list_max_block_rows'] ?? 20) ?>">
       </td>
 	</tr>
 <tr>
 	<td class="adm_item"><FONT  color="#0000cc"><?php echo "<b>$LDPersonnelSearch</b><br><font color=#000000>$LDPersonnelSearchTxt</font><br>" ?></FONT></td>
-	<td class="adm_input"><input type="text" name="pagin_personell_search_max_block_rows" size=2 maxlength=2 value="<?php echo $GLOBAL_CONFIG['pagin_personell_search_max_block_rows'] ?>">
+	<td class="adm_input"><input type="text" name="pagin_personell_search_max_block_rows" size=2 maxlength=2 value="<?php echo ($GLOBAL_CONFIG['pagin_personell_search_max_block_rows'] ?? 20) ?>">
       </td>
 	</tr>
 <tr>
 	<td class="adm_item"><FONT  color="#0000cc"><?php echo "<b>$LDPersonSearch</b><br><font color=#000000>$LDPersonSearchTxt</font><br>" ?></FONT></td>
-	<td class="adm_input"><input type="text" name="pagin_person_search_max_block_rows" size=2 maxlength=2 value="<?php echo $GLOBAL_CONFIG['pagin_person_search_max_block_rows'] ?>">
+	<td class="adm_input"><input type="text" name="pagin_person_search_max_block_rows" size=2 maxlength=2 value="<?php echo ($GLOBAL_CONFIG['pagin_person_search_max_block_rows'] ?? 20) ?>">
       </td>
 	</tr>
 <tr>
 	<td class="adm_item"><FONT  color="#0000cc"><?php echo "<b>$LDPatientSearch</b><br><font color=#000000>$LDPatientSearchTxt</font><br>" ?></FONT></td>
-	<td class="adm_input"><input type="text" name="pagin_patient_search_max_block_rows" size=2 maxlength=2 value="<?php echo $GLOBAL_CONFIG['pagin_patient_search_max_block_rows'] ?>">
+	<td class="adm_input"><input type="text" name="pagin_patient_search_max_block_rows" size=2 maxlength=2 value="<?php echo ($GLOBAL_CONFIG['pagin_patient_search_max_block_rows'] ?? 20) ?>">
       </td>
 	</tr>
 <tr>
 	<td class="adm_item"><FONT  color="#0000cc"><?php echo "<b>$LDORPatientSearch</b><br><font color=#000000>$LDORPatientSearchTxt</font><br>" ?></FONT></td>
-	<td class="adm_input"><input type="text" name="pagin_or_patient_search_max_block_rows" size=2 maxlength=2 value="<?php echo $GLOBAL_CONFIG['pagin_or_patient_search_max_block_rows'] ?>">
+	<td class="adm_input"><input type="text" name="pagin_or_patient_search_max_block_rows" size=2 maxlength=2 value="<?php echo ($GLOBAL_CONFIG['pagin_or_patient_search_max_block_rows'] ?? 20) ?>">
       </td>
 	</tr>
 </table>
 <p>
-<?php if($item_no) $save_button='update.gif'; else $save_button='savedisc.gif'; ?>
-<input type="image" <?php echo createLDImgSrc($root_path,$save_button,'0') ?>>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
-<?php if($item_no) : ?>
+<?php echo createCssSubmitButton(!empty($item_no)?care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update'):care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
+<?php if(!empty($item_no)) : ?>
 <a href="<?php echo $thisfile.''.URL_APPEND.'&from='.$from ?>"><img <?php echo createLDImgSrc($root_path,'newcurrency.gif','0') ?>></a>
 <?php endif ?>
 <input type="hidden" name="sid" value="<?php echo $sid;?>">

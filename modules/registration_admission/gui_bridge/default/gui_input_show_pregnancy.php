@@ -1,4 +1,5 @@
 <?php
+$rec_nr = $rec_nr ?? '';
 if($rows) $pregnancy=$pregs->FetchRow();
 ?>
 
@@ -69,7 +70,8 @@ function chkform(d) {
 <?php
 # Pregnancy nr
 $TP_PREG_NR=$LD['this_pregnancy_nr'];
-if($pregnancy['this_pregnancy_nr']) $TP_PNR=$pregnancy['this_pregnancy_nr'];
+$pregnancy = $pregnancy ?? array();
+if(($pregnancy['this_pregnancy_nr'] ?? '')) $TP_PNR=($pregnancy['this_pregnancy_nr'] ?? '');
 //#154
 # Delivery date
 //gjergji : new calendar
@@ -77,34 +79,34 @@ require_once ('../../js/jscalendar/calendar.php');
 $calendar = new DHTML_Calendar('../../js/jscalendar/', $lang, 'calendar-system', true);
 $calendar->load_files();
 
-$TP_IMG_PDATE = $calendar->show_calendar($calendar,$date_format,$pregnancy['delivery_date'],$pregnancy['delivery_date']);
+$TP_IMG_PDATE = $calendar->show_calendar($calendar,$date_format,($pregnancy['delivery_date'] ?? ''),($pregnancy['delivery_date'] ?? ''));
 //gjergji : end
 //end : #154
 # Delivery time
-if($pregnancy['delivery_time']) $TP_PTIME=$pregnancy['delivery_time'];
+if(($pregnancy['delivery_time'] ?? '')) $TP_PTIME=($pregnancy['delivery_time'] ?? '');
 # GRavida
 $TP_GRAVIDA=$LD['gravida'];
-if($pregnancy['gravida']) $TP_GRAV=$pregnancy['gravida'];
+if(($pregnancy['gravida'] ?? '')) $TP_GRAV=($pregnancy['gravida'] ?? '');
 # Para
 $TP_PARA=$LD['para'];
-if($pregnancy['para']) $TP_PARA_VAL=$pregnancy['para'];
+if(($pregnancy['para'] ?? '')) $TP_PARA_VAL=($pregnancy['para'] ?? '');
 # Gestational age
 $TP_GEST_AGE=$LD['pregnancy_gestational_age'];
-if($pregnancy['pregnancy_gestational_age']) $TP_GAGE=$pregnancy['pregnancy_gestational_age'];
+if(($pregnancy['pregnancy_gestational_age'] ?? '')) $TP_GAGE=($pregnancy['pregnancy_gestational_age'] ?? '');
 # Nr of fetuses , default = 1
-if(!$pregnancy['nr_of_fetuses']) $pregnancy['nr_of_fetuses']=1;
+if(!($pregnancy['nr_of_fetuses'] ?? '')) $pregnancy['nr_of_fetuses']=1;
 $TP_NR_FETUSES=$LD['nr_of_fetuses'];
 if($pregnancy['nr_of_fetuses']) $TP_NFETUS=$pregnancy['nr_of_fetuses'];
 # Child enc nr.
 $TP_CHILD_ENR=$LD['child_encounter_nr'];
 $TP_SEPARATE=$LD['sepspace'];
-$TP_CH_ENR=$pregnancy['child_encounter_nr'];
+$TP_CH_ENR=($pregnancy['child_encounter_nr'] ?? '');
 # Delivery mode
 if(!isset($pregnancy['delivery_mode'])) $pregnancy['delivery_mode']=1;
 $TP_DELIV_MODE=$LD['delivery_mode'];
 # Delivery mode radio buttosn
 $TP_DMODE_RADIOS='';
-$dm=&$obj->DeliveryModes();
+$dm=$obj->DeliveryModes();
 	if($obj->LastRecordCount()){
 		while($dmod=$dm->FetchRow()){
 			$TP_DMODE_RADIOS.='<input type="radio" name="delivery_mode" value="'.$dmod['nr'].'" ';
@@ -127,15 +129,15 @@ if(!$pregnancy['is_booked']) $TP_ISBOOKED_NO.='checked';
 $TP_ISBOOKED_NO.='>'.$LDNo;
 
 $TP_VDRL=$LD['vdrl'];
-$TP_VDRL_VAL=$pregnancy['vdrl'];
+$TP_VDRL_VAL=($pregnancy['vdrl'] ?? '');
 # Rh
 $TP_RH=$LD['rh'];
-if($pregnancy['rh']) $TP_RH_VAL=$pregnancy['rh'];
+if(($pregnancy['rh'] ?? '')) $TP_RH_VAL=($pregnancy['rh'] ?? '');
 # BP systolic
 $TP_BPSYS=$LD['bp_systolic_high'];
-if($pregnancy['bp_systolic_high']) $TP_BPSYS_VAL=$pregnancy['bp_systolic_high'];
+if(($pregnancy['bp_systolic_high'] ?? '')) $TP_BPSYS_VAL=($pregnancy['bp_systolic_high'] ?? '');
 $TP_BPDIAST=$LD['bp_diastolic_high'];
-if($pregnancy['bp_diastolic_high']) $TP_BPDIAST_VAL= $pregnancy['bp_diastolic_high'];
+if(($pregnancy['bp_diastolic_high'] ?? '')) $TP_BPDIAST_VAL= ($pregnancy['bp_diastolic_high'] ?? '');
 # Proteinuria
 if(!isset($pregnancy['proteinuria'])) $pregnancy['proteinuria']=0; # Defaults to no proteinuria
 $TP_PROTEINURIA=$LD['proteinuria'];
@@ -147,14 +149,14 @@ if(!$pregnancy['proteinuria']) $TP_PROT_NO.='checked';
 $TP_PROT_NO.='>'.$LDNo;
 # Labour duration
 $TP_LABOUR_DUR=$LD['labour_duration'];
-if($pregnancy['labour_duration']) $TP_LABOUR_VAL=$pregnancy['labour_duration'];
+if(($pregnancy['labour_duration'] ?? '')) $TP_LABOUR_VAL=($pregnancy['labour_duration'] ?? '');
 # Induction method
 $TP_INDUCT_METHOD=$LD['induction_method'];
 # Induction radio buttons
 if(!isset($pregnancy['induction_method'])||!$pregnancy['induction_method']) $pregnancy['induction_method']=1; # Defaults to 1 = not induced
 $TP_INDUCT_RADIOS='';
 # Fetch the induction methods
-$ind=&$obj->InductionMethods();
+$ind=$obj->InductionMethods();
 if($obj->LastRecordCount()){
 	while($induc=$ind->FetchRow()){
 		$TP_INDUCT_RADIOS.=' <input type="radio" name="induction_method" value="'.$induc['nr'].'" ';
@@ -167,14 +169,15 @@ if($obj->LastRecordCount()){
 }
 
 # Induction indication
+$TP_INDUCT_INDIC = $TP_INDUCT_INDIC ?? '';
 $TP_INDUCT_INDIC.=$LD['induction_indication'];
-$TP_INDUCT_VAL=$pregnancy['induction_indication'];
+$TP_INDUCT_VAL=($pregnancy['induction_indication'] ?? '');
 # Anaesthesia type default= 1 (none)
-if(!$pregnancy['anaesth_type_nr'])  $pregnancy['anaesth_type_nr']=1;
+if(!($pregnancy['anaesth_type_nr'] ?? ''))  $pregnancy['anaesth_type_nr']=1;
 $TP_ANAESTH=$LD['anaesth_type_nr'];
 # Anaesthesia radio buttons
 $TP_ANAESTH_RADIOS='';
-$ana=&$obj->AnaesthesiaTypes();
+$ana=$obj->AnaesthesiaTypes();
 
 if($obj->LastRecordCount()){
 	while($row=$ana->FetchRow()){
@@ -189,13 +192,13 @@ if($obj->LastRecordCount()){
 
 # Complications
 $TP_COMPLICATION=$LD['complications'];
-$TP_COMPLIC=$pregnancy['complications'];
+$TP_COMPLIC=($pregnancy['complications'] ?? '');
 # Perineum default = 1 (intact)
-if(!$pregnancy['perineum']) $pregnancy['perineum']=1;
+if(!($pregnancy['perineum'] ?? '')) $pregnancy['perineum']=1;
 $TP_PERINEUM=$LD['perineum'];
 # Perineum radio buttons
 $TP_PERINEUM_RADIOS='';
-$buf=&$obj->Perineums();
+$buf=$obj->Perineums();
 if($obj->LastRecordCount()){
 	while($per=$buf->FetchRow()){
 		$TP_PERINEUM_RADIOS.=' <input type="radio" name="perineum" value="'.$per['nr'].'" ';
@@ -206,15 +209,16 @@ if($obj->LastRecordCount()){
 	}
 }
 # Blood loss
+$TP_BLOODLOSS = $TP_BLOODLOSS ?? '';
 $TP_BLOODLOSS.=$LD['blood_loss'];
-if($pregnancy['blood_loss']>0) $TP_BLOSS=$pregnancy['blood_loss'];
+if(($pregnancy['blood_loss'] ?? '')>0) $TP_BLOSS=($pregnancy['blood_loss'] ?? '');
 # Blood loss unit of measure
 # make ml (milliliter) the default
 if(empty($pregnancy['blood_loss_unit'])) $pregnancy['blood_loss_unit']='ml';
 $TP_BLOSS_OPTIONS='';
 # Load the volume units
-$unit=&$msr->VolumeUnits();
-foreach( as =>){
+$unit=$msr->VolumeUnits();
+foreach($unit as $x=>$v){
 	$TP_BLOSS_OPTIONS.='<option value="'.$v['id'].'" ';
 	if($pregnancy['blood_loss_unit']==$v['id']) $TP_BLOSS_OPTIONS.='selected';
 	$TP_BLOSS_OPTIONS.='>'.$v['id'];
@@ -222,20 +226,20 @@ foreach( as =>){
 # Retained placenta
 $TP_RETPLACENTA=$LD['is_retained_placenta'];
 $TP_RETPLACENTA_YES='<input type="radio" name="is_retained_placenta" value="1" ';
-if($pregnancy['is_retained_placenta']) $TP_RETPLACENTA_YES.='checked';
+if(($pregnancy['is_retained_placenta'] ?? '')) $TP_RETPLACENTA_YES.='checked';
 $TP_RETPLACENTA_YES.='>'.$LDYes;
 $TP_RETPLACENTA_NO='<input type="radio" name="is_retained_placenta" value="0" ';
-if(!$pregnancy['is_retained_placenta']) $TP_RETPLACENTA_NO.='checked';
+if(!($pregnancy['is_retained_placenta'] ?? '')) $TP_RETPLACENTA_NO.='checked';
 $TP_RETPLACENTA_NO.='>'.$LDNo;
 # Post labour condition
 $TP_POST_LABOUR=$LD['post_labour_condition'];
-$TP_PLABOUR=$pregnancy['post_labour_condition'];
+$TP_PLABOUR=($pregnancy['post_labour_condition'] ?? '');
 # Outcome default = 1 (living)
-if(!$pregnancy['outcome']) $pregnancy['outcome']=1;
+if(!($pregnancy['outcome'] ?? '')) $pregnancy['outcome']=1;
 $TP_OUTCOME=$LD['outcome'];
 # Outcome radio buttons
 $TP_OUT_RADIOS='';
-$oc=&$obj->Outcomes();
+$oc=$obj->Outcomes();
 if($obj->LastRecordCount()){
 	while($otc=$oc->FetchRow()){
 		$TP_OUT_RADIOS.='<input type="radio" name="outcome" value="'.$otc['nr'].'" ';
@@ -247,21 +251,22 @@ if($obj->LastRecordCount()){
 	}
 }
 $TP_DOCBY=$LD['docu_by'];
-$TP_DBY=$_SESSION['sess_user_name'];
+$TP_DBY=($_SESSION['sess_user_name'] ?? '');
+foreach(array('TP_ANAESTH','TP_ANAESTH_RADIOS','TP_BLOODLOSS','TP_BLOSS','TP_BLOSS_OPTIONS','TP_BPDIAST','TP_BPDIAST_VAL','TP_BPSYS','TP_BPSYS_VAL','TP_CHILD_ENR','TP_CH_ENR','TP_COMPLIC','TP_COMPLICATION','TP_DBY','TP_DELIV_MODE','TP_DMODE_RADIOS','TP_DOCBY','TP_GAGE','TP_GEST_AGE','TP_GRAV','TP_GRAVIDA','TP_IMG_PDATE','TP_INDUCT_INDIC','TP_INDUCT_METHOD','TP_INDUCT_RADIOS','TP_INDUCT_VAL','TP_ISBOOKED','TP_ISBOOKED_NO','TP_ISBOOKED_YES','TP_LABOUR_DUR','TP_LABOUR_VAL','TP_NFETUS','TP_NR_FETUSES','TP_OUTCOME','TP_OUT_RADIOS','TP_PARA','TP_PARA_VAL','TP_PERINEUM','TP_PERINEUM_RADIOS','TP_PLABOUR','TP_PNR','TP_POST_LABOUR','TP_PREGDATE','TP_PREG_NR','TP_PROTEINURIA','TP_PROT_NO','TP_PROT_YES','TP_PTIME','TP_RETPLACENTA','TP_RETPLACENTA_NO','TP_RETPLACENTA_YES','TP_RH','TP_RH_VAL','TP_SEPARATE','TP_VDRL','TP_VDRL_VAL') as $v) if(!isset($$v)) $$v='';
 # Load the template
-$tp_preg=&$TP_obj->load('registration_admission/tp_input_show_pregnancy.htm');
+$tp_preg=$TP_obj->load('registration_admission/tp_input_show_pregnancy.htm');
 eval("echo $tp_preg;");
 ?>
 
  <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
-<input type="hidden" name="encounter_nr" value="<?php echo $_SESSION['sess_en']; ?>">
-<input type="hidden" name="pid" value="<?php echo $_SESSION['sess_pid']; ?>">
+<input type="hidden" name="encounter_nr" value="<?php echo ($_SESSION['sess_en'] ?? ''); ?>">
+<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">
 <input type="hidden" name="rec_nr" value="<?php echo $rec_nr; ?>">
 <input type="hidden" name="allow_update" value="<?php if(isset($allow_update)) echo $allow_update; ?>">
 <input type="hidden" name="target" value="<?php echo trim($target); ?>">
 <input type="hidden" name="mode" value="newdata">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<?php echo createCssSubmitButton($LDSave,'','',array('title'=>$LDSaveData)); ?>
 
 </form>
 

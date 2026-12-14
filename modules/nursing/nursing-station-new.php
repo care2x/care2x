@@ -12,8 +12,8 @@ error_reporting($ErrorLevel);
 * See the file "copy_notice.txt" for the licence notice
 */
 
-if (!isset($mode) || empty($mode)) {
-	$mode='';
+if (true) {
+	$mode = ($_REQUEST['mode'] ?? '') ?? '';
 	$pday='';
 	$pmonth='';
 	$pyear='';
@@ -70,14 +70,13 @@ if($mode){
                         }
                         header("location:nursing-station-new-createbeds.php?sid=$sid&lang=$lang&ward_nr=$ward_nr");
                         exit;
-                    }else{echo "$sql<br>$LDDbNoSave";}
+                    }else{echo "$LDDbNoSave<br>SQL: ".htmlspecialchars($ward->sql ?? '')."<br>Error: ".htmlspecialchars($ward->last_error ?? '');}
                 }else{ $ward_exists=true;}
                 break;
 		}// end of switch
 	}else{echo "$LDDbNoLink<br>";}
-}else{
-	$depts=$dept->getAllMedical();
 }
+$depts=$dept->getAllMedical();
 
 # Start the smarty templating
  /**
@@ -193,12 +192,12 @@ $sTemp = $sTemp.'
 
 $smarty->assign('sDeptSelectBox',$sTemp);
 
-$smarty->assign('sCancel','<a href="javascript:history.back()"><img '.createLDImgSrc($root_path,'cancel.gif','0').' border="0"></a>');
+$smarty->assign('sCancel','<a href="'.($breakfile ?? 'nursing-station-manage.php'.URL_APPEND).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'</a>');
 $smarty->assign('sSaveButton','<input type="hidden" name="sid" value="'.$sid.'">
 <input type="hidden" name="mode" value="create">
 <input type="hidden" name="edit" value="'.$edit.'">
 <input type="hidden" name="lang" value="'.$lang.'">
-<input type="submit" value="'.$LDCreateStation.'">');
+'.createCssSubmitButton($LDCreateStation));
 
 $smarty->assign('sMainBlockIncludeFile','nursing/ward_create_form.tpl');
 

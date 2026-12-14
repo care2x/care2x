@@ -179,10 +179,10 @@
 						<span class="triageRed">{{$sAdmitTriageRed}}</span>
 						{{$sAdmitTriage}}
 					{{else}}
-						<label class="triageWhite"><input type = 'radio' name ='triage' value='white'>{{$sAdmitTriageWhite}}</label>
-						<label class="triageGreen"><input type = 'radio' name ='triage' value='green'>{{$sAdmitTriageGreen}}</label>
-						<label class="triageYellow"><input type = 'radio' name ='triage' value='yellow'>{{$sAdmitTriageYellow}}</label>
-						<label class="triageRed"><input type = 'radio' name ='triage' value='red'>{{$sAdmitTriageRed}}</label>
+						<label class="triageWhite"><input type = 'radio' name ='triage' value='white'{{if $sAdmitTriageChecked=='white'}} checked{{/if}}>{{$sAdmitTriageWhite}}</label>
+						<label class="triageGreen"><input type = 'radio' name ='triage' value='green'{{if $sAdmitTriageChecked=='green'}} checked{{/if}}>{{$sAdmitTriageGreen}}</label>
+						<label class="triageYellow"><input type = 'radio' name ='triage' value='yellow'{{if $sAdmitTriageChecked=='yellow'}} checked{{/if}}>{{$sAdmitTriageYellow}}</label>
+						<label class="triageRed"><input type = 'radio' name ='triage' value='red'{{if $sAdmitTriageChecked=='red'}} checked{{/if}}>{{$sAdmitTriageRed}}</label>
 					{{/if}}
 					</td>
 				</tr>

@@ -17,9 +17,12 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'include/core/inc_date_format_functions.php');
 
 require_once($root_path.'include/care_api_classes/class_personell.php');
+$month = $month ?? date('n');
+$year = $year ?? date('Y');
 $pers_obj=new Personell;
-$doctors=&$pers_obj->getDoctorsOfDept($dept_nr);
+$doctors=$pers_obj->getDoctorsOfDept($dept_nr);
 
+$elemid = $elemid ?? 0;
 $wkday=date("w",mktime(0,0,0,$month,$elemid+1,$year));
 ?>
 
@@ -119,7 +122,7 @@ else
 }
 ?>
 <p><br>
-<a href="javascript:closethis()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWindow ?>"></a>
+<a href="javascript:closethis()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 </BODY>
 

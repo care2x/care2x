@@ -148,7 +148,7 @@ class UserConfig {
 	* @param string Serialized data
 	* @return boolean
 	*/
-	function saveConfig($user_id='default',&$data) {
+	function saveConfig($user_id,&$data) {
 		global $db;
 	    
 		if(empty($data)) return FALSE;

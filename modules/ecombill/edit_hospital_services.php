@@ -16,6 +16,10 @@ $local_user='aufnahme_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 require($root_path.'include/care_api_classes/class_ecombill.php');
 $eComBill = new eComBill;
+$cntLT=0;
+$itemcd1='';
+$LDCancel=$LDCancel ?? 'Cancel';
+$service = $service ?? '';
 $resultqryLT = $eComBill->listServiceItemsByType($service);
 if(is_object($resultqryLT)) $cntLT=$resultqryLT->RecordCount();
 
@@ -69,6 +73,7 @@ ob_end_clean();
 $smarty->append('JavaScript',$sTemp);
 if($service=='LT') $Title = $LDEditLaboratoryTestItems;
 if($service=='HS') $Title = $LDEditHospitalServiceItems;
+$Title = $Title ?? '';
 $smarty->assign('FormTitle',$LDBilling . ' - ' . $Title);
 
 $smarty->assign('sFormTag','<form name="editservice" id="editservice" method="POST" action="" onSubmit="return check(this)">');
@@ -77,8 +82,8 @@ $smarty->assign('LDCode',$LDCode);
 $smarty->assign('LDCostPerUnit',$LDCostPerUnit);
 $smarty->assign('LDDiscount',$LDDiscount);
 
-$smarty->assign('pbSubmit','<input type="image"  '.createLDImgSrc($root_path,'savedisc.gif','0','middle').'>');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'close2.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbSubmit',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'');
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 
 /**

@@ -16,6 +16,7 @@ $fileforward='address_manage.php'.URL_REDIRECT_APPEND;
 $thisfile=basename(__FILE__);
 $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
 
+$LDInsuranceCoManage = $LDInsuranceCoManage ?? '';
 $lognote="$LDInsuranceCoManage ok";
 
 $userck='aufnahme_user';
@@ -41,7 +42,7 @@ require($root_path.'include/core/inc_passcheck_head.php');
 <P>
 
 <img <?php echo createComIcon($root_path,'home50x50.gif','0','top') ?>>
-<FONT  COLOR=<?php echo $cfg[top_txtcolor] ?>  SIZE=6  FACE="verdana"> <b><?php echo $LDAddressMngr; ?></b></font>
+<FONT  COLOR=<?php echo $cfg['top_txtcolor'] ?>  SIZE=6  FACE="verdana"> <b><?php echo $LDAddressMngr; ?></b></font>
 
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 

@@ -66,7 +66,7 @@
         <TBODY>
         <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
-            <P><IMG SRC="../../uploads/photos/credits/tille.jpg" BORDER=0 ALIGN="right" hspace=10 width=128>
+            <P><IMG SRC="../../uploads/photos/credits/no_photo.jpg" BORDER=0 ALIGN="right" hspace=10 width=128>
 			<b>Andreas Tille (DE)</b> 
 			<p>
 			Andreas did a presentation of Care2x at the LinuxTag exhibition in Chemnitz, Germany.
@@ -95,7 +95,7 @@
         <TBODY>
         <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
-            <P><img src="../../uploads/photos/credits/bulent_aydin.jpg"  border=0  align=right vspace=10>
+            <P><img src="../../uploads/photos/credits/no_photo.jpg"  border=0  align=right vspace=10>
 			<b>Bulent Aydin (TR/DE)</b>
 			<p>
 			 Turkish translation of Care2X website. 
@@ -136,7 +136,7 @@ Skills : Database design and analysis, IBM iSeries ( AS400 ) , DB2, ILERPG, JAVA
         <TBODY>
         <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
-            <P><img src="../../uploads/photos/credits/CharlesPalapala.jpg"  border=0  align=right vspace=10>
+            <P><img src="../../uploads/photos/credits/no_photo.jpg"  border=0  align=right vspace=10>
 			<b>Charles Palapala (TZ)</b> 
 			<p>
 			Translation of Care2x to Swahili<br>
@@ -153,7 +153,7 @@ involved which is not affordable by most of the hospitals in Africa."
         <TBODY>
         <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
-            <P><img src="../../uploads/photos/credits/claudio_torbinio.jpg"  border=0  align=right vspace=10>
+            <P><img src="../../uploads/photos/credits/no_photo.jpg"  border=0  align=right vspace=10>
 			<b>Claudio Giulio Torbinio (IT)</b> 
 			<p>
 			Translation of Care2x to Italian<br>
@@ -341,7 +341,7 @@ He decided to actively join open source because: <br><i>"Such an ideal world can
       <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
 		  <hr>
-			<P><img src="../../uploads/photos/credits/ingo_zugenmaier.jpg"  border=0  width=135 align=right vspace=10> 
+			<P><img src="../../uploads/photos/credits/no_photo.jpg"  border=0  width=135 align=right vspace=10> 
           <b>Ingo Zugenmaier(DE)</b> <p> 
 		  Enhanced integration of DRG coding system.
         <p>
@@ -436,7 +436,7 @@ He decided to actively join open source because: <br><i>"Such an ideal world can
 <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
 		  <hr>
-			<P><img src="../../uploads/photos/credits/kaloyan_raev.jpg"  border=0  align=right vspace=10> 
+			<P><img src="../../uploads/photos/credits/no_photo.jpg"  border=0  align=right vspace=10> 
           <b>Kaloyan Raev (BG)</b> <p>
 		  Development of bulgarian ICD10, code enhancements, file releases.
 		  <br>
@@ -521,7 +521,7 @@ work in this kind of community.
         <TBODY>
         <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
-		  <P><img src="../../uploads/photos/credits/michael_pike.jpg"  border=0  align=right vspace=10>
+		  <P><img src="../../uploads/photos/credits/no_photo.jpg"  border=0  align=right vspace=10>
 			<b>Michael Pike (US)</b>
 			<p>Mac OSX version<p></p>
 Mike was born in 1973 and began programming at the early age of five on the
@@ -573,7 +573,7 @@ More information on Mike's work can be viewed at <a href="http://www.michaelpike
         <TBODY>
         <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
-			<P><img src="../../uploads/photos/credits/nguyen_manh_phu.jpg"  border=0  align=right vspace=10>
+			<P><img src="../../uploads/photos/credits/no_photo.jpg"  border=0  align=right vspace=10>
 			<b>Nguyen Manh Phu (VN)</b><p>
 			Vietnamese version. Nguyen Manh made the initial translations.
 			
@@ -621,7 +621,7 @@ More information on Mike's work can be viewed at <a href="http://www.michaelpike
 <TR>
 	<TD vAlign=top><font face="verdana,arial" size=2>
 		  <hr>
-		<P><img src="../../uploads/photos/credits/tarek_alwerfally_2003.jpg"  border=0  width=135  align=right vspace=10>
+		<P><img src="../../uploads/photos/credits/no_photo.jpg"  border=0  width=135  align=right vspace=10>
 		<b>Tarek Alwerfally (LY)</b>
 		<p>
 		<font size=1>
@@ -680,7 +680,7 @@ More information on Mike's work can be viewed at <a href="http://www.michaelpike
         <TBODY>
         <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
-            <P><IMG SRC="../../uploads/photos/credits/kesztyus2.jpg" BORDER=0 ALIGN="right" hspace=10 width=135>
+            <P><IMG SRC="../../uploads/photos/credits/no_photo.jpg" BORDER=0 ALIGN="right" hspace=10 width=135>
 			<b>Tibor Kesztyus, Prof. Dr. (DE)</b> 
 			<p>
 			Prof. Kesztyus introduced the Care2x application as a material for masteral thesis of his students
@@ -718,7 +718,7 @@ More information on Mike's work can be viewed at <a href="http://www.michaelpike
         <TBODY>
         <TR>
           <TD vAlign=top><font face="verdana,arial" size=2>
-			<P><img src="../../uploads/photos/credits/walter_nunez.gif"  border=0  align=right vspace=10 hspace="10">
+			<P><img src="../../uploads/photos/credits/no_photo.jpg"  border=0  align=right vspace=10 hspace="10">
 			<b>Walter Nuñez Dr. Med. (PE) </b>
 
 <p>

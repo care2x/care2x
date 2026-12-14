@@ -10,6 +10,18 @@ error_reporting($ErrorLevel);
 *
 * See the file "copy_notice.txt" for the licence notice
 */
+# Initialize request/control variables (PHP 8 warns when undefined)
+$user_origin = ($_REQUEST['user_origin'] ?? '') ?? '';
+$target = ($_REQUEST['target'] ?? '') ?? 'radio';
+$pn = ($_REQUEST['pn'] ?? '') ?? '';
+$station = ($_REQUEST['station'] ?? '') ?? '';
+$edit = ($_REQUEST['edit'] ?? '') ?? '';
+$mode = ($_REQUEST['mode'] ?? '') ?? '';
+$status = '';
+$read_form = 0;
+$edit_form = 0;
+$no_proc_assist = 0;
+$stored_request = array('send_date'=>'');
 $lang_tables[] = 'departments.php';
 define('LANG_FILE','konsil.php');
 
@@ -39,7 +51,7 @@ $thisfile=basename(__FILE__);
 
 $bgc1='#ffffff';  // entry form's background color
 
-$abtname=get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid");
+$abtname=file_exists($root_path."global_conf/$lang/konsil_tag_dept.pid") ? get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid") : array();
 
 $formtitle=$LDRadiology;
 
@@ -77,7 +89,7 @@ $core =  new Core();
 				default: $full_en = ($pn + $GLOBAL_CONFIG['patient_inpatient_nr_adder']);
 			}
 */			$full_en=$pn;
-			$result=&$enc_obj->encounter;
+			$result=$enc_obj->encounter;
 		}
 	   else
 	   {
@@ -111,8 +123,8 @@ $core =  new Core();
 										   '".$if_patmobile."','".$if_allergy."','".$if_hyperten."','".$if_pregnant."',
 										   '".htmlspecialchars($clinical_info)."','".htmlspecialchars($test_request)."','".formatDate2STD($send_date,$date_format)."',
 										   '".htmlspecialchars($send_doctor)."', 'pending',
-										   'Create: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n',
-										   '".$_SESSION['sess_user_name']."',
+										   'Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n',
+										   '".($_SESSION['sess_user_name'] ?? '')."',
 										   '".date('YmdHis')."'
 										   )";
 
@@ -146,8 +158,8 @@ $core =  new Core();
 										  clinical_info='".htmlspecialchars($clinical_info)."', test_request='".htmlspecialchars($test_request)."',
 										  send_date='".formatDate2STD($send_date,$date_format)."',
 										  send_doctor='".htmlspecialchars($send_doctor)."', status='".$status."',
-										  history=".$core->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-										  modify_id='".$_SESSION['sess_user_name']."',
+										  history=".$core->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										  modify_id='".($_SESSION['sess_user_name'] ?? '')."',
 										  modify_time='".date('YmdHis')."'
 										   WHERE batch_nr = '".$batch_nr."'";
 
@@ -245,9 +257,10 @@ $core =  new Core();
  # Create start new button if user comes from lab
   if($user_origin=='lab'){
 	$smarty->assign('pbAux1',$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize");
-	$smarty->assign('gifAux1',createLDImgSrc($root_path,'newpat2.gif','0'));
+	$smarty->assign('sAux1Button',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDStartNew','Start new'),$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize",array('class'=>'care2x-btn-titlebar')));
 }
 
+ $noresize = $noresize ?? '';
  if(!$noresize){
 	$sOnLoadJs= 'if (window.focus) window.focus();window.moveTo(0,0); window.resizeTo(1000,740)';
 }else{
@@ -391,7 +404,7 @@ echo '
         }
 		?></td>
       <td bgcolor="<?php echo $bgc1 ?>"  class=fva2_ml10><div   class=fva2_ml10><font size=5 color="#0000ff"><b><?php echo $formtitle ?></b></font>
-		 <br><?php echo $global_address[$target].'<br>'.$LDTel.'&nbsp;'.$global_phone[$target]; ?>
+		 <br><?php echo ($global_address[$target] ?? '').'<br>'.$LDTel.'&nbsp;'.($global_phone[$target] ?? ''); ?>
 		 </td>
 		 </tr>
 	 <tr>

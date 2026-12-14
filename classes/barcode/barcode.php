@@ -79,7 +79,7 @@ define("BCD_C128_BAR_4"              ,   4);
 	var $mImg, $mFont;
 	var $mError;
 
-	function BarcodeObject ($Width = BCD_DEFAULT_Width, $Height = BCD_DEFAULT_HEIGHT, $Style = BCD_DEFAULT_STYLE)  {
+	function __construct($Width = BCD_DEFAULT_Width, $Height = BCD_DEFAULT_HEIGHT, $Style = BCD_DEFAULT_STYLE)  {
 	    $this->mWidth   = $Width; 
 		$this->mHeight  = $Height;
 		$this->mStyle   = $Style; 

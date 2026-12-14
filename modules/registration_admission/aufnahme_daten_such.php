@@ -26,7 +26,7 @@ require_once($root_path.'language/'.$lang.'/lang_'.$lang.'_aufnahme.php');
 $thisfile=basename(__FILE__);
 $toggle=0;
 
-if($_COOKIE['ck_login_logged'.$sid]) $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+if(($_COOKIE['ck_login_logged'.$sid] ?? '')) $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 	else $breakfile='aufnahme_pass.php'.URL_APPEND.'&target=entry';
 
 # Set value for the search mask
@@ -45,7 +45,7 @@ if(!isset($mode)) $mode='';
 
 // Initialize page's control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 }else{
 	# Reset paginator variables
 	$pgx=0;
@@ -55,7 +55,7 @@ if($mode=='paginate'){
 }
 #Load and create paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path,'ASC', 'name_last');
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path,'ASC', 'name_last');
 
 if(isset($mode)&&($mode=='search'||$mode=='paginate')&&isset($searchkey)&&($searchkey)){
 
@@ -150,7 +150,7 @@ if(isset($mode)&&($mode=='search'||$mode=='paginate')&&isset($searchkey)&&($sear
     	//gjergji - hide patient info of other departements
 /*    	if(isset($_SESSION['department_nr']) && $_SESSION['department_nr'] != '' ) {
     		$cond.=" AND ( ";
-    		foreach( as =>) {
+    		foreach($_SESSION['department_nr'] as $key=>$val) {
     			$tmp .= "enc.current_dept_nr = " . $val . " OR ";
 
     		}
@@ -161,7 +161,7 @@ if(isset($mode)&&($mode=='search'||$mode=='paginate')&&isset($searchkey)&&($sear
 		//end : gjergji
 
 			$sql2.=" AND enc.pid=reg.pid
-					  AND enc.encounter_status <> 'cancelled'
+					  AND (enc.encounter_status <> 'cancelled' OR enc.encounter_status IS NULL)
 					  AND enc.is_discharged=0
 					  AND enc.status NOT IN ('void','hidden','inactive','deleted')  ORDER BY ";
 
@@ -295,7 +295,7 @@ if (!isset($origin)) $origin='';
 if (!isset($retpath)) $retpath='';
 if (!isset($aux1)) $aux1='';
 if (!isset($ipath)) $ipath='';
-$smarty->assign('sHiddenInputs','<input type="image" '.createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle').'>
+$smarty->assign('sHiddenInputs',createCssSubmitButton($LDSearch).'
 		<input type="hidden" name="sid" value="'.$sid.'">
 		<input type="hidden" name="lang" value="'.$lang.'">
 		<input type="hidden" name="noresize" value="'.$noresize.'">
@@ -307,7 +307,7 @@ $smarty->assign('sHiddenInputs','<input type="image" '.createLDImgSrc($root_path
 		<input type="hidden" name="ipath" value="'.$ipath.'">
 		<input type="hidden" name="mode" value="search">');
 
-$smarty->assign('sCancelButton','<a href="patient.php'.URL_APPEND.'&target=search"><img '.createLDImgSrc($root_path,'cancel.gif','0').'></a>');
+$smarty->assign('sCancelButton',createCssButton($LDCancel,'patient.php'.URL_APPEND.'&target=search',array('title'=>$LDCancelClose)));
 $smarty->assign('LDIncludeFirstName',$LDIncludeFirstName);
 $smarty->assign('sCheckBoxFirstName','<input type="checkbox" name="firstname_too" '.$sTemp.'>');
 if($mode=='search'||$mode=='paginate'){
@@ -320,7 +320,7 @@ if($mode=='search'||$mode=='paginate'){
 		$smarty->assign('bShowResult',TRUE);
 
 		# Load the common icons and images
-		$img_options=createComIcon($root_path,'pdata.gif','0');
+		$img_options=createCssButton(care2xLangLabel($root_path,$lang,'actions','LDYesThisOne','Yes, this one'),'',array('title'=>($LDShowData ?? '')));
 		$img_male=createComIcon($root_path,'spm.gif','0');
 		$img_female=createComIcon($root_path,'spf.gif','0');
 		$targetappend = '';
@@ -370,7 +370,7 @@ if($mode=='search'||$mode=='paginate'){
 			$smarty->assign('sZipCode',$zeile['addr_zip']);
 
 			$sTarget = "<a href=\"aufnahme_daten_zeigen.php".URL_APPEND."&from=such&encounter_nr=$full_en&target=search\">";
-			$sTarget=$sTarget.'<img '.$img_options.' title="'.$LDShowData.'"></a>';
+			$sTarget=$sTarget.$img_options.'</a>';
 			$smarty->assign('sOptions',$sTarget);
 
 			if(!file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png')){

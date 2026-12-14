@@ -20,6 +20,7 @@ define('LANG_FILE','aufnahme.php');
 # Resolve the local user based on the origin of the script
 require_once('include/inc_local_user.php');
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$thisfile=basename(__FILE__);
 require_once($root_path.'include/core/inc_date_format_functions.php');
 
 # Set break file
@@ -39,7 +40,7 @@ if(!isset($mode)) $mode='';
 
 # Initialize page's control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 }else{
 	# Reset paginator variables
 	$pgx=0;
@@ -49,7 +50,7 @@ if($mode=='paginate'){
 }
 #Load and create paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 //$db->debug=true;
 if(($mode=='search'||$mode=='paginate')&&($searchkey))
 {
@@ -67,6 +68,8 @@ if(($mode=='search'||$mode=='paginate')&&($searchkey))
 			else $pagen->setMaxCount($GLOBAL_CONFIG['pagin_patient_search_max_block_rows']);
 
 			$suchwort=trim($searchkey);
+			$numeric=0;
+			$sql2='';
 			if(is_numeric($suchwort))
 			{
 				$suchwort=(int) $suchwort;
@@ -94,7 +97,7 @@ if(($mode=='search'||$mode=='paginate')&&($searchkey))
 			              OR reg.name_first $sql_LIKE '".addslashes($suchwort)."%')";
 
 			$sql2.="  AND enc.pid=reg.pid
-					  AND enc.encounter_status<>'cancelled'
+					  AND (enc.encounter_status<>'cancelled' OR enc.encounter_status IS NULL)
 					  AND  enc.is_discharged IN ('',0)
 					  AND (enc.in_ward  NOT IN ('',0) OR enc.in_dept NOT IN ('',0))
 					  AND enc.status NOT IN ('void','hidden','deleted','inactive') ";
@@ -169,8 +172,8 @@ if(($mode=='search'||$mode=='paginate')&&($searchkey))
  require_once($root_path.'gui/smarty_template/smarty_care.class.php');
  $smarty = new smarty_care('common');
 
-if($parent_admit) $sTitleNr= ($_SESSION['sess_full_en']);
-	else $sTitleNr = ($_SESSION['sess_full_pid']);
+if($parent_admit) $sTitleNr= (($_SESSION['sess_full_en'] ?? ''));
+	else $sTitleNr = (($_SESSION['sess_full_pid'] ?? ''));
 
 # Title in the toolbar
  $smarty->assign('sToolbarTitle',"$LDMedocs :: $LDSearch ");
@@ -215,7 +218,7 @@ ob_start();
    </table>
 
 <p>
-<a href="<?php echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<a href="<?php echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <p>
 
 <?php
@@ -227,7 +230,7 @@ if($mode=='search'||$mode=='paginate'){
 	if ($linecount) {
 
 		# Load the common icons
-		$img_options=createComIcon($root_path,'statbel2.gif','0');
+		$img_options=createCssButton(care2xLangLabel($root_path,$lang,'actions','LDYesThisOne','Yes, this one'),'',array('title'=>($LDShowData ?? '')));
 	 	$img_male=createComIcon($root_path,'spm.gif','0');
 		$img_female=createComIcon($root_path,'spf.gif','0');
 		$bgimg='tableHeaderbg3.gif';
@@ -286,10 +289,10 @@ if($mode=='search'||$mode=='paginate'){
 						echo "&nbsp;".formatDate2Local($zeile['date_birth'],$date_format);
                         echo "</td>";
 
-					    if($_COOKIE[$local_user.$sid]) echo '
+					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
 						<td>&nbsp;
 							<a href=show_medocs.php'.URL_APPEND.'&from=such&pid='.$zeile['pid'].'&encounter_nr='.$zeile['encounter_nr'].'&target=entry>
-							<img '.$img_options.' alt="'.$LDShowData.'"></a>&nbsp;';
+							'.$img_options.'</a>&nbsp;';
 
                        if(!file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png'))
 	      		       {

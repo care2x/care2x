@@ -91,4 +91,7 @@ $LDMain_s='M';
 $LDSupplemental='Complémentaire';
 $LDSupp_s='S';
 $LDCreateNew='Créer un nouveau';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDSureToCreateNewGr='Êtes-vous sûr de vouloir créer un nouveau code de groupe ?';
 ?>

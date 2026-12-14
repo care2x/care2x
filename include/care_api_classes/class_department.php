@@ -242,6 +242,7 @@ class Department extends Core {
 	*/
 	function getPharmaOfDept($nr){
 	    global $db;
+		if(!is_numeric($nr)) return FALSE;
 		$this->sql="SELECT pharma_dept_nr FROM $this->tb WHERE nr=$nr";
 	    if ($this->result=$db->Execute($this->sql)) {
 		    if ($this->result->RecordCount()) {

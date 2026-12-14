@@ -127,4 +127,24 @@ $LDInfoCat=array(
 						"Impianto idrico"
 						);
 $LDNoFound="Non ci sono informazioni corrispondenti alle parole chiave inserite: <br>inserire altre informazioni e ritentare.";
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDInfoCat[0]='Richiesta di riparazione';
+$LDInfoCat[1]='Segnalazione di un danno';
+$LDInfoCat[2]='Riscaldamento';
+$LDInfoCat[3]='Smaltimento';
+$LDInfoCat[4]='EDP';
+$LDInfoCat[5]='Indirizzi IP computer';
+$LDInfoCat[6]='Stampa';
+$LDInfoCat[7]='Stampante';
+$LDInfoCat[8]='Gestione ambientale';
+$LDInfoCat[9]='Manutenzione';
+$LDInfoCat[10]='Pulizia';
+$LDInfoCat[11]='Elettricità';
+$LDInfoCat[12]='Sistema telefonico';
+$LDInfoCat[13]='Acqua';
+$LDInfoCat[14]='Fornitura';
+$LDCancel='Annulla';
+
+$LDShowReport='Mostra rapporto';
+$LDAckecho='Presa in carico e stampa richiesta';
 ?>

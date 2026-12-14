@@ -46,12 +46,12 @@ $breakfile="nursing.php".URL_APPEND;
  $smarty->assign('sCreate',"<a href=\"nursing-station-new.php".URL_APPEND."&mw=1&station=".($ck_thispc_station??'')."&name=".($ck_thispc_dept??'')."\"><b>$LDCreate</b></a>");
  $smarty->assign('LDNewStation',$LDNewStation);
 
- if ($ck_thispc_station) $mode="show";
+ if (!empty($ck_thispc_station)) $mode="show";
  $smarty->assign('sShowStationData',"<a href=\"nursing-station-info.php".URL_APPEND."&mode=".($mode??'')."&station=".($ck_thispc_station??'')."\"><b>$LDShowStationData</b></a>");
 
  $smarty->assign('LDShowStationDataTxt',$LDShowStationDataTxt);
 
- $smarty->assign('sCancel','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'cancel.gif','0').' border="0"></a>');
+ $smarty->assign('sCancel','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'</a>');
 /*
 # Buffer page output
 
@@ -70,7 +70,7 @@ ob_start();
       <td></td>
       <td valign=top><FONT face="Verdana,Helvetica,Arial" size=2 ><a href="nursing-station-new.php?sid=<?php echo $sid ?>&mw=1<?php echo "&lang=$lang&station=$ck_thispc_station&name=$ck_thispc_dept" ?>"><b><?php echo $LDCreate ?></b></a><br>
 	  		&nbsp;<?php echo $LDNewStation ?><p>
-			<?php if ($ck_thispc_station) $mode="show"; ?>
+			<?php if (!empty($ck_thispc_station)) $mode="show"; ?>
 			<a href="nursing-station-info.php?sid=<?php echo "$sid&lang=$lang&mode=$mode&station=$ck_thispc_station" ?>"><b><?php echo $LDShowStationData ?></b></a><br>
 			<?php echo $LDShowStationDataTxt ?><p>
 <!-- 			<a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>"><b><?php echo $LDLockBed ?></b></a><br>
@@ -84,7 +84,7 @@ ob_start();
 
 <p>
 <ul>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 </ul>
 
 <?php

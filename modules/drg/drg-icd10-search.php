@@ -160,7 +160,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <FONT    SIZE=-1  FACE="Arial">
 <ul>
 <FORM action="drg-icd10-search.php" method="post" name="searchdata" onSubmit="return pruf(this)">
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php if(!$showonly) : ?>
 <FONT    SIZE=3  FACE="verdana,Arial" color="#0000aa"><b><?php echo $LDIcd10 ?></b>&nbsp;
 </font>
@@ -252,7 +252,7 @@ function drawdata(&$data,&$advdata)
 						//echo " *$parentcode +$grandcode";
 
 						if($parenthref)
-							echo '<u><a href="javascript:subsearch(\''.substr($data[diagnosis_code],0,strpos($data['diagnosis_code'],"-")-1).'\')">'.$data['diagnosis_code'].'</a></U>';
+							echo '<u><a href="javascript:subsearch(\''.substr($data['diagnosis_code'],0,strpos($data['diagnosis_code'],"-")-1).'\')">'.$data['diagnosis_code'].'</a></U>';
 						else echo $data['diagnosis_code'].'&nbsp;';
 						echo '&nbsp;</nobr>
 						</td>
@@ -298,38 +298,38 @@ function drawdata(&$data,&$advdata)
 							}
 						//echo '<font size=2>'.trim($data[description]);
 						echo '<font size=2>';
-						if($parenthref) echo '<u><a href="javascript:subsearch(\''.substr($data[diagnosis_code],0,strpos($data[diagnosis_code],"-")-1).'\')">'.$data[description].'</a></U>';
+						if($parenthref) echo '<u><a href="javascript:subsearch(\''.substr($data['diagnosis_code'],0,strpos($data['diagnosis_code'],"-")-1).'\')">'.$data['description'].'</a></U>';
 						else echo $data['description'].'&nbsp;';
-						if($data[inclusive])
+						if($data['inclusive'])
 						{
-							echo '&nbsp;<a href="javascript:ssm(\'i_'.cleandata($data[diagnosis_code]).'\');"><img '.$img['arrow'].' alt="'.$LDInclusive.'"></a>';
-							drawAdditional("i",$data[diagnosis_code],$data[inclusive],"00ffcc",$LDInclusive);
+							echo '&nbsp;<a href="javascript:ssm(\'i_'.cleandata($data['diagnosis_code']).'\');"><img '.$img['arrow'].' alt="'.$LDInclusive.'"></a>';
+							drawAdditional("i",$data['diagnosis_code'],$data['inclusive'],"00ffcc",$LDInclusive);
 						}
 						//if($data[inclusive]) echo '<br><font size=2 color="#00aa00">'.$data[inclusive].'</font>';
-						if($data[exclusive])
+						if($data['exclusive'])
 						{
-							 echo '&nbsp;<a href="javascript:ssm(\'e_'.cleandata($data[diagnosis_code]).'\');"><img '.$img['warn'].' alt="'.$LDExclusive.'"></a>';
-							drawAdditional("e",$data[diagnosis_code],$data[exclusive],"ffccee",$LDExclusive);
+							 echo '&nbsp;<a href="javascript:ssm(\'e_'.cleandata($data['diagnosis_code']).'\');"><img '.$img['warn'].' alt="'.$LDExclusive.'"></a>';
+							drawAdditional("e",$data['diagnosis_code'],$data['exclusive'],"ffccee",$LDExclusive);
 						}
-						if($data[notes])
+						if($data['notes'])
 						{
-							echo '&nbsp;<a href="javascript:ssm(\'n_'.cleandata($data[diagnosis_code]).'\');"><img '.$img['info'].' alt="'.$LDNotes.'"></a>';
-							drawAdditional("n",$data[diagnosis_code],$data[notes],"ffcc99",$LDNotes);
+							echo '&nbsp;<a href="javascript:ssm(\'n_'.cleandata($data['diagnosis_code']).'\');"><img '.$img['info'].' alt="'.$LDNotes.'"></a>';
+							drawAdditional("n",$data['diagnosis_code'],$data['notes'],"ffcc99",$LDNotes);
 						}
-						if($data[remarks])
+						if($data['remarks'])
 						{
-							echo '&nbsp;<a href="javascript:ssm(\'r_'.cleandata($data[diagnosis_code]).'\');"><img '.$img['bubble'].' alt="'.$LDRemarks.'"></a>';
-							drawAdditional("r",$data[diagnosis_code],$data[remarks],"cceeff",$LDRemarks);
+							echo '&nbsp;<a href="javascript:ssm(\'r_'.cleandata($data['diagnosis_code']).'\');"><img '.$img['bubble'].' alt="'.$LDRemarks.'"></a>';
+							drawAdditional("r",$data['diagnosis_code'],$data['remarks'],"cceeff",$LDRemarks);
 						}
-						if($data[extra_codes])
+						if($data['extra_codes'])
 						{
-						 	echo '&nbsp;<a href="javascript:ssm(\'x_'.cleandata($data[diagnosis_code]).'\');"><img '.$img['plus'].' alt="'.$LDExtraCodes.'"></a>';
-							drawAdditional("x",$data[diagnosis_code],$data[extra_codes],"ffff66",$LDExtraCodes);
+						 	echo '&nbsp;<a href="javascript:ssm(\'x_'.cleandata($data['diagnosis_code']).'\');"><img '.$img['plus'].' alt="'.$LDExtraCodes.'"></a>';
+							drawAdditional("x",$data['diagnosis_code'],$data['extra_codes'],"ffff66",$LDExtraCodes);
 						}
-						if($data[extra_subclass])
+						if($data['extra_subclass'])
 						{
-							echo '&nbsp;<a href="javascript:ssm(\'s_'.cleandata($data[diagnosis_code]).'\');"><img '.$img['reset'].' alt="'.$LDAddCodes.'"></a>';
-							drawAdditional("s",$data[diagnosis_code],$data[extra_subclass],"efefef",$LDAddCodes);
+							echo '&nbsp;<a href="javascript:ssm(\'s_'.cleandata($data['diagnosis_code']).'\');"><img '.$img['reset'].' alt="'.$LDAddCodes.'"></a>';
+							drawAdditional("s",$data['diagnosis_code'],$data['extra_subclass'],"efefef",$LDAddCodes);
 						}
 						echo '</td>';
 						$parenthref=0;
@@ -451,7 +451,7 @@ if(!$showonly&&($linecount>0)) {
  ?>
 
 <p>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 <?php
 
@@ -465,7 +465,7 @@ if(!$showonly&&($linecount>0)) {
 
 <p>
 <FORM action="drg-icd10-search.php" method="post" onSubmit="return pruf(this)" name="form2">
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <font face="Arial,Verdana"  color="#000000" size=-1>
 <INPUT type="text" name="keyword" size="14" maxlength="25" value="<?php echo $keyword ?>">
 <br>

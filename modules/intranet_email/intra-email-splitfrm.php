@@ -1,6 +1,6 @@
-<?php html_rtl($lang); ?>
+<?php if(function_exists('html_rtl')) html_rtl($lang ?? 'en'); else echo '<HTML>'; ?>
 <head>
-<?php echo setCharSet(); ?>
+<?php echo function_exists('setCharSet') ? setCharSet() : '<meta http-equiv="Content-Type" content="text/html; charset=utf8">'; ?>
 <title></title>
 </head>
 <frameset rows="50%,*">

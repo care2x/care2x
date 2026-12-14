@@ -143,7 +143,7 @@ for($i=0;$i<(sizeof($fieldnames));$i++)
 <input type=hidden name=displaysize value="<?php echo $displaysize ?>">
 <input type=hidden name=linecount value="<?php echo $linecount ?>">
 <input type=hidden name=pagecount value="<?php echo $pagecount ?>">
-<img src="../img/delete.gif"> <INPUT type="submit" name="versand" value="Ja, löschen"></font></FORM>
+<button type="submit" class="care2x-btn" name="versand" value="Ja, löschen">Ja, löschen</button></font></FORM>
 
 <FORM  method=post action="<?php echo $breakfile ?>" >
 <input type=hidden name=route value="validroute">
@@ -151,7 +151,7 @@ for($i=0;$i<(sizeof($fieldnames));$i++)
 <input type=hidden name=displaysize value="<?php echo $displaysize ?>">
 <input type=hidden name=linecount value="<?php echo $linecount ?>">
 <input type=hidden name=pagecount value="<?php echo $pagecount ?>">
-<img src="../img/suspend.gif"> <INPUT type="submit"  value="Nein, Abbrechen"></FORM>
+<button type="submit" class="care2x-btn" value="Nein, Abbrechen">Nein, Abbrechen</button></FORM>
 
 
 </center>

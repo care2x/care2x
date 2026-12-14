@@ -118,7 +118,7 @@ document.searchdata.keyword.select();document.searchdata.keyword.focus();
 <FONT    SIZE=-1  FACE="Arial">
 <ul>
 <FORM action="<?php echo $thisfile ?>" method="post" name="searchdata" onSubmit="return pruf(this)">
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php if(!$showonly) : ?>
 <FONT    SIZE=3  FACE="verdana,Arial" color="#660000"><b><?php echo $LDOpsIntern ?></b>&nbsp;
 </font>
@@ -213,7 +213,7 @@ function drawdata(&$data)
 						//echo " *$parentcode +$grandcode";
 						 echo $data['code'].'&nbsp;';
 						echo "&nbsp;</nobr></td>";
-						switch($data[sub_level])
+						switch($data['sub_level'])
 							{
 								case 0:echo '
 													<td colspan=7>';
@@ -231,21 +231,23 @@ function drawdata(&$data)
 								case 3: echo '
 													<td colspan=3>&nbsp;</td>
 													<td valign="top">';
-											if($advdata[sub_level]<$data[sub_level]) echo '<img '.$img['blue'].'>'; else echo '<img '.$img['t2'].'>';
+											$advdata = $advdata ?? array();
+											if($advdata['sub_level']<$data['sub_level']) echo '<img '.$img['blue'].'>'; else echo '<img '.$img['t2'].'>';
 											echo '</td>
 													<td colspan=3>';
 											break;
 								case 4: echo '
 													<td colspan=4>&nbsp;</td>
 													<td valign="top">';
-											if($advdata[sub_level]<$data[sub_level]) echo '<img '.$img['blue'].'>'; else echo '<img '.$img['t2'].'>';
+											$advdata = $advdata ?? array();
+											if($advdata['sub_level']<$data['sub_level']) echo '<img '.$img['blue'].'>'; else echo '<img '.$img['t2'].'>';
 											echo '</td>
 													<td colspan=2>&nbsp;';
 											break;
 								case 5: echo '
 													<td colspan=5>&nbsp;</td>
 													<td valign="top">';
-											if($advdata[sub_level]<$data[sub_level]) echo '<img '.$img['blue'].'>'; else echo '<img '.$img['t2'].'>';
+											if($advdata['sub_level']<$data['sub_level']) echo '<img '.$img['blue'].'>'; else echo '<img '.$img['t2'].'>';
 											echo '</td>
 													<td>&nbsp;';
 											break;
@@ -254,26 +256,26 @@ function drawdata(&$data)
 						echo '<font face=arial size=2>';
 						echo "$data[description]&nbsp;";
 
-						if($data[inclusive])
+						if($data['inclusive'])
 						{
 							echo '&nbsp;<a href="javascript:ssm(\'i_'.cleandata($data['code']).'\');"><img '.$img['arrow'].' alt="'.$LDInclusive.'"></a>';
-							drawAdditional("i",$data['code'],$data[inclusive],"00ffcc",$LDInclusive);
+							drawAdditional("i",$data['code'],$data['inclusive'],"00ffcc",$LDInclusive);
 						}
 						//if($data[inclusive]) echo '<br><font size=2 color="#00aa00">'.$data[inclusive].'</font>';
-						if($data[exclusive])
+						if($data['exclusive'])
 						{
 							echo '&nbsp;<a href="javascript:ssm(\'e_'.cleandata($data['code']).'\');"><img '.$img['warn'].' alt="'.$LDExclusive.'"></a>';
-							drawAdditional("e",$data['code'],$data[exclusive],"ffccee",$LDExclusive);
+							drawAdditional("e",$data['code'],$data['exclusive'],"ffccee",$LDExclusive);
 						}
-						if($data[notes])
+						if($data['notes'])
 						{
 							echo '&nbsp;<a href="javascript:ssm(\'n_'.cleandata($data['code']).'\');"><img '.$img['info'].' alt="'.$LDNotes.'"></a>';
-							drawAdditional("n",$data['code'],$data[notes],"ffcc99",$LDNotes);
+							drawAdditional("n",$data['code'],$data['notes'],"ffcc99",$LDNotes);
 						}
-						if($data[remarks])
+						if($data['remarks'])
 						{
 							echo '&nbsp;<a href="javascript:ssm(\'r_'.cleandata($data['code']).'\');"><img '.$img['bubble'].' alt="'.$LDRemarks.'"></a>';
-							drawAdditional("r",$data['code'],$data[remarks],"cceeff",$LDRemarks);
+							drawAdditional("r",$data['code'],$data['remarks'],"cceeff",$LDRemarks);
 						}
 						echo '</td>';
 					echo "</tr>";
@@ -313,7 +315,7 @@ if ($drg){
 
 ?>
 <p>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php
 */
 }
@@ -322,7 +324,7 @@ if ($drg){
 
 <p>
 <FORM action="<?php echo $thisfile ?>" method="post" onSubmit="return pruf(this)" name="form2">
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <font face="Arial,Verdana"  color="#000000" size=-1>
 <INPUT type="text" name="keyword" size="14" maxlength="25" value="<?php echo $keyword ?>">
 <br>

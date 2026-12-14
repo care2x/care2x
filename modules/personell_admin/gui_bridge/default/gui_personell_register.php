@@ -2,7 +2,7 @@
 # Prepare title
 
 $sTitle="$LDPersonnelManagement :: $LDNewEmployee ";
-if($full_nr) $sTitle=$sTitle.$full_pnr;
+if(!empty($full_pnr)) $sTitle=$sTitle.$full_pnr;
 
 //gjergji : new calendar
 require_once ('../../js/jscalendar/calendar.php');
@@ -467,7 +467,7 @@ echo $calendar->show_calendar($calendar,$date_format,'contract_end',$contract_en
 <tr>
 <td class="adm_item"><?php echo $LDAdmitBy ?>:
 </td>
-<td colspan=2 class="adm_input"><input  name="encoder" type="text" value="<?php if ($create_id) echo $create_id; else echo $_SESSION['sess_user_name']; ?>" size="30" >
+<td colspan=2 class="adm_input"><input  name="encoder" type="text" value="<?php if ($create_id) echo $create_id; else echo ($_SESSION['sess_user_name'] ?? ''); ?>" size="30" >
 </nobr>
 </td>
 </tr>
@@ -482,8 +482,8 @@ echo $calendar->show_calendar($calendar,$date_format,'contract_end',$contract_en
 <input type="hidden" name="insurance_show" value="<?php echo $insurance_show; ?>">
 
 <?php if($update) echo '<input type="hidden" name=update value=1>'; ?>
-<input  type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?>  alt="<?php echo $LDSaveData ?>" align="absmiddle">
-<a href="<?php echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDResetData ?>"   align="absmiddle"></a>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSaveData ?? ''))); ?>
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDCancel','Cancel'),$breakfile,array('title'=>$LDResetData)); ?>
 <!-- Note: uncomment the ff: line if you want to have a reset button  -->
 <!--
 <a href="javascript:document.aufnahmeform.reset()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?> alt="<?php echo $LDResetData ?>"   align="absmiddle"></a>

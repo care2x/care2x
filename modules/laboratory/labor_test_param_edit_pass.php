@@ -39,7 +39,7 @@ require($root_path.'include/core/inc_passcheck_internchk.php');
 if (isset($pass) && $pass=='check')
 	include($root_path.'include/core/inc_passcheck.php');
 
-$errbuf=$title;
+$errbuf=($title ?? '');
 $minimal=1;
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>

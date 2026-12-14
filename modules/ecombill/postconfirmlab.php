@@ -22,9 +22,12 @@ $core= new Core;
 
 //$db->debug=true;
 $presdatetime=date("Y-m-d G:i:s");
+$labcod = $labcod ?? '';
 $labcod=$labcod."#";
+$noOfunits = $noOfunits ?? '';
 $noOfunits="#".$noOfunits;
 
+$j = $j ?? 0;
 $j=$j+1;
 while(strlen($noOfunits) !=1) {
 	$noOfunits=substr($noOfunits,1);
@@ -34,6 +37,7 @@ while(strlen($noOfunits) !=1) {
 	$j=$j+1;
 }
 $cnt=1;
+$patientno = $patientno ?? '';
 $resultchkpatqry = $eComBill->getBilledItemsByEncounter($patientno);
 if(is_object($resultchkpatqry)) $chkcnt=$resultchkpatqry->RecordCount();
 $totalBillAmount = 0;
@@ -64,6 +68,7 @@ while(strlen($labcod) !=1) {
 	$eComBill->createBillItem($patientno, $labcod1, $unitcost, $no_units[$cnt], $totalamt,$presdatetime );
 	$cnt=$cnt+1;
 }
+$service = $service ?? '';
 $patmenu="patientbill.php".URL_REDIRECT_APPEND."&patnum=$patientno&full_en=$full_en&service=$service";
 header('Location:'.$patmenu);
 exit;

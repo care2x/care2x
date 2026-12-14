@@ -292,4 +292,6 @@ $LDMainMenuTree = 'Main Menu Styles';
 $LDMainMenuTreeTxt = 'Select the main menu style';
 $LDStyle = 'Style';
 $LDRefreshBrowser = 'Refresh your browser to see the change(s)';
+$LDStartNew='Start new';
+$LDLogIn='Log in';
 ?>

@@ -22,7 +22,7 @@ require($root_path.'include/core/inc_accessplan_areas_functions.php');
 require_once($root_path.'include/core/inc_config_color.php');
 
 $breakfile='edv.php?sid='.$sid.'&lang='.$lang;
-$returnfile=$_SESSION['sess_file_return'].URL_APPEND;
+$returnfile=($_SESSION['sess_file_return'] ?? '').URL_APPEND;
 $_SESSION['sess_file_return']=basename(__FILE__);
 
 $thisfile=basename(__FILE__);
@@ -81,8 +81,8 @@ function gethelp(x,s,x1,x2,x3)
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="45"><FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial">
 <STRONG> <?php echo "$LDEDP $LDAccessRight $LDSearch" ?></STRONG></FONT></td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
-<?php if($cfg['dhtml'])echo'<a href="'.$returnfile.'"><img '.createLDImgSrc($root_path,'back2.gif','0').'  class="fadeOut" >';?></a>
-<a href="javascript:gethelp('')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>"  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></td>
+<?php if($cfg['dhtml'])echo'<a href="'.$returnfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'';?></a>
+<a href="javascript:gethelp('')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 </tr>
 <tr>
 <td bgcolor=<?php echo $cfg['body_bgcolor'];?> colspan=2>
@@ -165,7 +165,7 @@ function gethelp(x,s,x1,x2,x3)
 </td>
 </tr>
 
-<tr><td><input type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0') ?>>
+<tr><td><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>
 		</td>
 </tr>
 </table>

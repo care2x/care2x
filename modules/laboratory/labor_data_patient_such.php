@@ -42,7 +42,7 @@ $toggle=0;
 
 # Initialize page�s control variables
 if($mode=='paginate'){
-	$keyword=$_SESSION['sess_searchkey'];
+	$keyword=($_SESSION['sess_searchkey'] ?? '');
 }else{
 	# Reset paginator variables
 	$pgx=0;
@@ -72,7 +72,7 @@ if($search&&!empty($keyword)){
 
 	#Load and create paginator object
 	include_once($root_path.'include/care_api_classes/class_paginator.php');
-	$pagen= new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+	$pagen= new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 	$GLOBAL_CONFIG=array();
 	include_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -145,8 +145,7 @@ function checkForm(v) {
 <FONT COLOR="<?php echo $cfg['top_txtcolor'] ?>" SIZE=5> <b><?php echo "$LDMedLab - "; if($editmode) echo "$LDNewData"; else echo "$LDSeeData"; ?></b></font>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 	<tr>
-		<td colspan=3><img
-			<?php echo createLDImgSrc($root_path,'such-b.gif') ?>></td>
+		<td colspan=3><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('class'=>'care2x-btn-active')); ?></td>
 	</tr>
 	<tr>
 		<td bgcolor=#333399 colspan=3>&nbsp;</td>
@@ -168,11 +167,9 @@ function checkForm(v) {
 				type=hidden name="search" value=1> <input type=hidden name="sid"
 				value=<?php echo $sid ?>> <input type=hidden name="lang"
 				value=<?php echo $lang ?>> <input type=hidden name="editmode"
-				value=<?php echo $editmode ?>> <INPUT type="image"
-				<?php echo createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle') ?>>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				value=<?php echo $editmode ?>> <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 			<a
-				href="javascript:gethelp('lab.php','search','<?php echo $mode ?>','<?php echo $linecount ?>','<?php echo $datafound ?>')"><img
-				<?php echo createLDImgSrc($root_path,'hilfe-r.gif','0','absmiddle') ?>></a>
+				href="javascript:gethelp('lab.php','search','<?php echo $mode ?>','<?php echo $linecount ?>','<?php echo $datafound ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a>
 
 			</FORM>
 			<p>
@@ -301,7 +298,7 @@ if($linecount){
 				<input type=hidden name="sid" value="'.$sid.'">
 				<input type=hidden name="lang" value="'.$lang.'">
 				<input type=hidden name="editmode" value="'.$editmode.'">
-				<INPUT type="image"  '.createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle').'></FORM>
+				'.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')).'</FORM>
 				<p>';
 	}
 }
@@ -311,8 +308,7 @@ if($linecount){
 				&nbsp;
 
 
-				<p><a href="<?php echo $breakfile ?>"><img
-					<?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+				<p><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 
 
 				<p>

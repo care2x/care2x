@@ -1,6 +1,10 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$user = $user ?? '';
+$ck_op_pflegelogbuch_user = $ck_op_pflegelogbuch_user ?? '';
+$saal = $saal ?? '';
+$child = $child ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -19,7 +23,8 @@ define('LANG_FILE','or.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-if (!$internok&&!$_COOKIE['ck_op_pflegelogbuch_user'.$sid]) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+$internok = $internok ?? '';
+if (!$internok&&!($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
 require_once($root_path.'include/core/inc_config_color.php');
 
@@ -30,6 +35,7 @@ $breakfile='javascript:window.close()';
 # Workaround: Resolve the search key variables
 if(empty($srcword)&&!empty($searchkey)) $srcword=$searchkey;
 
+$srcword = $srcword ?? '';
 if($srcword!=''||$mode=='paginate'){
 
     # Load the date formatter
@@ -39,9 +45,9 @@ if($srcword!=''||$mode=='paginate'){
 	//$db->debug=1;
 
 
-	# Initialize page´s control variables
+	# Initialize pageï¿½s control variables
 	if($mode=='paginate'){
-		$sql2=$_SESSION['sess_searchkey'];
+		$sql2=($_SESSION['sess_searchkey'] ?? '');
 	}else{
 		# Reset paginator variables
 		$pgx=0;
@@ -117,7 +123,7 @@ if($srcword!=''||$mode=='paginate'){
 	}
 	#Load and create paginator object
 	include_once($root_path.'include/care_api_classes/class_paginator.php');
-	$pagen= Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+	$pagen= new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 	$GLOBAL_CONFIG=array();
 	include_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -230,6 +236,7 @@ if($srcword!=''||$mode=='paginate'){
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
+ $datafound = $datafound ?? '';
  $smarty->assign('pbHelp',"javascript:gethelp('oplog.php','search','$mode','$rows','$datafound')");
 
  # href for close button
@@ -311,7 +318,7 @@ if((($mode=='get')||($datafound)) && $rows){
 		';
 	echo '
 		<tr class="wardlisttitlerow">';
-	foreach( as =>)
+	foreach($LDOpMainElements as $x=>$v)
 	{
 		echo '
 		<td>'.$v.'</td>';
@@ -331,7 +338,7 @@ if((($mode=='get')||($datafound)) && $rows){
 				$buffer=$pdata['LD_var'];
 				if(isset(${$buffer})&&!empty(${$buffer})) echo ${$buffer};
 					else echo $pdata['name_formal'];
-				echo ' :: '.strtoupper($pdata[op_room]).'</font></font>
+				echo ' :: '.strtoupper($pdata['op_room']).'</font></font>
 				</td></tr>';
 
 	if ($toggler==0)
@@ -345,13 +352,13 @@ if((($mode=='get')||($datafound)) && $rows){
 	echo '
 			<td valign=top><font size="1" ><font size=2 color=red><b>'.$pdata['op_nr'].'</b></font><hr>'.formatDate2Local($pdata['op_date'],$date_format).'<br>
 			'.$tage[date("w",mktime(0,0,0,$imonth,$iday,$iyear))].'<br>
-			<a href="op-pflege-logbuch-start.php?sid='.$sid.'&lang='.$lang.'&mode=saveok&enc_nr='.$pdata['encounter_nr'].'&op_nr='.$pdata[op_nr].'&dept_nr='.$pdata[dept_nr].'&saal='.$pdata[op_room].'&thisday='.$pdata['op_date'].'">
+			<a href="op-pflege-logbuch-start.php?sid='.$sid.'&lang='.$lang.'&mode=saveok&enc_nr='.$pdata['encounter_nr'].'&op_nr='.$pdata['op_nr'].'&dept_nr='.$pdata['dept_nr'].'&saal='.$pdata['op_room'].'&thisday='.$pdata['op_date'].'">
 			<img '.$img_arrow.' alt="'.str_replace("~tagword~",$pdata['name_last'],$LDEditPatientData).'"></a>
 			</td>';
 
 	echo '
 			<td valign=top><nobr><font size="1" color=blue>
-			<a href="javascript:getinfo(\''.$pdata[encounter_nr].'\',\''.$pdata[dept_nr].'\')">
+			<a href="javascript:getinfo(\''.$pdata['encounter_nr'].'\',\''.$pdata['dept_nr'].'\')">
 			<img '.$img_info.' alt="'.str_replace("~tagword~",$pdata['name_last'],$LDOpenPatientFolder).'"></a>&nbsp; ';
 
 	echo ($pdata['encounter_class_nr']==1)?($pdata['encounter_nr']+$GLOBAL_CONFIG['patient_inpatient_nr_adder']) : ($pdata['encounter_nr']+$GLOBAL_CONFIG['patient_outpatient_nr_adder']);
@@ -363,7 +370,7 @@ if((($mode=='get')||($datafound)) && $rows){
 	echo '
 			<td valign=top><font size="1" >';
 	echo '
-	<font color="#cc0000">'.$LDOpMainElements[diagnosis].':</font><br>';
+	<font color="#cc0000">'.$LDOpMainElements['diagnosis'].':</font><br>';
 	echo nl2br($pdata['diagnosis']);
 	echo '
 			</td><td valign=top><font size="1" ><nobr>';
@@ -379,54 +386,54 @@ if((($mode=='get')||($datafound)) && $rows){
 		for($i=0;$i<sizeof($dbuf);$i++)
 		{
 			parse_str(trim($dbuf[$i]),$elems);
-			if($elems[n]=="") continue;
-			else echo '&nbsp;'.$elems[n]." ".$tbuf[$n].$elems[x]."<br>";
+			if($elems['n']=="") continue;
+			else echo '&nbsp;'.$elems['n']." ".$tbuf[$n].$elems['x']."<br>";
 		}
 	}
 	echo '
 	</td>
 	<td valign=top><font size="1" >'.$LDAnaTypes[$pdata['anesthesia']].'<p>';
-	if($pdata[an_doctor])
+	if($pdata['an_doctor'])
 		{
 			echo '<font color="#cc0000">'.$LDAnaDoc.'</font><br><font color="#000000">';
-			$dbuf=explode("~",$pdata[an_doctor]);
+			$dbuf=explode("~",$pdata['an_doctor']);
 			for($i=0;$i<sizeof($dbuf);$i++)
 			{
 				parse_str(trim($dbuf[$i]),$elems);
-				if($elems[n]=="") continue;
-				else echo '&nbsp;'.$elems[n].' '.$LDAnaPrefix.$elems[x].'<br>';
+				if($elems['n']=="") continue;
+				else echo '&nbsp;'.$elems['n'].' '.$LDAnaPrefix.$elems['x'].'<br>';
 			}
 			echo '</font>';
 		}
 
-	 $eo=explode("~",$pdata[entry_out]);
+	 $eo=explode("~",$pdata['entry_out']);
 	for($i=0;$i<sizeof($eo);$i++)
 	{
 	parse_str($eo[$i],$eobuf);
-	if(trim($eobuf[s])) break;
+	if(trim($eobuf['s'])) break;
 	}
-	 $cc=explode("~",$pdata[cut_close]);
+	 $cc=explode("~",$pdata['cut_close']);
 	for($i=0;$i<sizeof($cc);$i++)
 	{
 	parse_str($cc[$i],$ccbuf);
-	if(trim($ccbuf[s])) break;
+	if(trim($ccbuf['s'])) break;
 	}
 
 
 	echo '
 	</td>
 	<td valign=top><font size="1" >';
-	echo '<font size="1" color="#cc0000">'.$LDOpCut.':</font><br>'.convertTimeToLocal($ccbuf[s]).'<p>
-	<font size="1" color="#cc0000">'.$LDOpClose.':</font><br>'.convertTimeToLocal($ccbuf[e]).'</td>';
+	echo '<font size="1" color="#cc0000">'.$LDOpCut.':</font><br>'.convertTimeToLocal($ccbuf['s']).'<p>
+	<font size="1" color="#cc0000">'.$LDOpClose.':</font><br>'.convertTimeToLocal($ccbuf['e']).'</td>';
 	echo '
-	<td valign=top><font size="1" color="#cc0000">'.$LDOpMainElements[therapy].':<font color=black><br>'.nl2br($pdata['op_therapy']).'</td>';
+	<td valign=top><font size="1" color="#cc0000">'.$LDOpMainElements['therapy'].':<font color=black><br>'.nl2br($pdata['op_therapy']).'</td>';
 	echo '
-	<td valign=top><nobr><font size="1" color="#cc0000">'.$LDOpMainElements[result].':<br>';
+	<td valign=top><nobr><font size="1" color="#cc0000">'.$LDOpMainElements['result'].':<br>';
 	echo '<font color=black>'.nl2br($pdata['result_info']).'</td>';
 	echo '
 	<td valign=top><font size="1" >';
-	echo '<font size="1" color="#cc0000">'.$LDOpIn.':</font><br>'.convertTimeToLocal($eobuf[s]).'<p>
-	<font size="1" color="#cc0000">'.$LDOpOut.':</font><br>'.convertTimeToLocal($eobuf[e]).'</td>';
+	echo '<font size="1" color="#cc0000">'.$LDOpIn.':</font><br>'.convertTimeToLocal($eobuf['s']).'<p>
+	<font size="1" color="#cc0000">'.$LDOpOut.':</font><br>'.convertTimeToLocal($eobuf['e']).'</td>';
 	echo '
 	</tr>';
 
@@ -545,7 +552,7 @@ echo '
 
 				echo "<a href=\"op-pflege-logbuch-xtsuch-start.php?sid=$sid&lang=$lang&mode=get&nr=".$pdata['nr']."&dept_nr=$dept_nr&saal=$saal&srcword=".strtr($srcword," ","+")."\">&nbsp;";
 
-				echo '<b>'.$pdata[op_room].'</b></a></td>
+				echo '<b>'.$pdata['op_room'].'</b></a></td>
 				<td align="center" ><b>'.formatDate2Local($pdata['op_date'],$date_format).'</b> </td>
 				<td align="center" >';
 				echo "<a href=\"op-pflege-logbuch-xtsuch-start.php?sid=$sid&lang=$lang&mode=get&nr=".$pdata['nr']."&dept_nr=$dept_nr&saal=$saal&srcword=".strtr($srcword," ","+")."\">&nbsp;";
@@ -595,7 +602,7 @@ echo '
 				<input type="hidden" name="dept_nr" value="<?php echo $dept_nr; ?>">
 				<input type="hidden" name="saal" value="<?php echo $saal; ?>">
 				<input type="hidden" name="child" value="<?php echo $child; ?>">
-				<input type="hidden" name="user" value="<?php echo str_replace(" ","+",$_COOKIE['ck_op_pflegelogbuch_user'.$sid]); ?>">
+				<input type="hidden" name="user" value="<?php echo str_replace(" ","+",($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '')); ?>">
     			<input type="hidden" name="mode" value="search">
 
            	</td>
@@ -618,7 +625,7 @@ echo '
 
 <b><?php echo $LDOtherFunctions ?>:</b><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-pflege-logbuch-arch-start.php?sid=<?php echo "$sid&lang=$lang&dept_nr=$dept_nr&saal=$saal&child=$child" ?>"><?php echo "$LDResearchArchive [$LDOrLogBook]" ?></a><br>
-<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-pflege-logbuch-start.php?sid=<?php echo "$sid&lang=$lang&mode=fresh&dept_nr=$dept_nr&saal=$saal" ?>" <?php if ($child) echo "target=\"_parent\""; ?>><?php echo "$LDStartNewDocu [$LDOrLogBook]" ?></a><br>
+<?php echo createCssButton("$LDStartNewDocu [$LDOrLogBook]","op-pflege-logbuch-start.php?sid=$sid&lang=$lang&mode=fresh&dept_nr=$dept_nr&saal=$saal",($child?array('target'=>'_parent'):array())); ?><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="javascript:gethelp('oplog.php','search','<?php echo $mode ?>','<?php echo $rows ?>','<?php echo $datafound ?>')"><?php echo "$LDHelp" ?></a><br>
 
 </ul>

@@ -54,7 +54,7 @@ if($mode!='')
     						$enc_2level = new Crypt_HCEMD5($key_2level, makeRand());
 							$ciphersid=$enc_2level->encodeMimeSelfRand($sid);
 							setcookie(ck_2level_sid.$sid,$ciphersid);
-							setcookie('ck_intra_email_user'.$sid,$content[email]);
+							setcookie('ck_intra_email_user'.$sid,$content['email']);
 							header("location:$forwardfile");
 							exit;
 						} else $onError=$LDErrorLogin;
@@ -228,7 +228,7 @@ ob_start();
       <td><input type="text" name="username" size=20 maxlength=40 value="<?php echo  $username ?>"><FONT face="Verdana,Helvetica,Arial" size=2 color=#0000ff>@<select name="dept" size=1>
 <?php
 
-     foreach( as =>)
+     foreach($LDEmailDomains as $x=>$v)
 	 {
 		 echo '
 		<option value="'.$v.'"';
@@ -248,7 +248,7 @@ ob_start();
 
     <tr >
 
-	 <td align="right" colspan=2><input type="image" <?php echo createLDImgSrc($root_path,'login.gif','0'); ?>>
+	 <td align="right" colspan=2><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'specials','LDLogIn','Log in')); ?>
     </td>
 
     </tr>
@@ -285,7 +285,7 @@ if ($regError) echo $regError;
     <td><FONT face="Verdana,Helvetica,Arial" size=2 color="#800000"><b>@</b>
 		<select name="dept" size=1>
 <?php
-     foreach( as =>)
+     foreach($LDEmailDomains as $x=>$v)
 	 {
 		 echo '
 		<option value="'.$v.'"';
@@ -310,7 +310,7 @@ if ($regError) echo $regError;
   </tr>
   <tr >
     <td>&nbsp;<!-- <input type="reset" value="<?php echo $LDReset ?>"> --></td>
-    <td colspan=2 align=right><input type="image" <?php echo createLDImgSrc($root_path,'register.gif','0'); ?>></td>
+    <td colspan=2 align=right><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDRegister','Register')); ?></td>
   </tr>
 </table>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">

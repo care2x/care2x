@@ -19,12 +19,12 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 $breakfile='edv-system-admi-welcome.php'.URL_APPEND;
 $updatereturn='edv_user_access_list.php';
 //$updatereturn='edv_user_access_list.php';
-$returnfile=$_SESSION['sess_file_return'].URL_APPEND;
+$returnfile=($_SESSION['sess_file_return'] ?? '').URL_APPEND;
 //$db->debug=true;
 //$_SESSION['sess_file_return']='edv.php';
 
 require_once($root_path.'include/care_api_classes/class_access.php');
-$user =  Access($itemname);
+$user =  new Access($itemname);
 
 if($user->UserExists()){
 

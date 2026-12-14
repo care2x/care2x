@@ -18,7 +18,7 @@ $obj=new Obstetrics;
 
 if(!isset($allow_update)) $allow_update=false;
 
-if(!isset($mode)){
+if(empty($mode)){
 	$mode='show';
 }elseif($mode=='newdata') {
 
@@ -26,33 +26,33 @@ if(!isset($mode)){
 	$saved=false;
 
 	# Prepare additional info for saving
-	$_POST['modify_id']=$_SESSION['sess_user_name'];
+	$_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
 	$_POST['modify_time']=date('YmdHis'); # Create own timestamp for cross db compatibility
-	if($_POST['docu_by']) $_POST['modify_id']=$_POST['docu_by'];
-		else $_POST['modify_id']=$_SESSION['sess_user_name'];
+	if(($_POST['docu_by'] ?? '')) $_POST['modify_id']=($_POST['docu_by'] ?? '');
+		else $_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
 	if(empty($_POST['delivery_date'])) $_POST['delivery_date']=date('Y-m-d');
 		//else $_POST['delivery_date']=@formatDate2STD($_POST['delivery_date'],$date_format);
 
 	# Update child encounter to parent encounter
-	if(!empty($_POST['parent_encounter_nr'])) $obj->AddChildNrToParent($_SESSION['sess_en'],$_POST['parent_encounter_nr'],$_POST);
+	if(!empty($_POST['parent_encounter_nr'])) $obj->AddChildNrToParent(($_SESSION['sess_en'] ?? ''),($_POST['parent_encounter_nr'] ?? ''),$_POST);
 	//echo $obj->getLastQuery();
 
 	if($allow_update){
-		$obj->setWhereCondition('pid='.$_POST['pid']);
+		$obj->setWhereCondition('pid='.($_POST['pid'] ?? ''));
 		$obj->setDataArray($_POST);
 
-		if($obj->updateDataFromInternalArray($_POST['pid'])) {
+		if($obj->updateDataFromInternalArray(($_POST['pid'] ?? ''))) {
 			$saved=true;
 		}else{
 			echo $obj->getLastQuery."<br>$LDDbNoUpdate";
 		}
 	}else{
 		# Deactivate the old record first if exists
-		$obj->deactivateBirthDetails($_SESSION['sess_pid']);
+		$obj->deactivateBirthDetails(($_SESSION['sess_pid'] ?? ''));
 
-		$_POST['history']="Create ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
-		if($_POST['docu_by']) $_POST['create_id']=$_POST['docu_by'];
-			else $_POST['create_id']=$_SESSION['sess_user_name'];
+		$_POST['history']="Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
+		if(($_POST['docu_by'] ?? '')) $_POST['create_id']=($_POST['docu_by'] ?? '');
+			else $_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$_POST['create_time']=date('YmdHis'); # Create own timestamp for cross db compatibility
 		$obj->setDataArray($_POST);
 
@@ -63,7 +63,7 @@ if(!isset($mode)){
 		}
 	}
 	if($saved){
-		header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&allow_update=1&pid=".$_SESSION['sess_pid']);
+		header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&allow_update=1&pid=".($_SESSION['sess_pid'] ?? ''));
 		exit;
 	}
 }
@@ -77,7 +77,7 @@ if(isset($current_encounter) && $current_encounter) {
 	$_SESSION['sess_en'] = $current_encounter;
 }
 # Get all birth details data of the person
-$result=$obj->BirthDetails($_SESSION['sess_pid']);
+$result=$obj->BirthDetails(($_SESSION['sess_pid'] ?? ''));
 if($rows=$obj->LastRecordCount()){
 	$birth=$result->FetchRow();
 }
@@ -86,6 +86,8 @@ $subtitle=$LDBirthDetails;
 
 $_SESSION['sess_file_return']=$thisfile;
 
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 

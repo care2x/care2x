@@ -38,8 +38,8 @@ $maxdays=date("t",mktime(0,0,0,$pmonth,1,$pyear));
 switch($retpath)
 {
 	case "menu": $rettarget='doctors.php'.URL_APPEND; break;
-	case "qview": $rettarget='doctors-shift-fastview.php'.URL_APPEND.'&hilitedept='.$dept_nr; break;
-	default: $rettarget="javascript:window.history.back()";
+	case "qview": $rettarget='doctors.php'.URL_APPEND; break;
+	default: $rettarget='doctors.php'.URL_APPEND;
 }
 
 # Prepare page title
@@ -130,8 +130,8 @@ if ($pmonth==12) $sBuffer = $sBuffer.$monat[1];
 $smarty->assign('sNextMonth',$sBuffer.'</a>');
 
 # Assign control links
-$smarty->assign('sNewPlan',"<a href=\"doctors-main-pass.php".URL_APPEND."&target=dutyplan&dept_nr=$dept_nr&pmonth=$pmonth&pyear=$pyear&retpath=$retpath\"><img ".createLDImgSrc($root_path,'newplan.gif','0')."  alt=\"$LDNewPlan\"></a>");
-$smarty->assign('sCancel',"<a href=\"$rettarget\"><img ".createLDImgSrc($root_path,'close2.gif','0')." alt=\"$LDClosePlan\"></a>");
+$smarty->assign('sNewPlan',createCssButton(care2xLangLabel($root_path,$lang,'doctors','LDNewPlan','Create a new plan'),'doctors-main-pass.php'.URL_APPEND.'&target=dutyplan&dept_nr='.$dept_nr.'&pmonth='.$pmonth.'&pyear='.$pyear.'&retpath='.$retpath));
+$smarty->assign('sCancel','<a href="'.$rettarget.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
  # Buffer form
 
@@ -147,10 +147,10 @@ for ($i=1,$n=0,$wd=$firstday;$i<=$maxdays;$i++,$n++,$wd++){
 		default: $backcolor='class="weekday"';;
 	}
 
-	$aelems = @unserialize($dutyplan['duty_1_txt']);
-	$relems = @unserialize($dutyplan['duty_2_txt']);
-	$a_pnr = @unserialize($dutyplan['duty_1_pnr']);
-	$r_pnr = @unserialize($dutyplan['duty_2_pnr']);
+	$aelems = @unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_txt'] ?? '') : '');
+	$relems = @unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_txt'] ?? '') : '');
+	$a_pnr = @unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_pnr'] ?? '') : '');
+	$r_pnr = @unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_pnr'] ?? '') : '');
 	$aelems = is_array($aelems) ? $aelems : [];
 	$relems = is_array($relems) ? $relems : [];
 	$a_pnr = is_array($a_pnr) ? $a_pnr : [];

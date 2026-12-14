@@ -10,7 +10,7 @@ function Spacer()
 <?php
 */}
 
-$target = $_REQUEST['target'];
+$target = ($_REQUEST['target'] ?? '');
 ?>
 <img <?php echo createComIcon($root_path,'angle_left_s.gif',0,'',TRUE); ?>>
 <br>
@@ -35,6 +35,7 @@ $target = $_REQUEST['target'];
                 </TR>
 			   
 			<?php
+			$death_date = $death_date ?? '';
 			}elseif(!$death_date || ($death_date == DBF_NODATE)){
 			?>
                <TR> <td align=center><img <?php echo createComIcon($root_path,'post_discussion.gif','0','',FALSE) ?>></td>

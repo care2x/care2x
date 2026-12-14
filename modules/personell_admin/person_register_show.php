@@ -18,7 +18,7 @@ $local_user='aufnahme_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $thisfile=basename(__FILE__);
-if($_COOKIE['ck_login_logged'.$sid]) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
+if(($_COOKIE['ck_login_logged'.$sid] ?? '')) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
 	else $breakfile='personell_admin_pass.php'.URL_APPEND.'&target='.$target;
 
 $admissionfile='aufnahme_start.php'.URL_APPEND;
@@ -88,11 +88,9 @@ $person->display();
 <?php if($target=="search") $newsearchfile='personell_search.php'.URL_APPEND.'&target=personell_search';
     else $newsearchfile='personell_register_search.php'.URL_APPEND.'&target=person_reg';
 ?>
-<a href="<?php echo $newsearchfile ?>"><img
-<?php echo createLDImgSrc($root_path,'new_search.gif','0','absmiddle') ?>></a>
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'edp','LDNewSearch','New search'),$newsearchfile); ?>
 <?php } ?>
-<a href="person_register.php<?php echo URL_APPEND ?>&pid=<?php echo $pid ?>&update=1"><img
-<?php echo createLDImgSrc($root_path,'update_data.gif','0','absmiddle') ?>></a>
+<a href="person_register.php<?php echo URL_APPEND ?>&pid=<?php echo $pid ?>&update=1"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDUpdateData','Update data'),''); ?></a>
 <?php
 if(isset($current_employ) && $current_employ){
 ?>
@@ -121,7 +119,7 @@ if(isset($current_employ) && $current_employ){
 <p>
 
 <ul>
-<a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDCancel','Cancel'),$breakfile,array('title'=>$LDCancelClose)); ?>
 </ul>
 
 <?php

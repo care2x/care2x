@@ -25,7 +25,7 @@ require_once($root_path.'include/care_api_classes/class_core.php');
 $core=new Core;
 
 if (!empty($_SESSION['sess_path_referer'])){
-	$breakfile=$_SESSION['sess_path_referer'];
+	$breakfile=($_SESSION['sess_path_referer'] ?? '');
 } else {
 	/* default startpage */
 	$breakfile = $root_path.'main/op-doku.php';
@@ -43,9 +43,9 @@ switch($retpath)
 }
 
 
-$pday=date(j);
-$pmonth=date(n);
-$pyear=date(Y);
+$pday=date('j');
+$pmonth=date('n');
+$pyear=date('Y');
 $abtarr=array();
 $abtname=array();
 $datum=date("d.m.Y");
@@ -83,7 +83,7 @@ if(!$is_cached || ($is_cached && $force_no_cache)){
 	$dept_OC=$dept_obj->getAllActiveWithNOC();
 	include_once($root_path.'include/care_api_classes/class_personell.php');
 	$pers_obj=new Personell;
-	$quicklist=&$pers_obj->getNOCQuicklist($dept_OC,$pyear,$pmonth);
+	$quicklist=$pers_obj->getNOCQuicklist($dept_OC,$pyear,$pmonth);
 }
 
 # Start Smarty templating here
@@ -171,17 +171,17 @@ if(!$force_no_cache&&$is_cached){
 	# Start generating the NOC list
 	$temp_out='';
 
-	foreach( as =>){
+	foreach($dept_OC as $x=>$v){
 
 	if(in_array($v['nr'],$quicklist)){
 		if($dutyplan=$pers_obj->getNOCDutyplan($v['nr'],$pyear,$pmonth)){
 
-			$a=unserialize($dutyplan['duty_1_txt']);
-			$r=unserialize($dutyplan['duty_2_txt']);
-			$ha=unserialize($dutyplan['duty_1_pnr']);
-			$hr=unserialize($dutyplan['duty_2_pnr']);
-			if($ha['ha'.($plan_day-1)]) $OC_1=$pers_obj->getPersonellInfo($ha['ha'.($plan_day-1)]);
-			if($hr['hr'.($plan_day-1)]) $OC_2=$pers_obj->getPersonellInfo($hr['hr'.($plan_day-1)]);
+			$a=unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_txt'] ?? '') : '');
+			$r=unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_txt'] ?? '') : '');
+			$ha=unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_pnr'] ?? '') : '');
+			$hr=unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_pnr'] ?? '') : '');
+			if(!empty($ha['ha'.($plan_day-1)])) $OC_1=$pers_obj->getPersonellInfo($ha['ha'.($plan_day-1)]);
+			if(!empty($hr['hr'.($plan_day-1)])) $OC_2=$pers_obj->getPersonellInfo($hr['hr'.($plan_day-1)]);
 		}
 
 	}else{
@@ -212,24 +212,24 @@ if(!$force_no_cache&&$is_cached){
 
 	//if ($aelems[l]!="") echo $aelems[l].', ';
 	//echo $aelems[f].'</b></a></td>';
-	if(in_array($v['nr'],$quicklist) && $OC_1['name_last']){$temp_out.='<a href="javascript:popinfo(\''.$ha['ha'.(date('d')-1)].'\',\''.$v['nr'].'\')" title="Click für mehr Info."><b>'.$OC_1['name_last'].', '.$OC_1['name_first'].'</b></a>'; }
+	if(in_array($v['nr'],$quicklist) && !empty(($OC_1['name_last'] ?? ''))){$temp_out.='<a href="javascript:popinfo(\''.($ha['ha'.(date('d')-1)] ?? '').'\',\''.$v['nr'].'\')" title="Click fï¿½r mehr Info."><b>'.($OC_1['name_last'] ?? '').', '.($OC_1['name_first'] ?? '').'</b></a>'; }
 	$temp_out.='</td>
 	<td>';
-	if ($a['a'.(date('d')-1)]!='')
+	if (!empty($a['a'.(date('d')-1)]))
 	{
-		$temp_out.=' <font color=red> '.$OC_1['funk1'].'</font>';
-		if($OC_1['inphone1']) $temp_out.=' / '.$OC_1['inphone1'];
+		$temp_out.=' <font color=red> '.($OC_1['funk1'] ?? '').'</font>';
+		if(($OC_1['inphone1'] ?? '')) $temp_out.=' / '.($OC_1['inphone1'] ?? '');
 	}
 	$temp_out.='&nbsp;
 	</td><td>
 	<img '.createComIcon($root_path,'mans-red.gif','0').'>&nbsp;';
-	if(in_array($v['nr'],$quicklist) && $OC_2['name_last']){$temp_out.='<a href="javascript:popinfo(\''.$hr['hr'.(date('d')-1)].'\',\''.$v['nr'].'\')" title="Click für mehr Info."><b>'.$OC_2['name_last'].', '.$OC_2['name_first'].'</b></a>';}
+	if(in_array($v['nr'],$quicklist) && !empty(($OC_2['name_last'] ?? ''))){$temp_out.='<a href="javascript:popinfo(\''.($hr['hr'.(date('d')-1)] ?? '').'\',\''.$v['nr'].'\')" title="Click fï¿½r mehr Info."><b>'.($OC_2['name_last'] ?? '').', '.($OC_2['name_first'] ?? '').'</b></a>';}
 	$temp_out.='</td>
 	<td>';
-	if ($r['r'.(date('d')-1)]!='')
+	if (!empty($r['r'.(date('d')-1)]))
 	{
-		$temp_out.=' <font color=red> '.$OC_2['funk1'].'</font>';
-		if($OC_2['inphone1']) $temp_out.=' / '.$OC_2['inphone1'];
+		$temp_out.=' <font color=red> '.($OC_2['funk1'] ?? '').'</font>';
+		if(($OC_2['inphone1'] ?? '')) $temp_out.=' / '.($OC_2['inphone1'] ?? '');
 	}
 
 	$temp_out.='&nbsp;
@@ -249,7 +249,7 @@ echo str_replace('URLREDIRECTAPPEND',URL_REDIRECT_APPEND,$temp_out);
 ?>
 </table>
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseAlt ?>"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 <?php
 

@@ -284,8 +284,8 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp;<?php echo "Patient auswählen";//$LDUploadDicom :: $LDSearch?></STRONG></FONT>
 </td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align="right">
-<a href="javascript:gethelp('patient_search.php')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php
-echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWin ?>"   <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
+<a href="javascript:gethelp('patient_search.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php
+echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </td>
 </tr>
 
@@ -309,7 +309,7 @@ echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0')
 
 
 <p>
-<a href="<?php echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<a href="<?php echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <p>
 
 <?php
@@ -406,7 +406,7 @@ if ($linecount){
 //						echo '<a href="test.php'.URL_APPEND.'&pid='.$zeile['pid'].'&mode=new">';
 						echo '<a href="#Modulname#_dbform.php'.URL_APPEND.'&pid='.$zeile['pid'].'&pname='.$pname.'">';
 
-						echo '<img '.createLDImgSrc($root_path,'ok_small.gif','0').' alt="'.$LDTestThisPatient.'"></a>&nbsp;';
+						echo ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDTestThisPatient ?? ''))).'</a>&nbsp;';
 
                        if(!file_exists($root_path.'cache/barcodes/pn_'.$zeile['pid'].'.png'))
 	      		       {

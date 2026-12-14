@@ -1,4 +1,4 @@
-<?php html_rtl($lang); ?>
+<?php if(function_exists('html_rtl')) html_rtl($lang ?? 'en'); else echo '<HTML>'; ?>
 <HEAD>
 <TITLE></TITLE>
 <META name="description" content="">

@@ -16,12 +16,23 @@ define('LANG_FILE','products.php');
 $local_user='ck_prod_order_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
+$dept_nr = ($_REQUEST['dept_nr'] ?? '') ?? '';
+$cat = ($_REQUEST['cat'] ?? '') ?? '';
+$order_nr = ($_REQUEST['order_nr'] ?? '') ?? '';
+$userck = ($_REQUEST['userck'] ?? '') ?? '';
+$mode = ($_REQUEST['mode'] ?? '') ?? '';
+$keyword = ($_REQUEST['keyword'] ?? '') ?? '';
+$bestellnum = ($_REQUEST['bestellnum'] ?? '') ?? '';
+$artikelname = ($_REQUEST['artikelname'] ?? '') ?? '';
+$maxcount = ($_REQUEST['maxcount'] ?? '') ?? 0;
+$linecount = 0;
 require_once($root_path.'include/care_api_classes/class_product.php');
 $product_obj=new Product;
 $product_obj_sub = new Product();
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
 $pharma_nr = $dept_obj->getPharmaOfDept($dept_nr);
+$pharma_dept_nr = is_array($pharma_nr) ? ($pharma_nr['pharma_dept_nr'] ?? 0) : 0;
 $thisfile=basename(__FILE__);
 
 //build the waiting list
@@ -163,7 +174,7 @@ if (isset($mode)&&($mode=='search')&&($keyword!='')) {
     }
 
     // get the actual order catalog
-    $ergebnis=&$product_obj->ActualOrderCatalog($dept_nr,$cat);
+    $ergebnis=$product_obj->ActualOrderCatalog($dept_nr,$cat);
     $rows=$product_obj->LastRecordCount();
     // show catalog
 
@@ -199,9 +210,9 @@ if($rows){
     		</tr>';
     		//gjergji:get how many of this product do i have in the care_med/pharma_producs_main_sub
     		if($cat=='medlager'){
-    			$ergebnis_sub=&$product_obj_sub->ActualOrderCatalogProducts('medsub',$content['bestellnum']);
+    			$ergebnis_sub=$product_obj_sub->ActualOrderCatalogProducts('medsub',$content['bestellnum']);
     		}else{
-    			$ergebnis_sub=&$product_obj_sub->ActualOrderCatalogPharma('pharmasub',$content['bestellnum'],$pharma_nr['pharma_dept_nr']);
+    			$ergebnis_sub=$product_obj_sub->ActualOrderCatalogPharma('pharmasub',$content['bestellnum'],$pharma_dept_nr);
     		}
     		$rows_sub=$product_obj_sub->LastRecordCount();
     		if($rows_sub) {
@@ -212,8 +223,8 @@ if($rows){
     				 <td align="right"><input type="text" onKeyUp="validate_value(this,1,'.$content_sub['pcs'].')" name="p'.$i.'" size=5 maxlength=5 ';
     				$o="order".$i;
     				$pc="p".$i;
-    				if((${$o}) &&(${$pc}=='')) ${$pc}=$mi;
-    				if(${$pc}!='') echo ' value="'.${$pc}.'">';
+    				if(!empty(${$o}) && empty(${$pc})) ${$pc}=$mi;
+    				if(!empty(${$pc})) echo ' value="'.${$pc}.'">';
     				else {
     					  echo 'value="">';
     				}
@@ -247,9 +258,9 @@ if($rows){
     		$pc="p".$i;
     		$art="art".$i;
     		$idsub="idsub".$i;
-    		if((!${$o})||(${$pc}=="0")) continue;
+    		if(empty(${$o})||(isset(${$pc}) && ${$pc}=="0")) continue;
     		$b="bestellnum".$i;
-    		if(${$pc}=="") ${$pc}=1; // what ?!
+    		if(empty(${$pc})) ${$pc}=1; // what ?!
     		echo '&bestellnum'.$i.'='.${$b}.'&pcs'.$i.'='.${$pc}.'&art'.$i.'='.${$art}.'&idsub'.$i.'='.${$idsub};
     	}
     	echo'"</script>';

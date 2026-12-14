@@ -55,4 +55,13 @@ $LDPlsDeptID='Inserire il codice del Dipartimento';
 $LDPlsSelectType='Inserire il tipo';
 $LDIsPharmacy='Farmacia?';
 $LDPharmacy='Seleziona Farmacia';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDAnesthesiology='Anestesiologia';
+$LDARVClinic='Ambulatorio ARV';
+$LDGeneralOutpatientClinic='Ambulatorio generale';
+$LDClose='Chiudi';
+$LDBack='Indietro';
+$LDHelp='Aiuto';
+$LDSelectPharma='Seleziona una farmacia';
+$LDPlsSelectFarma='Seleziona una farmacia';
 ?>

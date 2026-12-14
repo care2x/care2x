@@ -99,7 +99,7 @@ ob_end_clean();
 
 $smarty->append('JavaScript',$sTemp);
 
-$sTempNew = '<a href="javascript:newParam()"><img '.createLDImgSrc($root_path,'newplan.gif','0').'></a>';
+$sTempNew = createCssButton(care2xLangLabel($root_path,$lang,'drg','LDCreateNew','Create new'),'javascript:newParam()');
 $paramName = $lab_obj->getGroupName($parameterselect);
 if(isset($paramName) && !empty($paramName)) {
 	$paramName = $paramName->fetchRow();
@@ -204,7 +204,7 @@ $smarty->assign('sParamGroupSelect',$sTemp);
 
 $smarty->assign('sSubmitSelect','<input type=hidden name="sid" value="'.$sid.'">
 	<input type=hidden name="lang" value="'.$lang.'">
-	<input  type="image" '.createLDImgSrc($root_path,'auswahl2.gif','0').'>');
+'.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSelect','Select')));
 
  $smarty->assign('sMainBlockIncludeFile','laboratory/test_params.tpl');
 

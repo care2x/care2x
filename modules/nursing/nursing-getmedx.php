@@ -31,7 +31,7 @@ include_once($root_path.'include/core/inc_visual_signalling_fx.php');
 $thisfile=basename(__FILE__);
 
 ///$db->debug=true;
-if(!isset($prescriber)||empty($prescriber)) $prescriber=$_COOKIE[$local_user.$sid];
+if(!isset($prescriber)||empty($prescriber)) $prescriber=($_COOKIE[$local_user.$sid] ?? '');
 
 $title="$LDMedication/$LDDosage";
 /* Create charts object */
@@ -505,8 +505,8 @@ li.selected {
 ?>
 	</font></b>
 	</td>
-    <td align="right" valign="top"><a href="javascript:gethelp('nursing_feverchart_xp.php','<?php echo $winid ?>','','','<?php echo $title ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?> </a>
-    <a href="<?php echo "nursing-station-patientdaten.php".URL_APPEND."&station=$station&pn=$pn&edit=$edit" ?>" ><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> </a></nobr>
+    <td align="right" valign="top"><a href="javascript:gethelp('nursing_feverchart_xp.php','<?php echo $winid ?>','','','<?php echo $title ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?>
+    <a href="<?php echo "nursing-station-patientdaten.php".URL_APPEND."&station=$station&pn=$pn&edit=$edit" ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></nobr>
 </td>
   </tr>
 </table>
@@ -542,7 +542,7 @@ if($count){
 	$medis->Move($i);
 	$row=$medis->fields;
 	do {
-			$companionBestellnum =  explode(",",unserialize($row['companion']));
+			$companionBestellnum =  explode(",",unserialize(is_array($row) ? ($row['companion'] ?? '') : ''));
 			echo "<span style=\"cursor:pointer;font-weight:bold;float: left;\" onclick=\"new Effect.toggle('_". $row['prescription_nr']  ."_', 'blind' );\" /><font face=verdana,arial size=2 color=maroon>Receta Nr : " . $row['prescription_nr']. " / Dt: " .$row['prescribe_date'] ."</font></span>";
 			if(!$isDischarged) {
 				echo '<span style="float:right;cursor:pointer;"><img onClick="repeatPrescription(' .  $row['id'] . ');"' . createLDImgSrc($root_path,'redo.png','0') . ' alt=' .  $LDSave . '>&nbsp;';
@@ -581,7 +581,7 @@ if($count){
 					    <td><FONT SIZE=-1  FACE="Arial">
 					    <?php
 			    			reset($app_types);
-			    			foreach( as =>){
+			    			foreach($app_types as $x=>$v){
 								if( $row['application_type_nr'] == $v['nr'] ) {
 									if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
 										else echo $v['name'];
@@ -676,7 +676,7 @@ if($count){
         <option value=""></option>
         <?php
 			reset($app_types);
-			foreach( as =>){
+			foreach($app_types as $x=>$v){
 				echo '<option value="'.$v['nr'].'">';
 				if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
 					else echo $v['name'];
@@ -790,15 +790,14 @@ src="../../gui/img/common/default/qbar_0_rose.gif" border=0 width="10" height="4
 <input type="hidden" name="dept_nr" value="<?php echo $dept_nr; ?>">
 
 <p>
-<a href="javascript:submitMainForm();"><img <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> alt="<?php echo $LDSave ?>"></a>
+<a href="javascript:submitMainForm();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'',array('title'=>($LDSave ?? ''))); ?></a>
 &nbsp;&nbsp;
-<!-- <a href="javascript:resetinput()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?> alt="<?php echo $LDReset ?>"></a>
- -->&nbsp;&nbsp;
+&nbsp;&nbsp;
 <?php if($saved || $repeated)  : ?>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php else : ?>
 
-<p><a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDClose ?>"></a>
+<p><a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?></a>
   <?php endif ; ?>
 <script type="text/javascript">
 <!--

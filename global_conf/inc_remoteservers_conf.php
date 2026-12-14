@@ -88,5 +88,17 @@ $cam_http_8="";
 /*
 webcam ftp servers addresses for receiving webcam files from one or several webcamera upload servers
 */
-
+/*
+Video security monitor cameras (modules/video_monitor/).
+Each entry: name, url, type ('snapshot' JPEG refreshed periodically,
+'mjpeg' stream, or 'page' camera web page in an iframe).
+Examples:
+  array('name'=>'Entrance', 'url'=>'http://192.168.1.50/snapshot.jpg', 'type'=>'snapshot'),
+  array('name'=>'Ward 1',   'url'=>'http://192.168.1.51/mjpg/video.mjpg', 'type'=>'mjpeg'),
+  array('name'=>'Reception','url'=>'http://192.168.1.52/view/index.shtml', 'type'=>'page'),
+Leave empty for placeholder panes.
+*/
+$video_cameras=array(
+);
+$video_refresh_seconds=3;
 ?>

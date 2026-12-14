@@ -119,7 +119,6 @@ if(isset($rows) && $rows) {
   </tr>
 <?php 
 # Load common icons
-$img_arrow=createComIcon($root_path,'r_arrowgrnsm.gif','0');
 $img_male=createComIcon($root_path,'spm.gif','0');
 $img_female=createComIcon($root_path,'spf.gif','0');
  
@@ -180,7 +179,7 @@ $img_female=createComIcon($root_path,'spf.gif','0');
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="mode" value="?">
-<input type="submit" value="<?php echo $LDAdvancedSearch ?>" >
+<?php echo createCssSubmitButton($LDAdvancedSearch); ?>
                              </form>
 
 <?php 
@@ -403,7 +402,7 @@ createTR('ethnic_orig', $LDEthnicOrigin,$ethnic_orig,2);
 <input type=hidden name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="mode" value="search">
 <input type="hidden" name="addr_citytown_nr">
-<input  type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0') ?> alt="<?php echo $LDSaveData ?>" align="absmiddle">
+<?php echo createCssSubmitButton($LDSearch); ?>
 
 </form>
 
@@ -425,6 +424,6 @@ $smarty->display('common/mainframe.tpl');
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="patient_register_search.php<?php echo URL_APPEND; ?>"><?php echo $LDPatientSearch ?></a><br>
 
  --><p>
-<a href="<?php	echo 'patient.php'.URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+<?php echo createCssButton($LDCancel,'patient.php'.URL_APPEND,array('title'=>$LDCancelClose)); ?>
 
 

@@ -43,13 +43,13 @@ require_once($root_path.'modules/news/includes/inc_news_display_config.php');
 $config_type='news_headline_max_display';
 require($root_path.'include/core/inc_get_global_config.php');
 
-if(!$news_headline_max_display) $news_headline_max_display=3; /* default is 3 */
+if(empty($news_headline_max_display)) $news_headline_max_display=3; /* default is 3 */
 
 $news_num_stop=$news_headline_max_display;  // The maximum number of news article to be displayed
 
 require_once($root_path.'include/care_api_classes/class_news.php');
 $newsobj=new News;
-$news=&$newsobj->getHeadlinesPreview($dept_nr,$news_num_stop);
+$news=$newsobj->getHeadlinesPreview($dept_nr,$news_num_stop);
 
 # Start Smarty templating here
  /**

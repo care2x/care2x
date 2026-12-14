@@ -110,4 +110,4 @@ function PopupFenster() {
 <INPUT type='hidden' value="<?php echo $lang?>" name="lang" />
 <br/><br/>
 <!-- Formular wird mittels Bild übergeben an check_patientwahl.php -->
-<INPUT type="image" <?php if($cfg['dhtml'])echo 'img '.createLDImgSrc($root_path,'continue.gif','0').'  class="fadeOut" >';?></a>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>

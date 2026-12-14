@@ -1,6 +1,8 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$encoder = $encoder ?? '';
+$LDAlertNoechoer = $LDAlertNoechoer ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -19,7 +21,7 @@ if(!isset($pyear)||empty($pyear)) $pyear=date('Y');
 if(!isset($pmonth)||empty($pmonth)) $pmonth=date('m');
 if(!isset($pday)||empty($pday)) $pday=date('d');
 
-$opabt=get_meta_tags('../global_conf/'.$lang.'/op_tag_dept.pid');
+$opabt=file_exists('../global_conf/'.$lang.'/op_tag_dept.pid') ? get_meta_tags('../global_conf/'.$lang.'/op_tag_dept.pid') : array();
 
 $dbtable='care_standby_duty_report';
 
@@ -128,8 +130,8 @@ if($retpath=='spec') $breakfile="spediens.php".URL_APPEND;
 										'e=$encoder&a=$a_enc&r=$r_enc&d=".date('Y-m-d')."&t=".date('H:i:s')."',
 										'pending',
 										'Created: ".$history_txt."',
-										'".$_COOKIE[$local_user.$sid]."',
-										'".$_COOKIE[$local_user.$sid]."',
+										'".($_COOKIE[$local_user.$sid] ?? '')."',
+										'".($_COOKIE[$local_user.$sid] ?? '')."',
 										NULL
 									)";
 
@@ -196,7 +198,7 @@ if($retpath=='spec') $breakfile="spediens.php".URL_APPEND;
 
 # Added for the common header top block
 
- $smarty->assign('sToolbarTitle',"$LDOnCallDuty ".$opabt['$dept']);
+ $smarty->assign('sToolbarTitle',"$LDOnCallDuty ".($opabt[$dept] ?? ''));
 
  $smarty->assign('pbHelp',"javascript:gethelp('op_duty.php','dutydoc','$rows')");
 
@@ -204,7 +206,7 @@ if($retpath=='spec') $breakfile="spediens.php".URL_APPEND;
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$LDOnCallDuty ".$opabt['$dept']);
+ $smarty->assign('sWindowTitle',"$LDOnCallDuty ".($opabt[$dept] ?? ''));
 
 # Buffer page output
 
@@ -436,7 +438,7 @@ echo '>
 <td rowspan=2 valign=top>';
 
 //gjergji : new calendar
-echo $calendar->show_calendar($calendar,$date_format,'date'.$i,$content[$i]['date']);
+echo $calendar->show_calendar($calendar,$date_format,'date'.$i,($content[$i]['date'] ?? ''));
 //end : gjergji
 
 echo '
@@ -447,24 +449,24 @@ echo '
 	</FONT>
 </td>
 <td valign=top>
-	<input type=text name="standby_name'.$i.'" value="'.$content[$i]['standby_name'].'" size=20 width=20 onKeyUp=newdata(\''.$i.'\') >
+	<input type=text name="standby_name'.$i.'" value="'.($content[$i]['standby_name'] ?? '').'" size=20 width=20 onKeyUp=newdata(\''.$i.'\') >
 </td>
 <td valign=top>
-	<input type=text name="standby_start'.$i.'" value="'.convertTimeToLocal($content[$i]['standby_start']).'" size=5 maxlength=5 onKeyUp="isnum(this.value,this.name);newdata(\''.$i.'\');">
+	<input type=text name="standby_start'.$i.'" value="'.convertTimeToLocal(($content[$i]['standby_start'] ?? '')).'" size=5 maxlength=5 onKeyUp="isnum(this.value,this.name);newdata(\''.$i.'\');">
 </td>
 <td valign=top>
-	<input type=text name="standby_end'.$i.'" value="'.convertTimeToLocal($content[$i]['standby_end']).'" size=5 maxlength=5  onKeyUp="isnum(this.value,this.name);newdata(\''.$i.'\');">
+	<input type=text name="standby_end'.$i.'" value="'.convertTimeToLocal(($content[$i]['standby_end'] ?? '')).'" size=5 maxlength=5  onKeyUp="isnum(this.value,this.name);newdata(\''.$i.'\');">
 </td>
 <td rowspan=2 valign=top>
 	<input type=text name="op_room'.$i.'" size=3 value="';
 
-if($content[$i]['op_room']) echo $content[$i]['op_room']; else echo $saal;
+if(!empty($content[$i]['op_room'])) echo $content[$i]['op_room']; else echo ($saal ?? '');
 
 echo '" onKeyUp=newdata(\''.$i.'\')>
 
 </td>
 <td  rowspan="2">
-	<textarea  name="diagnosis'.$i.'" cols="30" rows="2" onKeyUp=newdata(\''.$i.'\')>'.$content[$i]['diagnosis_therapy'].'</textarea>
+	<textarea  name="diagnosis'.$i.'" cols="30" rows="2" onKeyUp=newdata(\''.$i.'\')>'.($content[$i]['diagnosis_therapy'] ?? '').'</textarea>
 </td>
 </tr>
 
@@ -478,18 +480,18 @@ echo '>
 	</FONT>
 </td>
 <td valign=top>
-	<input type=text name="oncall_name'.$i.'" value="'.$content[$i]['oncall_name'].'" size=20 width=20 onKeyUp=newdata(\''.$i.'\')>
+	<input type=text name="oncall_name'.$i.'" value="'.($content[$i]['oncall_name'] ?? '').'" size=20 width=20 onKeyUp=newdata(\''.$i.'\')>
 </td>
 <td valign=top>
-	<input type=text name="oncall_start'.$i.'" value="'.convertTimeToLocal($content[$i]['oncall_start']).'" size=5  maxlength=5 onKeyUp="isnum(this.value,this.name);newdata(\''.$i.'\');">
+	<input type=text name="oncall_start'.$i.'" value="'.convertTimeToLocal(($content[$i]['oncall_start'] ?? '')).'" size=5  maxlength=5 onKeyUp="isnum(this.value,this.name);newdata(\''.$i.'\');">
 </td>
 <td valign=top>
-	<input type=text name="oncall_end'.$i.'" value="'.convertTimeToLocal($content[$i]['oncall_end']).'" size=5  maxlength=5 onKeyUp="isnum(this.value,this.name);newdata(\''.$i.'\');">
-	<input type="hidden" name="report_nr'.$i.'" value="'.$content[$i]['report_nr'].'">
-	<input type="hidden" name="encoding'.$i.'" value="'.$content[$i]['encoding'].'">
-	<input type="hidden" name="history'.$i.'" value="'.$content[$i]['history'].'">
+	<input type=text name="oncall_end'.$i.'" value="'.convertTimeToLocal(($content[$i]['oncall_end'] ?? '')).'" size=5  maxlength=5 onKeyUp="isnum(this.value,this.name);newdata(\''.$i.'\');">
+	<input type="hidden" name="report_nr'.$i.'" value="'.($content[$i]['report_nr'] ?? '').'">
+	<input type="hidden" name="encoding'.$i.'" value="'.($content[$i]['encoding'] ?? '').'">
+	<input type="hidden" name="history'.$i.'" value="'.($content[$i]['history'] ?? '').'">
 	<input type="hidden" name="tag'.$i.'" value="';
-if($content[$i]['tid']) echo '1';
+if(!empty($content[$i]['tid'])) echo '1';
 echo '">
 </td>
 </tr>
@@ -504,7 +506,7 @@ echo '">
 <table cellpadding="0" cellspacing=5 >
 	<tr>
 		<td>
-			<?php echo $LDStandbyPerson ?>:  <input type=text name="a_enc" size=30 value="<?php if(isset($a_enc)) echo $a_enc; else echo $_COOKIE['ck_login_username']; ?>">
+			<?php echo $LDStandbyPerson ?>:  <input type=text name="a_enc" size=30 value="<?php if(isset($a_enc)) echo $a_enc; else echo ($_COOKIE['ck_login_username'] ?? ''); ?>">
 		</td>
 		<td>
 			&nbsp; <?php echo $LDOnCallPerson ?>:  <input type=text name="r_enc" size=30 value="<?php if(isset($r_enc)) echo $r_enc; ?>">
@@ -527,14 +529,14 @@ echo '">
 			<input type="hidden" name="mode" value="save">
 			<!-- <input type=submit value="<?php echo $LDSave ?>">
 			-->
-			<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0','absmiddle') ?>>
+			<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 			<input type=reset value="<?php echo $LDReset ?>" onClick=winreset()>
 		</td>
 		<td align="right">
 			<!-- <INPUT TYPE="BUTTON" VALUE="<?php echo $LDPrint ?>" ONCLICK="if (window.echo) {window.echo();} else {window.alert('<?php echo $LDAlertNoechoer ?>');}">
 			-->
-			<img <?php echo createLDImgSrc($root_path,'printout.gif','0','absmiddle') ?> ONCLICK="if (window.print) {window.print();} else {window.alert('<?php echo $LDAlertNoechoer ?>');}">
-			&nbsp;&nbsp;<a href="javascript:closeifok()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> align=absmiddle></a>
+			<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('onclick'=>'if (window.print) {window.print();} else {window.alert(\''.($LDAlertNoechoer ?? '').'\');}')); ?>
+			&nbsp;&nbsp;<a href="javascript:closeifok()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 		</td>
 	</tr>
 </table>

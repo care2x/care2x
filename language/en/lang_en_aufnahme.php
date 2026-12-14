@@ -320,6 +320,7 @@ $LDEmergency='Emergency';
 /* 2003-03-09 EL*/
 $LDCancelReason='Reason for cancellation';
 $LDSureCancelAppt='Are you sure you want to cancel this appointment?';
+$LDCancelAppt='Cancel appt.';
 $LDEnterCancelReason='Enter the reason for cancellation';
 $LDpending='pending';
 $LDcancelled='cancelled';

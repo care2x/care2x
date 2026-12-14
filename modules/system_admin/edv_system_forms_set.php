@@ -33,7 +33,7 @@ if(isset($mode)&&($mode=='save')&&!empty($max_items)){
 	for($i=1;$i<=$max_items;$i++){
 		if(empty($_POST["value$i"])) $_POST["value$i"]='0';
 		//echo $_POST["index$i"].'==>'.$_POST["value$i"].'<br>';
-		$gc->saveConfigItem($_POST["index$i"],$_POST["value$i"]);
+		$gc->saveConfigItem(($_POST["index$i"] ?? ''),($_POST["value$i"] ?? ''));
 	}
 	header('location:'.$thisfile.URL_REDIRECT_APPEND.'&mode=0');
 	exit;
@@ -117,7 +117,7 @@ if($not_trans_id){
 <input type="hidden" name="max_items" value="<?php echo ($i-1); ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="mode" value="save">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?> border=0>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 </form>
 </ul>

@@ -20,6 +20,11 @@ require($root_path.'include/care_api_classes/class_ecombill.php');
 $core=new Core;
 $eComBill=new eComBill;
 
+$Discount = $Discount ?? '';
+$LabPrice = $LabPrice ?? '';
+$LabTestName = $LabTestName ?? '';
+$TestCode = $TestCode ?? '';
+$type = $type ?? '';
 $eComBill->createBillableItem($TestCode,$LabTestName,$LabPrice,$type,$Discount);
 
 $billmenu="billingmenu.php";

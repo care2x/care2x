@@ -19,6 +19,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 require($root_path.'include/care_api_classes/class_ecombill.php');
 $eComBill = new eComBill;
 
+$patientno = $patientno ?? '';
 $breakfile='patientbill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
 $returnfile='patientbill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
 
@@ -73,7 +74,7 @@ $smarty->assign('FormTitle',$LDPatientNumber . ' - ' . $full_en);
 $smarty->assign('LDReceiptNumber',$LDBillNo);
 $smarty->assign('LDReceiptDateTime',$LDBillDate);
 
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'close2.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 /**
 * show Template
@@ -121,6 +122,7 @@ if(is_object($chkfinalresult)) {
 $smarty->assign('ItemLine',$sListRows);
 
 $smarty->assign('sFormTag','<form name="billlinks" method="POST">');
+$patientno = $patientno ?? '';
 $smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'. $patientno .'">
 								<input type="hidden" name="finalbilldate" value="'. $finaldate .'">
 								<input type="hidden" name="finalbillno" value="' . $finalno .'">

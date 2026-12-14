@@ -494,6 +494,7 @@ class Personell extends Core {
 		$x='';
 		$v='';
 		$d=$this->depts;
+		$row = $row ?? '';
 		$row;
 		$buffer=array();
 		if(!$role_nr||!$year||!$month){
@@ -703,126 +704,126 @@ class Personell extends Core {
 	*/
 	function Title(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['title'];
+		return ($this->personell_data['title'] ?? '');
 	}
 	/**
 	* Returns the employee's last/family name
 	*/
 	function LastName(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['name_last'];
+		return ($this->personell_data['name_last'] ?? '');
 	}
 	/**
 	* Returns the employee's first/given name
 	*/
 	function FirstName(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['name_first'];
+		return ($this->personell_data['name_first'] ?? '');
 	}
 	/**
 	* Returns date of birth
 	*/
 	function BirthDate(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['date_birth'];
+		return ($this->personell_data['date_birth'] ?? '');
 	}
 	/**
 	* Returns profession info
 	*/
 	function Profession(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['beruf'];
+		return ($this->personell_data['beruf'] ?? '');
 	}
 	/**
 	* Returns room nr.
 	*/
 	function RoomNr(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['beruf'];
+		return ($this->personell_data['beruf'] ?? '');
 	}
 	/**
 	* Returns the primary key of the phone record
 	*/
 	function PhoneKey(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['phone_pk'];
+		return ($this->personell_data['phone_pk'] ?? '');
 	}
 	/**
 	* Returns first internal phone number
 	*/
 	function InPhone1(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['inphone1'];
+		return ($this->personell_data['inphone1'] ?? '');
 	}
 	/**
 	* Returns second internal phone number
 	*/
 	function InPhone2(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['inphone2'];
+		return ($this->personell_data['inphone2'] ?? '');
 	}
 	/**
 	* Returns third internal phone number
 	*/
 	function InPhone3(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['inphone3'];
+		return ($this->personell_data['inphone3'] ?? '');
 	}
 	/**
 	* Returns first external phone number
 	*/
 	function ExPhone1(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['exphone1'];
+		return ($this->personell_data['exphone1'] ?? '');
 	}
 	/**
 	* Returns second external phone number
 	*/
 	function ExPhone2(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['exphone2'];
+		return ($this->personell_data['exphone2'] ?? '');
 	}
 	/**
 	* Returns third external phone number
 	*/
 	function ExPhone3(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['exphone3'];
+		return ($this->personell_data['exphone3'] ?? '');
 	}
 	/**
 	* Returns first dept
 	*/
 	function Dept1(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['bereich1'];
+		return ($this->personell_data['bereich1'] ?? '');
 	}
 	/**
 	* Returns second dept
 	*/
 	function Dept2(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['bereich2'];
+		return ($this->personell_data['bereich2'] ?? '');
 	}
 	/**
 	* Returns first pager number
 	*/
 	function Beeper1(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['funk1'];
+		return ($this->personell_data['funk1'] ?? '');
 	}
 	/**
 	* Returns second pager number
 	*/
 	function Beeper2(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['funk2'];
+		return ($this->personell_data['funk2'] ?? '');
 	}
 	/**
 	* Returns full address in german format
 	*/
 	function formattedAddress_DE(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['addr_str'].' '.$this->personell_data['addr_str_nr'].'<br>'.$this->personell_data['addr_str_zip'].' '.$this->personell_data['citytown_name'];
+		return ($this->personell_data['addr_str'] ?? '').' '.($this->personell_data['addr_str_nr'] ?? '').'<br>'.($this->personell_data['addr_str_zip'] ?? '').' '.($this->personell_data['citytown_name'] ?? '');
 	}
 	/**#@-*/
 	/**
@@ -834,7 +835,7 @@ class Personell extends Core {
 	*/
 	function PID(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['pid'];
+		return ($this->personell_data['pid'] ?? '');
 	}
 }
 ?>

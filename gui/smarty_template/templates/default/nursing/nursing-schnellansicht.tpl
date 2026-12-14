@@ -72,7 +72,7 @@ var urlholder;
 {{/if}}
 
 {{if $from == "arch"}}
-	<a href="{{$LINKArchiv}}"><img {{$pbBack2}} alt="" width=110 height=24></a>
+	<a href="{{$LINKArchiv}}">{{$pbBack2}}</a>
 {{else}}
-	<a href="{{$breakfile}}"><img {{$gifClose2}} alt="{{$LDCloseAlt}}" {{$dhtml}}></a>
+	<a href="{{$breakfile}}">{{$gifClose2}}</a>
 {{/if}}

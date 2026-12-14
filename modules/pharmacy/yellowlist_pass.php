@@ -22,6 +22,7 @@ $fileforward='http://www.gelbe-liste.de/index.htm?';
 
 $thisfile=basename(__FILE__);
 $breakfile='apotheke.php'.URL_APPEND;
+$title = $title ?? '';
 $lognote="$LDYellowList $title ok";
 
 // reset all 2nd level lock cookies
@@ -44,7 +45,7 @@ require($root_path.'include/core/inc_passcheck_head.php');
 <FONT    SIZE=-1  FACE="Arial">
 
 <P>
-<FONT  COLOR="<?php echo $cfg[top_txtcolor] ?>"  SIZE=5  FACE="verdana"> <b><?php echo $LDYellowList ?></b></font>
+<FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=5  FACE="verdana"> <b><?php echo $LDYellowList ?></b></font>
 <p>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 

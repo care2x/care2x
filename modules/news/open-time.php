@@ -64,7 +64,7 @@ $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 
 $smarty->assign('sOpenTimesRows',$sTemp);
 
-$smarty->assign('sBreakFile','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'back2.gif','0').'  alt="'.$LDBackTxt.'"></a>');
+$smarty->assign('sBreakFile','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'</a>');
 
 $smarty->assign('sMainBlockIncludeFile','common/opentimes_table.tpl');
 

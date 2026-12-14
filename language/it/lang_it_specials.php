@@ -247,4 +247,19 @@ $LDPluginsTxt='Collezione di plugin e moduli installati';
 $LDDevDesigner='Creatore';
 $LDDescription='Descrizione';
 
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDLastName='Cognome';
+$LDWantUpload='Voglio caricare';
+$LDImage='immagine/i';
+$LDCssThemes='Stili tema CSS';
+$LDCssThemesTxt='Seleziona design per colore bordi, dimensioni, decorazioni, tipi e dimensioni carattere, sfondi, ecc.';
+$LDScreenshot='Screenshot';
+$LDSmartyTemplate='Stili template Smarty';
+$LDSmartyTemplateTxt='Seleziona stile template GUI basato su Smarty';
+$LDNoIcon='Nessuna icona';
+$LDNoIconTxt='Non mostra icone nei sottomenu. La visualizzazione delle icone è disattivata';
+$LDStyle='Stile';
+$LDRefreshBrowser='Aggiorna il browser per vedere la/e modifica/he';
+$LDStartNew='Inizia nuovo';
+$LDLogIn='Accedi';
 ?>

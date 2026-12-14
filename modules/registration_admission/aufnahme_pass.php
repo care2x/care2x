@@ -17,6 +17,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'global_conf/areas_allow.php');
 
 $allowedarea=&$allow_area['admit'];
+$fwd_nr = $fwd_nr ?? '';
 $append=URL_REDIRECT_APPEND.'&from=pass&fwd_nr='.$fwd_nr;
 
 #
@@ -93,14 +94,14 @@ echo '
 #
 if(defined('ADMISSION_EXT_TABS') && ADMISSION_EXT_TABS){
 
-	if($target=="entry") echo '<img '.createLDImgSrc($root_path,'admit-blue.gif','0').' alt="'.$LDAdmit.'">';
-		else{ echo'<a href="aufnahme_pass.php?sid='.$sid.'&target=entry&lang='.$lang.'"><img '.createLDImgSrc($root_path,'admit-gray.gif','0').' alt="'.$LDAdmit.'"'; if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
+	if($target=="entry") echo createCssButton($LDAdmit,'',array('class'=>'care2x-btn-active','title'=>$LDAdmit));
+		else{ echo createCssButton($LDAdmit,'aufnahme_pass.php?sid='.$sid.'&target=entry&lang='.$lang,array('title'=>$LDAdmit));}
 }
 
-	if($target=="search") echo '<img '.createLDImgSrc($root_path,'such-b.gif','0').' alt="'.$LDSearch.'">';
-		else{ echo '<a href="aufnahme_pass.php?sid='.$sid.'&target=search&lang='.$lang.'"><img '.createLDImgSrc($root_path,'such-gray.gif','0').' alt="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-	if($target=="archiv") echo '<img '.createLDImgSrc($root_path,'arch-blu.gif','0').'  alt="'.$LDArchive.'">';
-		else{ echo '<a href="aufnahme_pass.php?sid='.$sid.'&target=archiv&lang='.$lang.'"><img '.createLDImgSrc($root_path,'arch-gray.gif','0').' alt="'.$LDArchive.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
+	if($target=="search") echo createCssButton($LDSearch,'',array('class'=>'care2x-btn-active','title'=>$LDSearch));
+		else{ echo createCssButton($LDSearch,'aufnahme_pass.php?sid='.$sid.'&target=search&lang='.$lang,array('title'=>$LDSearch));}
+	if($target=="archiv") echo createCssButton($LDArchive,'',array('class'=>'care2x-btn-active','title'=>$LDArchive));
+		else{ echo createCssButton($LDArchive,'aufnahme_pass.php?sid='.$sid.'&target=archiv&lang='.$lang,array('title'=>$LDArchive));}
 ?>
 	</td>
 </tr>

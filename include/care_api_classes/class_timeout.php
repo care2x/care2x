@@ -60,8 +60,10 @@ class TimeOut extends GlobalConfig {
 	* return TRUE if timed out, FALSE if not
 	*/
 	function isTimedOut($tnow=0){
+		$now = $now ?? '';
 		if($this->tstatus&&!$now){
 	  		# Check if session is still valid
+			$totime = $totime ?? '';
 			if(($tnow-$this->tostart) >= $this->$totime){
 				 return TRUE;
 			}else{

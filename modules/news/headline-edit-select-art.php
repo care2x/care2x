@@ -14,17 +14,17 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 /* Set navigation paths for this page*/
 $thisfile=basename(__FILE__);
-$breakfile=$root_path.$_SESSION['sess_file_break'].URL_APPEND;
+$breakfile=$root_path.($_SESSION['sess_file_break'] ?? '').URL_APPEND;
 
-if($_SESSION['sess_file_return']==$thisfile) $returnfile='start_page.php'.URL_APPEND;
-    else $returnfile=$root_path.$_SESSION['sess_file_return'].URL_APPEND;
+if(($_SESSION['sess_file_return'] ?? '')==$thisfile) $returnfile='start_page.php'.URL_APPEND;
+    else $returnfile=$root_path.($_SESSION['sess_file_return'] ?? '').URL_APPEND;
 
 /* Set the new return file for the preview page */
 $_SESSION['sess_file_return']=$thisfile;
 
 $_SESSION['sess_file_forward']='headline-read.php';
 
-$title= $_SESSION['sess_title'];
+$title= ($_SESSION['sess_title'] ?? '');
 ?>
 <?php html_rtl($lang); ?>
 <head>
@@ -67,13 +67,13 @@ function chkForm(d)
   </tr>
   <tr>
     <td>
-		<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+		<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 	</td>
     <td >
-<input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>
   </td>
     <td align=right >
-		<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+		<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
  </td>
   </tr>
 </table>

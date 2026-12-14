@@ -1,5 +1,6 @@
 <?php
-$returnfile=$_SESSION['sess_file_return'];
+$is_discharged = $is_discharged ?? '';
+$returnfile=($_SESSION['sess_file_return'] ?? '');
 
 # Start Smarty templating here
  /**
@@ -11,8 +12,8 @@ $returnfile=$_SESSION['sess_file_return'];
  require_once($root_path.'gui/smarty_template/smarty_care.class.php');
  $smarty = new smarty_care('common');
 
-if($parent_admit) $sTitleNr= ($_SESSION['sess_full_en']);
-	else $sTitleNr = ($_SESSION['sess_full_pid']);
+if($parent_admit) $sTitleNr= (($_SESSION['sess_full_en'] ?? ''));
+	else $sTitleNr = (($_SESSION['sess_full_pid'] ?? ''));
 
 # Title in the toolbar
  $smarty->assign('sToolbarTitle',"$page_title $encounter_nr");
@@ -32,7 +33,7 @@ if($parent_admit) $sTitleNr= ($_SESSION['sess_full_en']);
  $smarty->assign('pbHelp',"javascript:gethelp('medocs_entry.php')");
 
   # href for return button
- $smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=show&type_nr='.$type_nr);
+ $smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=show&type_nr='.$type_nr);
 
 
 # Buffer extra javascript code
@@ -75,19 +76,23 @@ $smarty->assign('sClassInput','class="adm_input"');
 
 $smarty->assign('LDCaseNr',$LDAdmitNr);
 
-$smarty->assign('sEncNrPID',$_SESSION['sess_en']);
+$smarty->assign('sEncNrPID',($_SESSION['sess_en'] ?? ''));
 
 $smarty->assign('img_source',"<img $img_source>");
 
 $smarty->assign('LDTitle',$LDTitle);
+$title = $title ?? '';
 $smarty->assign('title',$title);
 $smarty->assign('LDLastName',$LDLastName);
+$name_last = $name_last ?? '';
 $smarty->assign('name_last',$name_last);
 $smarty->assign('LDFirstName',$LDFirstName);
+$name_first = $name_first ?? '';
 $smarty->assign('name_first',$name_first);
 
 # If person is dead show a black cross and assign death date
 
+$death_date = $death_date ?? '';
 if($death_date && $death_date != DBF_NODATE){
 	$smarty->assign('sCrossImg','<img '.createComIcon($root_path,'blackcross_sm.gif','0').'>');
 	$smarty->assign('sDeathDate',@formatDate2Local($death_date,$date_format));
@@ -96,18 +101,21 @@ if($death_date && $death_date != DBF_NODATE){
 	# Set a row span counter, initialize with 7
 	$iRowSpan = 7;
 
+	$name_2 = $name_2 ?? '';
 	if($GLOBAL_CONFIG['patient_name_2_show']&&$name_2){
 		$smarty->assign('LDName2',$LDName2);
 		$smarty->assign('name_2',$name_2);
 		$iRowSpan++;
 	}
 
+	$name_3 = $name_3 ?? '';
 	if($GLOBAL_CONFIG['patient_name_3_show']&&$name_3){
 		$smarty->assign('LDName3',$LDName3);
 		$smarty->assign('name_3',$name_3);
 		$iRowSpan++;
 	}
 
+	$name_middle = $name_middle ?? '';
 	if($GLOBAL_CONFIG['patient_name_middle_show']&&$name_middle){
 		$smarty->assign('LDNameMid',$LDNameMid);
 		$smarty->assign('name_middle',$name_middle);
@@ -120,16 +128,20 @@ $smarty->assign('LDBday',$LDBday);
 $smarty->assign('sBdayDate',@formatDate2Local($date_birth,$date_format));
 
 $smarty->assign('LDSex',$LDSex);
+$sex = $sex ?? '';
 if($sex=='m') $smarty->assign('sSexType',$LDMale);
 	elseif($sex=='f') $smarty->assign('sSexType',$LDFemale);
 
+$LDBloodGroup = $LDBloodGroup ?? '';
 $smarty->assign('LDBloodGroup',$LDBloodGroup);
+$blood_group = $blood_group ?? '';
 if($blood_group){
 	$buf='LD'.$blood_group;
 	$smarty->assign('blood_group',${$buf});
 }
 
 $smarty->assign('LDDate',$LDDate);
+$LDDiagnosisMedocs = $LDDiagnosisMedocs ?? '';
 $smarty->assign('LDDiagnosis',$LDDiagnosisMedocs);
 $smarty->assign('LDTherapy',$LDTherapy);
 $smarty->assign('LDDetails',$LDDetails);
@@ -165,8 +177,8 @@ if($mode=='show'){
 
 			if(!empty($row['therapy'])) $smarty->assign('sTherapy',substr($row['therapy'],0,$GLOBAL_CONFIG['medocs_text_preview_maxlen']));
 
-			$smarty->assign('sDetailsIcon','<a href="'.$thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&encounter_nr='.$_SESSION['sess_en'].'&target='.$target.'&mode=details&type_nr='.$type_nr.'&nr='.$row['nr'].'"><img '.createComIcon($root_path,'info3.gif','0').'></a>');
-			$smarty->assign('sMakePdfIcon','<a href="'.$root_path.'modules/pdfmaker/medocs/report.php'.URL_APPEND.'&enc='.$_SESSION['sess_en'].'&mnr='.$row['nr'].'&target='.$target.'" target=_blank><img '.createComIcon($root_path,'pdf_icon.gif','0').'></a>');
+			$smarty->assign('sDetailsIcon','<a href="'.$thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&encounter_nr='.($_SESSION['sess_en'] ?? '').'&target='.$target.'&mode=details&type_nr='.$type_nr.'&nr='.$row['nr'].'"><img '.createComIcon($root_path,'info3.gif','0').'></a>');
+			$smarty->assign('sMakePdfIcon','<a href="'.$root_path.'modules/pdfmaker/medocs/report.php'.URL_APPEND.'&enc='.($_SESSION['sess_en'] ?? '').'&mnr='.$row['nr'].'&target='.$target.'" target=_blank><img '.createComIcon($root_path,'pdf_icon.gif','0').'></a>');
 			if($row['personell_name']) $smarty->assign('sAuthor',$row['personell_name']);
 
 			ob_start();
@@ -272,23 +284,23 @@ function chkForm(d) {
 	$calendar->load_files();
 	$smarty->assign('sDateMiniCalendar',$calendar->show_calendar($calendar,$date_format,'date'));
 	//end gjergji
-	$smarty->assign('TP_user_name',$_SESSION['sess_user_name']);
+	$smarty->assign('TP_user_name',($_SESSION['sess_user_name'] ?? ''));
 
 	# Collect hidden inputs
 
 	ob_start();
 
 ?>
-<input type="hidden" name="encounter_nr" value="<?php echo $_SESSION['sess_en']; ?>">
-<input type="hidden" name="pid" value="<?php echo $_SESSION['sess_pid']; ?>">
-<input type="hidden" name="modify_id" value="<?php echo $_SESSION['sess_user_name']; ?>">
-<input type="hidden" name="create_id" value="<?php echo $_SESSION['sess_user_name']; ?>">
+<input type="hidden" name="encounter_nr" value="<?php echo ($_SESSION['sess_en'] ?? ''); ?>">
+<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">
+<input type="hidden" name="modify_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">
+<input type="hidden" name="create_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">
 <input type="hidden" name="create_time" value="null">
 <input type="hidden" name="mode" value="create">
 <input type="hidden" name="target" value="<?php echo $target; ?>">
 <input type="hidden" name="edit" value="<?php echo $edit; ?>">
 <input type="hidden" name="is_discharged" value="<?php echo $is_discharged; ?>">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 <?php
 
 	$sTemp = ob_get_contents();
@@ -302,21 +314,22 @@ function chkForm(d) {
 if(($mode=='show'||$mode=='details')&&!$enc_obj->Is_Discharged()){
 
 	$smarty->assign('sNewLinkIcon','<img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle').'>');
-	$smarty->assign('sNewRecLink','<a href="'.$thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&encounter_nr='.$_SESSION['sess_en'].'&target='.$target.'&mode=new&type_nr='.$type_nr.'">'.$LDEnterNewRecord.'</a>');
+	$smarty->assign('sNewRecLink','<a href="'.$thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&encounter_nr='.($_SESSION['sess_en'] ?? '').'&target='.$target.'&mode=new&type_nr='.$type_nr.'">'.$LDEnterNewRecord.'</a>');
 
 	if($mode=='details'){
 		$smarty->assign('sPdfLinkIcon','<img '.createComIcon($root_path,'icon_acro.gif','0','absmiddle').'>');
-		$smarty->assign('sMakePdfLink','<a href="'.$root_path."modules/pdfmaker/medocs/report.php".URL_APPEND."&enc=".$_SESSION['sess_en']."&mnr=".$nr.'&target='.$target.'" target=_blank>'.$LDPrintPDFDoc.'</a>');
+		$smarty->assign('sMakePdfLink','<a href="'.$root_path."modules/pdfmaker/medocs/report.php".URL_APPEND."&enc=".($_SESSION['sess_en'] ?? '')."&mnr=".$nr.'&target='.$target.'" target=_blank>'.$LDPrintPDFDoc.'</a>');
 	}
 }
+$nolist = $nolist ?? '';
 if(($mode!='show'&&!$nolist) ||($mode=='show'&&$nolist&&$rows>1)){
 
 	$smarty->assign('sListLinkIcon','<img '.createComIcon($root_path,'l-arrowgrnlrg.gif','0','absmiddle').'>');
-	$smarty->assign('sListRecLink','<a href="'.$thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&encounter_nr='.$_SESSION['sess_en'].'&target='.$target.'&mode=show&type_nr='.$type_nr.'">'.$LDShowDocList.'</a>');
+	$smarty->assign('sListRecLink','<a href="'.$thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&encounter_nr='.($_SESSION['sess_en'] ?? '').'&target='.$target.'&mode=show&type_nr='.$type_nr.'">'.$LDShowDocList.'</a>');
 
 }
 
-$smarty->assign('pbBottomClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'cancel.gif','0').'  title="'.$LDCancelClose.'"  align="absmiddle"></a>');
+$smarty->assign('pbBottomClose','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))).'</a>');
 
 $smarty->assign('sMainBlockIncludeFile','medocs/main.tpl');
 

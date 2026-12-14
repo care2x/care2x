@@ -2,9 +2,9 @@
 <?php
 if($rows){
 	# Get the field names
-	$fields=&$obj->coreFieldNames();
+	$fields=$obj->coreFieldNames();
 
-	foreach( as =>){
+	foreach($fields as $z=>$x){
 		if($x=='status') break;
 		if(empty($birth[$x])||stristr('nr,encounter_nr,delivery_date,pid',$x)) continue;
 ?>
@@ -21,22 +21,22 @@ if($rows){
 			case 'delivery_date': echo formatDate2Local($birth[$x],$date_format); break;
 			case 'c_s_reason': 	echo nl2br($birth[$x]); break;
 			case 'delivery_mode':
-					$buf=&$obj->getDeliveryMode($birth[$x]);
+					$buf=$obj->getDeliveryMode($birth[$x]);
 					if(isset(${$buf['LD_var']}) && ${$buf['LD_var']}) echo ${$buf['LD_var']};
 						else echo $buf['name'];
 					break;
 			case 'feeding':
-					$buf=&$obj->getFeedingType($birth[$x]);
+					$buf=$obj->getFeedingType($birth[$x]);
 					if(isset(${$buf['LD_var']}) && ${$buf['LD_var']}) echo ${$buf['LD_var']};
 						else echo $buf['name'];
 					break;
 			case 'disease_category':
-					$buf=&$obj->getDiseaseCategory($birth[$x]);
+					$buf=$obj->getDiseaseCategory($birth[$x]);
 					if(isset(${$buf['LD_var']}) && ${$buf['LD_var']}) echo ${$buf['LD_var']};
 						else echo $buf['name'];
 					break;
 			case 'outcome':
-					$buf=&$obj->getOutcome($birth[$x]);
+					$buf=$obj->getOutcome($birth[$x]);
 					if(isset(${$buf['LD_var']}) && ${$buf['LD_var']}) echo ${$buf['LD_var']};
 						else echo $buf['name'];
 					break;
@@ -68,7 +68,7 @@ if($parent_admit&&$edit) {
 ?>
 <p>
 <img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
-<a href="<?php echo $thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=new&allow_update='.$allow_update; ?>">
+<a href="<?php echo $thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=new&allow_update='.$allow_update; ?>">
 <?php
 if($rows) echo $LD['update_bd'];
 	else echo $LDEnterNewRecord; ?>

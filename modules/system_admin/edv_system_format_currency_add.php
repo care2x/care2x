@@ -40,12 +40,12 @@ if (!isset($item_no)) {
 
 if(($mode=='save') && $short_name&&$long_name&&$info){
 
-    if($item_no){
+    if(!empty($item_no)){
 		if($GLOBAL_CONFIG['kwamoja_database']=='') {
 			$sql="UPDATE $dbtable SET short_name='$short_name',
 	                                               long_name='$long_name',
 							info='$info',
-							modify_id='".$_SESSION['sess_user_name']."',
+							modify_id='".($_SESSION['sess_user_name'] ?? '')."',
 							modify_time='".date('YmdHis')."'
 							WHERE item_no='$item_no'";
 		} else {
@@ -99,7 +99,7 @@ if(($mode=='save') && $short_name&&$long_name&&$info){
 						              '$short_name',
 									  '$long_name',
 									  '$info',
-									  '".$_SESSION['sess_user_name']."',
+									  '".($_SESSION['sess_user_name'] ?? '')."',
 									  '".date('YmdHis')."')";
 			if($ergebnis=$core->Transact($sql))
        		{
@@ -208,10 +208,10 @@ if(isset($info_exist))
 <ul>
 
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2>
-<?php if($item_no) echo $LDUpdateCurrencyInfo; else echo $LDAddCurrency ?> </FONT><FONT class="prompt"><p>
+<?php if(!empty($item_no)) echo $LDUpdateCurrencyInfo; else echo $LDAddCurrency ?> </FONT><FONT class="prompt"><p>
 <?php
 if(($mode=='save') && $new_currency_ok) echo '<img '.createMascot($root_path,'mascot1_r.gif','0','absmiddle').'> '.$saved_msg.'<p>';
-if($item_no) echo $LDPlsEnterUpdate; else echo $LDPlsAddCurrency;
+if(!empty($item_no)) echo $LDPlsEnterUpdate; else echo $LDPlsAddCurrency;
 if (!isset($short_name)) {
 	$short_name = '';
 }
@@ -229,7 +229,7 @@ if (!isset($info)) {
 <table border=0 cellspacing=1 cellpadding=5>
 <tr>
 	<td bgcolor="#e9e9e9" align="right"><FONT  color="#0000cc"><b><?php echo $LDCurrencyShortName ?></b> </FONT></td>
-	<td bgcolor="#f9f9f9"><input type="text" name="short_name" size=10 maxlength=40 value="<?php echo utf8_encode($short_name) ?>">
+	<td bgcolor="#f9f9f9"><input type="text" name="short_name" size=10 maxlength=40 value="<?php echo mb_convert_encoding($short_name, 'UTF-8', 'ISO-8859-1') ?>">
       </td>
 	</tr>
 <tr>
@@ -244,11 +244,10 @@ if (!isset($info)) {
 	</tr>
 </table>
 <p>
-<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
-<?php if($item_no) $save_button='update.gif'; else $save_button='savedisc.gif'; ?>
-<input type="image" <?php echo createLDImgSrc($root_path,$save_button,'0') ?>>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
-<?php if($item_no) : ?>
+<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
+<?php echo createCssSubmitButton(!empty($item_no)?care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update'):care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+<?php if(!empty($item_no)) : ?>
 <a href="<?php echo $thisfile.''.URL_APPEND.'&from='.$from ?>"><img <?php echo createLDImgSrc($root_path,'newcurrency.gif','0') ?>></a>
 <?php endif ?>
 <input type="hidden" name="sid" value="<?php echo $sid;?>">

@@ -60,7 +60,7 @@ $dbtable='care_ward';
 	if(isset($_SESSION['department_nr']) && !empty($_SESSION['department_nr']) ) {
 		$sql.=" AND ( ";
 		$tmp = '';
-		foreach($_SESSION['department_nr'] as $val) {
+		foreach(($_SESSION['department_nr'] ?? '') as $val) {
 			$tmp .= "dept_nr = " . (int)$val . " OR ";
 		}
 		$sql .= substr($tmp,0,-4);
@@ -159,7 +159,6 @@ $dbtable='care_ward';
   /* Load the common icons */
   $img_mans_gr=createComIcon($root_path,'mans-gr.gif','0','absmiddle');
   $img_mans_red=createComIcon($root_path,'mans-red.gif','0','absmiddle');
-  $img_statbel=createComIcon($root_path,'statbel2.gif','0','absmiddle');
 
 
   $randombett=0;
@@ -237,7 +236,7 @@ $dbtable='care_ward';
 	if($is_today){
 		echo '
 			<a href="javascript:statbel(\'1\',\''.$result['nr'].'\',\''.$result['ward_id'].'\')" title="'.str_replace("~station~",$result['name'],$LDEditStation).'" >
-			<img '.$img_statbel.' alt="'.str_replace("~station~",$result['name'],$LDEditStation).'" border="0"></a>';
+			'.createCssButton(str_replace("~station~",$result['name'],$LDEditStation),'',array('title'=>str_replace("~station~",$result['name'],$LDEditStation))).'</a>';
 	}
  	if($is_today){
 		echo '</a>';
@@ -269,12 +268,12 @@ $dbtable='care_ward';
  $smarty->assign('LDBedNr',$LDBedNr);
  $smarty->assign('LDOptions',$LDOptions);
 
+ $sWardrows = $sWardrows ?? '';
  $smarty->assign('WardRows',$sWardrows);
 
 // $smarty->assign('maxbed',$roomrow['maxbed']);
 // $smarty->assign('LINKstatbel','javascript:statbel(\'1\',\''.$result['nr'].'\',\''.$result['ward_id'].'\')' );
 // $smarty->assign('altImg_statbel',str_replace("~station~",$result['name'],$LDEditStation));
-// $smarty->assign('gifImg_statbel',$img_statbel);
 
  /**
  * IF ($is_today)
@@ -294,9 +293,9 @@ $dbtable='care_ward';
 	$smarty->assign('from', '');
 }
  $smarty->assign('LINKArchiv','nursing-station-archiv.php'.URL_APPEND.'&pyear='.$pyear.'&pmonth='.$pmonth);
- $smarty->assign('pbBack2',createLDImgSrc($root_path,'back2.gif','0') );
+ $smarty->assign('pbBack2',createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'') );
  /* ELSE */
- $smarty->assign('pbClose2',createLDImgSrc($root_path,'close2.gif','0') );
+ $smarty->assign('pbClose2',createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'') );
  $smarty->assign('breakfile',$breakfile);
 
  # Assign nr of wards available

@@ -27,10 +27,17 @@ $editfile='edv_system_format_menu_item_add.php'.URL_REDIRECT_APPEND.'&mode=edit&
 */
 
 if(isset($mode)&&($mode=='save')){
-	for($i=1;$i<=$max_items;$i++){
+	# Form fields are named by menu nr, which is not necessarily 1..count
+	$menu_nrs=array();
+	if($res=$db->Execute("SELECT nr FROM care_menu_main")){
+		while($r=$res->FetchRow()) $menu_nrs[]=(int)$r['nr'];
+	}
+	foreach($menu_nrs as $i){
 		$sort_nr='sort_nr_'.$i;
 		$is_visible='hide_it_'.$i;
-		$core->sql="UPDATE care_menu_main SET sort_nr=".${$sort_nr}.",is_visible='".${$is_visible}."',hide_by='' WHERE nr=$i";
+		$sort_val=isset(${$sort_nr}) ? (int)${$sort_nr} : 0;
+		$vis_val=isset(${$is_visible}) ? (int)${$is_visible} : 0;
+		$core->sql="UPDATE care_menu_main SET sort_nr=".$sort_val.",is_visible='".$vis_val."',hide_by='' WHERE nr=$i";
 		//$sql="UPDATE care_menu_main SET sort_nr=".${$sort_nr}.",is_visible='".${$is_visible}."',hide_by='' WHERE nr=$i";
 		//$db->Execute($sql);
 		$core->Transact();
@@ -73,7 +80,7 @@ if($result=$db->Execute("SELECT *, LD_var AS \"LD_var\"  FROM care_menu_main   O
  # Window bar title
  $smarty->assign('sWindowTitle',$LDMainMenu);
 
- if($rows) {
+ if(!empty($row)) {
  	$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/check_menu_item_same_item.js"></script>');
 }
 
@@ -129,7 +136,7 @@ if($not_trans_id){
 <input type="hidden" name="max_items" value="<?php echo ($i-1); ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="mode" value="save">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?> border=0>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 </form>
 

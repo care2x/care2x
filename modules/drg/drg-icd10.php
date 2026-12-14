@@ -59,9 +59,9 @@ if(!isset($group_nr)) $group_nr=0;
 if(!isset($opnr)) $opnr=0;
 
 if($display=='composite'){
-	$drg=&$DRG_obj->DiagnosisCodes($group_nr);
+	$drg=$DRG_obj->DiagnosisCodes($group_nr);
 }else{
-	$drg=&$DRG_obj->OPDiagnosisCodes($opnr);
+	$drg=$DRG_obj->OPDiagnosisCodes($opnr);
 }
 $uid="$dept_$oprm_$pn_$opnr";
 /* Load the icon images */
@@ -132,7 +132,7 @@ else  echo 'topmargin=2 marginheight=2';
 <?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
 <form>
 <?php if($display!="composite") : ?>
-<a href="javascript:window.history.back()" ><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?> align="right"></a>
+<a href="javascript:window.history.back()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 <FONT    SIZE=3  FACE="verdana,Arial" color="#0000aa">
 <b><?php echo $LDIcd10 ?></b></font>&nbsp;
 <!--  <input type="button" value="<?php echo $LDSearch4ICD10 ?>" onClick="javascript:openICDsearch('','0')">&nbsp;
@@ -159,10 +159,10 @@ else  echo 'topmargin=2 marginheight=2';
 if (is_object($drg)) {
 
 	# Load the diagnosis categories
-	if($cat_obj=&$DRG_obj->DiagnosisCategories()) $cat_ok=true;
+	if($cat_obj=$DRG_obj->DiagnosisCategories()) $cat_ok=true;
 		else $cat_ok=false;
 	# Load the localization types
-	if($loc_obj=&$DRG_obj->LocalizationTypes()) $loc_ok=true;
+	if($loc_obj=$DRG_obj->LocalizationTypes()) $loc_ok=true;
 		else $loc_ok=false;
 
 	while($icd=$drg->FetchRow()){

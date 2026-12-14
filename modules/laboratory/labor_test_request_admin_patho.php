@@ -74,7 +74,7 @@ if($dblink_ok) {
 										  immune_histochem='".$immune_histochem."',
 										  hormone_receptors='".$hormone_receptors."',
 										  specials='".$specials."',
-										  modify_id = '".$_COOKIE[$local_user.$sid]."'
+										  modify_id = '".($_COOKIE[$local_user.$sid] ?? '')."'
 										   WHERE batch_nr = '".$batch_nr."'";
 							      if($ergebnis=$db->Execute($sql))
        							  {
@@ -136,7 +136,7 @@ if($dblink_ok) {
 				default: $full_en = ($pn + $GLOBAL_CONFIG['patient_inpatient_nr_adder']);
 			}
 
-			$result=&$enc_obj->encounter;
+			$result=$enc_obj->encounter;
 
 			$sql="SELECT * FROM care_test_request_".$subtarget." WHERE batch_nr='".$batch_nr."'";
 			if($ergebnis=$db->Execute($sql)){
@@ -307,20 +307,14 @@ require('includes/inc_test_request_lister_fx.php');
 
 		<form name="form_test_request" method="post"
 			action="<?php echo $thisfile ?>" onSubmit="return chkForm(this)"><!--         Control buttons save, print         -->
-		<input type="image"
-			<?php echo createLDImgSrc($root_path,'savedisc.gif','0','absmiddle') ?>
-			title="<?php echo $LDSaveEntry ?>"> <a href="javascript:printOut()"><img
-			<?php echo createLDImgSrc($root_path,'printout.gif','0','absmiddle') ?>
-			alt="<?php echo $LDPrintOut ?>"></a> <!--   Control button enter findings   -->
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSaveEntry ?? ''))); ?> <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a> <!--   Control button enter findings   -->
 <?php
 if($stored_request['entry_date'] && $stored_request['entry_date'] != DBF_NODATE)
 {
 ?>
 
         <a
-			href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['entry_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><img
-			<?php echo createLDImgSrc($root_path,'enter_result.gif','0','absmiddle') ?>
-			alt="<?php echo $LDEnterResult ?>"></a>
+			href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['entry_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
 <?php
 }
 
@@ -339,20 +333,14 @@ if($stored_request['entry_date'] && $stored_request['entry_date'] != DBF_NODATE)
 	require($root_path.'modules/laboratory/includes/inc_test_request_hiddenvars.php');
 
 ?>	<br>
-		<input type="image"
-			<?php echo createLDImgSrc($root_path,'savedisc.gif','0','absmiddle') ?>
-			title="<?php echo $LDSaveEntry ?>"> <a href="javascript:printOut()"><img
-			<?php echo createLDImgSrc($root_path,'printout.gif','0','absmiddle') ?>
-			alt="<?php echo $LDPrintOut ?>"></a>
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSaveEntry ?? ''))); ?> <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a>
 <?php
 if($stored_request['entry_date'] && $stored_request['entry_date'] != DBF_NODATE)
 {
 ?>
 
         <a
-			href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['entry_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><img
-			<?php echo createLDImgSrc($root_path,'enter_result.gif','0','absmiddle') ?>
-			alt="<?php echo $LDEnterResult ?>"></a>
+			href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['entry_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
 <?php
 }
 ?>
@@ -369,8 +357,7 @@ else
 <img <?php echo createMascot($root_path,'mascot1_r.gif','0','bottom') ?>
 	align="absmiddle">
 <font size=3 face="verdana,arial" color="#990000"><b><?php echo $LDNoPendingRequest ?></b></font>
-<p><a href="<?php echo $breakfile ?>"><img
-	<?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+<p><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 <?php
 }
 

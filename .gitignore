@@ -1,1 +1,5 @@
-cache/templates_c/default/
+cache/templates_c/
+*.log
+.env
+uploads/photos/registration/*
+!uploads/photos/registration/index.htm

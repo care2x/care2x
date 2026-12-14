@@ -1,6 +1,8 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$LConstitution = $LConstitution ?? '';
+$location_nr = $location_nr ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -32,7 +34,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 
 if($mode=='save'){
 	# Know where we are
-	switch($_SESSION['sess_user_origin']){
+	switch(($_SESSION['sess_user_origin'] ?? '')){
 		case 'lab': $_POST['location_type_nr']=1; # 1 =department
 						break;
 		default: 	$_POST['location_type_nr']=2; # 2 = ward
@@ -46,7 +48,7 @@ if($mode=='save'){
 	}else{echo $report_obj->getLastQuery()."<p>$LDDbNoUpdate";}
 } elseif ($mode=='update') {
 	# Know where we are
-	switch($_SESSION['sess_user_origin']){
+	switch(($_SESSION['sess_user_origin'] ?? '')){
 		case 'lab': $_POST['location_type_nr']=1; # 1 =department
 						break;
 		default: 	$_POST['location_type_nr']=2; # 2 = ward
@@ -59,14 +61,14 @@ if($mode=='save'){
 		exit;
 	}else{echo $report_obj->getLastQuery()."<p>$LDDbNoUpdate";}
 }else{
-	if($d_notes=&$report_obj->getDailyWardNotes($pn)){
+	if($d_notes=$report_obj->getDailyWardNotes($pn)){
    		include_once($root_path.'modules/news/includes/inc_editor_fx.php');
 		$occup=true;
 	}
 	# If location name is empty, fetch by location nr
 	if(!isset($station)||empty($station)){
 		# Know where we are
-		switch($_SESSION['sess_user_origin']){
+		switch(($_SESSION['sess_user_origin'] ?? '')){
 			case 'amb': # Create nursing notes object
 						include_once($root_path.'include/care_api_classes/class_department.php');
 						$obj= new Department;
@@ -153,6 +155,7 @@ ob_start();
  <ul>
 
  <?php
+ 	$occup = $occup ?? '';
  	if ($occup) {
  		$row = $d_notes->FetchRow();
  	}
@@ -391,7 +394,7 @@ Reperti <select name='reperti_muscolare'><option name='Si'<?php if (($occup)&&($
 Reperti <select name='reperti_nervoso'><option name='Si'<?php if (($occup)&&($row['reperti_nervoso']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_nervoso']=="No")) echo "selected"; ?>>No</option></select><br>
 
 
-<input type="text" name="personell_name" size=60 maxlength=60 value="<?php echo $_SESSION['sess_user_name']; ?>" readonly>
+<input type="text" name="personell_name" size=60 maxlength=60 value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>" readonly>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="station" value="<?php echo $station ?>">
@@ -405,11 +408,11 @@ Reperti <select name='reperti_nervoso'><option name='Si'<?php if (($occup)&&($ro
 <input type="hidden" name="pn" value="<?php echo $pn ?>">
 <input type="hidden" name="dept_nr" value="<?php echo $dept_nr ?>">
 <p>
- <input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif') ?>>
+ <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 </form>
 
 <p>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </ul>
 <?php
 

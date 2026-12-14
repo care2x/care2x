@@ -25,7 +25,7 @@ $lab_obj=new Lab();
 # Load the date formatter
 require_once($root_path.'include/core/inc_date_format_functions.php');
 
-$lab_results=&$lab_obj->createResultsList($encounter_nr);
+$lab_results=$lab_obj->createResultsList($encounter_nr);
 $linecount=$lab_obj->LastRecordCount();
 if (!$linecount) {
 
@@ -54,10 +54,10 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 
 <BODY BACKGROUND="leinwand.gif">
 
-<img <?php echo createComIcon($root_path,'micros.gif','0','absmiddle') ?>><FONT  COLOR="<?php echo $cfg[top_txtcolor] ?>"  SIZE=5  FACE="verdana"> <b><?php echo "$LDLabReport - $LDNewData" ?></b></font>
+<img <?php echo createComIcon($root_path,'micros.gif','0','absmiddle') ?>><FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=5  FACE="verdana"> <b><?php echo "$LDLabReport - $LDNewData" ?></b></font>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
-<td colspan=3><img <?php echo createLDImgSrc($root_path,'newdata-b.gif','0') ?>><a href="labor_data_patient_such.php?sid=<?php echo "$sid&lang=$lang&mode=$mode" ?>"><img <?php echo createLDImgSrc($root_path,'such-gray.gif','0') ?>></a></td>
+<td colspan=3><img <?php echo createLDImgSrc($root_path,'newdata-b.gif','0') ?>><a href="labor_data_patient_such.php?sid=<?php echo "$sid&lang=$lang&mode=$mode" ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),''); ?></a></td>
 </tr>
 <tr >
 <td bgcolor=#333399 colspan=3>
@@ -137,7 +137,7 @@ if($linecount>1) echo "<br> $LDIfWantEditMany<p>";
 <p>
 <p>
 <hr width=80% align=left>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?>
 </a><p>
 
 </ul>

@@ -1,6 +1,9 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$LDAlertIncomplete = $LDAlertIncomplete ?? '';
+$LDAlertRoomNr = $LDAlertRoomNr ?? '';
+$nr = $nr ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -28,8 +31,8 @@ if($mode){
 			switch($mode){
 
 				case 'update':
-									$_POST['history']=$dept_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n");
-									$_POST['modify_id']=$_SESSION['sess_user_name'];
+									$_POST['history']=$dept_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n");
+									$_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
 									$_POST['modify_time']=date('YmdHis');
 									$dept_obj->setTable('care_department');
 									$dept_obj->setDataArray($_POST);
@@ -47,7 +50,7 @@ if($mode){
 
 $depttypes=$dept_obj->getTypes();
 $dept=$dept_obj->getDeptAllInfo($dept_nr);
-extract($dept);
+extract(is_array($dept ?? null) ? $dept : array());
 
 # Start Smarty templating here
  /**
@@ -132,6 +135,7 @@ ob_start();
 <br>
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2>
 <?php
+$name_formal = $name_formal ?? '';
 if(isset(${$LD_var}) && ${$LD_var}) echo ${$LD_var};
 			else echo $name_formal;
 ?></font>
@@ -161,12 +165,12 @@ if(isset(${$LD_var}) && ${$LD_var}) echo ${$LD_var};
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="mode" value="update">
 <input type="hidden" name="dept_nr" value="<?php echo $nr ?>">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 </form>
 <p>
 
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,$backimg,'0') ?> border="0"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton($backimg=='close2.gif'?care2xLangLabel($root_path,$lang,'actions','LDClose','Close'):care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 
 </ul>
 

@@ -104,7 +104,7 @@ if (isset ( $target )) {
 		case 'ethnic_orig' :
 			$sql = "SELECT name AS \"ethnic_orig_txt.value\" ,nr AS \"ethnic_orig.value\", 0 AS use_frequency FROM care_type_ethnic_orig ";
 			if ($mode == 'search') {
-				$sql .= "name $sql_LIKE '$searchkey%'";
+				$sql .= " WHERE name $sql_LIKE '$searchkey%'";
 			} else {
 				$sql .= " ORDER BY name DESC";
 				$limitselect = TRUE;
@@ -127,6 +127,7 @@ if (isset ( $target )) {
 			$linecount = $result->RecordCount ();
 		}
 	}
+	$linecount = $linecount ?? '';
 	if ($linecount)
 		$sql_value = $result->GetArray ();
 
@@ -146,6 +147,7 @@ html_rtl ( $lang );
 echo setCharSet ();
 ?>
 <title><?php
+$title = $title ?? '';
 echo $title?></title>
 
 
@@ -155,10 +157,13 @@ function setValue(val) {
 	mywin=parent.window.opener;
 	var array_val= val.split("|");
 	<?php
-	$var_parent_document = array_keys ( $sql_value [0] );
+	$sql_value = $sql_value ?? array();
+	$var_parent_document = array_keys ( is_array($sql_value[0] ?? null) ? $sql_value[0] : array() );
 	$indice = 0;
-	for($i3 = 1; $i3 < sizeof ( $var_parent_document ) - 1; $i3 = $i3 + 2) {
-		echo 'mywin.document.' . $formname . '.' . $var_parent_document [$i3] . '=array_val[' . $indice . ']; ';
+	foreach ( $var_parent_document as $vpd ) {
+		if (is_integer ( $vpd ) || $vpd === 'use_frequency')
+			continue;
+		echo 'mywin.document.' . $formname . '.' . $vpd . '=array_val[' . $indice . ']; ';
 		$indice ++;
 	}
 	;
@@ -230,7 +235,7 @@ if ($linecount) {
 		}
 		;
 		echo "<td><font face=arial size=2>";
-		echo "&nbsp;" . ucfirst ( $sql_value [$i] [0] );
+		echo "&nbsp;" . ucfirst ( (string)($sql_value_without_key [$i] [0] ?? (is_array($sql_value_without_key[$i] ?? null) ? reset($sql_value_without_key[$i]) : '')) );
 
 		# This formats the refresh date to local data if available
 		# Uses the dateTimeManager object
@@ -251,7 +256,7 @@ if ($linecount) {
 
 
 		$sql_java_string = '';
-		foreach( as =>) {
+		foreach($sql_value_without_key [$i] as $x=>$v) {
 			if (is_integer ( $x ))
 				continue;
 			else
@@ -261,7 +266,7 @@ if ($linecount) {
 		echo "</td>";
 		echo "<td><font face=arial size=2>";
 		echo '<a href="javascript:setValue(\'' . addslashes($sql_java_string) . '\')">';
-		echo '<img ' . createLDImgSrc ( $root_path, 'ok_small.gif', '0' ) . ' alt="' . $LDTestThisPatient . '"></a>&nbsp;';
+		echo ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDTestThisPatient ?? ''))).'</a>&nbsp;';
 		echo '</td></tr>';
 	}
 	echo "

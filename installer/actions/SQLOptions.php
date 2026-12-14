@@ -152,12 +152,7 @@ class SQLOptions extends SQLFile {
 		}
 		else if (isset($_POST['install_sql'])) {
 			if (isset($_POST['optfile'])) {
-						//gjergji : fixed problem with magic_quotes on on windows...
-						if (get_magic_quotes_gpc() == 1 ){
-							if (!empty($_GET))    { $_GET    = strip_magic_quotes($_GET);    }
-							if (!empty($_POST))   { $_POST   = strip_magic_quotes($_POST);   }
-							if (!empty($_COOKIE)) { $_COOKIE = strip_magic_quotes($_COOKIE); }
-					}
+						// Magic quotes were removed in PHP 8; no stripping needed.
 				if (array_search($_POST['optfile'], $this->file_list)) {
 					$this->file = $_POST['optfile'];
 

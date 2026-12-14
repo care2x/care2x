@@ -1,8 +1,9 @@
 <?php
+foreach(array('encounter_nr','referrer_diagnosis','referrer_dr','referrer_recom_therapy','referrer_notes','insurance_nr','insurance_firm_name','date_start','date_end','sex','encounter_class_nr') as $v){ if(!isset($$v)) $$v=''; }
 
 # Resolve href for close button
 
-if($_COOKIE["ck_login_logged".$sid]) $breakfilen = $root_path."main/startframe.php".URL_APPEND;
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfilen = $root_path."main/startframe.php".URL_APPEND;
 	else $breakfile = $breakfile.URL_APPEND."&target=entry";
 
 //gjergji : new calendar
@@ -188,7 +189,6 @@ if(!empty($rows)){
 
 <?php
 	/* Load common icons*/
-	$img_arrow=createComIcon($root_path,'r_arrowgrnsm.gif','0');
 
 	$toggle=0;
 	while($result=$ergebnis->FetchRow()){
@@ -235,7 +235,7 @@ if(!empty($rows)){
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="mode" value="?">
-<input type="submit" value="<?php echo $LDNewArchive ?>" >
+<?php echo createCssSubmitButton($LDNewArchive); ?>
 </form>
 
 <?php
@@ -498,7 +498,7 @@ if(!empty($rows)){
 <input type=hidden name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="mode" value="search">
 <input type="hidden" name="addr_citytown_nr">
-<input  type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0') ?> alt="<?php echo $LDSaveData ?>" align="absmiddle">
+<?php echo createCssSubmitButton($LDSearch); ?>
 
 </form>
 
@@ -507,12 +507,7 @@ if(!empty($rows)){
 ?>
 
 <p>
-<a href="
-<?php if($_COOKIE['ck_login_logged'.$sid]) echo 'startframe.php';
-	else echo 'patient.php';
-	echo URL_APPEND;
-?>
-"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+<?php echo createCssButton($LDCancel,((($_COOKIE['ck_login_logged'.$sid] ?? ''))?'startframe.php':'patient.php').URL_APPEND,array('title'=>$LDCancelClose)); ?>
 
 <p>
 

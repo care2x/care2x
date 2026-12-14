@@ -12,7 +12,7 @@ error_reporting($ErrorLevel);
 */
 $thisfile=basename(__FILE__);
 $notestype='show encounter list';
-if(!isset($mode)) $mode='show';
+if(empty($mode)) $mode='show';
 
 require('./include/init_show.php');
 
@@ -33,6 +33,8 @@ if($eclass_obj=$enc_obj->AllEncounterClassesObject()){
 $subtitle=$LDListEncounters;
 $_SESSION['sess_file_return']=$thisfile;
 
+$name_last = $name_last ?? '';
+$title = $title ?? '';
 $buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
 $norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
 

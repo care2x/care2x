@@ -8,15 +8,16 @@
 */
 ///$db->debug=1;
 //set the css style for a links
+$root_path = $root_path ?? '';
 require($root_path.'include/core/inc_css_a_sublinker_d.php');
 // Code for checking menu's voices' permissions added by Daniele Palmas and Guido Porruvecchio
 require_once($root_path."include/care_api_classes/MenuVisibility.php");
 require_once($root_path."include/care_api_classes/StringPermissionParser.php");
 
-$sqlPermissions = "SELECT permission FROM care_users WHERE login_id = '".$_SESSION['sess_login_username']."'";
+$sqlPermissions = "SELECT permission FROM care_users WHERE login_id = '".($_SESSION['sess_login_username'] ?? '')."'";
 $resultPermissions = $db->Execute($sqlPermissions);
 if ($resultPermissions->RecordCount()==0) {
-	$sqlPermissions = "SELECT permission FROM care_users WHERE name = '".$_SESSION['sess_login_username']."'";
+	$sqlPermissions = "SELECT permission FROM care_users WHERE name = '".($_SESSION['sess_login_username'] ?? '')."'";
 	$resultPermissions = $db->Execute($sqlPermissions);
 }
 $permissionRow = $resultPermissions->FetchRow();
@@ -38,10 +39,10 @@ if($result){
 	$TP_com_img_path=$root_path.'gui/img/common';
 	$buf='';
 	# Load the menu item template
-	$tp =&$TP_obj->load('tp_main_index_menu_item.htm');
+	$tp =$TP_obj->load('tp_main_index_menu_item.htm');
 	while($menu=$result->FetchRow()){
 		if (stristr('LDLogin',$menu['LD_var'])){
-			if ($_COOKIE['ck_login_logged'.$sid]=='true'){
+			if (($_COOKIE['ck_login_logged'.$sid] ?? '')=='true'){
 				$menu['url']='main/logout_confirm.php';
 				$menu['LD_var']='LDLogout';
 			}

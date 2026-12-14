@@ -43,6 +43,6 @@
 			</TABLE>
 
 			<p>
-			<a href="{{$breakfile}}"><img {{$gifClose2}} alt="{{$LDCloseAlt}}" {{$dhtml}}></a>
+			<a href="{{$breakfile}}">{{$gifClose2}}</a>
 			<p>
 			</blockquote>

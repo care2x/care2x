@@ -28,7 +28,7 @@ while($row=$result->FetchRow()){
     <td><FONT SIZE=-1  FACE="Arial"><?php
     			//gjergji
     			reset($app_types);
-    			foreach( as =>){
+    			foreach($app_types as $x=>$v){
 					if( $row['application_type_nr'] == $v['nr'] ) {
 						if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
 							else echo $v['name'];
@@ -48,7 +48,7 @@ while($row=$result->FetchRow()){
     <td><FONT SIZE=-1  FACE="Arial"><?php
     			//gjergji
     			reset($pres_types);
-    			foreach( as =>){
+    			foreach($pres_types as $x=>$v){
     				if( $row['prescription_type_nr'] == $v['nr'] ) {
 						if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
 							else echo $v['name'];
@@ -72,7 +72,7 @@ if($parent_admit&&!$is_discharged) {
 ?>
 <p>
 <img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
-<a href="<?php echo $thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=new'; ?>">
+<a href="<?php echo $thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=new'; ?>">
 <?php echo $LDEnterNewRecord; ?>
 </a>
 <?php

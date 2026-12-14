@@ -29,7 +29,7 @@ if(empty($_COOKIE[$local_user.$sid])){
 
 
 # Set default values if not available from url
-if (!isset($station)||empty($station)) { $station=$_SESSION['sess_nursing_station'];} # Default station must be set here !!
+if (!isset($station)||empty($station)) { $station=($_SESSION['sess_nursing_station'] ?? '');} # Default station must be set here !!
 if(!isset($pday)||empty($pday)) $pday=date('d');
 if(!isset($pmonth)||empty($pmonth)) $pmonth=date('m');
 if(!isset($pyear)||empty($pyear)) $pyear=date('Y');
@@ -108,8 +108,8 @@ if(($mode=='')||($mode=='fresh')){
 		$pers_obj=new Personell;
 
 		if($result=$pers_obj->getDOCDutyplan($ward_info['dept_nr'],$pyear,$pmonth,$elem)){
-			$duty1=&unserialize($result['duty_1_pnr']);
-			if(SHOW_DOC_2) $duty2=&unserialize($result['duty_2_pnr']);
+			$duty1=unserialize(is_array($result) ? ($result['duty_1_pnr'] ?? '') : '');
+			if(SHOW_DOC_2) $duty2=unserialize(is_array($result) ? ($result['duty_2_pnr'] ?? '') : '');
 					//echo $sql."<br>";
 		}
 		//echo $sql;
@@ -118,10 +118,10 @@ if(($mode=='')||($mode=='fresh')){
 		# Consider the early morning hours to belong to the past day
 		if(date('H.i')<DOC_CHANGE_TIME) $offset_day--;
 		if(isset($duty1['ha'.$offset_day]) and $pnr1=$duty1['ha'.$offset_day]){
-			$person1=&$pers_obj->getPersonellInfo($pnr1);
+			$person1=$pers_obj->getPersonellInfo($pnr1);
 		}
 		if(isset($duty2['hr'.$offset_day]) and SHOW_DOC_2 && ($pnr2=$duty2['hr'.$offset_day])){
-			$person2=&$pers_obj->getPersonellInfo($pnr2);
+			$person2=$pers_obj->getPersonellInfo($pnr2);
 		}
 		#### End of routine to fetch doctors on duty
 	}else{
@@ -162,19 +162,20 @@ if(($mode=='')||($mode=='fresh')){
 
 # Title in toolbar
  $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'nurse.gif','0').'>');
- $smarty->assign('sToolbarTitle', "$LDStation  ".$ward_info['name']." $LDOccupancy (".formatDate2Local($s_date,$date_format,'','').")");
+ $smarty->assign('sToolbarTitle', "$LDStation  ".($ward_info['name'] ?? '')." $LDOccupancy (".formatDate2Local($s_date,$date_format,'','').")");
 
   # hide back button
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
+ $occup = $occup ?? '';
  $smarty->assign('pbHelp',"javascript:gethelp('nursing_station.php','$mode','$occup','$station','$LDStation')");
 
  # href for close button
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$LDStation  ".$ward_info['name']." $LDOccupancy (".formatDate2Local($s_date,$date_format,'','').")");
+ $smarty->assign('sWindowTitle',"$LDStation  ".($ward_info['name'] ?? '')." $LDOccupancy (".formatDate2Local($s_date,$date_format,'','').")");
 
  # Collect extra javascript code
 
@@ -190,7 +191,7 @@ function getinfo(pn){
 	{ echo '
 	urlholder="nursing-station-patientdaten.php'.URL_REDIRECT_APPEND;
 	echo '&pn=" + pn + "';
-	echo "&pday=$pday&pmonth=$pmonth&pyear=$pyear&edit=$edit&station=".$ward_info['name']."&dept_nr=".(isset($ward_info['dept_nr']) ? $ward_info['dept_nr'] : 0);
+	echo "&pday=$pday&pmonth=$pmonth&pyear=$pyear&edit=$edit&station=".($ward_info['name'] ?? '')."&dept_nr=".(isset($ward_info['dept_nr']) ? ($ward_info['dept_nr'] ?? '') : 0);
 	echo '";';
 	echo '
 	patientwin=window.open(urlholder,pn,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");
@@ -300,7 +301,7 @@ if(($occup=='template')&&(!$mode)&&(!isset($list)||!$list)){
 			<input type="hidden" name="mode" value="getlast">
 			<input type="hidden" name="c" value="1">
 			<input type="hidden" name="edit" value="'.$edit.'">
-   			<input type="submit" value="'.$LDShowLastList.'" >
+   			'.createCssSubmitButton($LDShowLastList).'
  			</form>');
 
 }elseif($mode=="getlast"){
@@ -319,11 +320,11 @@ if(($occup=='template')&&(!$mode)&&(!isset($list)||!$list)){
 			<input type="hidden" name="station" value="'.$station.'">
 			<input type="hidden" name="ward_nr" value="'.$ward_nr.'">
 			<input type="hidden" name="mode" value="copylast">&nbsp;&nbsp;&nbsp;';
-			if($c>2) $sWarnBuffer = $sWarnBuffer.'<input type="submit" value="'.$LDCopyAnyway.'">';
+			if($c>2) $sWarnBuffer = $sWarnBuffer.createCssSubmitButton($LDCopyAnyway);
 				else $sWarnBuffer = $sWarnBuffer.'
-   					<input type="submit" value="'.$LDTakeoverList.'" >';
+   					'.createCssSubmitButton($LDTakeoverList);
 			$sWarnBuffer = $sWarnBuffer.'
-			&nbsp;&nbsp;&nbsp;<input type="button" value="'.$LDDoNotCopy.'" onClick="javascript:window.location.href=\'nursing-station.php?sid='.$sid.'&edit=1&list=1&station='.$station.'&mode=fresh\'">
+			&nbsp;&nbsp;&nbsp;'.createCssPlainButton($LDDoNotCopy,array('onclick'=>"javascript:window.location.href='nursing-station.php?sid=".$sid."&edit=1&list=1&station=".$station."&mode=fresh'")).'
  			</form>';
 
 	$smarty->assign('sWarningPrompt',$sWarnBuffer);
@@ -693,11 +694,11 @@ if($pday.$pmonth.$pyear<>date('dmY'))
 			<a href="nursing-station-archiv.php'.URL_APPEND.'">'.$LDClk2Archive.' <img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','',TRUE).'></a>
 			<p>');
 
-$smarty->assign('pbClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0','absmiddle').'></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp');
+$smarty->assign('pbClose','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp');
 
 // Ensure edit enabled to allow indata()
 $edit = 1;
-$smarty->assign('sOpenWardMngmt','<a href="nursing-station-pass.php'.URL_APPEND.'&edit=1&rt=pflege&ward_nr='.$ward_nr.'&station='.$ward_info['name'].'"><img '.createComIcon($root_path,'uparrowgrnlrg.gif','0','absmiddle',TRUE).'> '.$LDOpenWardManagement.'</a>');
+$smarty->assign('sOpenWardMngmt','<a href="nursing-station-pass.php'.URL_APPEND.'&edit=1&rt=pflege&ward_nr='.$ward_nr.'&station='.($ward_info['name'] ?? '').'"><img '.createComIcon($root_path,'uparrowgrnlrg.gif','0','absmiddle',TRUE).'> '.$LDOpenWardManagement.'</a>');
 
 
 # Assign the submenu to the mainframe center block

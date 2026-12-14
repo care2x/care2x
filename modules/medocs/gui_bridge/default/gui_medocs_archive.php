@@ -56,9 +56,9 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 </td>
 
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align="right">
-<a href="javascript:gethelp('admission_how2new.php')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php
-if($_COOKIE["ck_login_logged".$sid]) echo "startframe.php?sid=".$sid."&lang=".$lang;
-	else echo $breakfile."?sid=$sid&target=entry&lang=$lang"; ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWin ?>"   <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
+<a href="javascript:gethelp('admission_how2new.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) echo "startframe.php?sid=".$sid."&lang=".$lang;
+	else echo $breakfile."?sid=$sid&target=entry&lang=$lang"; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </td>
 </tr>
 
@@ -118,7 +118,7 @@ require('./gui_bridge/default/gui_tabs_medocs.php');
   </tr>
  <?php
  /* Load common icons*/
- $img_arrow=createComIcon($root_path,'r_arrowgrnsm.gif','0');
+ $img_arrow=createCssButton(care2xLangLabel($root_path,$lang,'actions','LDYesThisOne','Yes, this one'),'',array('title'=>($LDClk2Show ?? '')));
 
  $toggle=0;
  while($result=$ergebnis->FetchRow())
@@ -128,7 +128,7 @@ require('./gui_bridge/default/gui_tabs_medocs.php');
   if($toggle){ echo "bgcolor=#efefef"; $toggle=0;} else {echo "bgcolor=#ffffff"; $toggle=1;}
   $buf='aufnahme_daten_zeigen.php'.URL_APPEND.'&origin=archive&encounter_nr='.$result['encounter_nr'].'&target=archiv';
   echo '>
-    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'"><img '.$img_arrow.'></a></td>
+    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$img_arrow.'</a></td>
     <td><FONT  SIZE=-1  FACE="Arial">&nbsp; <a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_last'].'</a></td>
     <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_first'].'</a></td>
     <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;'.@formatDate2Local($result['date_birth'],$date_format).'</td>';
@@ -150,7 +150,7 @@ require('./gui_bridge/default/gui_tabs_medocs.php');
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="mode" value="?">
-<input type="submit" value="<?php echo $LDNewArchive ?>" >
+<?php echo createCssSubmitButton($LDNewArchive); ?>
                              </form>
 
 <?php
@@ -403,7 +403,7 @@ while($buffer=$att_dr_service->FetchRow())
 <input type="hidden" name="mode" value="search">
 <input type="hidden" name="addr_citytown_nr">
 
-<input  type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0') ?> alt="<?php echo $LDSaveData ?>" align="absmiddle">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>
 
 </form>
 
@@ -432,11 +432,11 @@ while($buffer=$att_dr_service->FetchRow())
 
  --><p>
 <a href="
-<?php if($_COOKIE['ck_login_logged'.$sid]) echo 'startframe.php';
+<?php if(($_COOKIE['ck_login_logged'.$sid] ?? '')) echo 'startframe.php';
 	else echo 'patient.php';
 	echo URL_APPEND;
 ?>
-"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>
 </ul>
 <p>
 <hr>

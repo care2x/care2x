@@ -1,7 +1,7 @@
 <?php
 require_once('inc_init_main.php');
 require_once($root_path.'vendor/adodb/adodb-php/adodb.inc.php');
-require_once($root_path.'vendor/adodb/adodb-php/adodb-errorpear.inc.php');
+if(file_exists($root_path.'vendor/pear/PEAR.php')) require_once($root_path.'vendor/adodb/adodb-php/adodb-errorpear.inc.php');
 require_once($root_path.'vendor/adodb/adodb-php/adodb-pager.inc.php');
 
 /**
@@ -32,9 +32,8 @@ class AccessLog {
 		$this->conn = ADONewConnection($dbtype);
 		$this->conn->PConnect($dbhost,$dbusername,$dbpassword,$dbname);
 
-		if (!$this->conn){
-    		$error_object = ADODB_Pear_Error();
-    		die($error_object->message);
+		if (!$this->conn || !$this->conn->IsConnected()){
+    		error_log('AccessLog: database connection failed');
 		}
 	}
 
@@ -74,8 +73,8 @@ class AccessLog {
 				'$loginsuccess' );"		);
 
 		if (!$rs){
-    		$error_object = ADODB_Pear_Error();
-    		die($error_object->getMessage());
+    		error_log('AccessLog: insert failed: '.$this->conn->ErrorMsg());
+    		return false;
 		}
 
 		return true;

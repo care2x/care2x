@@ -65,24 +65,14 @@ function gethelp(x,s,x1,x2,x3)
 			align=right>
 <?php
 if ($cfg ['dhtml'])
-	echo '<a href="javascript:window.history.back()"><img ' . createLDImgSrc ( $root_path, 'back2.gif', '0' ) . '  class="fadeOut" >';
+	echo '<a href="javascript:window.history.back()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'</a>';
 ?></a>
 		<a href="javascript:gethelp('')">
-		<img
-			<?php
-			echo createLDImgSrc ( $root_path, 'hilfe-r.gif', '0' )?>
-			<?php
-			if ($cfg ['dhtml'])
-				echo 'class="fadeOut">';
-			?> /></a><a
+		<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?> /></a><a
 			href="<?php
 			echo $breakfile;
 			?>" />
-			<img
-			<?php
-			echo createLDImgSrc ( $root_path, 'close2.gif', '0' )?>
-			alt="<?php
-			echo $LDClose?>"
+			<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>"
 			<?php
 			if ($cfg ['dhtml'])
 				echo 'class="fadeOut" >';

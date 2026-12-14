@@ -151,6 +151,7 @@ $LDNoInit='The ward ~station~ is not yet initialized!';
 $LDIfInit='To initialize the ward, please click here.';
 $LDShowPatData='Open patient\'s charts folder';
 $LDReleasePatient='Discharge patient';
+$LDBillPatient='Bill patient';
 $LDNoticeRW='Read or write notice';
 $LDInfoUnlock='Read info or unlock';
 

@@ -33,8 +33,9 @@ $target='archiv';
 $error=0;
 
 # Initialize page�s control variables
+$mode = ($_REQUEST['mode'] ?? '') ?? '';
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 	//$searchkey='USE_SESSION_SEARCHKEY';
 	//$mode='search';
 }else{
@@ -46,7 +47,7 @@ if($mode=='paginate'){
 }
 require_once($root_path.'include/care_api_classes/class_paginator.php');
 
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -68,8 +69,8 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 	$pagen->setSortDirection($odir);
 
 	if($mode=='paginate'){
-		if(isset($oitem)&&!empty($oitem))	$sql=$_SESSION['sess_searchkey']." ORDER BY $oitem $odir";
-			else $sql=$_SESSION['sess_searchkey'];
+		if(isset($oitem)&&!empty($oitem))	$sql=($_SESSION['sess_searchkey'] ?? '')." ORDER BY $oitem $odir";
+			else $sql=($_SESSION['sess_searchkey'] ?? '');
 		$s2=$sql; # Dummy  to force the sql query to be executed
 	}else{
 
@@ -251,7 +252,7 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('title',${$LDPatientRegister}.' - '.$LDAdvancedSearch);
+ $smarty->assign('title',$LDPatientRegister.' - '.$LDAdvancedSearch);
 
  $smarty->assign('sOnLoadJs','onLoad="if (window.focus) window.focus();"');
 

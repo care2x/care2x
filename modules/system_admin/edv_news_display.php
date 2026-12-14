@@ -47,19 +47,19 @@ if(isset($mode) && $mode=='save'){
 	$numeric=FALSE; # Values are not strictly numeric
 	$addslash=TRUE; # Slashes should be added to the stored values
 	# Validate input data. Invalid data are just replaced with default values
-	if(!is_numeric($_POST['news_headline_title_font_size'])) $_POST['news_headline_title_font_size']=NEWS_TITLE_SIZE;
+	if(!is_numeric(($_POST['news_headline_title_font_size'] ?? ''))) $_POST['news_headline_title_font_size']=NEWS_TITLE_SIZE;
 	if(empty($_POST['news_headline_title_font_face'])) $_POST['news_headline_title_font_face']=NEWS_TITLE_FONT;
-	if(!is_numeric($_POST['news_headline_preface_font_size'])) $_POST['news_headline_preface_font_size']=NEWS_PREFACE_SIZE;
+	if(!is_numeric(($_POST['news_headline_preface_font_size'] ?? ''))) $_POST['news_headline_preface_font_size']=NEWS_PREFACE_SIZE;
 	if(empty($_POST['news_headline_preface_font_face'])) $_POST['news_headline_preface_font_face']=NEWS_PREFACE_FONT;
-	if(!is_numeric($_POST['news_headline_body_font_size'])) $_POST['news_headline_body_font_size']=NEWS_BODY_SIZE;
+	if(!is_numeric(($_POST['news_headline_body_font_size'] ?? ''))) $_POST['news_headline_body_font_size']=NEWS_BODY_SIZE;
 	if(empty($_POST['news_headline_body_font_face'])) $_POST['news_headline_body_font_face']=NEWS_BODY_FONT;
-	if(stristr($_POST['news_normal_display_width'],'%')){
-		$buffer=substr($_POST['news_normal_display_width'],0,strlen($_POST['news_normal_display_width'])-1);
+	if(stristr(($_POST['news_normal_display_width'] ?? ''),'%')){
+		$buffer=substr(($_POST['news_normal_display_width'] ?? ''),0,strlen(($_POST['news_normal_display_width'] ?? ''))-1);
 		if(!is_numeric($buffer)||$buffer>100) $_POST['news_normal_display_width']=NEWS_DISPLAY_WIDTH;
 	}else{
-		if(!is_numeric($_POST['news_normal_display_width'])) $_POST['news_normal_display_width']=NEWS_DISPLAY_WIDTH;
+		if(!is_numeric(($_POST['news_normal_display_width'] ?? ''))) $_POST['news_normal_display_width']=NEWS_DISPLAY_WIDTH;
 	}
-	if(!is_numeric($_POST['news_normal_preview_maxlen'])) $_POST['news_normal_preview_maxlen']=NEWS_PREVIEW_MAXLEN;
+	if(!is_numeric(($_POST['news_normal_preview_maxlen'] ?? ''))) $_POST['news_normal_preview_maxlen']=NEWS_PREVIEW_MAXLEN;
 
 	# Save the configuration
 	$glob_obj->saveConfigArray($_POST,$filter,$numeric,'',$addslash);
@@ -263,10 +263,9 @@ echo $LDEnterInfo;
 	</tr>
 </table>
 <p>
-<?php if($item_no) $save_button='update.gif'; else $save_button='savedisc.gif'; ?>
-<input type="image" <?php echo createLDImgSrc($root_path,$save_button,'0') ?>>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
-<?php if($item_no) : ?>
+<?php echo createCssSubmitButton(!empty($item_no)?care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update'):care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
+<?php if(!empty($item_no)) : ?>
 <a href="<?php echo $thisfile.''.URL_APPEND.'&from='.$from ?>"><img <?php echo createLDImgSrc($root_path,'newcurrency.gif','0') ?>></a>
 <?php endif ?>
 <input type="hidden" name="sid" value="<?php echo $sid;?>">

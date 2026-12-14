@@ -320,6 +320,7 @@ $LDEmergency='Rosso';
 /* 2003-03-09 EL*/
 $LDCancelReason='Motivo della cancellazione';
 $LDSureCancelAppt='Conferma la cancellazione dell\'appuntamento?';
+$LDCancelAppt='Annulla appuntamento';
 $LDEnterCancelReason='Inserire il motivo della cancellazione';
 $LDpending='attivo';
 $LDcancelled='cancellato';
@@ -420,5 +421,34 @@ $LDtriagecode ='codice';
 
 # claudio 01/01/2005
 $LDIcd10Search='Ricerca ICD9-CM';
-
+$LDNoAddress='Nessuna città definita finora. Vai al menu principale e<br>fai clic su Strumenti speciali -> Gestione indirizzi -> Nuovi dati e <br>inserisci i dati di città e CAP<br>.';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDElements[0]='';
+$LDElements[1]='Cognome';
+$LDElements[2]='Nome';
+$LDElements[3]='Data di nascita';
+$LDElements[4]='N. paziente';
+$LDElements[5]='Data di accettazione';
+$LDMedocsElements[0]='';
+$LDMedocsElements[1]='Cognome';
+$LDMedocsElements[2]='Nome';
+$LDMedocsElements[3]='Data di nascita';
+$LDMedocsElements[4]='N. paziente';
+$LDMedocsElements[5]='N. documento';
+$LDMedocsElements[6]='Reparto';
+$LDMedocsElements[7]='Data';
+$LDMedocsElements[8]='Ora';
+$LDRegistration='Registrazione';
+$LDTestThisPatient='Esamina questo paziente';
+$LDDoctor='Medico';
+$LDPharmacist='Farmacista';
+$LDBed='$LDBed';
+$LDAllergy='Allergia';
+$LDHour='Ora';
+$LDQty='Quantità';
+$LDSpeed='Velocità';
+$LDDose='Dose';
+$LDApplicationType='Tipo';
+$LDDrug='Farmaco';
+$LDPrice='Prezzo';
 ?>

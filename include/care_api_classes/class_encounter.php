@@ -234,6 +234,7 @@ class Encounter extends Notes {
 	* @param string encoder's name
 	*/
 	function setEncoder($encoder='') {
+	    $encode = $encode ?? '';
 	    $this->encoder=$encode;
 	}
 	/**
@@ -1217,7 +1218,7 @@ class Encounter extends Notes {
 			elseif($type=='_PID') $cond='pid';
 			 	else return FALSE;
 		$this->sql="SELECT encounter_nr FROM $this->tb_enc
-						WHERE $cond='$nr' AND encounter_status <> 'cancelled' AND is_discharged=0 AND status NOT IN ($this->dead_stat)";
+						WHERE $cond='$nr' AND (encounter_status <> 'cancelled' OR encounter_status IS NULL) AND is_discharged=0 AND (status NOT IN ($this->dead_stat) OR status IS NULL)";
 		if($buf=$db->Execute($this->sql)){
 		    if($buf->RecordCount()) {
 				$buf2=$buf->FetchRow();
@@ -1377,14 +1378,14 @@ class Encounter extends Notes {
 
 
 		//if(empty($key)) return FALSE;
-		$this->sql="SELECT e.encounter_nr, e.encounter_class_nr, p.pid, p.name_last, p.name_first, p.date_birth, p.addr_zip, p.sex,p.blood_group
+		$this->sql="SELECT MAX(e.encounter_nr) AS encounter_nr, MAX(e.encounter_class_nr) AS encounter_class_nr, p.pid, p.name_last, p.name_first, p.date_birth, p.addr_zip, p.sex,p.blood_group
 				FROM $this->tb_enc AS e LEFT JOIN $this->tb_person AS p ON e.pid=p.pid";
 
 		if(is_numeric($key)){
 			$key=(int)$key;
 			$this->sql.=" WHERE e.encounter_nr = $key AND  e.is_discharged IN ('',0)".$add_opt;
 		}elseif($key=='%'||$key=='*'){
-			$this->sql.=" WHERE e.is_discharged IN ('',0) AND e.status NOT IN ($this->dead_stat) ".$add_opt;
+			$this->sql.=" WHERE e.is_discharged IN ('',0) AND (e.status NOT IN ($this->dead_stat) OR e.status IS NULL) ".$add_opt;
 		}else{
 			$this->sql.=" WHERE (e.encounter_nr $sql_LIKE '$key%'
 						OR p.pid $sql_LIKE '$key%'
@@ -1392,7 +1393,7 @@ class Encounter extends Notes {
 						OR p.name_first $sql_LIKE '$key%'
 						OR p.date_birth $sql_LIKE '$key%')";
 			if($enc_class) $this->sql.="	AND e.encounter_class_nr=$enc_class";
-			$this->sql.="  AND  e.is_discharged IN ('',0) AND e.status NOT IN ($this->dead_stat) ".$add_opt;
+			$this->sql.="  AND  e.is_discharged IN ('',0) AND (e.status NOT IN ($this->dead_stat) OR e.status IS NULL) ".$add_opt;
 		}
 
 		if($limit){
@@ -1616,13 +1617,13 @@ class Encounter extends Notes {
 	* @param string Time
 	* @return boolean
 	*/
-	function _setLocation($enr=0,$type_nr=0,$loc_nr=0,$group_nr,$date='',$time=''){
+	function _setLocation($enr=0,$type_nr=0,$loc_nr=0,$group_nr=0,$date='',$time=''){
 		global $_SESSION, $db;
 		//$db->debug=1;
 		//if(!($enr&&$type_nr&&$loc_nr)) return FALSE;
 		if(empty($date)) $date=date('Y-m-d');
 		if(empty($time)) $time=date('H:i:s');
-		$user=$_SESSION['sess_user_name'];
+		$user=($_SESSION['sess_user_name'] ?? '');
 		$history="Create: ".date('Y-m-d H:i:s')." ".$user."\n";
 		$this->sql="INSERT INTO $this->tb_location (encounter_nr,type_nr,location_nr,group_nr,date_from,time_from,history,create_id,create_time)
 						VALUES
@@ -1744,8 +1745,8 @@ class Encounter extends Notes {
 			$data.=",history=(history || '\n$act ".date('Y-m- H:i:s')." ".$_SESSION['sess_user_name']."'), ";
 		}
 		*/
-		$data.=",history=".$this->ConcatHistory("\n$act ".date('Y-m- H:i:s')." ".$_SESSION['sess_user_name']).", ";
-		$data.="	modify_id='".$_SESSION['sess_user_name']."',
+		$data.=",history=".$this->ConcatHistory("\n$act ".date('Y-m- H:i:s')." ".($_SESSION['sess_user_name'] ?? '')).", ";
+		$data.="	modify_id='".($_SESSION['sess_user_name'] ?? '')."',
 				modify_time='".date('YmdHis')."'";
 		// PDO refactor
 		$pdo = Database::pdo();
@@ -1914,14 +1915,14 @@ class Encounter extends Notes {
 	* @param string Optional name of person responsible for cancellation
 	* @return boolean
 	*/
-	function Cancel($enc_nr=0,$by){
+	function Cancel($enc_nr=0,$by=''){
 		global $_SESSION;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-		if(empty($by)) $by=$_SESSION['sess_user_name'];
+		if(empty($by)) $by=($_SESSION['sess_user_name'] ?? '');
 		// PDO cancel encounter update
 		$pdo = Database::pdo();
-		$historyFragment = $this->ConcatHistory("Cancelled ".date('Y-m-d H:i:s')." by $by, logged-user ".$_SESSION['sess_user_name']."\n");
-		$this->sql="UPDATE $this->tb_enc SET encounter_status='cancelled',status='void',is_discharged=1,history=$historyFragment,modify_id='".$_SESSION['sess_user_name']."',modify_time='".date('YmdHis')."' WHERE encounter_nr=$this->enc_nr AND encounter_status IN ('','0','allow_cancel')";
+		$historyFragment = $this->ConcatHistory("Cancelled ".date('Y-m-d H:i:s')." by $by, logged-user ".($_SESSION['sess_user_name'] ?? '')."\n");
+		$this->sql="UPDATE $this->tb_enc SET encounter_status='cancelled',status='void',is_discharged=1,history=$historyFragment,modify_id='".($_SESSION['sess_user_name'] ?? '')."',modify_time='".date('YmdHis')."' WHERE encounter_nr=$this->enc_nr AND (encounter_status IN ('','0','allow_cancel') OR encounter_status IS NULL)";
 		return $this->Transact($this->sql);
 	}
 	/**
@@ -2000,8 +2001,8 @@ class Encounter extends Notes {
 			$this->sql.=" history= history || '\nUpdate (discharged): ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."' ,";
 		}
         */
-            $this->sql.= "history =".$this->ConcatHistory("Update (discharged): ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",";
-            $this->sql.=" modify_id='".$_SESSION['sess_user_name']."'
+            $this->sql.= "history =".$this->ConcatHistory("Update (discharged): ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",";
+            $this->sql.=" modify_id='".($_SESSION['sess_user_name'] ?? '')."'
 							WHERE encounter_nr=$enr AND type_nr IN ($loc_types) AND date_to ='$dbf_nodate'";
 		if($this->Transact($this->sql)){
            return true;
@@ -2241,8 +2242,8 @@ class Encounter extends Notes {
 	    global $_SESSION;
 		if(!$appt_nr||!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="UPDATE $this->tb_appt SET  appt_status='done',encounter_nr=$this->enc_nr,encounter_class_nr=$class_nr,
-							history=".$this->ConcatHistory("Done ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",
-							modify_id='".$_SESSION['sess_user_name']."',
+							history=".$this->ConcatHistory("Done ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
+							modify_id='".($_SESSION['sess_user_name'] ?? '')."',
 							modify_time='".date('YmdHis')."'
 							WHERE nr=$appt_nr";
 		return $this->Transact();
@@ -2288,7 +2289,7 @@ class Encounter extends Notes {
 									LEFT JOIN $this->tb_notes as n ON (e.encounter_nr=n.encounter_nr AND n.type_nr=6)
 							WHERE $cond e.encounter_class_nr=2 AND
 									e.is_discharged=0  AND
-									e.in_dept<>0 AND e.status NOT IN ($this->dead_stat)
+									e.in_dept<>0 AND (e.status NOT IN ($this->dead_stat) OR e.status IS NULL)
 							ORDER BY e.encounter_nr";
 							/*							GROUP BY e.encounter_nr,e.pid,e.insurance_class_nr,p.title,p.name_last,p.name_first,p.date_birth,p.sex,
 							p.photo_filename,a.date, a.time,a.urgency,i.LD_var,i.name, n.nr*/
@@ -2333,8 +2334,8 @@ class Encounter extends Notes {
 					LEFT JOIN $this->tb_person AS p ON e.pid=p.pid
 					LEFT JOIN $this->tb_dept AS d ON e.current_dept_nr=d.nr
 				WHERE e.encounter_class_nr='2' AND e.is_discharged=0 $cond
-							AND  e.in_dept=0 AND e.encounter_status <> 'cancelled'
-							AND e.status NOT IN ($this->dead_stat)
+							AND  e.in_dept=0 AND (e.encounter_status <> 'cancelled' OR e.encounter_status IS NULL)
+							AND (e.status NOT IN ($this->dead_stat) OR e.status IS NULL)
 				ORDER BY p.name_last";
 		//echo $sql;
 	    if ($this->res['cwol']=$db->Execute($this->sql)){

@@ -17,10 +17,12 @@ $local_user='aufnahme_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 require($root_path.'include/care_api_classes/class_ecombill.php');
 $eComBill = new eComBill;
+$service = $service ?? '';
 $resultqryLT = $eComBill->listServiceItemsByType($service);
 
 if(is_object($resultqryLT)) $cntLT=$resultqryLT->RecordCount();
 
+$patientno = $patientno ?? '';
 $breakfile='patientbill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
 $returnfile='patientbill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
 
@@ -33,6 +35,8 @@ $returnfile='patientbill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$f
  # that the smarty script can use the user configured template theme
 
  require_once($root_path.'gui/smarty_template/smarty_care.class.php');
+$patientno = $patientno ?? '';
+$service = $service ?? '';
  $smarty = new smarty_care('common');
 
 # Toolbar title
@@ -86,6 +90,7 @@ ob_end_clean();
 $smarty->append('JavaScript',$sTemp);
 if($service=='LT') { $Title  = $LDPleaseSelectLaboratoryTestsforthePatient;}
 if($service=='HS') { $Title  = $LDPleaseSelectHospitalServicesforthePatient;}
+$Title = $Title ?? '';
 $smarty->assign('FormTitle', $Title);
 
 $smarty->assign('sFormTag','<form name="selectlab" id="selectlab" method="POST" action="" onSubmit="return submitform(this)">');
@@ -94,13 +99,14 @@ $smarty->assign('LDTestCode',$LDTestCode);
 $smarty->assign('LDCostperunit',$LDCostperunit);
 $smarty->assign('LDNumberofUnits',$LDNumberofUnits);
 
-$smarty->assign('pbSubmit','<input type="image"  '.createLDImgSrc($root_path,'savedisc.gif','0','middle').'>');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'close2.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbSubmit',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'');
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 
 /**
 * show Template
 */
+$cntLT = $cntLT ?? '';
 if($cntLT){
 	for($cnt=0;$cnt<$cntLT;$cnt++) {
 		$item=$resultqryLT->FetchRow();
@@ -122,8 +128,11 @@ if($cntLT){
 		ob_end_clean();
 	}
 }
+$itemcode1 = $itemcode1 ?? '';
 $itemcode=$itemcode1;
+$sListRows = $sListRows ?? '';
 $smarty->assign('ItemLine',$sListRows);
+$itemcd1 = $itemcd1 ?? '';
 $itemcd=$itemcd1;
 
 $smarty->assign('sHiddenInputs','<input type="hidden" name="hidden" value="'. $itemcode .'">

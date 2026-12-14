@@ -18,6 +18,9 @@ if (stristr($_SERVER['SCRIPT_NAME'],'inc_test_request_gd_chemlabor.php'))
 */
 
 /* Load additional language table */
+$root_path = $root_path ?? '';
+$subtarget = $subtarget ?? '';
+$lang = $lang ?? '';
 if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_'.$subtarget.'.php')) include_once($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_'.$subtarget.'.php');
   else include_once($root_path.'language/'.LANG_DEFAULT.'/lang_'.LANG_DEFAULT.'_konsil_'.$subtarget.'.php');
 
@@ -108,6 +111,7 @@ $top_border=24; /* The top border for drawing of blocks */
 $mark_v_offset=1; /* Vertical offset of the marking blocks */
 
 
+    $v_phone=FALSE; $fbc=FALSE; $lab_bc=FALSE; $batch_nr = $batch_nr ?? '';
     /* Load the violet phone icon */
     if(file_exists($root_path.'gui/img/common/default/violet_phone2.png'))
 	{
@@ -465,7 +469,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	/* Copy the lab barcode into the form */
 	for($i=0;$i<6;$i++)
 	{
-	    ImageCopy($im,$lab_bc,$sx,$sy,38,16,73,25);
+	    if($lab_bc) ImageCopy($im,$lab_bc,$sx,$sy,38,16,73,25);
         if($i==2)
 		{
 	         $sx=$left_border+$hdiv;
@@ -534,7 +538,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 	/* Copy the lab barcode into the form */
 	for($i=0;$i<8;$i++)
 	{
-	    ImageCopy($im,$lab_bc,$sx,$sy,38,16,73,41);
+	    if($lab_bc) ImageCopy($im,$lab_bc,$sx,$sy,38,16,73,41);
         if($i==3)
 		{
 	        $sx=$left_border+($hdiv*17);
@@ -548,6 +552,7 @@ $mark_v_offset=1; /* Vertical offset of the marking blocks */
 			 
 		
 	/* Output the image form */	
+	while(ob_get_level()>0) ob_end_clean(); 
 	Imagepng($im);
 	ImageDestroy($im);
 

@@ -27,7 +27,7 @@ if($user_origin=='lab'||$user_origin=='lab_mgmt'){
   	$breakfile=$root_path.'modules/laboratory/labor_datalist_noedit.php'.URL_APPEND.'&pn='.$encounter_nr.'&user_origin='.$user_origin.'&edit='.$edit;
 }
 
-if(!$_COOKIE[$local_user.$sid]) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+if(!($_COOKIE[$local_user.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
 if(!$encounter_nr) header("location:".$root_path."modules/laboratory/labor_data_patient_such.php?sid=$sid&lang=$lang");
 require_once($root_path.'include/core/inc_config_color.php');
@@ -112,7 +112,7 @@ if($encounter=$enc_obj->getBasic4Data($encounter_nr)) {
 
 	$patient=$encounter->FetchRow();
 
-	$recs=&$lab_obj->getAllResults($encounter_nr);
+	$recs=$lab_obj->getAllResults($encounter_nr);
 
 	if ($rows=$lab_obj->LastRecordCount()){
 		# Merge the records to common date key
@@ -212,7 +212,7 @@ echo'
 	</td>
 	<td  class="j"><font color="#ffffff">&nbsp;<b>'.$LDNormalValue.'</b>&nbsp;</td>
 	<td  class="j"><font color="#ffffff">&nbsp;<b>'.$LDMsrUnit.'</b>&nbsp;</td>';
-	foreach( as =>)
+	foreach($tdatePrint as $x=>$v)
 	echo '
 	<td class="a12_b"><font color="#ffffff" width="100px">&nbsp;<b>'.formatDate2Local($v,$date_format).'<br> '.$x.'</b>&nbsp;</td>';
 	reset($tdate);
@@ -226,7 +226,7 @@ echo'
 	 <td class="j"><font color="#ffffff">&nbsp;</td>';
 
 
-	foreach( as =>)
+	foreach($ttime as $x=>$v)
 	echo '
 	<td class="a12_b" width="100px"><font color="#0000cc">&nbsp;<b>'.convertTimeToLocal($v).'</b> '.$LDOClock.'&nbsp;</td>';
 
@@ -235,12 +235,12 @@ echo'
 
 
 # Prepare the graph values
-$tparam=explode('~',$_POST['params']);
+$tparam=explode('~',($_POST['params'] ?? ''));
 //order the values
 $requestData=array();
 reset($records);
 $jIDArray = array();
-foreach( as =>) {
+foreach($records as $job_id=>$paramgroupvalue) {
 		$jIDArray[] = $job_id;
 		foreach($paramgroupvalue as $paramgroup_a => $paramvalue_a) {
 			foreach($paramvalue_a as $paramgroup => $paramvalue) {
@@ -255,11 +255,11 @@ $class='wardlistrow1';
 $columns=0;
 $ptrack=0;
 $temp = '';
-foreach( as =>) {
+foreach($requestData as $groupId=>$paramEnc) {
 	$valueBuff = '';
 	$gName = $lab_obj->getGroupName($groupId) ;
 	echo "<tr><td  class=\"va12_n\" colspan=\"".($cols + 3)."\"><b>" .$gName->fields['name'] . "</b></td></tr>";
-	foreach( as =>) {
+	foreach($paramEnc as $paramId=>$encounterNr) {
 		$pName = $lab_obj->TestParamsDetails($paramId);
 		echo "<tr>";
 		echo "<td class=\"" . $class ."\">" . $pName['name'] . "</td>";
@@ -295,7 +295,7 @@ ob_end_clean();
 
 $smarty->assign('sLabResultsGraphTable',$sTemp);
 
-$smarty->assign('sClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0','absmiddle').' alt="'.$LDClose.'"></a>');
+$smarty->assign('sClose','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 # Assign the include file to main frame template
 

@@ -41,7 +41,7 @@ $rows=0;
 /*				if($edit){
 					include_once($root_path.'include/care_api_classes/class_department.php');
 					$dept=new Department;
-					$depts=&$dept->getAllMedical();
+					$depts=$dept->getAllMedical();
 				}
 */
 			}else{
@@ -54,7 +54,7 @@ $rows=0;
 
 		case 'update':
 		{
-			$_POST['nr']=$_POST['ward_nr'];
+			$_POST['nr']=($_POST['ward_nr'] ?? '');
 			if($ward_obj->updateWard($ward_nr,$_POST)){
 				header("location:nursing-station-info.php".URL_REDIRECT_APPEND."&edit=0&mode=show&ward_id=$station&ward_nr=$ward_nr");
 				exit;
@@ -109,7 +109,7 @@ if($wards){
 					# globalize ward values
 					extract($ward);
 					# Get info on active rooms in ward
-					$rooms=&$ward_obj->getAllActiveRoomsInfo($ward['nr']);
+					$rooms=$ward_obj->getAllActiveRoomsInfo($ward['nr']);
 				}else{
 					$rooms=$ward_obj->countCreatedRooms();
 				}
@@ -252,7 +252,7 @@ if($rows==1) {
 		$smarty->assign('sRoomRows',$sTemp);
 	}
 
-	$smarty->assign('sClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0','absmiddle').' border="0"></a>');
+	$smarty->assign('sClose','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 	if($ward['is_temp_closed']){
 
@@ -265,8 +265,8 @@ if($rows==1) {
 			<input type="hidden" name="sid" value="<?php echo $sid ?>">
 			<input type="hidden" name="lang" value="<?php echo $lang ?>">
 			<input type="hidden" name="ward_id" value="<?php echo $ward['ward_id'] ?>">
-			<input type="submit" value="<?php echo $LDReopenWard ?>">
-			<input type="reset" value="<?php echo $LDIrreversiblyCloseWard ?>">
+			<?php echo createCssSubmitButton($LDReopenWard); ?>
+			<?php echo createCssResetButton($LDIrreversiblyCloseWard); ?>
 		</form>
 <?php
 
@@ -285,8 +285,8 @@ if($rows==1) {
 				<input type="hidden" name="sid" value="<?php echo $sid ?>">
 				<input type="hidden" name="lang" value="<?php echo $lang ?>">
 				<input type="hidden" name="ward_id" value="<?php echo $ward['ward_id'] ?>">
-				<input type="submit" value="<?php echo $LDTemporaryCloseWard ?>">
-				<input type="reset" value="<?php echo $LDIrreversiblyCloseWard ?>">
+				<?php echo createCssSubmitButton($LDTemporaryCloseWard); ?>
+				<?php echo createCssResetButton($LDIrreversiblyCloseWard); ?>
 			</form>
 <?php
 
@@ -332,7 +332,7 @@ if($rows==1) {
 		$buf='nursing-station-info.php'.URL_APPEND.'&mode=show&station='.$result['name'].'&ward_nr='.$result['nr'];
 		echo '
 	<tr class="'.$trc.'">
-    <td>&nbsp;<a href="'.$buf.'"><img '.createComIcon($root_path,'bul_arrowgrnsm.gif','0','absmiddle').'>&nbsp;&nbsp;<font face="Verdana, Arial" size=2>'.strtoupper($result['station']).'</a></td>
+    <td>&nbsp;<a href="'.$buf.'"><img '.createComIcon($root_path,'bul_arrowgrnsm.gif','0','absmiddle').'>&nbsp;&nbsp;<font face="Verdana, Arial" size=2>'.strtoupper($result['name'] ?? '').'</a></td>
 	<td><a href="'.$buf.'">'.ucfirst($result['name']).'</a> &nbsp;</td>
 	<td>&nbsp;<a href="'.$buf.'">'.ucfirst($result['ward_id']).'</a> &nbsp;</td>
 	<td>'.ucfirst($result['description']).'&nbsp;</td>
@@ -350,7 +350,7 @@ if($rows==1) {
 ?>
 	</table>
 	<p>
-	<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0','absmiddle') ?> border="0"></a>
+	<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 	</ul>
 <?php
 

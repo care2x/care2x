@@ -234,6 +234,7 @@ class OPRoom extends Core {
 	*/
 	function LastORNr(){
 		global $db;
+		$row = $row ?? array();
 		$row;
 		if($this->is_allpreloaded){
 			$row=$this->allpreloaded_OR->FetchRow();

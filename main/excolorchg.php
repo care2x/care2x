@@ -23,7 +23,7 @@ if(!isset($_SESSION['sess_serial_buffer'])){
 	$_SESSION['sess_serial_buffer'] = "";
 }
 if(isset($_SESSION['sess_serial_buffer'])){
-	$config_new=unserialize($_SESSION['sess_serial_buffer']);
+	$config_new=unserialize(($_SESSION['sess_serial_buffer'] ?? ''));
 }
 
 
@@ -41,13 +41,13 @@ if ($mode=='change'){
 	include_once($root_path.'include/care_api_classes/class_userconfig.php');
 	$user=new UserConfig;
 
-	if($user->getConfig($_COOKIE['ck_config'])){
+	if($user->getConfig(($_COOKIE['ck_config'] ?? ''))){
 
-		$config=&$user->getConfigData();
+		$config=$user->getConfigData();
 
 		$config=array_merge($config,$config_new);
 
-		if($user->saveConfig($_COOKIE['ck_config'],$config)){
+		if($user->saveConfig(($_COOKIE['ck_config'] ?? ''),$config)){
 			if($mode=='ok'){
 				header("location:spediens.php?sid=$sid&lang=$lang&idxreload=j");
 			}
@@ -99,6 +99,7 @@ require_once($root_path.'include/core/inc_nocache_headers.php');
  $smarty->assign('sWindowTitle',$LDColorOptExt);
 
  # Body Onload js
+  $idxreload = $idxreload ?? '';
   if($idxreload=="j"){
  	$sOnLoadJs = 'onLoad="window.parent.STARTPAGE.location.replace(\'indexframe.php?sid='.$sid.'&lang='.$lang.'\'); ';
 	$smarty->assign('sOnLoadJs',$sOnLoadJs);

@@ -35,6 +35,7 @@ switch($target)
 						 break;
 	default: $target='person_reg';
 				$lognote='Person register ok';
+				$fwd_nr = $fwd_nr ?? '';
 				$fileforward='personell_register.php'.$append.'&fwd_nr='.$fwd_nr.'&origin=pass&target=personell_reg';
 }
 
@@ -78,15 +79,15 @@ echo '
 
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
-<td colspan=3><?php if($target=="personell_reg") echo '<img '.createLDImgSrc($root_path,'add_employee_blue.gif','0').' alt="'.$LDAdmit.'">';
-								else{ echo'<a href="'.$thisfile.URL_APPEND.'&target=personell_reg"><img '.createLDImgSrc($root_path,'add_employee_gray.gif','0').' alt="'.$LDAdmit.'"'; if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-							if($target=="personell_search") echo '<img '.createLDImgSrc($root_path,'src_emp_blu.gif','0').' alt="'.$LDSearch.'">';
-								else{ echo '<a href="'.$thisfile.URL_APPEND.'&target=personell_search"><img '.createLDImgSrc($root_path,'src_emp_gray.gif','0').' alt="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-							if($target=="personell_listall") echo '<img '.createLDImgSrc($root_path,'lista-blu.gif','0').' alt="'.$LDSearch.'">';
-								else{ echo '<a href="'.$thisfile.URL_APPEND.'&target=personell_listall"><img '.createLDImgSrc($root_path,'lista-gray.gif','0').' alt="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
+<td colspan=3><?php if($target=="personell_reg") echo ''.createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDRegisterNewPerson','Register a new person'),'').'';
+								else{ echo createCssButton(care2xLangLabel($root_path,$lang,'personell','LDEnterNewEmployment','Enter new employee'),$thisfile.URL_APPEND.'&target=personell_reg'); }
+							if($target=="personell_search") echo createCssButton(care2xLangLabel($root_path,$lang,'personell','LDSearchPersonell','Search an employee'),'',array('class'=>'care2x-btn-active','title'=>$LDSearch));
+								else{ echo createCssButton(care2xLangLabel($root_path,$lang,'personell','LDSearchPersonell','Search an employee'),$thisfile.URL_APPEND.'&target=personell_search',array('title'=>$LDSearch)); }
+							if($target=="personell_listall") echo createCssButton(care2xLangLabel($root_path,$lang,'stdpass','LDListAll','List all'),'',array('class'=>'care2x-btn-active','title'=>$LDSearch));
+								else{ echo createCssButton(care2xLangLabel($root_path,$lang,'stdpass','LDListAll','List all'),$thisfile.URL_APPEND.'&target=personell_listall',array('title'=>$LDSearch)); }
 							echo '<img src="'.$root_path.'gui/img/common/default/pixel.gif" width=20>';
-							if($target=="person_reg") echo '<img '.createLDImgSrc($root_path,'register_blue.gif','0').' alt="'.$LDSearch.'">';
-								else{ echo '<a href="'.$thisfile.URL_APPEND.'&target=person_reg"><img '.createLDImgSrc($root_path,'register_gray.gif','0').' alt="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
+							if($target=="person_reg") echo ''.createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDRegisterNewPerson','Register a new person'),'').'';
+								else{ echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDRegisterNewPerson','Register a new person'),$thisfile.URL_APPEND.'&target=person_reg'); }
 						?></td>
 </tr>
 

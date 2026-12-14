@@ -5,34 +5,34 @@ require($root_path.'include/core/access_log.php');
 
 session_start();
 if (isset($_GET["order"])) {
-	$order = @$_GET["order"];
+	$order = @($_GET["order"] ?? '');
 }
 if (isset($_GET["type"])) {
-	$ordtype = @$_GET["type"];
+	$ordtype = @($_GET["type"] ?? '');
 }
 
 if (isset($_POST["filter"])) {
-	$filter = @$_POST["filter"];
+	$filter = @($_POST["filter"] ?? '');
 }
 if (isset($_POST["filter_field"])) {
-	$filterfield = @$_POST["filter_field"];
+	$filterfield = @($_POST["filter_field"] ?? '');
 }
 $wholeonly = false;
 if (isset($_POST["wholeonly"])) {
-	$wholeonly = @$_POST["wholeonly"];
+	$wholeonly = @($_POST["wholeonly"] ?? '');
 }
 
 if (!isset($order) && isset($_SESSION["order"])) {
-	$order = $_SESSION["order"];
+	$order = ($_SESSION["order"] ?? '');
 }
 if (!isset($ordtype) && isset($_SESSION["type"])) {
-	$ordtype = $_SESSION["type"];
+	$ordtype = ($_SESSION["type"] ?? '');
 }
 if (!isset($filter) && isset($_SESSION["filter"])) {
-	$filter = $_SESSION["filter"];
+	$filter = ($_SESSION["filter"] ?? '');
 }
 if (!isset($filterfield) && isset($_SESSION["filter_field"])) {
-	$filterfield = $_SESSION["filter_field"];
+	$filterfield = ($_SESSION["filter_field"] ?? '');
 }
 
 ?>
@@ -135,9 +135,9 @@ a.hr:visited {
 		<td width="80%" valign="top">
 		<?php
 		
-		$a = @$_GET["a"];
-		$recid = @$_GET["recid"];
-		$page = @$_GET["page"];
+		$a = @($_GET["a"] ?? '');
+		$recid = @($_GET["recid"] ?? '');
+		$page = @($_GET["page"] ?? '');
 		if (!isset($page)) {
 			$page = 1;
 		}

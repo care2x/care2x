@@ -29,10 +29,10 @@ error_reporting($ErrorLevel);
 //include($root_path.'include/care_api_classes/class_core.php');
 //$core =  Core();
 include($root_path.'include/care_api_classes/class_person.php');
-$person =  Person();
+$person =  new Person();
 # Create the encounter object
 include($root_path.'include/care_api_classes/class_encounter.php');
-$enc =  Encounter();
+$enc =  new Encounter();
 
 #Create the image object
 include($root_path.'include/care_api_classes/class_image.php');
@@ -363,6 +363,7 @@ function PersonAdd($args){
 function _setPersonRecStatus($args,$stat=''){
 	global $enc,$error;
 	if(checkAccess($args[0])){
+		$person = $person ?? '';
 		$person->setWhereCondition('encounter_nr='.$args[1]);
 		$data['status']=$stat;
 		$data['modify_time']=date('YmdHis');
@@ -484,7 +485,7 @@ function PersonAppt($args){
 function PersonApptList($args){
 	global $error,$root_path;
 	include($root_path.'include/care_api_classes/class_appointment.php');
-	$appt= Appointment();
+	$appt= new Appointment();
 
 	if(checkAccess($args[0])){
 		$buf=$appt->getPersonsAppointmentsObj($args[1]);

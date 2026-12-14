@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$noresize = $noresize ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System version deployment 1.1 (mysql) 2004-01-11
@@ -73,7 +74,7 @@ $enc_obj=new Encounter;
 				default: $full_en = ($pn + $GLOBAL_CONFIG['patient_inpatient_nr_adder']);
 			}
 */			$full_en=$pn;
-			$result=&$enc_obj->encounter;
+			$result=$enc_obj->encounter;
 		}else{
 			$edit=0;
 			$mode='';
@@ -106,8 +107,8 @@ $enc_obj=new Encounter;
 										   '".$ffp_plasma."','".$transfusion_dev."','".$match_sample."',
 										   '".formatDate2STD($transfusion_date,$date_format)."','".htmlspecialchars($diagnosis)."','".htmlspecialchars($notes)."','".formatDate2STD($send_date,$date_format)."',
 										   '".$doctor."','".$phone_nr."','pending',
-										   'Create: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n',
-										   '".$_SESSION['sess_user_name']."',
+										   'Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n',
+										   '".($_SESSION['sess_user_name'] ?? '')."',
 										   '".date('YmdHis')."'
 										   )";
 
@@ -155,8 +156,8 @@ $enc_obj=new Encounter;
 										   doctor='".$doctor."',
 										   phone_nr='".$phone_nr."',
 										   status='".$status."',
-										   history=".$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-										   modify_id='".$_COOKIE[$local_user.$sid]."',
+										   history=".$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+										   modify_id='".($_COOKIE[$local_user.$sid] ?? '')."',
 										   modify_time='".date('YmdHis')."'
                                            WHERE batch_nr = '".$batch_nr."'";
 
@@ -241,12 +242,12 @@ $enc_obj=new Encounter;
 
 # Added for the common header top block
 
- $smarty->assign('sToolbarTitle',$LDTestRequestFor.$LDTestType[$target]);
+ $smarty->assign('sToolbarTitle',$LDTestRequestFor.($LDTestType[$target] ?? ''));
 
  # Prepare start new form button and href
  if($user_origin=='lab' && $edit){
 	$smarty->assign('pbAux1',$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize");
-	$smarty->assign('gifAux1',createLDImgSrc($root_path,'newpat2.gif','0') );
+	$smarty->assign('sAux1Button',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDStartNew','Start new'),$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize",array('class'=>'care2x-btn-titlebar')));
  }
 
  # href for help button
@@ -259,7 +260,7 @@ $enc_obj=new Encounter;
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',$LDTestRequestFor.$LDTestType[$target]);
+ $smarty->assign('sWindowTitle',$LDTestRequestFor.($LDTestType[$target] ?? ''));
 
  # Prepare Body onLoad javascript code
 $sTemp = 'onLoad="if (window.focus) window.focus();';
@@ -426,7 +427,7 @@ if($edit){
           echo "<img src='".$root_path."classes/barcode/image.php?code=$batch_nr&style=68&type=I25&width=180&height=40&xres=2&font=5' border=0>";
 ?>
       </td>
-		<td class=fva2_ml10><div   class=fva2_ml10><font size=3 color="#0000ff"><b><?php  echo $LDTestRequestFor.$LDTestType[$target];  ?></b></font>
+		<td class=fva2_ml10><div   class=fva2_ml10><font size=3 color="#0000ff"><b><?php  echo $LDTestRequestFor.($LDTestType[$target] ?? '');  ?></b></font>
 		<br>
 		<?php
 
@@ -567,7 +568,7 @@ if($edit){
 				require_once ('../../js/jscalendar/calendar.php');
 				$calendar = new DHTML_Calendar('../../js/jscalendar/', $lang, 'calendar-system', true);
 				$calendar->load_files();
-	  			echo $calendar->show_calendar($calendar,$date_format,'transfusion_date',$stored_request['transfusion_date']);
+	  			echo $calendar->show_calendar($calendar,$date_format,'transfusion_date',($stored_request['transfusion_date'] ?? ''));
 				//end : gjergji
  			?>
 	   </td>
@@ -586,7 +587,7 @@ if($edit){
        <td>
  			<?php
 				//gjergji : new calendar
-	  			echo $calendar->show_calendar($calendar,$date_format,'send_date',$stored_request['send_date']);
+	  			echo $calendar->show_calendar($calendar,$date_format,'send_date',($stored_request['send_date'] ?? ''));
 				//end : gjergji
  			?>
 		</td>

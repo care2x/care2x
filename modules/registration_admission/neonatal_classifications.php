@@ -78,8 +78,8 @@ function process(d) {
 	</td>
   </tr>
 </table>
- 	<input type="submit" value="<?php echo $LDOk ?>">
-  <input type="button" value="<?php echo $LDClose ?>" onClick="window.close()">
+ 	<?php echo createCssSubmitButton($LDOk); ?>
+  <?php echo createCssPlainButton($LDClose,array('onclick'=>'window.close()')); ?>
 
 </form>
 

@@ -122,4 +122,9 @@ $LDDelete='Löschen';
 $LDDeleteCurrency='Wollen Sie diese Währungsinformation wirklich löschen?';
 $LDNoMainDelete='Die Hauptwährung darf nicht gelöscht werden!. \nBitte stellen Sie zuerst eine andere Hauptwährung ein.';
 $LDCurrencyExisting='Diese Währungsinformation ist bereits vorhanden!';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDNewsDummy[1]='erster';
+$LDNewsDummy[2]='zweiter';
+$LDNewsDummy[3]='dritter';
+$LDNewsDummy[4]='vierter';
 ?>

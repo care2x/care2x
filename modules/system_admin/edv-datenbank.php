@@ -1,4 +1,5 @@
 <?php if (($sid=="")or($sid==NULL)or($sid!=${$ck_sid_buffer})or($ck_edv_db_user==""))
+$sid = $sid ?? '';
 {header("Location: invalid-access-warning.php"); exit;}
 
 require_once($root_path.'include/core/inc_config_color.php');
@@ -8,11 +9,11 @@ require_once($root_path.'include/core/inc_config_color.php');
 $r=uniqid("");
 
 //erase relevant cookies
-setcookie(ck_edvzugang_user,"");
-setcookie(ck_edvzugang_src,"");
-setcookie(ck_edv_db_user,"");
-setcookie(ck_edv_sql_user,"");
-setcookie(ck_edv_sysadmin,"");
+setcookie('ck_edvzugang_user',"");
+setcookie('ck_edvzugang_src',"");
+setcookie('ck_edv_db_user',"");
+setcookie('ck_edv_sql_user',"");
+setcookie('ck_edv_sysadmin',"");
 
 ?>
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
@@ -44,9 +45,9 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <tr valign=top height=10>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" ><FONT  COLOR="<?php echo  $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG>&nbsp; &nbsp; EDV Datenbank mit Menuführung</STRONG></FONT></td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
-<a href="#" onClick=history.back()><img src="../img/zuruck.gif" border=0 <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
+<a href="#" onClick=history.back()><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?>';?></a>
 <a href="#"><img src="../img/hilfe.gif" border=0  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
-<a href="startframe.php?sid=<?php echo ${$ck_sid_buffer};?>"><img src="../img/fenszu.gif" border=0  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></td></tr>
+<a href="startframe.php?sid=<?php echo ${$ck_sid_buffer};?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>';?></a></td></tr>
 <tr valign=top >
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2><p><br>
 <ul><FONT
@@ -71,7 +72,7 @@ echo "$ck_edv_db_user!";
 <a href="#">Tabelle löschen</a><br>
 <a href="#">Datenbank löschen</a><br>
 <a href="#">Daten Suchen</a><p>
-<a href="#" onClick=closewin()><img src="../img/close.gif" border=0  alt="Dieses Fenster schliessen." align="middle"></a>
+<a href="#" onClick=closewin()><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 <p>
 </ul>

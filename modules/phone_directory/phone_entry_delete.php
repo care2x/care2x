@@ -62,7 +62,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <?php if (!$cfg['dhtml']){ echo 'link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
 
 
-<FONT  COLOR="<?php echo $cfg[top_txtcolor] ?>"  SIZE=6> <b><?php echo $LDPhoneDir ?></b></font>
+<FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=6> <b><?php echo $LDPhoneDir ?></b></font>
 
 <table width=100% border=1>
 <tr>

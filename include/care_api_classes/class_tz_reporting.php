@@ -142,6 +142,7 @@ function Display_OPD_ICD10($start_timeframe,$end_timeframe) {
 	$debug=FALSE;
 	($debug)?$db->debug=TRUE:$db->debug=FALSE;
 	
+	$is_entered = $is_entered ?? '';
 	if($this->_Create_Diagnostics_table($start_timeframe,$end_timeframe,'2',$is_entered)) {
 	
 		$this->_Create_patients_table($start_timeframe,$end_timeframe,'2');	
@@ -155,10 +156,11 @@ function Display_OPD_ICD10($start_timeframe,$end_timeframe) {
 		$res_array = $rs_ptr->GetArray();
 
 
+	$printout = $printout ?? '';
 	$SHOW_COLORS = $printout ? TRUE : FALSE;
 	$bg_col_marker=TRUE;
 
-	foreach( as =>) {
+	foreach($res_array as $i=>$v) {
 		if ($SHOW_COLORS) {
 			if ($bg_col_marker) {
 				echo "<tr bgcolor=#ffffaa>";
@@ -251,6 +253,14 @@ function Display_OPD_ICD10($start_timeframe,$end_timeframe) {
 //echo '<tr>';
 //echo '<td colspan="2">'.TOTAL OPD PATIENTS.'<td>'.$OPD_under_month_male_count.'</td><td>'.$OPD_under_month_female_count.'</td><td>'.$OPD_under_month_male_count+$OPD_under_month_female_count.'</td><td>'.$OPD_month_to_under_yr_male_count.'</td><td>'.$OPD_month_to_under_yr_female_count.'</td><td>'.$OPD_month_to_under_yr_male_count+$OPD_month_to_under_yr_female_count.'</td><td>'.$OPD_yr_to_under_5yrs_male_count.'</td><td>'.$OPD_yr_to_under_5yrs_female_count.'</td><td>'.$OPD_yr_to_under_5yrs_male_count+$OPD_yr_to_under_5yrs_female_count.'</td><td>'.$OPD_over_5yrs_male_count.'</t><td>'.$OPD_over_5yrs_female_count.'</td><td>'.$OPD_over_5yrs_male_count+$OPD_over_5yrs_female_count.'</td>';
 //echo '</tr>';
+                $OPD_month_to_under_yr_female_count = $OPD_month_to_under_yr_female_count ?? 0;
+                $OPD_month_to_under_yr_male_count = $OPD_month_to_under_yr_male_count ?? 0;
+                $OPD_over_5yrs_female_count = $OPD_over_5yrs_female_count ?? 0;
+                $OPD_over_5yrs_male_count = $OPD_over_5yrs_male_count ?? 0;
+                $OPD_under_month_female_count = $OPD_under_month_female_count ?? 0;
+                $OPD_under_month_male_count = $OPD_under_month_male_count ?? 0;
+                $OPD_yr_to_under_5yrs_female_count = $OPD_yr_to_under_5yrs_female_count ?? 0;
+                $OPD_yr_to_under_5yrs_male_count = $OPD_yr_to_under_5yrs_male_count ?? 0;
                 ?>
                 <!--
                 <tr><td colspan="2">TOTAL OPD PATIENT</td><td><?php echo $OPD_under_month_male_count; ?></td><td><?php echo $OPD_under_month_female_count; ?></td><td><?php echo $OPD_under_month_male_count + $OPD_under_month_female_count; ?></td><td><?php echo $OPD_month_to_under_yr_male_count; ?></td><td><?php echo $OPD_month_to_under_yr_female_count; ?></td><td><?php echo $OPD_month_to_under_yr_male_count + $OPD_month_to_under_yr_female_count; ?></td><td><?php echo $OPD_yr_to_under_5yrs_male_count; ?></td><td><?php echo $OPD_yr_to_under_5yrs_female_count; ?></td><td><?php echo $OPD_yr_to_under_5yrs_male_count + $OPD_yr_to_under_5yrs_female_count; ?></td><td><?php echo $OPD_over_5yrs_male_count; ?></td><td><?php echo $OPD_over_5yrs_female_count; ?></td><td><?php echo $OPD_over_5yrs_male_count + $OPD_over_5yrs_female_count; ?></td></tr>
@@ -343,6 +353,7 @@ function Display_OPD_ICD10($start_timeframe,$end_timeframe) {
                     $total_over_or_equal_to_60yrs_male_female = $rows_over_or_equal_to_60yrs_male['TOTAL_60YRS_AND_ABOVE_MALE'] + $rows_over_or_equal_to_60yrs_female['TOTAL_60YRS_AND_ABOVE_FEMALE'];
                     $total_5yrs_to_under_60yrs_male_female=$rows_5yrs_to_under_60yrs_male['TOTAL_5YRS_TO_UNDER_60YRS_MALE']+$rows_5yrs_to_under_60yrs_female['TOTAL_5YRS_TO_UNDER_60YRS_FEMALE'];
 
+                    $total_over_or_equal_to_5yrs_male_female = $total_over_or_equal_to_5yrs_male_female ?? '';
                     $total_for_all =$total_5yrs_to_under_60yrs_male_female+$total_over_or_equal_to_60yrs_male_female + $total_under_month_male_female + $total_month_to_under_yr_male_female + $total_yr_to_under_5yrs_male_female + $total_over_or_equal_to_5yrs_male_female;
                     ?>
                     <tr>
@@ -385,6 +396,7 @@ function Display_OPD_ICD10($start_timeframe,$end_timeframe) {
 		$debug=FALSE;
 		($debug)?$db->debug=TRUE:$db->debug=FALSE;
 
+		$arr_ret = $arr_ret ?? array();
 		$arr_ret['return']['underage'];
 		$arr_ret['return']['adult'];
 		$arr_ret['return']['male'];
@@ -1213,26 +1225,32 @@ $table_head = "<tr>\n";
                 $table_head.="<tr>\n";
                 if (!$PRINTOUT) {
                         $table_head .= "<td bgcolor=\"#CC9933\">".$LDDate."</td>\n";
+                        $LDPatientName = $LDPatientName ?? '';
                         $table_head .= "<td bgcolor=\"#CC9933\">".$LDPatientName."File_Nr</td>\n";
+                        $LDSelianfilenumber = $LDSelianfilenumber ?? '';
                         $table_head .= "<td bgcolor=\"#CC9933\">".$LDSelianfilenumber."Name</td>\n";                        
 		 	        	$table_head .= "<td bgcolor=\"#CC9933\">".$LDDescription."</td>\n";
                         $table_head .= "<td bgcolor=\"#CC9933\">".$LDNoOfItems."</td>\n" ;
                         $table_head .= "<td bgcolor=\"#CC9933\">".$LDPrice."</td>\n" ;
                         $table_head .= "<td bgcolor=\"#CC9933\">".$LDTotal."</td>\n" ;
  	    		    	$table_head .= "<td bgcolor=\"#CC9933\">".$LDCashier."</td>\n" ;
+						$LDDeleteDate = $LDDeleteDate ?? '';
 						$table_head	.= "<td bgcolor=\"#CC9933\">".$LDDeleteDate."Delete Date</td>\n";
 
 	        $table_head.="</tr>\n";
                 } else {
 				
 	       		$table_head .= "<td>".$LDDate."Date</td>\n";
+	       		$LDPatientName = $LDPatientName ?? '';
 	       		$table_head .= "<td bgcolor=\"#CC9933\">".$LDPatientName."File_Nr</td>\n";
+                $LDSelianfilenumber = $LDSelianfilenumber ?? '';
                 $table_head .= "<td bgcolor=\"#CC9933\">".$LDSelianfilenumber."Name</td>\n";
 	       		$table_head .= "<td>".$LDDescription."Description</td>\n" ;
 				$table_head .= "<td>".$LDPrice."Price</td>\n" ;
                 $table_head .= "<td>".$LDNoOfItems."No.Of Item</td>\n" ;
                 $table_head .= "<td>".$LDTotal."Total</td>\n" ;
                 $table_head .= "<td>".$LDCashier."Cashier</td>\n" ;
+				$LDDeleteDate = $LDDeleteDate ?? '';
 				$table_head	.= "<td>".$LDDeleteDate."Delete Date</td>\n";
 	        	$table_head.="</tr>\n";
                 }
@@ -2762,6 +2780,7 @@ AND $curr_day_start <=date_change AND $curr_day_end>=date_change $and_insurance"
 		$row=$db_obj->FetchRow();
 		$return_value=$row['RetVal'];
 		if ($filter=="total") {
+			$and_encounter = $and_encounter ?? '';
 			$sql_lab="SELECT SUM(price) as RetVal FROM care_tz_billing_archive_elem, care_tz_billing_archive WHERE prescriptions_nr=0 AND from_unixtime($curr_day_start,'%d-%m-%Y') <= from_unixtime(date_change,'%d-%m-%Y') AND from_unixtime($curr_day_end,'%d-%m-%Y') >= from_unixtime(date_change,'%d-%m-%Y') AND  insurance_id='$insuranceid' $and_encounter";
 			$db_obj_jumla = $db->Execute($sql_lab);
 			$row_jumla=$db_obj_jumla->FetchRow();
@@ -2803,6 +2822,7 @@ function _get_dental_prepaid_amount_of($start_timeframe,$day,$insuranceid,$filte
 		$sql="SELECT SUM(price*amount) as RetVal FROM tmp_billing_master  ";
 		switch ($filter) {
 			case "invoice":
+				$LDInvoice = $LDInvoice ?? '';
 				if ($debug) echo $LDInvoice."<br>";
 				$sql="SELECT count(distinct(nr)) as RetVal FROM care_tz_billing_archive_elem  where $curr_day_start <=date_change AND $curr_day_end>=date_change AND (care_tz_billing_archive_elem .insurance_id !='' OR care_tz_billing_archive_elem .insurance_id !='NULL' OR care_tz_billing_archive_elem .insurance_id !='0') ";
 				break;
@@ -2814,11 +2834,13 @@ function _get_dental_prepaid_amount_of($start_timeframe,$day,$insuranceid,$filte
 				break;
 				
 			case "consult": //Consultation
+				$LDmat = $LDmat ?? '';
 				if ($debug) echo $LDmat."<br>";
 				$sql_filter="WHERE purchasing_class='service' AND item_number like 'C%' AND from_unixtime($curr_day_start,'%d-%m-%Y') <= from_unixtime(date_change,'%d-%m-%Y') AND from_unixtime($curr_day_start,'%d-%m-%Y') >= from_unixtime(date_change,'%d-%m-%Y') AND  insurance_id='$insuranceid'";
 				break;
 				
 			case "lab":
+				$LDlab = $LDlab ?? '';
 				if ($debug) echo $LDlab."<br>";
 				// start und ende timeframe fehlt noch!
 							$sql_filter="WHERE purchasing_class='labtest' AND from_unixtime($curr_day_start,'%d-%m-%Y') <= from_unixtime(date_change,'%d-%m-%Y') AND from_unixtime($curr_day_start,'%d-%m-%Y') >= from_unixtime(date_change,'%d-%m-%Y') AND  insurance_id='$insuranceid'";
@@ -2884,11 +2906,14 @@ OR purchasing_class='surgical_op') AND from_unixtime($curr_day_start,'%d-%m-%Y')
 				AND purchasing_class!='obgyne_op'
 				AND purchasing_class!='ortho_op' 
 				AND purchasing_class!='surgical_op' 
+				$and_insurance = $and_insurance ?? '';
+				$and_insurance = $and_insurance ?? '';
 				AND $curr_day_start <=date_change AND $curr_day_end>=date_change AND $curr_day_start <=date_change AND $curr_day_end>=date_change  $and_insurance";
 				 
 				break;
 
 			case "total":
+				$LDjumla = $LDjumla ?? '';
 				if ($debug) echo $LDjumla."<br>";
 				$sql_filter="WHERE  from_unixtime($curr_day_start,'%d-%m-%Y') <= from_unixtime(date_change,'%d-%m-%Y') AND from_unixtime($curr_day_start,'%d-%m-%Y') <= from_unixtime(date_change,'%d-%m-%Y') AND from_unixtime($curr_day_start,'%d-%m-%Y') >= from_unixtime(date_change,'%d-%m-%Y') AND  insurance_id='$insuranceid' "; // count of all
 				break;
@@ -3282,7 +3307,7 @@ WHERE  prescriptions_nr=0 AND $curr_day_start <=date_change AND $curr_day_end>=d
 		// SELECT-Statement with all the informations we need:
 		$sql_d ="DROP TABLE IF EXISTS `tmp_billing_master`";
 		$db_ptr = $db->Execute($sql_d);
-		$sql_s ="CREATE  TEMPORARY TABLE tmp_billing_master TYPE=HEAP (SELECT DISTINCT
+		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master ENGINE=MEMORY AS (SELECT DISTINCT
 				  care_tz_billing_archive_elem.nr as BillNumber,
 				  care_tz_billing_archive_elem.date_change,
 				  care_tz_billing_archive_elem.is_labtest,
@@ -3330,7 +3355,7 @@ function _Create_Cash_financial_tmp_master_table($start_timeframe,$end_timeframe
 		// SELECT-Statement with all the informations we need:
 		$sql_d ="DROP TABLE IF EXISTS `tmp_billing_master`";
 		$db_ptr = $db->Execute($sql_d);
-		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master TYPE=HEAP (SELECT DISTINCT
+		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master ENGINE=MEMORY AS (SELECT DISTINCT
 				  care_tz_billing_archive_elem.nr as BillNumber,
 				  care_tz_billing_archive_elem.date_change,
 				  care_tz_billing_archive_elem.is_labtest,
@@ -3379,7 +3404,7 @@ function _Create_Cash_receipts_tmp_master_table($start_timeframe,$end_timeframe,
 		// SELECT-Statement with all the informations we need:
 		$sql_d ="DROP TABLE IF EXISTS `tmp_billing_master`";
 		$db_ptr = $db->Execute($sql_d);
-		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master TYPE=HEAP (SELECT DISTINCT
+		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master ENGINE=MEMORY AS (SELECT DISTINCT
 				  care_tz_billing_archive_elem.nr as BillNumber,
 				  care_tz_billing_archive_elem.date_change,
 				  care_tz_billing_archive_elem.is_labtest,
@@ -3431,7 +3456,7 @@ function _Create_insurance_financial_tmp_master_table($start_timeframe,$end_time
 		$db_ptr = $db->Execute($sql_d);
 
 	
-		$sql_s ="CREATE  TEMPORARY TABLE tmp_billing_master TYPE=HEAP (SELECT DISTINCT
+		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master ENGINE=MEMORY AS (SELECT DISTINCT
 				  care_tz_billing_archive_elem.nr as BillNumber,
 				  care_tz_billing_archive_elem.date_change,
 				  care_tz_billing_archive_elem.is_labtest,
@@ -3466,7 +3491,7 @@ function _Create_prepaid_tmp_master_table($start_timeframe,$end_timeframe) {
 		// SELECT-Statement with all the informations we need:
 		$sql_d ="DROP TABLE IF EXISTS `tmp_billing_master`";
 		$db_ptr = $db->Execute($sql_d);
-		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master TYPE=HEAP (SELECT DISTINCT
+		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master ENGINE=MEMORY AS (SELECT DISTINCT
 				  care_tz_billing_archive_elem.nr as BillNumber,
 				  care_tz_billing_archive_elem.date_change,
 				  care_tz_billing_archive_elem.is_labtest,
@@ -3499,7 +3524,7 @@ function _Create_art_financial_tmp_master_table($start_timeframe,$end_timeframe)
 		// SELECT-Statement with all the informations we need:
 		$sql_d ="DROP TABLE IF EXISTS `tmp_billing_master`";
 		$db_ptr = $db->Execute($sql_d);
-		$sql_s ="CREATE  TEMPORARY TABLE tmp_billing_master TYPE=HEAP (SELECT DISTINCT
+		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master ENGINE=MEMORY AS (SELECT DISTINCT
 				  care_tz_billing_archive_elem.nr as BillNumber,
 				  care_tz_billing_archive_elem.date_change,
 				  care_tz_billing_archive_elem.is_labtest,
@@ -3532,7 +3557,7 @@ function _Create_art_financial_tmp_master_table($start_timeframe,$end_timeframe)
 		// SELECT-Statement with all the informations we need:
 		$sql_d ="DROP TABLE IF EXISTS `tmp_billing_master`";
 		$db_ptr = $db->Execute($sql_d);
-		$sql_s ="CREATE  TEMPORARY TABLE tmp_billing_master TYPE=HEAP (SELECT DISTINCT
+		$sql_s ="CREATE TEMPORARY TABLE tmp_billing_master ENGINE=MEMORY AS (SELECT DISTINCT
 				  care_tz_billing_archive_elem.nr as BillNumber,
 				  care_tz_billing_archive_elem.date_change,
 				  care_tz_billing_archive_elem.is_labtest,
@@ -3843,6 +3868,7 @@ if ($db_ptr = $db->Execute($sql_s))
 
 		$first_day_of_req_month = date ("d",$start_timeframe);
 		$last_day_of_req_month = date ("d",$end_timeframe);
+		$table = $table ?? '';
 		$table.="<tr>\n";
 		for ($day=$first_day_of_req_month; $day<=$last_day_of_req_month ; $day++) {
 				$current_day = $this->_get_requested_day($start_timeframe, $day-1);
@@ -3928,6 +3954,7 @@ function DisplayCashBillingTestSummary($start_timeframe, $end_timeframe, $admiss
 
 		$first_day_of_req_month = date ("d",$start_timeframe);
 		$last_day_of_req_month = date ("d",$end_timeframe);
+		$table = $table ?? '';
 		$table.="<tr>\n";
 		for ($day=$first_day_of_req_month; $day<=$last_day_of_req_month ; $day++) {
 				$current_day = $this->_get_requested_day($start_timeframe, $day-1);
@@ -4319,8 +4346,12 @@ function DisplayCompaniesBillingTestSummary($start_timeframe, $end_timeframe, $a
 				   
 						 $insurance_name = $db_row_insurance_id['name'];
 		
+                $bg_color = $bg_color ?? '';
+                $italic_tag_close = $italic_tag_close ?? '';
+                $italic_tag_open = $italic_tag_open ?? '';
                 $table .= "<td bgcolor=\"$bg_color\" align=\"right\">".$italic_tag_open.$insurance_name.$italic_tag_close."</td>\n";
                              
+				$day = $day ?? '';
 				$table .= "<td bgcolor=\"$bg_color\" align=\"right\">".$italic_tag_open.$this->_get_insurance_company_advance_total($start_timeframe,$day,$insuranceid, TRUE).$italic_tag_close."</td>\n";
 				
 				$table .= "<td bgcolor=\"$bg_color\" align=\"right\">".$italic_tag_open.$this->_get_insurance_company_total($start_timeframe,1,$insuranceid,"amb", TRUE).$italic_tag_close."</td>\n";
@@ -4752,6 +4783,7 @@ function DisplayTBBillingTestSummary($start_timeframe, $end_timeframe){
 		$bill_obj = New Bill;	
 
 $this->_Create_pending_quotations_tmp_master_table($start_timeframe, $end_timeframe, $admission);
+		$LDLookingforFinancialReports = $LDLookingforFinancialReports ?? '';
 		echo $LDLookingforFinancialReports.": ".$LDstarttime.": ".date("d.m.y :: G:i:s",$start_timeframe)." ".$LDendtime.": ".date("d.m.y :: G:i:s",$end_timeframe)."<br>";
 
 $first_day_of_req_month = date ("d",$start_timeframe);
@@ -4842,6 +4874,7 @@ $table .= "<td bgcolor=\"$bg_color\" align=\"right\">".$italic_tag_open.date("j/
 		$last_day_of_req_month=0;
 		$end_timeframe += (24*60*60-1);
 		
+		$LDeletedQuotationsReport = $LDeletedQuotationsReport ?? '';
 		echo $LDeletedQuotationsReport.": ".$LDstarttime.": ".date("d.m.y :: G:i:s",$start_timeframe)." ".$LDendtime.": ".date("d.m.y :: G:i:s",$end_timeframe)."<br>";
 
 		$bill_obj=new Bill;
@@ -4868,7 +4901,10 @@ if($del_items)
 					$amount = $del_row['amount']*$price; 
 					$total_del +=$amount;
 
+					$bg_color = $bg_color ?? '';
+					$italic_tag_open = $italic_tag_open ?? '';
 					$table .= "<td bgcolor=\"$bg_color\" align=\"right\">".$italic_tag_open.$del_row['encounter_date'].
+$italic_tag_close = $italic_tag_close ?? '';
 $italic_tag_close."</td>\n";
                     $table .= "<td bgcolor=\"$bg_color\" align=\"right\">".$italic_tag_open.$del_row['selian_pid'].
 $italic_tag_close."</td>\n";
@@ -4944,6 +4980,7 @@ function Get_Visits_Count()
 		$debug=FALSE;
 		($debug)?$db->debug=TRUE:$db->debug=FALSE;
 
+		$arr_reg = $arr_reg ?? array();
 		$arr_reg['underage']['male'];
 		$arr_reg['underage']['female'];
 		$arr_reg['underage']['total'];
@@ -5085,6 +5122,7 @@ function Get_FirstTime_Reg_Count()
 		$debug=FALSE;
 		($debug)?$db->debug=TRUE:$db->debug=FALSE;
 
+		$arr_new = $arr_new ?? array();
 		$arr_new['underage']['male'];
 		$arr_new['underage']['female'];
 		$arr_new['underage']['total'];
@@ -5226,6 +5264,7 @@ function Get_New_Reg_Count()
 		$debug=FALSE;
 		($debug)?$db->debug=TRUE:$db->debug=FALSE;
 
+		$arr_newreg = $arr_newreg ?? array();
 		$arr_newreg['underage']['male'];
 		$arr_newreg['underage']['female'];
 		$arr_newreg['underage']['total'];
@@ -5379,6 +5418,7 @@ function Get_Return_Reg_Count()
 		$debug=FALSE;
 		($debug)?$db->debug=TRUE:$db->debug=FALSE;
 
+		$arr_ret = $arr_ret ?? array();
 		$arr_ret['underage']['male'];
 		$arr_ret['underage']['female'];
 		$arr_ret['underage']['total'];
@@ -5767,12 +5807,14 @@ function DisplayPharmacyTableHead($class,$admission,$bill){
 			$table_head.="<tr>\n";
 			$table_head .= "<td bgcolor=\"#CC9933\">".$LDDetails."</td>\n";
 			$table_head .= "<td bgcolor=\"#CC9933\">".$LDUnitPrice."</td>\n" ;
+			$LDNoOfItems = $LDNoOfItems ?? '';
 			$table_head .= "<td bgcolor=\"#CC9933\">".$LDNoOfItems."</td>\n" ;
 			$table_head .= "<td bgcolor=\"#CC9933\">".$LDCostofItemsused."</td>\n" ;
 			$table_head.="</tr>\n";
 		} else {
 			$table_head.="<tr>\n";
 			$table_head .= "<td>".$LDDetails."</td>\n";
+			$LDNoOfItems = $LDNoOfItems ?? '';
 			$table_head .= "<td>".$LDNoOfItems."d</td>\n" ;
 			$table_head .= "<td>".$LDCostofItemsused."</td>\n" ;
 			$table_head .= "<td>".$LDUnitPrice."</td>\n" ;
@@ -5846,7 +5888,7 @@ function DisplayPharmacyTableHead($class,$admission,$bill){
 		$table="";
 		if ($res_array = $rs_ptr->GetArray()) {
 
-			foreach( as =>) {
+			foreach($res_array as $u=>$v) {
 
 				if ($bg_color_swich) {
 					$bg_color=$bg_color_1;
@@ -5874,7 +5916,7 @@ function DisplayPharmacyTableHead($class,$admission,$bill){
 				$table.="  ".number_format($this->_GetTotalSumOfItemAmount($v['item_number']), 0, '.', ',');
 				$table.="</td>\n";
 				$table.="</tr>\n";
-			} // end of foreach( as =>)
+			} // end of foreach($res_array as $u=>$v)
 		} else {
 				$table .= "<tr bgcolor=$bg_color>\n";
 
@@ -5963,7 +6005,7 @@ function DisplayPharmacyTableHead($class,$admission,$bill){
 		$table="";
 		if ($res_array = $rs_ptr->GetArray()) {
 
-			foreach( as =>) {
+			foreach($res_array as $u=>$v) {
                           
 
 				if ($bg_color_swich) {
@@ -5992,7 +6034,7 @@ function DisplayPharmacyTableHead($class,$admission,$bill){
 				$table.="  ".number_format($this->_GetTotalSumOfItemAmount($v['item_number']), 0, '.', ',');
 				$table.="</td>\n";
 				$table.="</tr>\n";
-			} // end of foreach( as =>)
+			} // end of foreach($res_array as $u=>$v)
 		} else {
 				$table .= "<tr bgcolor=$bg_color>\n";
 
@@ -6067,6 +6109,7 @@ function DisplayPharmacyTableHead($class,$admission,$bill){
 		{
 		$s_bill = " AND insurance_id != 0 ";
 		}
+$_bill = $_bill ?? '';
 echo $_bill;
 
 	$this->_Create_financial_tmp_master_table($start_timeframe,$end_timeframe,$admission);
@@ -6077,7 +6120,7 @@ echo $_bill;
 		$table="";
 		if ($res_array = $rs_ptr->GetArray()) {
 
-			foreach( as =>) {
+			foreach($res_array as $u=>$v) {
 
 				if ($bg_color_swich) {
 					$bg_color=$bg_color_1;
@@ -6105,7 +6148,7 @@ echo $_bill;
 				$table.="  ".number_format($this->_GetTotalSumOfItemAmount($v['item_number']), 0, '.', ',');
 				$table.="</td>\n";
 				$table.="</tr>\n";
-			} // end of foreach( as =>)
+			} // end of foreach($res_array as $u=>$v)
 		} else {
 				$table .= "<tr bgcolor=$bg_color>\n";
 
@@ -6225,21 +6268,21 @@ function SetReportingLink_Admissions($tbl1, $tbl1_key, $tbl1_key1, $tbl2, $tbl2_
 			 
         switch($admission){
 	          case 1:
-	               if($_POST['current_ward_nr']=='all_ipd'){
+	               if(($_POST['current_ward_nr'] ?? '')=='all_ipd'){
 			           $in_out_patient='AND ce.encounter_class_nr=1';
 			           $in_out_where='WHERE ce.encounter_class_nr=1';
 			        }  else{
-	                   $in_out_patient= 'AND ce.current_ward_nr='.$_POST['current_ward_nr'];
-	                   $in_out_where='WHERE ce.current_ward_nr='.$_POST['current_ward_nr'];
+	                   $in_out_patient= 'AND ce.current_ward_nr='.($_POST['current_ward_nr'] ?? '');
+	                   $in_out_where='WHERE ce.current_ward_nr='.($_POST['current_ward_nr'] ?? '');
 	                  }
 	                break;
 	          case 2:
-	               if($_POST['dept_nr']=='all_opd'){
+	               if(($_POST['dept_nr'] ?? '')=='all_opd'){
 			           $in_out_patient='AND ce.encounter_class_nr=2';
 			           $in_out_where='WHERE ce.encounter_class_nr=2';
 			        }   else{
-			            $in_out_patient='AND ce.current_dept_nr='.$_POST['dept_nr'];
-			            $in_out_where='WHERE ce.current_dept_nr='.$_POST['dept_nr'];	 
+			            $in_out_patient='AND ce.current_dept_nr='.($_POST['dept_nr'] ?? '');
+			            $in_out_where='WHERE ce.current_dept_nr='.($_POST['dept_nr'] ?? '');	 
 				        }	   
 	                 break;
 	          default:
@@ -6251,21 +6294,21 @@ function SetReportingLink_Admissions($tbl1, $tbl1_key, $tbl1_key1, $tbl2, $tbl2_
 	     }else{
 			 switch($admission){
 	          case 1:
-	               if($_POST['current_ward_nr']=='all_ipd'){
+	               if(($_POST['current_ward_nr'] ?? '')=='all_ipd'){
 			           $in_out_patient='AND billelem.encounter_class_nr=1';
 			           $in_out_where='WHERE billelem.encounter_class_nr=1';
 			        }  else{
-	                   $in_out_patient= 'AND billelem.current_ward_nr='.$_POST['current_ward_nr'];
-	                   $in_out_where='WHERE billelem.current_ward_nr='.$_POST['current_ward_nr'];
+	                   $in_out_patient= 'AND billelem.current_ward_nr='.($_POST['current_ward_nr'] ?? '');
+	                   $in_out_where='WHERE billelem.current_ward_nr='.($_POST['current_ward_nr'] ?? '');
 	                  }
 	                break;
 	          case 2:
-	               if($_POST['dept_nr']=='all_opd'){
+	               if(($_POST['dept_nr'] ?? '')=='all_opd'){
 			           $in_out_patient='AND billelem.encounter_class_nr=2';
 			           $in_out_where='WHERE billelem.encounter_class_nr=2';
 			        }   else{
-			            $in_out_patient='AND billelem.current_dept_nr='.$_POST['dept_nr'];
-			            $in_out_where='WHERE billelem.current_dept_nr='.$_POST['dept_nr'];	 
+			            $in_out_patient='AND billelem.current_dept_nr='.($_POST['dept_nr'] ?? '');
+			            $in_out_where='WHERE billelem.current_dept_nr='.($_POST['dept_nr'] ?? '');	 
 				        }	   
 	                 break;
 	          default:
@@ -6278,7 +6321,7 @@ function SetReportingLink_Admissions($tbl1, $tbl1_key, $tbl1_key1, $tbl2, $tbl2_
 			 
 			 
 	      //echo $_POST['insurance']; 
-        switch($_POST['insurance']){
+        switch(($_POST['insurance'] ?? '')){
 			
 			case -2:
 			$PayType="insurance_id>=0";
@@ -6293,22 +6336,22 @@ function SetReportingLink_Admissions($tbl1, $tbl1_key, $tbl1_key1, $tbl2, $tbl2_
 			break;
 			
 			default:
-			$PayType="insurance_id=".$_POST['insurance'];
-			$where_PayType="WHERE billelem.insurance_id=".$_POST['insurance'];
-			$and_PayType="AND billelem.insurance_id=".$_POST['insurance'];
-			$where_PayType_id="WHERE id =".$_POST['insurance'];
+			$PayType="insurance_id=".($_POST['insurance'] ?? '');
+			$where_PayType="WHERE billelem.insurance_id=".($_POST['insurance'] ?? '');
+			$and_PayType="AND billelem.insurance_id=".($_POST['insurance'] ?? '');
+			$where_PayType_id="WHERE id =".($_POST['insurance'] ?? '');
 			break;
 			
 				
 			}
      
            //get company name
-           if($_POST['insurance']==-2){
+           if(($_POST['insurance'] ?? '')==-2){
 			   $company_names='ALL CUSTOMERS';
-			   }else if($_POST['insurance']==-1){
+			   }else if(($_POST['insurance'] ?? '')==-1){
 				   $company_names='CASH';
 				   }else{
-            $company_name="SELECT name FROM care_tz_company WHERE id = ".$_POST['insurance']." ";
+            $company_name="SELECT name FROM care_tz_company WHERE id = ".($_POST['insurance'] ?? '')." ";
           $company_result=$db->Execute($company_name);
           if($company_row=$company_result->FetchRow()){
 			  
@@ -6353,6 +6396,7 @@ function SetReportingLink_Admissions($tbl1, $tbl1_key, $tbl1_key1, $tbl2, $tbl2_
     <th width="70" scope="col"> <?php  echo  $LDDeposit; ?></th>
   </tr>  
  <?php                                             
+$filename = $filename ?? '';
 fputcsv($filename, array($LDBilled_date,$LDAdmission_date,$LDPatient,$LDBirthDate,$LDSelianfilenumber,$LDMembership_NR,$LDForm_NR,$LDPartCode,$LDDescription,$LDGroup,$LDNoOfItems,$LDPrice,$LDDeposit)); 
  //*********************************START PATIENTS WITHOUT DEPOSIT***************************************************************
           

@@ -2,6 +2,7 @@
 require ('../../roots.php') ;
 $root_path='../../';
 require ($root_path . 'include/core/inc_environment_global.php') ;
+$itemname = $itemname ?? '';
 error_reporting($ErrorLevel);
 /**
  * CARE2X Integrated Hospital Information System Deployment 2.2 - 2006-07-10
@@ -13,7 +14,7 @@ error_reporting($ErrorLevel);
  */
 $lang_tables [] = 'access.php' ;
 define ( 'LANG_FILE', 'edp.php' ) ;
-$local_user = 'edv_user' ;
+$local_user = 'ck_edv_user' ;
 require_once ($root_path . 'include/core/inc_front_chain_lang.php') ;
 ///$db->debug=true;
 /**
@@ -22,6 +23,7 @@ require_once ($root_path . 'include/core/inc_front_chain_lang.php') ;
  */
 require_once ($root_path . 'include/core/inc_accessplan_areas_functions.php') ;
 
+$remark = $remark ?? '';
 $breakfile = 'edv-system-admi-welcome.php' . URL_APPEND ;
 $returnfile = $_SESSION [ 'sess_file_return' ] . URL_APPEND ;
 $_SESSION [ 'sess_file_return' ] = basename ( __FILE__ ) ;
@@ -234,9 +236,7 @@ if (($mode != '' || $error) && $mode != 'edit') {
 	<p>
 
 
-	<form method="post" action="edv_user_access_edit.php" name="user"><input
-		type="image"
-		<?php echo createLDImgSrc ( $root_path, 'savedisc.gif', '0', 'absmiddle' ) ?>>
+	<form method="post" action="edv_user_access_edit.php" name="user"><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 		<?php
 		if ($mode == 'data_saved' || $edit) {
@@ -352,7 +352,7 @@ if ($edit)
 if (is_array($deptarray)) {
 foreach($deptarray as $i=>$dept){
 	if (isset($user)) {
-		$actualDept = unserialize($user['dept_nr']);
+		$actualDept = unserialize(is_array($user) ? ($user['dept_nr'] ?? '') : '');
 	} else {
 		$actualDept = array();
 	}
@@ -406,8 +406,7 @@ if ($edit || $mode == 'data_saved' || $mode == 'edit')
 	echo 'update' ; else
 	echo 'save' ;
 ?>">
-<input type="image"  <?php
-echo createLDImgSrc ( $root_path, 'savedisc.gif', '0', 'absmiddle' ) ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
  <input type="reset"  value="<?php
 echo $LDReset ?>">
 </td>
@@ -421,7 +420,7 @@ echo $LDReset ?>">
 </form>
 
 <p>
-<a href="<?php echo $breakfile ?>" ><img <?php echo createLDImgSrc ( $root_path, 'cancel.gif', '0' ) ?> alt="<?php echo $LDCancel ?>" align="middle"></a>
+<a href="<?php echo $breakfile ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 </ul>
 

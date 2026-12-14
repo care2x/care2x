@@ -95,7 +95,7 @@ $glob_obj->getConfig('main_info_address');
 $TP_main_address=nl2br($GLOBAL_CONFIG['main_info_address']);
 
 # Load the template
-$TP_sickform=&$TP_obj->load('registration_admission/tp_show_sick_confirm.htm');
+$TP_sickform=$TP_obj->load('registration_admission/tp_show_sick_confirm.htm');
 # Output template
 eval("echo $TP_sickform;");
 ?>
@@ -104,7 +104,7 @@ eval("echo $TP_sickform;");
 <input type="hidden" name="dept_nr" value="<?php echo $dept_nr; ?>">
 <input type="hidden" name="mode" value="create">
 <input type="hidden" name="target" value="<?php echo $target; ?>">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<?php echo createCssSubmitButton($LDSave,'','',array('title'=>$LDSaveData)); ?>
 </form>
 <p>
 
@@ -114,7 +114,7 @@ eval("echo $TP_sickform;");
 <select name="dept_nr">
 	<option value=""></option>
 	<?php
-		foreach( as =>){
+		foreach($dept_med as $x=>$v){
 			echo '<option value="'.$v['nr'].'" ';
 			if($v['nr']==$dept_nr) echo 'selected';
 			echo '>';
@@ -126,13 +126,11 @@ eval("echo $TP_sickform;");
 	?></select>
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
-<input type="hidden" name="encounter_nr" value="<?php echo $_SESSION['sess_en']; ?>">
-<input type="hidden" name="pid" value="<?php echo $_SESSION['sess_pid']; ?>">
+<input type="hidden" name="encounter_nr" value="<?php echo ($_SESSION['sess_en'] ?? ''); ?>">
+<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">
 <input type="hidden" name="mode" value="new">
 <input type="hidden" name="target" value="<?php echo $target; ?>">
-<!-- <input type="submit" <?php echo createLDImgSrc($root_path,'ok.gif','0','absmiddle'); ?> >
- -->
-<input type="submit"  value="go">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'nursing','LDGo','Go')); ?>
 </form>
 <?php
 }else{

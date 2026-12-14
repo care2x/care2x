@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$gotoid = $gotoid ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -16,10 +17,12 @@ define('LANG_FILE','or.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-if (!$internok&&!$_COOKIE['ck_op_pflegelogbuch_user'.$sid]) {header("Location:../language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+$internok = $internok ?? '';
+if (!$internok&&!($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
 # Load date shifter class
 require_once($root_path.'classes/datetimemanager/class.dateTimeManager.php');
+$internok = $internok ?? '';
 # Create new dateTimeManager object */
 $tshifter = new dateTimeManager;
 # Set default date to today
@@ -90,7 +93,7 @@ if($ergebnis=$db->Execute($sql)){
 	return true;
 }
 function getinfo(pid,pdata){
-	urlholder="<?php echo $root_path; ?>modules/nursing/nursing-station-patientdaten.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pid+"&patient=" + pdata + "&dept_nr=<?php echo "$dept_nr&pday=".(isset($pday)?$pday:'')."&pmonth=".(isset($pmonth)?$pmonth:'')."&pyear=".(isset($pyear)?$pyear:'')."&op_shortcut=".(isset($_COOKIE['ck_op_pflegelogbuch_user'.$sid])?$_COOKIE['ck_op_pflegelogbuch_user'.$sid]:''); ?>";
+	urlholder="<?php echo $root_path; ?>modules/nursing/nursing-station-patientdaten.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pid+"&patient=" + pdata + "&dept_nr=<?php echo "$dept_nr&pday=".(isset($pday)?$pday:'')."&pmonth=".(isset($pmonth)?$pmonth:'')."&pyear=".(isset($pyear)?$pyear:'')."&op_shortcut=".(isset($_COOKIE['ck_op_pflegelogbuch_user'.$sid])?($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? ''):''); ?>";
 	patientwin=window.open(urlholder,pid,"width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");
 	}
  function initall(){
@@ -114,7 +117,7 @@ onLoad="window.location.replace('#<?php if ($gotoid) echo $gotoid; else echo 'bo
 <CENTER>
 <?php
 
-$opabt=@get_meta_tags($root_path.'global_conf/'.$lang.'/op_tag_dept.pid');
+$opabt=file_exists($root_path.'global_conf/'.$lang.'/op_tag_dept.pid') ? get_meta_tags($root_path.'global_conf/'.$lang.'/op_tag_dept.pid') : array();
 
 
 echo '
@@ -226,7 +229,7 @@ while($pdata=$ergebnis->FetchRow())
 
 	list($pyear,$pmonth,$pday)=explode('-',$pdata['op_date']);
 
-	echo $tage[date(w,mktime(0,0,0,$pmonth,$pday,$pyear))].'<br>
+	echo $tage[date('w',mktime(0,0,0,$pmonth,$pday,$pyear))].'<br>
 	<a href="oploginput.php?sid='.$sid.'&lang='.$lang.'&internok='.$internok.'&mode=edit&enc_nr='.$pdata['encounter_nr'].'&dept_nr='.$dept_nr.'&saal='.$saal.'&op_nr='.$pdata['op_nr'].'&thisday='.$pdata['op_date'].'" target="LOGINPUT" >
 	<img '.createComIcon($root_path,'dwnarrowgrnlrg.gif','0').' alt="'.str_replace("~tagword~",$pdata['lastname'],$LDEditPatientData).'"></a>
 	</td>';
@@ -264,23 +267,23 @@ while($pdata=$ergebnis->FetchRow())
 		for($i=0;$i<sizeof($dbuf);$i++)
 		{
 			parse_str(trim($dbuf[$i]),$elems);
-			if($elems[n]=="") continue;
-			else echo '&nbsp;'.$elems[n]." ".$tbuf[$n].$elems[x]."<br>";
+			if($elems['n']=="") continue;
+			else echo '&nbsp;'.$elems['n']." ".$tbuf[$n].$elems['x']."<br>";
 		}
 	}
 
 	echo '
 	</td>
 	<td valign=top><font face="verdana,arial" size="1" >'.$LDAnaTypes[$pdata['anesthesia']].'<p>';
-	if($pdata[an_doctor])
+	if($pdata['an_doctor'])
 		{
 			echo '<font color="#cc0000">'.$LDAnaDoc.'</font><br><font color="#000000">';
-			$dbuf=explode("~",$pdata[an_doctor]);
+			$dbuf=explode("~",$pdata['an_doctor']);
 			for($i=0;$i<sizeof($dbuf);$i++)
 			{
 				parse_str(trim($dbuf[$i]),$elems);
-				if($elems[n]=="") continue;
-				else echo '&nbsp;'.$elems[n].' '.$LDAnaPrefix.$elems[x].'<br>';
+				if($elems['n']=="") continue;
+				else echo '&nbsp;'.$elems['n'].' '.$LDAnaPrefix.$elems['x'].'<br>';
 			}
 			echo '</font>';
 		}
@@ -301,7 +304,7 @@ while($pdata=$ergebnis->FetchRow())
 	</td>
 	<td valign=top><font face="verdana,arial" size="1" color="#cc0000">'.$LDOpMainElements['therapy'].':<font color=black><br>'.nl2br($pdata['op_therapy']).'</td>';
 	echo '
-	<td valign=top><nobr><font face="verdana,arial" size="1" color="#cc0000">'.$LDOpMainElements[result].':<br>';
+	<td valign=top><nobr><font face="verdana,arial" size="1" color="#cc0000">'.$LDOpMainElements['result'].':<br>';
 	echo '<font color=black>'.nl2br($pdata['result_info']).'</td>';
 	echo '
 	<td valign=top><font face="verdana,arial" size="1" >';
@@ -354,9 +357,9 @@ if(!$datafound)
 		 </DIV>
 <?php
 		/*echo '<img src="../img/'.$lang.'/'.$lang.'_cat-com2.gif">';*/
-	}elseif(!$firstentry){
+	}elseif(empty($firstentry)){
 
-		$buffy=str_replace(" ","+",$_SESSION['sess_user_name']);
+		$buffy=str_replace(" ","+",($_SESSION['sess_user_name'] ?? ''));
 		 echo '<img src="'.$root_path.'main/imgcreator/catcom.php?lang='.$lang.'&person='.$buffy.'">';
 	}
 }

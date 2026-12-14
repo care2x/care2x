@@ -92,13 +92,13 @@ $smarty->assign('main_info_address',$GLOBAL_CONFIG['main_info_address']);
 $smarty->assign('main_info_email',$GLOBAL_CONFIG['main_info_email']);
 
 # Create and assign save button
-$smarty->assign('sSave','<input type="image" '.createLDImgSrc($root_path,'savedisc.gif','0').'>
+$smarty->assign('sSave',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'
 	<input type="hidden" name="sid" value="'.$sid.'">
 	<input type="hidden" name="lang" value="'.$lang.'">
 	<input type="hidden" name="mode" value="save">');
 
 # Cancel button
-$smarty->assign('sCancel','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'cancel.gif','0').'></a>');
+$smarty->assign('sCancel','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'</a>');
 
 # Assign template as include file to the mainframe template
 

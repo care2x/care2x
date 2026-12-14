@@ -115,6 +115,7 @@ class Quicklist extends DRG{
 	function QuickCodeExists($code=0){
 		if(!$code) return false;
 		$this->sql="SELECT nr FROM $this->tb_qlist WHERE code='$code'";
+		$db = $db ?? '';
 		if($this->result=$db->Execute($this->sql)) {
 		    if($this->result->RecordCount()){
 				$row=$this->result->FetchRow();

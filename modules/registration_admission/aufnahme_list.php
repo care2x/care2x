@@ -22,11 +22,11 @@ function Cond($item,$k){
 	if(empty($_POST[$item])) return false;
 	else{
 		if($item == 'current_ward_nr') {
-			$buf=" $tab.$item $sql_LIKE '".$_POST[$item]."'";
+			$buf=" $tab.$item $sql_LIKE '".($_POST[$item] ?? '')."'";
 			if(!empty($where)) $where.=' AND '.$buf;
 			else $where=$buf;
 		} else {
-			$buf=" $tab.$item $sql_LIKE '".$_POST[$item]."%'";
+			$buf=" $tab.$item $sql_LIKE '".($_POST[$item] ?? '')."%'";
 			if(!empty($where)) $where.=' AND '.$buf;
 			else $where=$buf;
 		}
@@ -37,7 +37,7 @@ function fCond($item,$k){
 	global $orwhere,$tab,$_POST, $sql_LIKE;
 	if(empty($_POST[$item])) return false;
 	else{
-		$buf=" f.class_nr $sql_LIKE '".$_POST[$item]."%'";
+		$buf=" f.class_nr $sql_LIKE '".($_POST[$item] ?? '')."%'";
 		if(!empty($orwhere)) $orwhere.=' OR '.$buf;
 		else $orwhere=$buf;
 	}
@@ -53,7 +53,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 
 // Initialize page's control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 }else{
 	# Reset paginator variables
 	$pgx=0;
@@ -63,7 +63,8 @@ if($mode=='paginate'){
 }
 #Load and create paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen= new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$thisfile=basename(__FILE__);
+$pagen= new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 $GLOBAL_CONFIG=array();
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -83,7 +84,7 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 	$pagen->setSortDirection($odir);
 
 	if($mode=='paginate'){
-		$sql=$_SESSION['sess_searchkey'];
+		$sql=($_SESSION['sess_searchkey'] ?? '');
 		$where='?'; # Dummy char to force the sql query to be executed
 	}else{
 
@@ -165,10 +166,10 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 		}
 
 		//gjergji - hide patient info of other departements
-		if(isset($_SESSION['department_nr']) && $_SESSION['department_nr'] != '0' ) {
+		if(isset($_SESSION['department_nr']) && ($_SESSION['department_nr'] ?? '') != '0' ) {
 			$cond.=" AND ( ";
-			if (is_array($_SESSION['department_nr'])) {
-				foreach($_SESSION['department_nr'] as $i=>$val) {
+			if (is_array(($_SESSION['department_nr'] ?? ''))) {
+				foreach(($_SESSION['department_nr'] ?? '') as $i=>$val) {
 					$tmp .= "e.current_dept_nr = " . (int)$val . " OR ";
 				}
 			}
@@ -178,7 +179,7 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 		$where .= $cond;
 		//end : gjergji
 
-		$sql="$select$from WHERE $where AND e.encounter_status <> 'cancelled' AND e.status NOT IN ('void','inactive','hidden','deleted') ORDER by ";
+		$sql="$select$from WHERE $where AND (e.encounter_status <> 'cancelled' OR e.encounter_status IS NULL) AND (e.status NOT IN ('void','inactive','hidden','deleted') OR e.status IS NULL) ORDER by ";
 		$_SESSION['sess_searchkey']=$sql;
 
 	}
@@ -248,13 +249,13 @@ if(!isset($rows)||!$rows) {
 	# Load the wards info
 	$ward_obj=new Ward;
 	$items='nr,name';
-	$ward_info=&$ward_obj->getAllWardsItemsObject($items);
+	$ward_info=$ward_obj->getAllWardsItemsObject($items);
 	# Get all encounter classes
 	$encounter_classes=$encounter_obj->AllEncounterClassesObject();
 	# Get the insurance classes */
 	# Create new person�s insurance object */
 	$insurance_obj=new Insurance;
-	$insurance_classes=&$insurance_obj->getInsuranceClassInfoObject('class_nr,LD_var,name');
+	$insurance_classes=$insurance_obj->getInsuranceClassInfoObject('class_nr,LD_var,name');
 
 	if(!$GLOBAL_CONFIG['patient_service_care_hide']){
 		# Get the care service classes

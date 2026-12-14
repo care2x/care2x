@@ -19,7 +19,7 @@ $returnfile='edv_user_access_list.php'.URL_APPEND;
 //$_SESSION['sess_file_return']='edv.php';
 
 require_once($root_path.'include/care_api_classes/class_access.php');
-$user =  Access($itemname);
+$user =  new Access($itemname);
 
 if($user->UserExists()){
 
@@ -108,7 +108,7 @@ echo $zeile['password'];
 <input type="hidden" name="lang" value="<?php echo $lang;?>">
 <INPUT type="submit" name="versand" value="<?php echo $LDYesDelete ?>"></font></FORM>
 <p>
-<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>  alt="<?php echo $LDCancel ?>" align="middle"></a>
+<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 </center>
 

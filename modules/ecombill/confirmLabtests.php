@@ -18,13 +18,16 @@ define('LANG_FILE','billing.php');
 $local_user='aufnahme_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-foreach( as =>) {
+foreach($_POST as $cle=>$val) {
 	if (substr($cle,0,7) == "nounits") {
 		$no =$no."#".$val;
 	}
 }
+$no = $no ?? '';
 $no=explode("#",$no);
 
+$patientno = $patientno ?? '';
+$service = $service ?? '';
 $breakfile='select_services.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en.'&service='.$service;
 $returnfile='select_services.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en.'&service='.$service;
 
@@ -79,8 +82,8 @@ $smarty->assign('LDTestCode',$LDTestCode);
 $smarty->assign('LDCostperunit',$LDCostperunit);
 $smarty->assign('LDNumberofUnits',$LDNumberofUnits);
 
-$smarty->assign('pbSubmit','<input type="image"  '.createLDImgSrc($root_path,'savedisc.gif','0','middle').'>');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'cancel.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbSubmit',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'');
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
 
 
 /**

@@ -36,7 +36,7 @@ function createOrderList($validator,$prior,$dept_nr) {
 	$oid = '';
 	$order_nr = '';
 	//select where i'm working
-	if($_POST['cat']=='pharma') {
+	if(($_POST['cat'] ?? '')=='pharma') {
 		$dbtable='care_pharma_orderlist';
 		$dbtablesub='care_pharma_orderlist_sub';
 		$dbcatalog='care_pharma_ordercatalog';
@@ -49,15 +49,17 @@ function createOrderList($validator,$prior,$dept_nr) {
 	$db->BeginTrans();
 	//create the new orderlist
 	$sql="INSERT INTO $dbtable ( dept_nr,order_date,order_time,ip_addr,status,create_id,create_time,validator,priority,sent_datetime)
-				VALUES ('$dept_nr','".date('Y-m-d')."','".date('H:i:s')."','".$REMOTE_ADDR."','pending','".$_SESSION['sess_user_name']."',
+				VALUES ('$dept_nr','".date('Y-m-d')."','".date('H:i:s')."','".$REMOTE_ADDR."','pending','".($_SESSION['sess_user_name'] ?? '')."',
     					".date('YmdHis').",'$validator','$prior',".date('YmdHis').")";
     if($ergebnis=$product_obj->Transact($sql)) {
 			$oid=$db->Insert_ID(); // if the last action was insert get the last id
 			$product_obj->coretable=$dbtable;
 			$order_nr=$product_obj->LastInsertPK('order_nr',$oid);
+	$LDDbNoSave = $LDDbNoSave ?? '';
+	$LDDbNoSave = $LDDbNoSave ?? '';
 	}else { echo "$sql<br>$LDDbNoSave<br>";$db->RollbackTrans();exit(); }
 
-    for($i=0;$i<=$_POST['maxnum'];$i++) {
+    for($i=0;$i<=($_POST['maxnum'] ?? '');$i++) {
         $art = 'art' . $i;
     	$p = 'p' . $i;
     	$proorder = 'proorder' . $i;
@@ -69,7 +71,7 @@ function createOrderList($validator,$prior,$dept_nr) {
     	$value = 'value' .$i;
     	$expiry_date = 'expiry_date' . $i;
 
-    	if($_POST[$art]) {
+    	if(($_POST[$art] ?? '')) {
         	$sqlSub = "INSERT INTO $dbtablesub(order_nr_sub,bestellnum,idsub,artikelname,pcs,proorder,unit,expiry_date,price,dose,value)
         				VALUES ('$order_nr','$_POST[$bestellnum]','$_POST[$idsub]','$_POST[$art]','$_POST[$p]','$_POST[$proorder]','$_POST[$unit]','$_POST[$expiry_date]','$_POST[$price]','$_POST[$dose]','$_POST[$value]')";
         	if($ergebnis=$product_obj->Transact($sqlSub)) {
@@ -78,7 +80,7 @@ function createOrderList($validator,$prior,$dept_nr) {
     	}
     }
     //update prices in the care_encounter_prescription_sub
-    if($_POST['cat'] == 'pharma') {
+    if(($_POST['cat'] ?? '') == 'pharma') {
         if($product_obj->updatePrescriptionPrices($dept_nr) && $saveok) {
         	//delete the ordercatalog, i don't need it anymore
         	$sqlDel = "DELETE FROM $dbcatalog WHERE dept_nr ='$dept_nr'";
@@ -97,7 +99,7 @@ if(($mode=='send') && isset($_SESSION['current_order']) ){
 
 	//Check authenticity of validator person
 	include_once($root_path.'include/care_api_classes/class_access.php');
-	$user =  Access($validator,$vpw);
+	$user =  new Access($validator,$vpw);
 	if($user->isKnown()){
 		if($user->hasValidPassword() && $user->isNotLocked()){
 			createOrderList($validator,$prior,$dept_nr);
@@ -185,7 +187,7 @@ if ($error ) {
 if($cat=='pharma') $dbtable='care_pharma_orderlist';
 	else $dbtable=$dbtable='care_med_orderlist';
 
-if ($_POST['maxnum']>0) {
+if (($_POST['maxnum'] ?? '')>0) {
     $tog=1;
     //$content=$ergebnis->FetchRow();
     echo '<font face="Verdana, Arial" size=2 color="#800000">'.$final_orderlist;
@@ -204,29 +206,29 @@ if ($_POST['maxnum']>0) {
     		echo '<td><font face=Verdana,Arial size=1 color="#000080">'.$LDFinindex[$i].'</font></td>';
     	echo '</tr>';
     $n=1;
-    for($i=0;$i<=$_POST['maxnum'];$i++) {
+    for($i=0;$i<=($_POST['maxnum'] ?? '');$i++) {
     	//parse_str($artikeln[$n],$r);
         $art = 'art' . $i;
     	$p = 'p' . $i;
     	$proorder = 'proorder' . $i;
     	$bestellnum = 'bestellnum' . $i;
     	$idsub = 'idsub' . $i;
-    	$prodInfo = $product_obj->ProductInformation($_POST[$idsub],$cat);
-    	if($_POST[$art]) {
+    	$prodInfo = $product_obj->ProductInformation(($_POST[$idsub] ?? ''),$cat);
+    	if(($_POST[$art] ?? '')) {
         	if($tog) { echo '<tr bgcolor="#ffffff">'; $tog=0; }else{ echo '<tr bgcolor="#ffffff">'; $tog=1; }
         	echo'<td>
         		<font face="Arial" size="1" color="#000080">'.$n++.'</font></td>
-        		<td><font face="Verdana,Arial" size="1">'.$_POST[$art].'</font><input type="hidden" name="art'.$i.'" value="'.$_POST[$art].'"></td>
-        		<td align="right"><font face="Verdana,Arial" size="1">'.$_POST[$p].'</font><input type="hidden" name="p'.$i.'" value="'.$_POST[$p].'"></td>
+        		<td><font face="Verdana,Arial" size="1">'.($_POST[$art] ?? '').'</font><input type="hidden" name="art'.$i.'" value="'.($_POST[$art] ?? '').'"></td>
+        		<td align="right"><font face="Verdana,Arial" size="1">'.($_POST[$p] ?? '').'</font><input type="hidden" name="p'.$i.'" value="'.($_POST[$p] ?? '').'"></td>
         		<td align="right"><font face="Verdana,Arial" size="1">'.$prodInfo['proorder'].'</font><input type="hidden" name="proorder'.$i.'" value="'.$prodInfo['proorder'].'"></td>
         		<td align="right"><font face="Verdana,Arial" size="1">'.$prodInfo['dose'].'</font><input type="hidden" name="dose'.$i.'" value="'.$prodInfo['dose'].'"></td>
         		<td align="right"><font face="Verdana,Arial" size="1">'.$prodInfo['packing'].'</font><input type="hidden" name="unit'.$i.'" value="'.$prodInfo['packing'].'"></td>
         		<td align="right"><font face="Verdana,Arial" size="1">'.$prodInfo['price'].'</font><input type="hidden" name="price'.$i.'" value="'.$prodInfo['price'].'"></td>
-        		<td align="right"><font face="Verdana,Arial" size="1">'.$prodInfo['price'] * $_POST[$p].'</font><input type="hidden" name="value'.$i.'" value="'.$prodInfo['price'] * $_POST[$p].'"></td>
+        		<td align="right"><font face="Verdana,Arial" size="1">'.$prodInfo['price'] * ($_POST[$p] ?? '').'</font><input type="hidden" name="value'.$i.'" value="'.$prodInfo['price'] * ($_POST[$p] ?? '').'"></td>
         		<td align="right"><font face="Verdana,Arial" size="1">'.$prodInfo['expiry_date'].'</font><input type="hidden" name="expiry_date'.$i.'" value="'.$prodInfo['expiry_date'].'"></td>
-        		<td align="right"><font face="Verdana,Arial" size="1">'.$_POST[$bestellnum].'</font>
-        			<input type="hidden" name="bestellnum'.$i.'" value="'.$_POST[$bestellnum].'"></td>
-        			<input type="hidden" name="idsub'.$i.'" value="'.$_POST[$idsub].'"></td>
+        		<td align="right"><font face="Verdana,Arial" size="1">'.($_POST[$bestellnum] ?? '').'</font>
+        			<input type="hidden" name="bestellnum'.$i.'" value="'.($_POST[$bestellnum] ?? '').'"></td>
+        			<input type="hidden" name="idsub'.$i.'" value="'.($_POST[$idsub] ?? '').'"></td>
         		</tr>';
     	}
     }
@@ -234,7 +236,7 @@ if ($_POST['maxnum']>0) {
 
     if(($mode!='send')&&(!$sendok)) {
 		echo $LDListindex[4].'<br>
-			<input type="text" name="sender" size=30 maxlength=40 value="'. $_COOKIE[$local_user.$sid].'">
+			<input type="text" name="sender" size=30 maxlength=40 value="'. ($_COOKIE[$local_user.$sid] ?? '').'">
 			 &nbsp;'.$LDNormal.'<input type="radio" name="prior" value="normal" ';
 
 			 if(!isset($prior) || $prior=='normal' || $prior=='') echo ' checked';
@@ -256,7 +258,7 @@ if ($_POST['maxnum']>0) {
    			<input type="hidden" name="cat" value="'.$cat.'">
 			<input type="hidden" name="userck" value="'.$userck.'">
 			<input type="hidden" name="mode" value="send">
-			<input type="hidden" name="maxnum" value="'.$_POST['maxnum'].'">
+			<input type="hidden" name="maxnum" value="'.($_POST['maxnum'] ?? '').'">
    			<p>
 			<input type="submit" value="'.$LDSendOrderDepo.'">
    			</form></font><p>

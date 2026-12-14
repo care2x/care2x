@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$c = $c ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -33,7 +34,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
      <td><img <?php echo createMascot($root_path,'mascot1_r.gif') ?>></td>
      <td><font size=3 face="verdana,arial" color="#990000"><b>
 	 <?php
-	 echo $LDNoOccList.' '.$LDFromWard.'<font color="#0000ff">'.strtoupper($station).'</font> '.$LDWithinLast.' '.($c-1).$LDDays.' '.$LDAvailable;
+	 echo $LDNoOccList.' '.$LDFromWard.'<font color="#0000ff">'.strtoupper($station).'</font> '.$LDWithinLast.' '.((int)($c ?? 0)-1).$LDDays.' '.$LDAvailable;
      ?></b>
 	 </font>
 	  </td>

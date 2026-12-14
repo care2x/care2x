@@ -1,3 +1,4 @@
+<?php foreach(array('weight','wt_notes','height','ht_notes','head_c','hc_notes','measured_by','msr_date') as $v) if(!isset($$v)) $$v=''; ?>
 
 <script language="JavaScript">
 <!-- Script Begin
@@ -84,7 +85,7 @@ function chkform(d) {
      <td><FONT SIZE=-1  FACE="Arial">
 	 <select name="wt_unit_nr">
 		<?php
-			foreach( as =>){
+			foreach($unit_types as $x=>$v){
 				echo '<option value="'.$v['nr'].'"';
 				if($v['nr']==$wt_unit_nr) echo 'selected';
 				echo '>';
@@ -106,7 +107,7 @@ function chkform(d) {
      <td><FONT SIZE=-1  FACE="Arial">
 	 <select name="ht_unit_nr">
 		<?php
-			foreach( as =>){
+			foreach($unit_types as $x=>$v){
 				echo '<option value="'.$v['nr'].'"';
 				if($v['nr']==$ht_unit_nr) echo 'selected';
 				echo '>';
@@ -128,7 +129,7 @@ function chkform(d) {
      <td><FONT SIZE=-1  FACE="Arial">
 	 	 <select name="hc_unit_nr">
 		<?php
-			foreach( as =>){
+			foreach($unit_types as $x=>$v){
 				echo '<option value="'.$v['nr'].'"';
 				if($v['nr']==$hc_unit_nr) echo 'selected';
 				echo '>';
@@ -148,18 +149,18 @@ function chkform(d) {
    </tr>
    <tr bgcolor="#f6f6f6">
      <td><font color=red>*</font><FONT SIZE=-1  FACE="Arial" color="#000066"><?php echo $LDMeasuredBy; ?></td>
-     <td colspan=3><input type="text" name="measured_by" size=50 maxlength=60 value="<?php echo $_SESSION['sess_user_name']; ?>"></td>
+     <td colspan=3><input type="text" name="measured_by" size=50 maxlength=60 value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>"></td>
    </tr>
  </table>
-<input type="hidden" name="encounter_nr" value="<?php echo $_SESSION['sess_en']; ?>">
-<input type="hidden" name="pid" value="<?php echo $_SESSION['sess_pid']; ?>">
-<!--<input type="hidden" name="modify_id" value="<?php echo $_SESSION['sess_user_name']; ?>">
-<input type="hidden" name="create_id" value="<?php echo $_SESSION['sess_user_name']; ?>">-->
+<input type="hidden" name="encounter_nr" value="<?php echo ($_SESSION['sess_en'] ?? ''); ?>">
+<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">
+<!--<input type="hidden" name="modify_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">
+<input type="hidden" name="create_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">-->
 <!-- <input type="hidden" name="create_time" value="<?php echo date('YmdHis'); ?>">
  -->
 <input type="hidden" name="mode" value="create">
 <input type="hidden" name="target" value="<?php echo $target; ?>">
-<input type="hidden" name="history" value="Created: <?php echo date('Y-m-d H:i:s'); ?> : <?php echo $_SESSION['sess_user_name']."\n"; ?>">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<input type="hidden" name="history" value="Created: <?php echo date('Y-m-d H:i:s'); ?> : <?php echo ($_SESSION['sess_user_name'] ?? '')."\n"; ?>">
+<?php echo createCssSubmitButton($LDSave,'','',array('title'=>$LDSaveData)); ?>
 
 </form>

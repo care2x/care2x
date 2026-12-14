@@ -94,7 +94,7 @@ class Measurement extends Core {
 	* <code>
 	* $types=$obj->getAllMsrTypes();
 	* foreach( as =>){
-	*    foreach( as =>){
+	*    foreach($y as $z=>$y){
 	*        echo $y['name']; # prints the name
 	*    }
 	* }

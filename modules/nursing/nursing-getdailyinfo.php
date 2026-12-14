@@ -79,7 +79,7 @@ if ($mode == 'save')
     {
     $_POST['encounter_nr']  =$pn;
     $_POST['date']          =date('Y-m-d', mktime(0, 0, 0, $mo, $dy, $yr));
-    $_POST['personell_name']=$_SESSION['sess_user_name'];
+    $_POST['personell_name']=($_SESSION['sess_user_name'] ?? '');
 
     if ($charts_obj->saveChartNotesFromArray($_POST, $notes_type_nr))
         {
@@ -200,21 +200,9 @@ require ($root_path . 'include/core/inc_css_a_hilitebu.php');
             <td align = "right"
                 valign = "top"><a href = "javascript: gethelp('nursing_feverchart_xp.php', '<?php echo $winid ?>',
                                                               '',                          '',
-                                                              '<?php echo $title ?>')"><img <?php echo
-    createLDImgSrc($root_path, 'hilfe-r.gif', '0') ?>
+                                                              '<?php echo $title ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?>
 
-                <?php
-                if ($cfg['dhtml'])
-                    echo 'class="fadeOut" >';
-                ?>
-
-                </a><a href = "javascript: window.close()"><img <?php echo
-    createLDImgSrc($root_path, 'close2.gif', '0') ?>
-
-                <?php
-                if ($cfg['dhtml'])
-                    echo 'class="fadeOut" >';
-                ?>
+                </a><a href = "javascript: window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>
 
                 </a>
 
@@ -342,24 +330,20 @@ require ($root_path . 'include/core/inc_css_a_hilitebu.php');
         <input type = "hidden" name = "mode" value = "save">
 
         <p>
-        <input type = "image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?>> &nbsp;&nbsp;
-        <!-- <a href="javascript:resetinput()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?> alt="<?php echo $LDReset ?>"></a>
-         -->
+        <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?> &nbsp;&nbsp;
         &nbsp;&nbsp;
 
         <?php
         if ($saved):
         ?>
 
-        <a href = "javascript: window.close()"><img <?php echo
-    createLDImgSrc($root_path, 'close2.gif', '0') ?>alt = "<?php echo $LDClose ?>"></a>
+        <a href = "javascript: window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
         <?php
         else:
         ?>
 
-        <a href = "javascript: window.close()"><img <?php echo
-    createLDImgSrc($root_path, 'cancel.gif', '0') ?>border = "0" alt = "<?php echo $LDClose ?>"> </a>
+        <a href = "javascript: window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?> </a>
 
         <?php
         endif

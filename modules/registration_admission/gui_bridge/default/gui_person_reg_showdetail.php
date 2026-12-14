@@ -24,8 +24,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 </td>
 
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align="right">
-<a href="javascript:gethelp('person_details.php')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a
-href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWin ?>"   <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
+<?php echo createCssButton($LDHelp,"javascript:gethelp('person_details.php')",array('title'=>$LDHelp)); echo createCssButton($LDClose,'javascript:window.close()',array('title'=>$LDCloseWin)); ?>
 </td>
 </tr>
 
@@ -36,7 +35,7 @@ href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'clos
 <?php
 
 	require_once($root_path.'include/care_api_classes/class_gui_person_show.php');
-	$person =  GuiPersonShow;
+	$person = new GuiPersonShow;
 	$person->setPID($pid);
 	$person->display();
 
@@ -53,7 +52,7 @@ href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'clos
 <p>
 <ul>
 
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWin ?>"></a>
+<?php echo createCssButton($LDClose,'javascript:window.close()',array('title'=>$LDCloseWin)); ?>
 </ul>
 <p>
 <?php

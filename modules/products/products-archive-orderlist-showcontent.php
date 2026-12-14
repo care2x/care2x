@@ -145,7 +145,7 @@ ob_start();
 		# Create the department object
 		include_once($root_path.'include/care_api_classes/class_department.php');
 		$dept_obj=new Department;
-		if($depts=&$dept_obj->getAllActiveObject()){
+		if($depts=$dept_obj->getAllActiveObject()){
 			while($buf=$depts->FetchRow()){
 				$dept[$buf['nr']]=$buf;
 			}
@@ -231,8 +231,7 @@ ob_start();
 			</form>
 			';
 	}
-	?> <a href="<?php echo $returnfile; ?>"><img
-	<?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+	?> <a href="<?php echo $returnfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 
 
 	</table>

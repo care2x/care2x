@@ -266,7 +266,7 @@ echo $cfg ['body_bgcolor'];
 require_once ('includes/inc_test_request_printout_fx.php');
 
 if ($show_print_button)
-	echo '<a href="javascript:window.print()"><img ' . createLDImgSrc ( $root_path, 'printout.gif', '0' ) . '></a><p>';
+	echo '<a href="javascript:window.print()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'').'</a><p>';
 
 /**
  *  Load the form

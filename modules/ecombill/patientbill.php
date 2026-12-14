@@ -15,11 +15,14 @@ define('LANG_FILE','billing.php');
 $local_user='aufnahme_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 require($root_path.'include/care_api_classes/class_ecombill.php');
+$LDPatienthasclearedallthebillsTxT = $LDPatienthasclearedallthebillsTxT ?? '';
 $eComBill=new eComBill;
 
 //$db->debug=true;
 
+$patnum = $patnum ?? '';
 if($patnum==""){
+	$patientno = $patientno ?? '';
 	$patient_no=$patientno;
 }else{
 	$patient_no=$patnum;
@@ -120,7 +123,7 @@ $smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'.
 	<input type="hidden" name="sid" value="'. $sid .'">
 	<input type="hidden" name="full_en" value="'. $full_en .'">');
 
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'cancel.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
 
 
  # Prepare the submenu icons
@@ -166,7 +169,7 @@ if($chkexists>0) {
 # Create the submenu rows
 
 $iRunner = 0;
-foreach( as =>){
+foreach($aSubMenuItem as $x=>$v){
 	$sTemp='';
 	ob_start();
 		if($cfg['icons'] != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');

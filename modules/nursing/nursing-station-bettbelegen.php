@@ -164,8 +164,8 @@ ob_start();
 			<td>&nbsp;</td>
 		</tr>
 		<tr>
-			<td><input type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle') ?> alt="<?php echo $LDSearchPatient ?>" > </td>
-			<td> <a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a></td>
+			<td><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?> </td>
+			<td> <a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a></td>
 		</tr>
 	</table>
 
@@ -208,6 +208,7 @@ function f_checkBedOccupancy(){
   global $link, $s, $py, $pm, $pd, $LDDbNoLink, $ergebnis, $new_zeile, $linecount, $lang;
 
   $sql="SELECT bed_patient FROM care_nursing_station_patients WHERE station='".$s."' AND s_date='".$py."-".$pm."-".$pd."' AND lang='".$lang."'";
+  $db = $db ?? '';
   if($result=$db->Execute($sql))
   {
   	$rows=$result->RecordCount();
@@ -226,7 +227,7 @@ function f_checkBedOccupancy(){
 		   }
 	       return $pat_count;
 	 }
-	  elseif($rows>1) die ($LDErrorDuplicateBed);
+	  elseif($rows>1) die ($LDErrorDuplicateBed ?? 'Duplicate bed');
         else
 		{
 		  while($new_zeile[]=$ergebnis->FetchRow())
@@ -255,7 +256,7 @@ if($mode=='search'){
 	if ($linecount) {
 
 	/* Load the common icons */
-	$img_options=createLDImgSrc($root_path,'ok_small.gif','0');
+	$img_options=createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDShowData ?? '')));
 
 	echo '
 			<table border=0 cellpadding=2 cellspacing=1> <tr bgcolor="#0000aa" background="'.createBgSkin($root_path,'tableHeaderbg.gif').'">';
@@ -292,10 +293,10 @@ if($mode=='search'){
 						echo "&nbsp;".formatDate2Local($row['date_birth'],$date_format);
                         echo "</td>";
 
-					    if($_COOKIE[$local_user.$sid]) echo '
+					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
 						<td><font face=arial size=2>&nbsp;
 							<a href="javascript:belegen(\''.$row['encounter_nr'].'\')">
-							<img '.$img_options.' alt="'.$LDShowData.'"></a>&nbsp;';
+							'.$img_options.'</a>&nbsp;';
 
                        if(!file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png'))
 	      		       {

@@ -11,7 +11,7 @@ $debug=false;
 
 if(isset($_REQUEST['change']) and isset($GLOBAL_CONFIG['kwamoja_database']))
 {
-	$sql = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_database'] . "',
+	$sql = "UPDATE care_config_global SET `value` = '" . ($_REQUEST['kwamoja_database'] ?? '') . "',
 										  `modify_time` = NOW()
 										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_database' LIMIT 1";
 	$db->Execute($sql);
@@ -28,7 +28,7 @@ if(isset($_REQUEST['change']) and isset($GLOBAL_CONFIG['kwamoja_database']))
 											`create_time`
 										) VALUES (
 											'kwamoja_database',
-											'" . $_REQUEST['kwamoja_database'] . "',
+											'" . ($_REQUEST['kwamoja_database'] ?? '') . "',
 											NULL,
 											'',
 											'',
@@ -98,9 +98,9 @@ function popPic(pid,nm){
     &nbsp;&nbsp;<font color="#330066">KwaMoja ERP Interface Configuration</font>
        </td>
   <td bgcolor="#99ccff" align=right><a
-   href="edv_generally_management.php?sid=<?php echo $sid."&lang=".$lang;?>73&ntid=false"><img src="../../gui/img/control/blue_aqua/en/en_back2.gif" border=0 width="76" height="21" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)" ></a><a
-   href="javascript:gethelp('edp.php','access','')"><img src="../../gui/img/control/blue_aqua/en/en_hilfe-r.gif" border=0 width="76" height="21" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a><a
-   href="edv-system-admi-welcome.php?sid=<?php echo $sid."&lang=".$lang;?>&ntid=false" ><img src="../../gui/img/control/blue_aqua/en/en_close2.gif" border=0 width="76" height="21" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a>     </td>
+   href="edv_generally_management.php?sid=<?php echo $sid."&lang=".$lang;?>73&ntid=false"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a
+   href="javascript:gethelp('edp.php','access','')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
+   href="edv-system-admi-welcome.php?sid=<?php echo $sid."&lang=".$lang;?>&ntid=false" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>     </td>
  </tr>
 
  </table>
@@ -109,11 +109,14 @@ function popPic(pid,nm){
  <?php
  $sql = "SHOW DATABASES";
  $Result=$db->Execute($sql);
- while ($Database=$Result->FetchRow()) {
-	$sql = "SHOW TABLES IN " . $Database[0] . " LIKE '%insurance%'";
+ $AllDatabases=array();
+ while ($Result && $Database=$Result->FetchRow()) {
+	$Database=array_values($Database);
+	$sql = "SHOW TABLES IN `" . $Database[0] . "` LIKE '%insurance%'";
 	$TableResult = $db->Execute($sql);
-	$Tables=$TableResult->FetchRow();
-	if ($Tables[0] == 'insuranceco')
+	$Tables=$TableResult ? $TableResult->FetchRow() : false;
+	if($Tables) $Tables=array_values($Tables);
+	if ($Tables && ($Tables[0] ?? '') == 'insuranceco')
 		$AllDatabases[] = $Database[0];
  }
 
@@ -128,7 +131,7 @@ function popPic(pid,nm){
 	<?php
 	echo '<option name=""></option>';
 	foreach ($AllDatabases as $db_name) {
-		if($GLOBAL_CONFIG['kwamoja_database']==$db_name) {
+		if(($GLOBAL_CONFIG['kwamoja_database'] ?? '')==$db_name) {
 			echo '<option selected="selected" name="' . $db_name . '">' . $db_name . '</option>';
 		} else {
 			echo '<option name="' . $db_name . '">' . $db_name . '</option>';

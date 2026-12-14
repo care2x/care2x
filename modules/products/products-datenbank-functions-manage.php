@@ -176,25 +176,25 @@ if($linecount==1){
 	//<input type="hidden" name="picfilename" value="'.$zeile[picfile].'">
 
 	echo '
-	<input type="hidden" name="encoder" value="'.strtr($_COOKIE[$local_user.$sid]," ","+").'">
-	<input type="hidden" name="dstamp" value="'.str_replace("_",".",date(Y_m_d)).'">
-	<input type="hidden" name="tstamp" value="'.str_replace("_",".",date(H_i)).'">
+	<input type="hidden" name="encoder" value="'.strtr(($_COOKIE[$local_user.$sid] ?? '')," ","+").'">
+	<input type="hidden" name="dstamp" value="'.str_replace("_",".",date('Y_m_d')).'">
+	<input type="hidden" name="tstamp" value="'.str_replace("_",".",date('H_i')).'">
 	<input type="hidden" name="lock_flag" value="">
 	<input type="hidden" name="sid" value="'.$sid.'">
 	<input type="hidden" name="lang" value="'.$lang.'">
 	<input type="hidden" name="cat" value="'.$cat.'">
 	<input type="hidden" name="userck" value="'.$userck.'">
-	<input type="hidden" name="keyword" value="'.$zeile[bestellnum].'">
+	<input type="hidden" name="keyword" value="'.$zeile['bestellnum'].'">
 	<input type="hidden" name="update" value="1">
 	<INPUT TYPE="hidden" name="MAX_FILE_SIZE" value="2000000">
 	';
 
 	if($mode=='search'){
 		echo'
-	  <input type="hidden" name="ref_bnum" value="'.$zeile[bestellnum].'">
-	  <input type="hidden" name="ref_artnum" value="'.$zeile[artikelnum].'">
- 	 <input type="hidden" name="ref_indusnum" value="'.$zeile[industrynum].'">
- 	 <input type="hidden" name="ref_artname" value="'.$zeile[artikelname].'">
+	  <input type="hidden" name="ref_bnum" value="'.$zeile['bestellnum'].'">
+	  <input type="hidden" name="ref_artnum" value="'.$zeile['artikelnum'].'">
+ 	 <input type="hidden" name="ref_indusnum" value="'.$zeile['industrynum'].'">
+ 	 <input type="hidden" name="ref_artname" value="'.$zeile['artikelname'].'">
  	 ';
 	}else{
 		echo'
@@ -208,7 +208,7 @@ if($linecount==1){
 	if($update&&(!$saveok)){
 		echo'
  		<input type="hidden" name="mode" value="save">
-		<input type="hidden" name="picref" value="'.$zeile[picfile].'">
+		<input type="hidden" name="picref" value="'.$zeile['picfile'].'">
   		<input type="submit" value="'.$LDSave.'">
 		</form>';
 	}else{
@@ -223,20 +223,20 @@ if($linecount==1){
 		<input type="hidden" name="lang" value="'.$lang.'">
 		<input type="hidden" name="userck" value="'.$userck.'">
 		<input type="hidden" name="cat" value="'.$cat.'">';
-		if($zeile[bestellnum]!="") echo '
-  		<input type="hidden" name="keyword" value="'.$zeile[bestellnum].'">
+		if($zeile['bestellnum']!="") echo '
+  		<input type="hidden" name="keyword" value="'.$zeile['bestellnum'].'">
 		<input type="hidden" name="keytype" value="bestellnum">';
-		else if($zeile[artikelnum]!="") echo '
-  				<input type="hidden" name="keyword" value="'.$zeile[artikelnum].'">
+		else if($zeile['artikelnum']!="") echo '
+  				<input type="hidden" name="keyword" value="'.$zeile['artikelnum'].'">
 				<input type="hidden" name="keytype" value="artikelnum">';
-		else if($zeile[industrynum]!="") echo '
-  				<input type="hidden" name="keyword" value="'.$zeile[industrynum].'">
+		else if($zeile['industrynum']!="") echo '
+  				<input type="hidden" name="keyword" value="'.$zeile['industrynum'].'">
 				<input type="hidden" name="keytype" value="industrynum">';
-		else if($zeile[artikelname]!="") echo '
-  				<input type="hidden" name="keyword" value="'.$zeile[artikelname].'">
+		else if($zeile['artikelname']!="") echo '
+  				<input type="hidden" name="keyword" value="'.$zeile['artikelname'].'">
 				<input type="hidden" name="keytype" value="artikelname">';
-		else if($zeile[generic]!="") echo '
-  				<input type="hidden" name="keyword" value="'.$zeile[generic].'">
+		else if($zeile['generic']!="") echo '
+  				<input type="hidden" name="keyword" value="'.$zeile['generic'].'">
 				<input type="hidden" name="keytype" value="generic">';
 		echo'
   		<input type="hidden" name="mode" value="delete">
@@ -252,10 +252,10 @@ if($linecount==1){
 
 <?php if ($from=="multiple")
 echo '
-<a href="products-datenbank-functions-manage.php'.URL_APPEND.'&cat='.$cat.'"><img '.createLDImgSrc($root_path,'back2.gif','0','absmiddle').' alt="'.$LDBack.'"></a>
+<a href="products-datenbank-functions-manage.php'.URL_APPEND.'&cat='.$cat.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'</a>
 ';
 ?>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 </ul>
 
 <?php

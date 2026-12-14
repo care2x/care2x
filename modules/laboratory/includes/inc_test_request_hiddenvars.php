@@ -1,3 +1,4 @@
+<?php $tracker = $tracker ?? ''; $noresize = $noresize ?? ''; ?>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="station" value="<?php echo $station ?>">

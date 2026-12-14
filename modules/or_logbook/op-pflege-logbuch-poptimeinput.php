@@ -1,5 +1,6 @@
 <?php
 
+$rt = $rt ?? '';
 if ($rt!="optimeinput") {header("Location: invalid-access-warning.php"); exit;};
 
 $pdata=array();
@@ -13,12 +14,12 @@ switch ($mode)
 		$file=fopen($filename,"w+");
 		if($file)
 		{
-			foreach( as =>)
+			foreach($_POST as $k=>$v)
 			{
 				$pdata[$k]=$v;
 			}
 			reset($pdata);
-			foreach( as =>)
+			foreach($pdata as $k=>$v)
 			{
 				$pdata[$k]=$v;
 				$line='<meta name="'.$k.'" content="'.$v.'">';
@@ -38,7 +39,7 @@ switch ($mode)
 <?php html_rtl($lang); ?>
 <HEAD>
 <?php echo setCharSet(); ?>
-<TITLE>Eingabefenster für die Kurve</TITLE>
+<TITLE>Eingabefenster fï¿½r die Kurve</TITLE>
 <META name="description" content="">
 <META name="keywords" content="">
 <META name="generator" content="CuteHTML">
@@ -215,12 +216,12 @@ echo '<p><font face=verdana,arial size=5 color=navy ><b>Reposition:</b></font><b
 ?>
 
 </font><p>
-<input type="image" src=../img/save.gif border=0 alt="Zeitangaben speichern.">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 </form>
 
-<a href="#" onClick="window.close()"><img src="../img/close.gif" border="0" alt="Dieses Fenster schliessen" align="right">
+<a href="#" onClick="window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>
 </a><p>
-<a href="#" onClick="document.timeform.reset()"><img src="../img/verwerf.gif" border="0" alt="Eingaben verwerfen (Zuvor gespeicherte Eingaben bleiben)" align="right"></a>
+<a href="#" onClick="document.timeform.reset()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDReset','Reset'),''); ?></a>
 </ul>
 
 <?php if((($scope==1)||($scope==2))&&($mode=='save')) 

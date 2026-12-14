@@ -504,6 +504,7 @@ class Product extends Core {
 	*/
 	function ProductNameExists($artikelname='',$table=''){
 		global $db;
+		$nr = $nr ?? '';
 		if(empty($type)||!$nr) return false;
 		$this->useProduct($type);
 		$this->sql="SELECT artikelname FROM care_med_pharma_main WHERE artikelname='$artikelname'";

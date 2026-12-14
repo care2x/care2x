@@ -19,36 +19,36 @@ if(isset($_REQUEST['change'])
 		and isset($GLOBAL_CONFIG['kwamoja_default_shipper'])
 		and isset($GLOBAL_CONFIG['kwamoja_default_tax_group']))
 {
-	$sql[] = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_default_terms'] . "',
-										  `modify_id` = '" . $_SESSION['sess_login_userid'] . "',
+	$sql[] = "UPDATE care_config_global SET `value` = '" . ($_REQUEST['kwamoja_default_terms'] ?? '') . "',
+										  `modify_id` = '" . ($_SESSION['sess_login_userid'] ?? '') . "',
 										  `modify_time` = NOW()
 										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_default_terms' LIMIT 1";
-	$sql[] = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_default_reason'] . "',
-										  `modify_id` = '" . $_SESSION['sess_login_userid'] . "',
+	$sql[] = "UPDATE care_config_global SET `value` = '" . ($_REQUEST['kwamoja_default_reason'] ?? '') . "',
+										  `modify_id` = '" . ($_SESSION['sess_login_userid'] ?? '') . "',
 										  `modify_time` = NOW()
 										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_default_reason' LIMIT 1";
-	$sql[] = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_default_debtor_type'] . "',
-										  `modify_id` = '" . $_SESSION['sess_login_userid'] . "',
+	$sql[] = "UPDATE care_config_global SET `value` = '" . ($_REQUEST['kwamoja_default_debtor_type'] ?? '') . "',
+										  `modify_id` = '" . ($_SESSION['sess_login_userid'] ?? '') . "',
 										  `modify_time` = NOW()
 										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_default_debtor_type' LIMIT 1";
-	$sql[] = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_default_area'] . "',
-										  `modify_id` = '" . $_SESSION['sess_login_userid'] . "',
+	$sql[] = "UPDATE care_config_global SET `value` = '" . ($_REQUEST['kwamoja_default_area'] ?? '') . "',
+										  `modify_id` = '" . ($_SESSION['sess_login_userid'] ?? '') . "',
 										  `modify_time` = NOW()
 										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_default_salesman' LIMIT 1";
-	$sql[] = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_default_salesman'] . "',
-										  `modify_id` = '" . $_SESSION['sess_login_userid'] . "',
+	$sql[] = "UPDATE care_config_global SET `value` = '" . ($_REQUEST['kwamoja_default_salesman'] ?? '') . "',
+										  `modify_id` = '" . ($_SESSION['sess_login_userid'] ?? '') . "',
 										  `modify_time` = NOW()
 										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_default_salesman' LIMIT 1";
-	$sql[] = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_default_location'] . "',
-										  `modify_id` = '" . $_SESSION['sess_login_userid'] . "',
+	$sql[] = "UPDATE care_config_global SET `value` = '" . ($_REQUEST['kwamoja_default_location'] ?? '') . "',
+										  `modify_id` = '" . ($_SESSION['sess_login_userid'] ?? '') . "',
 										  `modify_time` = NOW()
 										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_default_location' LIMIT 1";
-	$sql[] = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_default_shipper'] . "',
-										  `modify_id` = '" . $_SESSION['sess_login_userid'] . "',
+	$sql[] = "UPDATE care_config_global SET `value` = '" . ($_REQUEST['kwamoja_default_shipper'] ?? '') . "',
+										  `modify_id` = '" . ($_SESSION['sess_login_userid'] ?? '') . "',
 										  `modify_time` = NOW()
 										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_default_shipper' LIMIT 1";
-	$sql[] = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_default_tax_group'] . "',
-										  `modify_id` = '" . $_SESSION['sess_login_userid'] . "',
+	$sql[] = "UPDATE care_config_global SET `value` = '" . ($_REQUEST['kwamoja_default_tax_group'] ?? '') . "',
+										  `modify_id` = '" . ($_SESSION['sess_login_userid'] ?? '') . "',
 										  `modify_time` = NOW()
 										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_default_tax_group' LIMIT 1";
 	foreach ($sql as $Query) {
@@ -57,21 +57,21 @@ if(isset($_REQUEST['change'])
 	$glob_obj->getConfig();
 } elseif(isset($_REQUEST['change'])) {
 	$sql[] = "INSERT INTO care_config_global (`type`, `value`, `notes`, `status`, `history`, `modify_id`, `modify_time`, `create_id`, `create_time`)
-										VALUES ('kwamoja_default_terms', '" . $_REQUEST['kwamoja_default_terms'] . "', NULL, '', '', '', NOW(), '" . $_SESSION['sess_login_userid'] . "', NOW())";
+										VALUES ('kwamoja_default_terms', '" . ($_REQUEST['kwamoja_default_terms'] ?? '') . "', NULL, '', '', '', NOW(), '" . ($_SESSION['sess_login_userid'] ?? '') . "', NOW())";
 	$sql[] = "INSERT INTO care_config_global (`type`, `value`, `notes`, `status`, `history`, `modify_id`, `modify_time`, `create_id`, `create_time`)
-										VALUES ('kwamoja_default_reason', '" . $_REQUEST['kwamoja_default_reason'] . "', NULL, '', '', '', NOW(), '" . $_SESSION['sess_login_userid'] . "', NOW())";
+										VALUES ('kwamoja_default_reason', '" . ($_REQUEST['kwamoja_default_reason'] ?? '') . "', NULL, '', '', '', NOW(), '" . ($_SESSION['sess_login_userid'] ?? '') . "', NOW())";
 	$sql[] = "INSERT INTO care_config_global (`type`, `value`, `notes`, `status`, `history`, `modify_id`, `modify_time`, `create_id`, `create_time`)
-										VALUES ('kwamoja_default_debtor_type', '" . $_REQUEST['kwamoja_default_debtor_type'] . "', NULL, '', '', '', NOW(), '" . $_SESSION['sess_login_userid'] . "', NOW())";
+										VALUES ('kwamoja_default_debtor_type', '" . ($_REQUEST['kwamoja_default_debtor_type'] ?? '') . "', NULL, '', '', '', NOW(), '" . ($_SESSION['sess_login_userid'] ?? '') . "', NOW())";
 	$sql[] = "INSERT INTO care_config_global (`type`, `value`, `notes`, `status`, `history`, `modify_id`, `modify_time`, `create_id`, `create_time`)
-										VALUES ('kwamoja_default_area', '" . $_REQUEST['kwamoja_default_area'] . "', NULL, '', '', '', NOW(), '" . $_SESSION['sess_login_userid'] . "', NOW())";
+										VALUES ('kwamoja_default_area', '" . ($_REQUEST['kwamoja_default_area'] ?? '') . "', NULL, '', '', '', NOW(), '" . ($_SESSION['sess_login_userid'] ?? '') . "', NOW())";
 	$sql[] = "INSERT INTO care_config_global (`type`, `value`, `notes`, `status`, `history`, `modify_id`, `modify_time`, `create_id`, `create_time`)
-										VALUES ('kwamoja_default_salesman', '" . $_REQUEST['kwamoja_default_salesman'] . "', NULL, '', '', '', NOW(), '" . $_SESSION['sess_login_userid'] . "', NOW())";
+										VALUES ('kwamoja_default_salesman', '" . ($_REQUEST['kwamoja_default_salesman'] ?? '') . "', NULL, '', '', '', NOW(), '" . ($_SESSION['sess_login_userid'] ?? '') . "', NOW())";
 	$sql[] = "INSERT INTO care_config_global (`type`, `value`, `notes`, `status`, `history`, `modify_id`, `modify_time`, `create_id`, `create_time`)
-										VALUES ('kwamoja_default_location', '" . $_REQUEST['kwamoja_default_location'] . "', NULL, '', '', '', NOW(), '" . $_SESSION['sess_login_userid'] . "', NOW())";
+										VALUES ('kwamoja_default_location', '" . ($_REQUEST['kwamoja_default_location'] ?? '') . "', NULL, '', '', '', NOW(), '" . ($_SESSION['sess_login_userid'] ?? '') . "', NOW())";
 	$sql[] = "INSERT INTO care_config_global (`type`, `value`, `notes`, `status`, `history`, `modify_id`, `modify_time`, `create_id`, `create_time`)
-										VALUES ('kwamoja_default_shipper', '" . $_REQUEST['kwamoja_default_shipper'] . "', NULL, '', '', '', NOW(), '" . $_SESSION['sess_login_userid'] . "', NOW())";
+										VALUES ('kwamoja_default_shipper', '" . ($_REQUEST['kwamoja_default_shipper'] ?? '') . "', NULL, '', '', '', NOW(), '" . ($_SESSION['sess_login_userid'] ?? '') . "', NOW())";
 	$sql[] = "INSERT INTO care_config_global (`type`, `value`, `notes`, `status`, `history`, `modify_id`, `modify_time`, `create_id`, `create_time`)
-										VALUES ('kwamoja_default_tax_group', '" . $_REQUEST['kwamoja_default_tax_group'] . "', NULL, '', '', '', NOW(), '" . $_SESSION['sess_login_userid'] . "', NOW())";
+										VALUES ('kwamoja_default_tax_group', '" . ($_REQUEST['kwamoja_default_tax_group'] ?? '') . "', NULL, '', '', '', NOW(), '" . ($_SESSION['sess_login_userid'] ?? '') . "', NOW())";
 	foreach ($sql as $Query) {
 		$db->Execute($Query);
 	}
@@ -135,9 +135,9 @@ function popPic(pid,nm){
     &nbsp;&nbsp;<font color="#330066">Default KwaMoja Configuration Values</font>
        </td>
   <td bgcolor="#99ccff" align=right><a
-   href="edv_generally_management.php?sid=<?php echo $sid."&lang=".$lang;?>73&ntid=false"><img src="../../gui/img/control/blue_aqua/en/en_back2.gif" border=0 width="76" height="21" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)" ></a><a
-   href="javascript:gethelp('edp.php','access','')"><img src="../../gui/img/control/blue_aqua/en/en_hilfe-r.gif" border=0 width="76" height="21" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a><a
-   href="edv-system-admi-welcome.php?sid=<?php echo $sid."&lang=".$lang;?>&ntid=false" ><img src="../../gui/img/control/blue_aqua/en/en_close2.gif" border=0 width="76" height="21" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a>     </td>
+   href="edv_generally_management.php?sid=<?php echo $sid."&lang=".$lang;?>73&ntid=false"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a
+   href="javascript:gethelp('edp.php','access','')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
+   href="edv-system-admi-welcome.php?sid=<?php echo $sid."&lang=".$lang;?>&ntid=false" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>     </td>
  </tr>
 
  </table>

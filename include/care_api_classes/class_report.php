@@ -105,8 +105,10 @@ class report extends core {
 	    $arr_field1=explode(",",$fields1);
 	    $arr_field2=explode(",",$fields2);
 
+	    $tbl = $tbl ?? '';
 	    if (!$this->_isTemporaryTable($tbl))
 	      $arr_field1 = $this->_DropOutNotAllowedFields($tbl1, $arr_field1);
+	    $tb2 = $tb2 ?? '';
 	    if (!$this->_isTemporaryTable($tb2))
 	      $arr_field2 = $this->_DropOutNotAllowedFields($tbl2, $arr_field2);
 
@@ -133,12 +135,16 @@ class report extends core {
 
 	    $arr_field1=explode(",",$fields1);
 
+	    $tbl = $tbl ?? '';
 	    if (!$this->_isTemporaryTable($tbl))
 	      $arr_field1 = $this->_DropOutNotAllowedFields($tbl1, $arr_field1);
 
 	      foreach($arr_field1 as $i1=>$v1) { // legacy loop repaired
+	        $v2 = $v2 ?? '';
 	        if (strtolower($v1)==strtolower($v2)) {
 	          $arr_field1[$i1]=$tbl1.".".$v1." AS ".$tbl1."_".$v1;
+	          $i2 = $i2 ?? '';
+	          $tbl2 = $tbl2 ?? '';
 	          $arr_field2[$i2]=$tbl2.".".$v2." AS ".$tbl2."_".$v2;
 	        }
 	    }

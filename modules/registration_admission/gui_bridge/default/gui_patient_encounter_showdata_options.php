@@ -11,8 +11,8 @@ function openDRGComposite(){
 			h=650;';
 ?>
 	
-	drgcomp_<?php echo $_SESSION['sess_full_en']."_".$op_nr."_".$dept_nr."_".$saal ?>=window.open("<?php echo $root_path ?>modules/drg/drg-composite-start.php<?php echo URL_REDIRECT_APPEND."&display=composite&pn=".$_SESSION['sess_full_en']."&edit=$edit&is_discharged=$is_discharged&ln=$name_last&fn=$name_first&bd=$date_birth&dept_nr=$dept_nr&oprm=$saal"; ?>","drgcomp_<?php echo $encounter_nr."_".$op_nr."_".$dept_nr."_".$saal ?>","menubar=no,resizable=yes,scrollbars=yes, width=" + (w-15) + ", height=" + (h-60));
-	window.drgcomp_<?php echo $_SESSION['sess_full_en']."_".$op_nr."_".$dept_nr."_".$saal ?>.moveTo(0,0);
+	drgcomp_<?php echo ($_SESSION['sess_full_en'] ?? '')."_".$op_nr."_".$dept_nr."_".$saal ?>=window.open("<?php echo $root_path ?>modules/drg/drg-composite-start.php<?php echo URL_REDIRECT_APPEND."&display=composite&pn=".($_SESSION['sess_full_en'] ?? '')."&edit=$edit&is_discharged=$is_discharged&ln=$name_last&fn=$name_first&bd=$date_birth&dept_nr=$dept_nr&oprm=$saal"; ?>","drgcomp_<?php echo $encounter_nr."_".$op_nr."_".$dept_nr."_".$saal ?>","menubar=no,resizable=yes,scrollbars=yes, width=" + (w-15) + ", height=" + (h-60));
+	window.drgcomp_<?php echo ($_SESSION['sess_full_en'] ?? '')."_".$op_nr."_".$dept_nr."_".$saal ?>.moveTo(0,0);
 } 
 
 function getinfo(pn){
@@ -36,7 +36,7 @@ function cancelEnc(){
 		if(usr&&usr!=""){
 			pw=prompt("Please enter your password.","");
 			if(pw&&pw!=""){
-				window.location.href="aufnahme_cancel.php<?php echo URL_REDIRECT_APPEND ?>&mode=cancel&encounter_nr=<?php echo $_SESSION['sess_en'] ?>&cby="+usr+"&pw="+pw;
+				window.location.href="aufnahme_cancel.php<?php echo URL_REDIRECT_APPEND ?>&mode=cancel&encounter_nr=<?php echo ($_SESSION['sess_en'] ?? '') ?>&cby="+usr+"&pw="+pw;
 			}
 		}
 	}
@@ -46,7 +46,7 @@ function cancelEnc(){
 <?php
 // Let us detect if data entry is allowed
 
-if(!$is_discharged&&!$enc_status['in_ward']&&!$enc_status['in_dept']&&(!$enc_status['encounter_status']||stristr('cancelled',$enc_status['encounter_status']))){
+if(!$is_discharged&&empty($enc_status['in_ward'])&&empty($enc_status['in_dept'])&&(empty($enc_status['encounter_status'])||stristr('cancelled',$enc_status['encounter_status']))){
 	$data_entry=false;
 }else{
 	$data_entry=true;
@@ -161,28 +161,28 @@ if($data_entry){
 }else{
 	$TP_BIRTHDX="<font color='#333333'>$LDBirthDetails</font>";
 }
-$TP_HISTORY="<a href=\"javascript:popRecordHistory('care_encounter',".$_SESSION['sess_en'].")\">$LDRecordsHistory</a>";
+$TP_HISTORY="<a href=\"javascript:popRecordHistory('care_encounter',".($_SESSION['sess_en'] ?? '').")\">$LDRecordsHistory</a>";
 # Links to chart folder
-$TP_href_17='javascript:getinfo(\''.$_SESSION['sess_en'].'\')';
+$TP_href_17='javascript:getinfo(\''.($_SESSION['sess_en'] ?? '').'\')';
 if($data_entry){
-	$TP_CHARTSFOLDER="<a href=\"javascript:getinfo('".$_SESSION['sess_en']."')\">$LDChartsRecords</a>";
+	$TP_CHARTSFOLDER="<a href=\"javascript:getinfo('".($_SESSION['sess_en'] ?? '')."')\">$LDChartsRecords</a>";
 }else{
 	$TP_CHARTSFOLDER="<font color='#333333'>$LDChartsRecords</font>";
 }
 # Links to patient registration data display
-$TP_PATREGSHOW="<a href=\"patient_register_show.php".URL_APPEND."&pid=".$_SESSION['sess_pid']."&from=$from&newdata=1&target=$target\">$LDShow $LDPatientRegister</a>";
+$TP_PATREGSHOW="<a href=\"patient_register_show.php".URL_APPEND."&pid=".($_SESSION['sess_pid'] ?? '')."&from=$from&newdata=1&target=$target\">$LDShow $LDPatientRegister</a>";
 $TP_PATREGUPDATE="<a href=\"patient_register.php".URL_APPEND."&pid=$pid&update=1\">$LDUpdate $LDPatientRegister</a>";
 
 # Links to medocs module
 if($data_entry){
-	$TP_MEDOCS="<a href=\"".$root_path."modules/medocs/show_medocs.php".URL_APPEND."&encounter_nr=".$_SESSION['sess_en']."&edit=$edit&from=$from&is_discharged=$is_discharged&target=$target\">$LDMedocs</a>";
+	$TP_MEDOCS="<a href=\"".$root_path."modules/medocs/show_medocs.php".URL_APPEND."&encounter_nr=".($_SESSION['sess_en'] ?? '')."&edit=$edit&from=$from&is_discharged=$is_discharged&target=$target\">$LDMedocs</a>";
 }else{
 	$TP_MEDOCS="<font color='#333333'>$LDMedocs</font>";
 }
 
 # Links to pdf doc generator
 if($data_entry){
-	$TP_PRINT_PDFDOC="<a href=\"".$root_path."modules/pdfmaker/admission/admitdata.php".URL_APPEND."&enc=".$_SESSION['sess_en']."\" target=_blank>$LDPrintPDFDoc</a>";
+	$TP_PRINT_PDFDOC="<a href=\"".$root_path."modules/pdfmaker/admission/admitdata.php".URL_APPEND."&enc=".($_SESSION['sess_en'] ?? '')."\" target=_blank>$LDPrintPDFDoc</a>";
 }else{
 	$TP_PRINT_PDFDOC="<font color='#333333'>$LDPrintPDFDoc</font>";
 }
@@ -191,13 +191,14 @@ if($data_entry){
 
 # If encounter_status empty or 'allow_cancel', show the cancel option link
 //if(!$enc_status['is_discharged']&&!$enc_status['in_ward']&&!$enc_status['in_dept']&&(empty($enc_status['encounter_status'])||$enc_status['encounter_status']=='allow_cancel')){
-if(!$data_entry&&($enc_status['encounter_status']!='cancelled')&&!$enc_status['is_discharged']){
-	$TP_xenc_BLK="<a href=\"javascript:cancelEnc('".$_SESSION['sess_en']."')\">$LDCancelThisAdmission</a>";
+if(!$data_entry&&(($enc_status['encounter_status'] ?? '')!='cancelled')&&empty($enc_status['is_discharged'])){
+	$TP_xenc_BLK="<a href=\"javascript:cancelEnc('".($_SESSION['sess_en'] ?? '')."')\">$LDCancelThisAdmission</a>";
 }else{
 	$TP_xenc_BLK="<font color='#333333'>$LDCancelThisAdmission</font>";
 }
 
 # Load the template
+foreach(array('TP_BIRTHDX','TP_CHARTSFOLDER','TP_DIAGXRESULTS','TP_DRG','TP_HISTORY','TP_IMMUNIZATION','TP_MEDOCS','TP_MSRMNTS','TP_NOTESREPORTS','TP_PATREGSHOW','TP_PATREGUPDATE','TP_PRESCRIPTIONS','TP_PRINT_PDFDOC','TP_SICKCONFIRM') as $v) if(!isset($$v)) $$v='';
 $TP_options=$TP_obj->load('registration_admission/tp_pat_admit_options.htm');
 eval("echo $TP_options;");
 ?>

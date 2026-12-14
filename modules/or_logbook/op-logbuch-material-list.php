@@ -15,7 +15,7 @@ $local_user='ck_op_pflegelogbuch_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 require_once($root_path.'include/care_api_classes/class_core.php');
-$core =  Core;
+$core = new Core;
 
 //$db->debug=1;
 
@@ -99,9 +99,9 @@ $material_nr=trim($material_nr);
 							{
 								reset($parsedstr);
 								parse_str(trim($matbuf[$i]),$parsedstr);
-								if((int)$parsedstr[b]==$material_nr)
+								if((int)$parsedstr['b']==$material_nr)
 								{
-									 $parsedstr[c]=$parsedstr[c]+1;
+									 $parsedstr['c']=$parsedstr['c']+1;
 									 $matbuf[$i]="b=$parsedstr[b]&a=".$parsedstr['a']."&n=$parsedstr[n]&g=$parsedstr[g]&i=$parsedstr[i]&c=$parsedstr[c]\r\n";
 									 $item_idx=$i;
 									 //echo $i."found ".$matbuf[$i]."<br>";
@@ -160,8 +160,8 @@ $material_nr=trim($material_nr);
 			$matlist[0]=implode("~",$matbuf);
 			$sql="UPDATE $dbtable SET
 							material_codedlist='$matlist[0]',
-							history = ".$core->ConcatHistory("Material deleted ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",
-							modify_id = '".$_SESSION['sess_user_name']."',
+							history = ".$core->ConcatHistory("Material deleted ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
+							modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 							modify_time = '".date('YmdHis')."'
 								WHERE dept_nr='$dept_nr'
 								AND op_room='$saal'
@@ -193,8 +193,8 @@ $material_nr=trim($material_nr);
 
 			$sql="UPDATE $dbtable SET
 							material_codedlist='$matlist[0]',
-							history = ".$core->ConcatHistory("Material updated ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",
-							modify_id = '".$_SESSION['sess_user_name']."',
+							history = ".$core->ConcatHistory("Material updated ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
+							modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
 							modify_time = '".date('YmdHis')."'
 								WHERE dept_nr='$dept_nr'
 								AND op_room='$saal'
@@ -305,16 +305,16 @@ if(empty($material_nr)||(($art_avail==1)&&(!$nonumeric))){
  			<tr ';
  			if (($chg)&&($i==$item_idx)) echo 'bgcolor="#00cccc"';
  			echo '>
-   			<td class="'.$f_class.'">&nbsp;'.$parsedstr[b].'&nbsp;</td>
-    		<td class="'.$f_class.'">&nbsp;'.$parsedstr[n].'&nbsp;</td>
+   			<td class="'.$f_class.'">&nbsp;'.$parsedstr['b'].'&nbsp;</td>
+    		<td class="'.$f_class.'">&nbsp;'.$parsedstr['n'].'&nbsp;</td>
     		<td class="'.$f_class.'">&nbsp;';
-			if($f_class=="v12") echo '<a href="javascript:popinfo('.$parsedstr[b].')"><img '.createComIcon($root_path,'info3.gif','0').' alt="'.$LDDbInfo.'"></a>';
+			if($f_class=="v12") echo '<a href="javascript:popinfo('.$parsedstr['b'].')"><img '.createComIcon($root_path,'info3.gif','0').' alt="'.$LDDbInfo.'"></a>';
 				else echo '<a href="#"><img '.createComIcon($root_path,'info3-pale.gif','0').' alt="'.$LDArticleNoList.'" title="'.$LDArticleNoList.'"></a>';
 			echo '
 			&nbsp;</td>
-    		<td class="'.$f_class.'">&nbsp;'.$parsedstr[g].'&nbsp;</td>
-    		<td class="'.$f_class.'">&nbsp;'.$parsedstr[i].'&nbsp;</td>
-    		<td class="'.$f_class.'">&nbsp;<input type="text" name="pcs'.$i.'" size=1 maxlength=2 value="'.$parsedstr[c].'" onKeyUp="ssm(\'savebut\')">&nbsp;</td>
+    		<td class="'.$f_class.'">&nbsp;'.$parsedstr['g'].'&nbsp;</td>
+    		<td class="'.$f_class.'">&nbsp;'.$parsedstr['i'].'&nbsp;</td>
+    		<td class="'.$f_class.'">&nbsp;<input type="text" name="pcs'.$i.'" size=1 maxlength=2 value="'.$parsedstr['c'].'" onKeyUp="ssm(\'savebut\')">&nbsp;</td>
     		<td class="'.$f_class.'">&nbsp;<a href="javascript:delete_item('.$i.')" title="'.$LDRemoveArticle.'"><img '.createComIcon($root_path,'delete2.gif','0').'></a>&nbsp;</td>
   			</tr>
   			<tr>
@@ -338,8 +338,8 @@ if(empty($material_nr)||(($art_avail==1)&&(!$nonumeric))){
 
 <DIV id=savebut
 style=" VISIBILITY: hidden; POSITION: relative;">
-<a href="javascript:document.plist.submit()" title="'.$LDSave.'"><img '.createLDImgSrc($root_path,'savedisc.gif','0').'></a>&nbsp;&nbsp;&nbsp;
-<a href="javascript:document.plist.reset()" title="'.$LDReset.'"><img '.createLDImgSrc($root_path,'reset.gif','0').'>
+<a href="javascript:document.plist.submit()" title="'.$LDSave.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'').'</a>&nbsp;&nbsp;&nbsp;
+<a href="javascript:document.plist.reset()" title="'.$LDReset.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDReset','Reset'),'').'
 </div>';
 	}
 }else{
@@ -363,13 +363,13 @@ style=" VISIBILITY: hidden; POSITION: relative;">
 		while($pdata=$ergebnis->FetchRow()){
 			echo'
  		<tr bgcolor="#ffffff">
-    	<td class="v12" valign="top">&nbsp;<a href="op-logbuch-material-list.php?'.$globdata.'&mode=search&material_nr='.$pdata[bestellnum].'"><img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle').' alt="'.$LDSelectArticle.'"></a></td>
-    	<td class="v12" valign="top">&nbsp;<a href="op-logbuch-material-list.php?'.$globdata.'&mode=search&material_nr='.$pdata[bestellnum].'" title="'.$LDSelectArticle.'">'.$pdata[artikelnum].'</a>&nbsp;</td>
-    	<td class="v12" valign="top"><a href="op-logbuch-material-list.php?'.$globdata.'&mode=search&material_nr='.$pdata[bestellnum].'" title="'.$LDSelectArticle.'">'.$pdata[artikelname].'</a>&nbsp;</td>
-    	<td class="v12" valign="top">'.$pdata[description].'&nbsp;</td>
-   	 	<td class="v12" valign="top">&nbsp;<a href="javascript:popinfo(\''.$pdata[bestellnum].'\')"><img '.createComIcon($root_path,'info3.gif','0').'></a>&nbsp;</td>
-    	<td class="v12" valign="top">&nbsp;'.$pdata[generic].'&nbsp;</td>
-    	<td class="v12" valign="top">&nbsp;'.$pdata[industrynum].'&nbsp;</td>
+    	<td class="v12" valign="top">&nbsp;<a href="op-logbuch-material-list.php?'.$globdata.'&mode=search&material_nr='.$pdata['bestellnum'].'"><img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle').' alt="'.$LDSelectArticle.'"></a></td>
+    	<td class="v12" valign="top">&nbsp;<a href="op-logbuch-material-list.php?'.$globdata.'&mode=search&material_nr='.$pdata['bestellnum'].'" title="'.$LDSelectArticle.'">'.$pdata['artikelnum'].'</a>&nbsp;</td>
+    	<td class="v12" valign="top"><a href="op-logbuch-material-list.php?'.$globdata.'&mode=search&material_nr='.$pdata['bestellnum'].'" title="'.$LDSelectArticle.'">'.$pdata['artikelname'].'</a>&nbsp;</td>
+    	<td class="v12" valign="top">'.$pdata['description'].'&nbsp;</td>
+   	 	<td class="v12" valign="top">&nbsp;<a href="javascript:popinfo(\''.$pdata['bestellnum'].'\')"><img '.createComIcon($root_path,'info3.gif','0').'></a>&nbsp;</td>
+    	<td class="v12" valign="top">&nbsp;'.$pdata['generic'].'&nbsp;</td>
+    	<td class="v12" valign="top">&nbsp;'.$pdata['industrynum'].'&nbsp;</td>
   		</tr>
   		<tr>
     		<td colspan=7 bgcolor="#0000ff"></td>
@@ -388,7 +388,7 @@ style=" VISIBILITY: hidden; POSITION: relative;">
 			<a href="op-logbuch-material-entry-manual.php?sid='.$databuf.'"><img '.createComIcon($root_path,'accessrights.gif','0','absmiddle').'>
 			<font size=3 > '.$LDClk2ManualEntry.'</font></a>
 			</font><p>
-			<a href="op-logbuch-material-list.php?sid='.$databuf.'"><img '.createLDImgSrc($root_path,'cancel.gif','0').' alt="'.$LDCancel.'">
+			<a href="op-logbuch-material-list.php?sid='.$databuf.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'
 			</a>
 			</center>
 			';

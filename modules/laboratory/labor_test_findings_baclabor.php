@@ -27,6 +27,7 @@ else
 	include_once ($root_path . 'language/' . LANG_DEFAULT . '/lang_' . LANG_DEFAULT . '_konsil_baclabor.php');
 
 $breakfile = 'labor.php' . URL_APPEND;
+$tracker = $tracker ?? '';
 $returnfile = 'labor_test_request_admin_' . $subtarget . '.php' . URL_APPEND . '&target=' . $target . '&subtarget=' . $subtarget . '&user_origin=' . $user_origin . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&tracker=' . $tracker;
 
 $thisfile = 'labor_test_findings_' . $subtarget . '.php';
@@ -539,6 +540,7 @@ function printOut()
 	echo $subtarget?>&batch_nr=<?php
 	echo $batch_nr?>&pn=<?php
 	echo $pn?>&entry_date=<?php
+	$entry_date = $entry_date ?? '';
 	echo $entry_date?>";
 	findings_printout<?php
 	echo $sid?>=window.open(urlholder,"findings_printout<?php
@@ -576,19 +578,15 @@ echo '<ul>';
 
 if ($edit_findings) {
 	?>
- <input type="image"
-	<?php
-	echo createLDImgSrc ( $root_path, 'savedisc.gif', '0' )?>>
+ <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 <?php
 }
 ?>
- <a href="javascript:printOut()"><img
-	<?php
-	echo createLDImgSrc ( $root_path, 'printout.gif', '0' )?>></a>
+ <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),''); ?></a>
 <?php
 if (isset ( $stored_findings ['status'] ) && $stored_findings ['status'] != 'done' && $stored_findings ['status'] != 'final') {
 	echo '
-         <a href="' . $thisfile . '?sid=' . $sid . '&lang=' . $lang . '&edit=' . $edit . '&mode=done&target=' . $target . '&subtarget=' . $subtarget . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&user_origin=' . $user_origin . '&entry_date=' . $entry_date . '"><img ' . createLDImgSrc ( $root_path, 'done.gif', '0' ) . '></a>';
+         <a href="' . $thisfile . '?sid=' . $sid . '&lang=' . $lang . '&edit=' . $edit . '&mode=done&target=' . $target . '&subtarget=' . $subtarget . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&user_origin=' . $user_origin . '&entry_date=' . $entry_date . '">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'').'</a>';
 }
 
 /* Load the image functions */
@@ -613,19 +611,15 @@ if ($edit_findings) {
 
 if ($edit_findings) {
 	?>
- <input type="image"
-	<?php
-	echo createLDImgSrc ( $root_path, 'savedisc.gif', '0' )?>>
+ <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 <?php
 }
 ?>
-         <a href="javascript:printOut()"><img
-	<?php
-	echo createLDImgSrc ( $root_path, 'printout.gif', '0' )?>></a>
+         <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),''); ?></a>
 <?php
 if (isset ( $stored_findings ['status'] ) && $stored_findings ['status'] != "done" && $stored_findings ['status'] != "final") {
 	echo '
-         <a href="' . $thisfile . '?sid=' . $sid . '&lang=' . $lang . '&edit=' . $edit . '&mode=done&target=' . $target . '&subtarget=' . $subtarget . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&user_origin=' . $user_origin . '&entry_date=' . $entry_date . '"><img ' . createLDImgSrc ( $root_path, 'done.gif', '0' ) . '></a>';
+         <a href="' . $thisfile . '?sid=' . $sid . '&lang=' . $lang . '&edit=' . $edit . '&mode=done&target=' . $target . '&subtarget=' . $subtarget . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&user_origin=' . $user_origin . '&entry_date=' . $entry_date . '">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'').'</a>';
 }
 
 echo '</ul>';

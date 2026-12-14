@@ -28,12 +28,12 @@ $lab_obj=new Lab();
 # Load the date formatter */
 include_once($root_path.'include/core/inc_date_format_functions.php');
 if(isset($mode) && !empty($mode)) {
-	$lab_obj->moveUp($_GET['nrFirst'],$_GET['sortnrFirst']);
-	$lab_obj->moveDown($_GET['nrSecond'],$_GET['sortnrSecond']);
+	$lab_obj->moveUp(($_GET['nrFirst'] ?? ''),($_GET['sortnrFirst'] ?? ''));
+	$lab_obj->moveDown(($_GET['nrSecond'] ?? ''),($_GET['sortnrSecond'] ?? ''));
 }
 
 # Get the test test groups
-$tgroups=&$lab_obj->TestGroups();
+$tgroups=$lab_obj->TestGroups();
 
 $breakfile="labor.php".URL_APPEND;
 
@@ -96,7 +96,7 @@ ob_end_clean();
 
 $smarty->append('JavaScript',$sTemp);
 
-$sTempNew = '<a href="javascript:newGroup()"><img '.createLDImgSrc($root_path,'newplan.gif','0').'></a>';
+$sTempNew = createCssButton(care2xLangLabel($root_path,$lang,'drg','LDCreateNew','Create new'),'javascript:newGroup()');
 
 # Assign elements
 $smarty->assign('sGroupNew',$sTempNew);
@@ -157,6 +157,7 @@ echo '</form>';
 $sTemp = ob_get_contents();
 
 ob_end_clean();
+$sShortHelp = $sShortHelp ?? '';
 $sShortHelp = $sShortHelp.  "<font color=\"green\">$LDHiddenGroups</font><br>";
 $sShortHelp = $sShortHelp.   "<font color=\"red\">$LDDeletedGroups</font><br>";
 $smarty->assign('sTestGroupsRows',$sTemp);
@@ -167,7 +168,7 @@ $smarty->assign('sShortHelp',$sShortHelp);
 
 $smarty->assign('sSubmitSelect','<input type=hidden name="sid" value="'.$sid.'">
 	<input type=hidden name="lang" value="'.$lang.'">
-	<input  type="image" '.createLDImgSrc($root_path,'auswahl2.gif','0').'>');
+'.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSelect','Select')));
 
  $smarty->assign('sMainBlockIncludeFile','laboratory/test_groups.tpl');
 

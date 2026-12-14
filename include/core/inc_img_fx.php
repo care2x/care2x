@@ -90,13 +90,13 @@ function createLDImgSrc($froot, $fn, $border='', $align='')
 		$picfile_path=$froot.'gui/img/control/default/'.LANG_DEFAULT.'/'.LANG_DEFAULT.'_'.$fn;
 	}
 	
-	$picsize=GetImageSize($picfile_path);
+	$picsize=@GetImageSize($picfile_path);
 	  
 	$picfilesrc='src="'.$picfile_path.'"';  
 	if($border!='') $picfilesrc.=' border='.$border;
 	if($align) $picfilesrc.=' align="'.$align.'"';
 	  
-	$picfilesrc.=' '.$picsize[3];
+	if($picsize) $picfilesrc.=' '.$picsize[3];
 	  
 	return $picfilesrc;
 }
@@ -134,7 +134,7 @@ function createComIcon($froot, $fn, $border='', $align='', $show_always=TRUE)
 	if($border!='') $picfilesrc.=' border='.$border;
 	if($align) $picfilesrc.=' align="'.$align.'"';
 	  
-	$picfilesrc.=' '.$picsize[3];
+	if($picsize) $picfilesrc.=' '.$picsize[3];
 	  
 	return $picfilesrc;
 }
@@ -162,7 +162,7 @@ function createMascot($froot, $fn, $border='', $align='')
 	if($border!='') $picfilesrc.=' border='.$border;
 	if($align) $picfilesrc.=' align="'.$align.'"';
 	  
-	$picfilesrc.=' '.$picsize[3];
+	if($picsize) $picfilesrc.=' '.$picsize[3];
 	  
 	return $picfilesrc;
 }
@@ -215,6 +215,7 @@ function image_exists($froot, $fn)
 {
    global $lang,  $img_path_com_con;
    
+	$img_path_com_icon = $img_path_com_icon ?? '';
 	if(file_exists($froot.$img_path_com_icon.$fn)){
 		return TRUE;
 	}else{
@@ -233,6 +234,106 @@ function lang_image_exists($froot, $fn)
 	}else{
 		return FALSE;
 	}
+}
+
+/**
+* createCssButton = CSS capsule button with translated text label,
+* replacing language-dependent button GIFs (Help/Close/Search/Cancel...).
+* param $label = translated label (e.g. $LDClose)
+* param $href = link target; empty for a non-link (active tab) span
+* param $attrs = extra attributes array: title, onclick, target, class, id
+*/
+
+/**
+* care2xBtnCssLink = stylesheet link for capsule buttons, emitted once
+* per request with the first capsule so pages that do not include
+* inc_css_a_hilitebu.php still render capsules (phase 3 sweep).
+*/
+function care2xBtnCssLink(){
+	static $done=false;
+	if($done) return '';
+	$done=true;
+	global $root_path;
+	return '<link rel="stylesheet" href="'.htmlspecialchars($root_path,ENT_QUOTES,'UTF-8',false).'gui/css/care2x-buttons.css" type="text/css">';
+}
+
+function createCssButton($label, $href='', $attrs=array()){
+	$class='care2x-btn';
+	if(!empty($attrs['class'])) $class.=' '.$attrs['class'];
+	$extra='';
+	foreach(array('title','onclick','target','id') as $k){
+		if(!empty($attrs[$k])) $extra.=' '.$k.'="'.htmlspecialchars($attrs[$k],ENT_QUOTES,'UTF-8',false).'"';
+	}
+	$text=htmlspecialchars($label,ENT_QUOTES,'UTF-8',false);
+	if($href===''){
+		return care2xBtnCssLink().'<span class="'.$class.'"'.$extra.'>'.$text.'</span>';
+	}
+	return care2xBtnCssLink().'<a class="'.$class.'" href="'.htmlspecialchars($href,ENT_QUOTES,'UTF-8',false).'"'.$extra.'>'.$text.'</a>';
+}
+
+/**
+* createCssSubmitButton = capsule submit button for forms,
+* replacing <input type="image"> button GIFs.
+* param $label = translated label; $name/$value preserved if given
+*/
+function createCssSubmitButton($label, $name='', $value='', $attrs=array()){
+	$class='care2x-btn';
+	if(!empty($attrs['class'])) $class.=' '.$attrs['class'];
+	$extra='';
+	foreach(array('title','onclick','id') as $k){
+		if(!empty($attrs[$k])) $extra.=' '.$k.'="'.htmlspecialchars($attrs[$k],ENT_QUOTES,'UTF-8',false).'"';
+	}
+	if($name!=='') $extra.=' name="'.htmlspecialchars($name,ENT_QUOTES,'UTF-8',false).'"';
+	if($value!=='') $extra.=' value="'.htmlspecialchars($value,ENT_QUOTES,'UTF-8',false).'"';
+	return care2xBtnCssLink().'<button type="submit" class="'.$class.'"'.$extra.'>'.htmlspecialchars($label,ENT_QUOTES,'UTF-8',false).'</button>';
+}
+
+/**
+* createCssResetButton = capsule reset button (type="reset" semantics
+* preserved), replacing reset image buttons / plain reset inputs.
+*/
+function createCssResetButton($label, $name='', $value='', $attrs=array()){
+	$class='care2x-btn';
+	if(!empty($attrs['class'])) $class.=' '.$attrs['class'];
+	$extra='';
+	foreach(array('title','onclick','id') as $k){
+		if(!empty($attrs[$k])) $extra.=' '.$k.'="'.htmlspecialchars($attrs[$k],ENT_QUOTES,'UTF-8',false).'"';
+	}
+	if($name!=='') $extra.=' name="'.htmlspecialchars($name,ENT_QUOTES,'UTF-8',false).'"';
+	if($value!=='') $extra.=' value="'.htmlspecialchars($value,ENT_QUOTES,'UTF-8',false).'"';
+	return care2xBtnCssLink().'<button type="reset" class="'.$class.'"'.$extra.'>'.htmlspecialchars($label,ENT_QUOTES,'UTF-8',false).'</button>';
+}
+
+/**
+* createCssPlainButton = capsule type="button" for JS-driven actions
+* (e.g. ecombill submitform()/savebill() wrappers that previously
+* nested an <input type="image"> inside an <a href="javascript:...">).
+* The onclick carries the exact JS the anchor used to run.
+*/
+function createCssPlainButton($label, $attrs=array()){
+	$class='care2x-btn';
+	if(!empty($attrs['class'])) $class.=' '.$attrs['class'];
+	$extra='';
+	foreach(array('title','onclick','id','name','value') as $k){
+		if(!empty($attrs[$k])) $extra.=' '.$k.'="'.htmlspecialchars($attrs[$k],ENT_QUOTES,'UTF-8',false).'"';
+	}
+	return care2xBtnCssLink().'<button type="button" class="'.$class.'"'.$extra.'>'.htmlspecialchars($label,ENT_QUOTES,'UTF-8',false).'</button>';
+}
+
+/**
+* care2xLangLabel = read one $LD* label from a language table that the
+* current page does not load (e.g. $LDBack/$LDPrint from actions,
+* $LDAdmissionData from nursing), without polluting the page's variables:
+* the table is included inside a closure, so its assignments stay local.
+* Falls back to the English table, then to $fallback.
+*/
+function care2xLangLabel($root_path,$lang,$table,$var,$fallback=''){
+	$file=$root_path.'language/'.$lang.'/lang_'.$lang.'_'.$table.'.php';
+	if(!file_exists($file)) $file=$root_path.'language/en/lang_en_'.$table.'.php';
+	if(!file_exists($file)) return $fallback;
+	$load=function() use ($file,$var){ include($file); return isset($$var)?$$var:null; };
+	$value=$load();
+	return ($value===null||$value==='')?$fallback:$value;
 }
 
 ?>

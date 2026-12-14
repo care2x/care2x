@@ -110,9 +110,11 @@ class GuiInputPerson {
 	*/
 	function display(){
 		global $db, $sid, $lang, $root_path, $pid, $insurance_show, $user_id, $mode, $dbtype, $breakfile, $cfg,
-				$update, $photo_filename, $_POST,  $_FILES, $_SESSION, $dbf_nodate;
+				$update, $photo_filename, $_POST,  $_FILES, $_SESSION, $dbf_nodate, $date_format;
 
 		extract($_POST);
+		foreach(array('civil_status','addr_citytown_nr','addr_citytown_name','addr_zip','ethnic_orig','ethnic_orig_txt') as $v) if(!isset($$v)) $$v='';
+		if(isset($photo_filename) && is_array($photo_filename)) $photo_filename=$photo_filename['name'] ?? 'nopic';
 		require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 		$glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 		$glob_obj->getConfig();
@@ -192,7 +194,7 @@ class GuiInputPerson {
 			# If saving is not forced, validate important elements
 			if($mode!='forcesave') {
 				# clean and check input data variables
-				if (!isset($encoder) || trim($encoder)=='') { $encoder = isset($aufnahme_user) ? $aufnahme_user : ($_SESSION['sess_user_name'] ?? 'system'); }
+				if (!isset($encoder) || trim($encoder)=='') { $encoder = isset($aufnahme_user) ? $aufnahme_user : (($_SESSION['sess_user_name'] ?? '') ?? 'system'); }
 				if (trim($name_last)=='') { $errornamelast=1; $error++;}
 				if (trim($name_first)=='') { $errornamefirst=1; $error++; }
 				if (trim($date_birth)=='') { $errordatebirth=1; $error++;}
@@ -265,7 +267,7 @@ class GuiInputPerson {
 					}
 
 					# complete the sql query
-					$sql.=" history=".$person_obj->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." \n").", modify_id='".$_SESSION['sess_user_name']."' WHERE pid=$pid";
+					$sql.=" history=".$person_obj->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." \n").", modify_id='".($_SESSION['sess_user_name'] ?? '')."' WHERE pid=$pid";
 
 					//$db->debug=true;
 					$db->BeginTrans();
@@ -281,8 +283,8 @@ class GuiInputPerson {
 									$insure_data=array('insurance_nr'=>$insurance_nr,
 											'firm_id'=>$insurance_firm_id,
 											'class_nr'=>$insurance_class_nr,
-											'history'=>"Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." \n",
-											'modify_id'=>$_SESSION['sess_user_name'],
+											'history'=>"Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." \n",
+											'modify_id'=>($_SESSION['sess_user_name'] ?? ''),
 											'modify_time'=>date('YmdHis')
 											);
 
@@ -293,8 +295,8 @@ class GuiInputPerson {
 											'firm_id'=>$insurance_firm_id,
 											'pid'=>$pid,
 											'class_nr'=>$insurance_class_nr,
-											'history'=>"Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." \n",
-											'create_id'=>$_SESSION['sess_user_name'],
+											'history'=>"Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." \n",
+											'create_id'=>($_SESSION['sess_user_name'] ?? ''),
 											'create_time'=>date('YmdHis')
 										);
 								$pinsure_obj->insertDataFromArray($insure_data);
@@ -436,7 +438,7 @@ class GuiInputPerson {
 						//$db->debug=1;
 						// KB: save other_his_no
 						if( isset($_POST['other_his_org']) && !empty($_POST['other_his_org'])){
-							$person_obj->OtherHospNrSet($_POST['other_his_org'], $_POST['other_his_no'], $_SESSION['sess_user_name'] );
+							$person_obj->OtherHospNrSet(($_POST['other_his_org'] ?? ''), ($_POST['other_his_no'] ?? ''), ($_SESSION['sess_user_name'] ?? '') );
 						}
 
 						if(file_exists($this->displayfile)){
@@ -447,16 +449,17 @@ class GuiInputPerson {
 						}
 					} else {
 						$db->RollbackTrans();
+						echo '<p><font color=red>person update failed: '.htmlspecialchars($db->ErrorMsg()).'</font></p>';
 					}
   				} else {
 					$from='entry';
 					$_POST['date_birth']=@formatDate2STD($date_birth,$date_format);
 					$_POST['date_reg']=date('Y-m-d H:i:s');
-					$_POST['blood_group']=trim($_POST['blood_group']);
+					$_POST['blood_group']=trim(($_POST['blood_group'] ?? ''));
 					$_POST['status']='normal';
-					$_POST['history']="Init.reg. ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+					$_POST['history']="Init.reg. ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 					//$_POST['modify_id']=$_SESSION['sess_user_name'];
-					$_POST['create_id']=$_SESSION['sess_user_name'];
+					$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 					$_POST['create_time']=date('YmdHis');
 
 					# Prepare internal data to be stored together with the user input data
@@ -478,7 +481,7 @@ class GuiInputPerson {
 					}
 					//echo $person_obj->getLastQuery();
 
-					if(!$error_person_exists||$mode=='forcesave'){
+					if(empty($error_person_exists)||$mode=='forcesave'){
 						if($person_obj->insertDataFromInternalArray()){
 
 							if (isset($GLOBAL_CONFIG['kwamoja_database']) and $GLOBAL_CONFIG['kwamoja_database']!='') {
@@ -515,7 +518,7 @@ class GuiInputPerson {
 
 							// KB: save other_his_no
 							if( isset($_POST['other_his_org']) && !empty($_POST['other_his_org'])){
-								$person_obj->OtherHospNrSet($_POST['other_his_org'], $_POST['other_his_no'], $_SESSION['sess_user_name'] );
+								$person_obj->OtherHospNrSet(($_POST['other_his_org'] ?? ''), ($_POST['other_his_no'] ?? ''), ($_SESSION['sess_user_name'] ?? '') );
 							}
 
 							# Save the valid uploaded photo
@@ -661,8 +664,7 @@ class GuiInputPerson {
 		}
 
 		function showpic(d){
-			if(d.value) document.images.headpic.src=d.value;
-			if(d.value) document.images.headpic.src=d.value;
+			if(d.files && d.files[0]) document.images.headpic.src=URL.createObjectURL(d.files[0]);
 		}
 
 		function popSearchWin(target,obj_val,obj_name){
@@ -791,7 +793,7 @@ class GuiInputPerson {
 		$this->smarty->assign('pid',$pid);
 		$this->smarty->assign('img_source',$img_source);
 		$this->smarty->assign('LDPhoto',$LDPhoto);
-		if(isset($photo_filename)) $pfile= $photo_filename;
+		if(isset($photo_filename) && is_string($photo_filename)) $pfile= $photo_filename;
 			else $pfile='';
 		$this->smarty->assign('sFileBrowserInput','<input name="photo_filename" type="file" size="15"   onChange="showpic(this)" value="'.$pfile.'">');
 
@@ -1009,7 +1011,7 @@ class GuiInputPerson {
 					if ($errorinsurancecoid) $this->smarty->assign('LDInsuranceCo',"<font color=red>$LDInsuranceCo</font> :");
 					else  $this->smarty->assign('LDInsuranceCo',"$LDInsuranceCo :");
 					//gjergji mod per insurance
-					$insurance_firm_name = $pinsure_obj->getFirmName($GLOBAL_CONFIG['person_insurace_firm_default_id']);
+					$insurance_firm_name = $pinsure_obj->getFirmName($GLOBAL_CONFIG['person_insurance_firm_default_id'] ?? ($GLOBAL_CONFIG['person_insurace_firm_default_id'] ?? ''));
 					$this->smarty->assign('sInsCoNameInput','<input name="insurance_firm_name" type="text" size="35" value="'.$insurance_firm_name.'">');
 					$this->smarty->assign('sInsCoMiniCalendar',"<a href=\"javascript:popSearchWin('insurance','aufnahmeform.insurance_firm_id','aufnahmeform.insurance_firm_name')\"><img ".createComIcon($root_path,'b-write_addr.gif','0')."></a>");
 				}
@@ -1111,7 +1113,7 @@ class GuiInputPerson {
 		}
 
 		$this->smarty->assign('LDRegBy',$LDRegBy);
-		if(isset($user_id) && $user_id) $buffer=$user_id; else  $buffer = $_SESSION['sess_user_name'];
+		if(isset($user_id) && $user_id) $buffer=$user_id; else  $buffer = ($_SESSION['sess_user_name'] ?? '');
 		$this->smarty->assign('sRegByInput','<input  name="user_id" type="text" value="'.$buffer.'"  size="35" readonly>');
 
 		# Collect the hidden inputs
@@ -1119,15 +1121,15 @@ class GuiInputPerson {
 		ob_start();
 ?>
 			<INPUT TYPE="hidden" name="MAX_FILE_SIZE" value="1000000">
-			<input type="hidden" name="itemname" value="<?php echo $itemname; ?>">
+			<input type="hidden" name="itemname" value="<?php echo $itemname ?? ''; ?>">
 			<input type="hidden" name="sid" value="<?php echo $sid; ?>">
 			<input type="hidden" name="lang" value="<?php echo $lang; ?>">
-			<input type="hidden" name="linecount" value="<?php echo $linecount; ?>">
+			<input type="hidden" name="linecount" value="<?php echo $linecount ?? ''; ?>">
 			<input type="hidden" name="mode" value="save">
-			<input type="hidden" name="insurance_item_nr" value="<?php echo $insurance_item_nr; ?>">
-			<input type="hidden" name="insurance_firm_id" value="<?php echo $GLOBAL_CONFIG['person_insurace_firm_default_id']; ?>">
-			<input type="hidden" name="insurance_show" value="<?php echo $insurance_show; ?>">
-			<input type="hidden" name="ethnic_orig" value="<?php echo $ethnic_orig; ?>">
+			<input type="hidden" name="insurance_item_nr" value="<?php echo $insurance_item_nr ?? ''; ?>">
+			<input type="hidden" name="insurance_firm_id" value="<?php echo $GLOBAL_CONFIG['person_insurance_firm_default_id'] ?? ($GLOBAL_CONFIG['person_insurace_firm_default_id'] ?? ''); ?>">
+			<input type="hidden" name="insurance_show" value="<?php echo $insurance_show ?? ''; ?>">
+			<input type="hidden" name="ethnic_orig" value="<?php echo $ethnic_orig ?? ''; ?>">
 <?php
 		if($update){
 			$this->smarty->assign('sUpdateHiddenInputs','<input type="hidden" name="update" value=1><input type="hidden" name="pid" value="'.$pid.'">');
@@ -1139,11 +1141,11 @@ class GuiInputPerson {
 		ob_end_clean();
 		$this->smarty->assign('sHiddenInputs',$sTemp);
 
-		$this->smarty->assign('pbSubmit','<input  type="image" '.createLDImgSrc($root_path,'savedisc.gif','0').'  alt="'.$LDSaveData.'" align="absmiddle">');
-		$this->smarty->assign('pbReset','<a href="javascript:document.aufnahmeform.reset()"><img '.createLDImgSrc($root_path,'reset.gif','0').' alt="'.$LDResetData.'"   align="absmiddle"></a>');
+		$this->smarty->assign('pbSubmit',createCssSubmitButton($LDSave,'','',array('title'=>$LDSaveData)));
+		$this->smarty->assign('pbReset',createCssButton($LDResetData,'javascript:document.aufnahmeform.reset()',array('title'=>$LDResetData)));
 
 		if(isset($error_person_exists) and ($error||$error_person_exists)) {
-			$this->smarty->assign('pbForceSave','<input  type="button" value="'.$LDForceSave.'" onClick="forceSave()">');
+			$this->smarty->assign('pbForceSave',createCssPlainButton($LDForceSave,array('onclick'=>'forceSave()')));
 		} else {
 			$this->smarty->assign('pbForceSave','');
 		}
@@ -1156,7 +1158,7 @@ class GuiInputPerson {
 				<input type=hidden name=patnum value="">
 				<input type=hidden name="lang" value="<?php echo $lang; ?>">
 				<input type=hidden name="date_format" value="<?php echo $date_format; ?>">
-				<input type=submit value="<?php echo $LDNewForm ?>" >
+				<?php echo createCssSubmitButton($LDNewForm); ?>
 			</form>
 <?php
 			$sTemp= ob_get_contents();

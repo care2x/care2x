@@ -119,7 +119,7 @@ class Ward extends Encounter {
 	* @access private
 	*/
 	function _useWard(){
-		$this->ref_array=&$this->fld_ward;
+		$this->ref_array=$this->fld_ward;
 		$this->coretable=$this->tb_ward;
 	}
 	/**
@@ -238,6 +238,7 @@ class Ward extends Encounter {
 	*/
 	function getWardInfo($ward_nr){
 		global $db;
+		if(!is_numeric($ward_nr)) return false;
 		$this->sql="SELECT w.*,d.name_formal AS dept_name FROM $this->tb_ward AS w LEFT JOIN $this->tb_dept AS d ON w.dept_nr=d.nr
 					WHERE w.nr=$ward_nr AND w.status NOT IN ('closed',$this->dead_stat)";
         if($this->res['gwi']=$db->Execute($this->sql)) {
@@ -438,9 +439,9 @@ class Ward extends Encounter {
 		$this->_useWard();
 		$this->data_array=$data;
 		$this->data_array['date_create']=date('Y-m-d');
-		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 		//$this->data_array['modify_id']=$_SESSION['sess_user_name'];
-		$this->data_array['create_id']=$_SESSION['sess_user_name'];
+		$this->data_array['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['create_time']=date('YmdHis');
 		return $this->insertDataFromInternalArray();
 	}
@@ -463,8 +464,8 @@ class Ward extends Encounter {
 		if(isset($this->data_array['create_id'])) unset($this->data_array['create_id']);
 		// clear the where condition
 		$this->where='';
-		$this->data_array['history']="CONCAT(history,'Update: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n')";
-		$this->data_array['modify_id']=$_SESSION['sess_user_name'];
+		$this->data_array['history']="CONCAT(history,'Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n')";
+		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		return $this->updateDataFromInternalArray($nr);
 	}
 	/**
@@ -522,8 +523,8 @@ class Ward extends Encounter {
 		}else{
 			$action='Reopened';
 		}
-		$data['history']="CONCAT(history,'$action: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n')";
-		$data['modify_id']=$_SESSION['sess_user_name'];
+		$data['history']="CONCAT(history,'$action: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n')";
+		$data['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array=$data;
 		return $this->updateDataFromInternalArray($nr);
 	}
@@ -558,8 +559,8 @@ class Ward extends Encounter {
 		$this->where='';
 		$data['date_close']=date('Y-m-d');
 		$data['status']='inactive';
-		$data['history']="CONCAT(history,'Closed nonreversible: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n')";
-		$data['modify_id']=$_SESSION['sess_user_name'];
+		$data['history']="CONCAT(history,'Closed nonreversible: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n')";
+		$data['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array=$data;
 		return $this->updateDataFromInternalArray($nr);
 	}

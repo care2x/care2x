@@ -10,7 +10,7 @@ if (stristr($_SERVER['SCRIPT_NAME'],"inc_init_crypt.php"))
 
 function makeRand()
 {
-    srand((double)microtime()*32767);
+    srand((int)(microtime(true)*32767));
     $rand = rand(1, 32767);
     return pack('i*', $rand);
 }

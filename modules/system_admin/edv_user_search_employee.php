@@ -33,6 +33,7 @@ if(!isset($mode)) $mode='';
 if(($mode=='search')and($searchkey)){
 	/* Load global config */
 	$suchwort=trim($searchkey);
+	$numeric=0;
 
 	if(is_numeric($suchwort)){
 		$suchbuffer=(int) $suchwort;
@@ -121,7 +122,7 @@ if(($mode=='search')and($searchkey)){
 
 
 <p>
-<a href="<?php  echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<a href="<?php  echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <p>
 
 <?php
@@ -134,7 +135,7 @@ if($mode=='search'){
 	if ($linecount) {
 
 		/* Load the common icons & images */
-		$img_options=createLDImgSrc($root_path,'ok_small.gif','0');
+		$img_options=createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($alt ?? '')));
 		$img_status=createComIcon($root_path,'redflag.gif');
 		$bg_skin=createBgSkin($root_path,'tableHeaderbg.gif');
 
@@ -189,7 +190,7 @@ if($mode=='search'){
 			echo '
 				<td>&nbsp;
 					<a href="edv_user_access_edit.php'.URL_APPEND.$append.'">
-					<img '.$img_options.' alt="'.$alt.'"></a>&nbsp;';
+					'.$img_options.'</a>&nbsp;';
 
 			if(!file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png'))
 			{

@@ -21,13 +21,20 @@ $eComBill=new eComBill;
 
 $presdatetime=date("Y-m-d G:i:s");
 
+$amtcash = $amtcash ?? '';
 if($amtcash=="") $amtcash=0;
+$cdno = $cdno ?? '';
 if($cdno=="") $cdno=0;
+$amtcc = $amtcc ?? '';
 if($amtcc=="") $amtcc=0;
+$chkno = $chkno ?? '';
 if($chkno=="") $chkno=0;
+$amtcheque = $amtcheque ?? '';
 if($amtcheque=="") $amtcheque=0;
 
 $totalamount=$amtcash+$amtcc+$amtcheque;
+$patientno = $patientno ?? '';
+$receipt_no = $receipt_no ?? '';
 $eComBill->createPaymentItem($patientno,$receipt_no,$presdatetime,$amtcash,$chkno,$amtcheque,$cdno,$amtcc,$totalamount);
 
 $patmenu="patient_payment_links.php".URL_REDIRECT_APPEND."&patientno=$patientno&full_en=$full_en";

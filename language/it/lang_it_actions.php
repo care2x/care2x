@@ -23,11 +23,21 @@ $LDdone='Fatto';
 $LDOk='Ok';
 $LDSelect='Seleziona';
 
-$LDHelp="Help";
+$LDHelp="Aiuto";
 $LDCloseHelpWin="Chiudi finestra di help";
 
 $LDRefreshWindow = 'Aggiorna schermo';
 
 $LDNext = 'Prossimo';
 $LDPrevious = 'Precedente';
+
+# Capsule button labels (CSS buttons replacing button GIFs)
+$LDSave='Salva';
+$LDReset='Reimposta';
+$LDUpdate='Aggiorna';
+$LDUpdateData='Aggiorna i dati';
+$LDEnterResult='Inserisci risultato';
+$LDYesThisOne='Sì, questa persona';
+$LDAssignHere='Assegna qui';
+$LDTransferHere='Trasferisci qui';
 ?>

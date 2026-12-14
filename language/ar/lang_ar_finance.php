@@ -1,0 +1,41 @@
+<?php
+/* 2003-04-27 EL */
+$LDInsuranceCo='شركة التأمين';
+$LDInsuranceCoName='اسم شركة التأمين';
+$LDInsuranceCoID='معرّف شركة التأمين';
+$LDMainPhoneNr='رقم الهاتف'; 
+$LDMainFaxNr='رقم الفاكس';
+$LDAuxPhoneNr='رقم الهاتف (مساعد)'; 
+$LDAuxFaxNr='رقم الفاكس (مساعد)';
+$LDAddress='العنوان الرئيسي';
+$LDEmailAddress='عنوان البريد الإلكتروني';
+$LDMailingAddress='العنوان البريدي';
+$LDBillingAddress='عنوان الفوترة';
+$LDContactPerson='شخص الاتصال';
+$LDContactPersonPhoneNr='رقم هاتف شخص الاتصال';
+$LDContactPersonFaxNr='رقم فاكس شخص الاتصال';
+$LDContactPersonEmailAddr='عنوان البريد الإلكتروني لشخص الاتصال.';
+$LDPlsEnterInfo='يرجى إدخال المعلومات';
+$LDAlertFirmID='معرّف شركة التأمين مفقود!';
+$LDAlertFirmName='اسم شركة التأمين مفقود!';
+$LDAlertBillingAddress='عنوان الفوترة مفقود!';
+$LDAlertMailingAddress='العنوان البريدي مفقود!';
+$LDEnterAllFields='يرجى ملء جميع الحقول المميزة بـ<font color="red"><b>*</b></font>';
+$LDFirmID='معرّف الشركة';
+$LDNeedEmptyFormPls='أحتاج إلى نموذج فارغ من فضلك.';
+$LDData='البيانات';
+$LDNewData='بيانات جديدة';
+$LDUpdateData='تحديث البيانات';
+$LDListAll='قائمة الكل';
+$LDFirmExists='معرّف شركة التأمين موجود في قاعدة البيانات.';
+$LDDataNoSave='لا يمكن حفظ البيانات المدخلة.';
+$LDPlsChangeFirmID='يرجى إدخال معرّف شركة مختلف';
+$LDFirmInfoSaved='حُفظت بيانات الشركة بنجاح.';
+$LDPlsCheckData='يرجى التحقق من البيانات.';
+$LDManager='المدير';
+$LDNewDataTxt='إدخال بيانات شركة تأمين جديدة';
+$LDListAllTxt='قائمة جميع شركات التأمين المتاحة';
+$LDSearch='بحث';
+$LDSearchTxt='بحث عن شركة تأمين';
+$LDSearchPrompt='يرجى إدخال اسم الشركة أو معرّفها أو عنوان بريدها الإلكتروني';
+?>

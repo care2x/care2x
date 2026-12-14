@@ -8,6 +8,8 @@
 */
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$LDalertNameLabService = $LDalertNameLabService ?? '';
+$LDalertEnterTestCodeNo = $LDalertEnterTestCodeNo ?? '';
 error_reporting($ErrorLevel);
 //define('NO_CHAIN',1);
 define('LANG_FILE','billing.php');
@@ -99,8 +101,8 @@ $smarty->assign('LDEnterValueDiscount',$LDEnterValueDiscount);
 $smarty->assign('sHiddenInputs','<input type="hidden" name="lang" value="'. $lang .'">
 		<input type="hidden" name="sid" value="'. $sid .'">');
 
-$smarty->assign('pbSubmit','<input type="image"  '.createLDImgSrc($root_path,'savedisc.gif','0','middle').'>');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'cancel.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbSubmit',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'');
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
 
 $smarty->assign('sMainBlockIncludeFile','ecombill/create_item.tpl');
  /**

@@ -16,13 +16,13 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $returnfile='cafenews.php'.URL_APPEND;
 
-if(!$week) $week=1;
+if(empty($week)) $week=1;
  $daytag=date("w");
  $day=date("j");
  $month=date("n");
  $year=date("Y");
 
-if(!$mday)
+if(empty($mday))
 {
 	$mday=$day;
 	$mmonth=$month;
@@ -70,7 +70,8 @@ if($ergebnis=$db->Execute($sql))
 }
 else echo '<p>'.$sql.'<p>$LDDbNoRead';
 
-if(!$content['menu']) $content['menu']=$LDNoMenu;
+if(!is_array($content)) $content=array();
+if(empty($content['menu'])) $content['menu']=$LDNoMenu;
 
 
 function aligndate(&$ad,&$am,&$ay)
@@ -175,7 +176,7 @@ function editcafe()
 <table border=0 cellspacing=0 cellpadding=10>
   <tr bgcolor="#ccffff" >
     <td colspan=3><b><?php echo $LDMenu ?></b><p>
-<?php echo nl2br($content[menu]) ?>
+<?php echo nl2br($content['menu']) ?>
  </td>
   </tr>
 

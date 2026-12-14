@@ -162,7 +162,7 @@ class Appointment extends Core {
 			case '_DEPT': $this->sql.=" AND a.to_dept_nr=$val"; break;
 			case '_DOC': $this->sql.=" AND a.to_staff_name  $sql_LIKE '%$val%'"; break;
 		}
-		$this->sql.=" AND a.status NOT IN ($this->dead_stat) ORDER BY a.date DESC";
+		$this->sql.=" AND (a.status IS NULL OR a.status NOT IN ($this->dead_stat)) ORDER BY a.date DESC";
 		if($this->res['_ga']=$db->Execute($this->sql)){
 			if($this->count=$this->res['_ga']->RecordCount()){
 				return $this->res['_ga'];

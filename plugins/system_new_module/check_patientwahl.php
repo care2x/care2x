@@ -65,10 +65,10 @@ $ModulNeuBez=$_REQUEST['ModulNeuBez'];
 
 
 <!-- Button erstellen für "Zurück" -->
-<?php if($cfg['dhtml'])echo'<a href="'.$returnfile.'"><img '.createLDImgSrc($root_path,'back2.gif','0').'  class="fadeOut" >';?></a>
+<?php if($cfg['dhtml'])echo'<a href="'.$returnfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'';?></a>
 
 <!-- Button erstellen für "Weiter" mit radio_tabwahl.php -->
-<input type="image" <?php if($cfg['dhtml'])echo 'img '.createLDImgSrc($root_path,'continue.gif','0').'  class="fadeOut" >';?></a>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>
 
 
 </p>

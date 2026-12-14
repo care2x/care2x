@@ -22,8 +22,11 @@ if(!isset($dept_nr)||!$dept_nr){
 
 //$db->debug=1;
 
+$pmonth = !empty($pmonth) ? $pmonth : date('n');
+$pyear = !empty($pyear) ? $pyear : date('Y');
+$saved = $saved ?? false;
 $thisfile=basename(__FILE__);
-$breakfile="doctors-dienstplan.php".URL_APPEND."&dept_nr=$dept_nr&pmonth=$pmonth&pyear=$pyear&retpath=$retpath";
+$breakfile="doctors.php".URL_APPEND;
 
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
@@ -33,8 +36,6 @@ require_once($root_path.'include/care_api_classes/class_personell.php');
 $pers_obj=new Personell;
 $pers_obj->useDutyplanTable();
 
-if ($pmonth=='') $pmonth=date('n');
-if ($pyear=='') $pyear=date('Y');
 
 /* Establish db connection */
 if(!isset($db)||!$db) include($root_path.'include/core/inc_db_makelink.php');
@@ -73,10 +74,10 @@ if($dblink_ok)
 					$ref_buffer['role_nr']=15;
 					$ref_buffer['year']=$pyear;
 					$ref_buffer['month']=$pmonth;
-					$ref_buffer['modify_id']=$_SESSION['sess_user_name'];
+					$ref_buffer['modify_id']=($_SESSION['sess_user_name'] ?? '');
 
 					if($dpoc_nr=$pers_obj->DOCDutyplanExists($dept_nr,$pyear,$pmonth)){
-						$ref_buffer['history']=$pers_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n");
+						$ref_buffer['history']=$pers_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n");
 						$ref_buffer['modify_time']=date('YmdHis');
 						// Point to the internal data array
 						$pers_obj->setDataArray($ref_buffer);
@@ -93,8 +94,8 @@ if($dblink_ok)
 					} // else create new entry
 					else
 					{
-						$ref_buffer['history']="Create: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n";
-						$ref_buffer['create_id']=$_SESSION['sess_user_name'];
+						$ref_buffer['history']="Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n";
+						$ref_buffer['create_id']=($_SESSION['sess_user_name'] ?? '');
 						$ref_buffer['create_time']=date('YmdHis');
 						// Point to the internal data array
 						$pers_obj->setDataArray($ref_buffer);
@@ -118,10 +119,10 @@ if($dblink_ok)
 		 {
 		 	if($dutyplan=$pers_obj->getDOCDutyplan($dept_nr,$pyear,$pmonth)){
 
-				$aelems=unserialize($dutyplan['duty_1_txt']);
-				$relems=unserialize($dutyplan['duty_2_txt']);
-				$a_pnr=unserialize($dutyplan['duty_1_pnr']);
-				$r_pnr=unserialize($dutyplan['duty_2_pnr']);
+				$aelems=unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_txt'] ?? '') : '');
+				$relems=unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_txt'] ?? '') : '');
+				$a_pnr=unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_pnr'] ?? '') : '');
+				$r_pnr=unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_pnr'] ?? '') : '');
 			} else {
 				$aelems=array();
 				$relems=array();
@@ -177,7 +178,7 @@ function makefwdpath($path,$dpt,$mo,$yr,$saved)
  $smarty->assign('pbHelp',"javascript:gethelp('docs_dutyplan_edit.php','','')");
 
 # href for return button
- $smarty->assign('pbBack','javascript:history.back();killchild();');
+ $smarty->assign('pbBack',$breakfile ?? 'javascript:history.back()');
 
  # href for close button
  $smarty->assign('breakfile',$breakfile);
@@ -207,10 +208,10 @@ function popselect(elem,mode)
 	wh=500;
 	var tmonth=document.dienstplan.month.value;
 	var tyear=document.dienstplan.jahr.value;
-	urlholder="doctors-dienstplan-poppersonselect.php?elemid="+elem + "&dept_nr=<?php echo $dept_nr ?>&month="+tmonth+"&year="+tyear+ "&mode=" + mode + "&retpath=<?php echo $retpath ?>&user=<?php echo $ck_doctors_dienstplan_user."&lang=$lang&sid=$sid"; ?>";
+	urlholder="doctors-dienstplan-poppersonselect.php?elemid="+elem + "&dept_nr=<?php echo $dept_nr ?>&month="+tmonth+"&year="+tyear+ "&mode=" + mode + "&retpath=<?php echo $retpath ?>&user=<?php echo ($ck_doctors_dienstplan_user ?? '')."&lang=$lang&sid=$sid"; ?>";
 
-	popselectwin=window.open(urlholder,"pop","width=" + ww + ",height=" + wh + ",menubar=no,resizable=yes,scrollbars=yes,dependent=yes");
-	window.popselectwin.moveTo((w/2)+80,(h/2)-(wh/2));
+	popselectwin=window.open(urlholder,"pop","width=" + ww + ",height=" + wh + ",menubar=no,resizable=yes,scrollbars=yes"); if(popselectwin) popselectwin.focus();
+	
 }
 
 function killchild()
@@ -249,7 +250,7 @@ $smarty->assign('sMonthSelect',$sBuffer);
 $smarty->assign('LDYear',$LDYear);
 $sBuffer = '<select name="jahr" size="1" onChange="cal_update()">';
 
-for ($i=2000;$i<2016;$i++){
+for ($i=date('Y')-5;$i<=date('Y')+5;$i++){
 	 $sBuffer = $sBuffer.'<option  value="'.$i.'" ';
 	 if ($pyear==$i) $sBuffer = $sBuffer.'selected';
 	 $sBuffer = $sBuffer.'>'.$i.'</option>';
@@ -272,7 +273,7 @@ $smarty->assign('sFormAction','action="doctors-dienstplan-planen.php"');
 <input type="hidden" name="pyear" value="<?php echo $pyear; ?>">
 <input type="hidden" name="planid" value="<?php echo $ck_plan; ?>">
 <input type="hidden" name="maxelement" value="<?php echo $maxdays; ?>">
-<input type="hidden" name="encoder" value="<?php echo $ck_doctors_dienstplan_user; ?>">
+<input type="hidden" name="encoder" value="<?php echo ($ck_doctors_dienstplan_user ?? ''); ?>">
 <input type="hidden" name="retpath" value="<?php echo $retpath; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
@@ -283,12 +284,11 @@ $smarty->assign('sFormAction','action="doctors-dienstplan-planen.php"');
  ob_end_clean();
  $smarty->assign('sHiddenInputs',$sTemp);
 
- if($saved) $sBuffer = createLDImgSrc($root_path,'close2.gif','0');
- 	else $sBuffer = createLDImgSrc($root_path,'cancel.gif','0');
+ $sBuffer = createCssButton($saved?care2xLangLabel($root_path,$lang,'actions','LDClose','Close'):care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'');
 
  # Assign control links
-$smarty->assign('sSave','<input type="image" '.createLDImgSrc($root_path,'savedisc.gif','0').'"></a>');
-$smarty->assign('sClose',"<a href=\"$breakfile\" onUnload=\"killchild()\"><img ".$sBuffer." alt=\"$LDClosePlan\"></a>");
+$smarty->assign('sSave',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'</a>');
+$smarty->assign('sClose','<a href="'.$breakfile.'" onUnload="killchild()">'.$sBuffer.'</a>');
 
 $sTemp='';
 
@@ -304,31 +304,29 @@ for ($i=1,$n=0,$wd=$firstday;$i<=$maxdays;$i++,$n++,$wd++)
 		}
 
 	$smarty->assign('iDayNr',$i);
-	$smarty->assign('LDShortDay',$LDShortDay[$wd]);
+	$smarty->assign('LDShortDay',($LDShortDay[$wd] ?? ''));
 
-	if (!isset($aelems['a'.$n]) or $aelems['a'.$n]=="") $smarty->assign('sIcon1','<img '.createComIcon($root_path,'warn.gif','0').'>');
+	if (!!empty($aelems['a'.$n]) or ($aelems['a'.$n] ?? '')=="") $smarty->assign('sIcon1','<img '.createComIcon($root_path,'warn.gif','0').'>');
 		else $smarty->assign('sIcon1','<img '.createComIcon($root_path,'mans-gr.gif','0').'>');
-	if (isset($a_pnr['ha'.$n])){
-		 $smarty->assign('sInput1','<input type="hidden" name="ha'.$n.'" value="'.$a_pnr['ha'.$n].'">
-			<input type="text" name="a'.$n.'" size="15" onFocus=this.select() value="'.$aelems['a'.$n].'">');
+	if (!empty($a_pnr['ha'.$n])){
+		 $smarty->assign('sInput1','<input type="hidden" name="ha'.$n.'" value="'.($a_pnr['ha'.$n] ?? '').'">
+			<input type="text" name="a'.$n.'" size="15" onFocus=this.select() value="'.($aelems['a'.$n] ?? '').'">');
 	} else {
 		 $smarty->assign('sInput1','');
 	}
 
-	$smarty->assign('sPopWin1','<a href="javascript:popselect(\''.$n.'\',\'a\')">
-	<button onclick="javascript:popselect(\''.$n.'\',\'a\')"><img '.createComIcon($root_path,'patdata.gif','0').' alt="'.$LDClk2Plan.'"></button></a>');
+	$smarty->assign('sPopWin1','<button type="button" onclick="javascript:popselect(\''.$n.'\',\'a\')"><img '.createComIcon($root_path,'patdata.gif','0').' alt="'.$LDClk2Plan.'"></button>');
 
-	if (!isset($relems['a'.$n]) or $relems['r'.$n]=="") $smarty->assign('sIcon2','<img '.createComIcon($root_path,'warn.gif','0').'>');
+	if (!!empty($relems['a'.$n]) or ($relems['r'.$n] ?? '')=="") $smarty->assign('sIcon2','<img '.createComIcon($root_path,'warn.gif','0').'>');
 		else $smarty->assign('sIcon2','<img '.createComIcon($root_path,'mans-red.gif','0').'>');
-	if (isset($r_pnr['hr'.$n])) {
-		$smarty->assign('sInput2','<input type="hidden" name="hr'.$n.'" value="'.$r_pnr['hr'.$n].'"><input type="text" size="15" name="r'.$n.'" onFocus=this.select() value="'.$relems['r'.$n].'">');
+	if (!empty($r_pnr['hr'.$n])) {
+		$smarty->assign('sInput2','<input type="hidden" name="hr'.$n.'" value="'.($r_pnr['hr'.$n] ?? '').'"><input type="text" size="15" name="r'.$n.'" onFocus=this.select() value="'.($relems['r'.$n] ?? '').'">');
 	} else {
 		$smarty->assign('sInput2','<input type="text" size="15" name="r'.$n.'" onFocus=this.select() value="">');
 	}
 
 
-	$smarty->assign('sPopWin2','<a href="javascript:popselect(\''.$n.'\',\'r\')">
-	<button onclick="javascript:popselect(\''.$n.'\',\'r\')"><img '.createComIcon($root_path,'patdata.gif','0').' alt="'.$LDClk2Plan.'"></button></a>');
+	$smarty->assign('sPopWin2','<button type="button" onclick="javascript:popselect(\''.$n.'\',\'r\')"><img '.createComIcon($root_path,'patdata.gif','0').' alt="'.$LDClk2Plan.'"></button>');
 	if($wd==6) $wd=-1;
 
 	# Buffer each row and collect to a string

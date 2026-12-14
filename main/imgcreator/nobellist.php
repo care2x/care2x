@@ -1,4 +1,5 @@
 <?php
+$ErrorLevel = $ErrorLevel ?? E_ALL;
 error_reporting($ErrorLevel);
 /*
 CARE2X Integrated Information System Deployment 2.1 - 2004-10-02 for Hospitals and Health Care Organizations and Services

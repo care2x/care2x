@@ -2,6 +2,7 @@
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
+$custom_lang_file = $custom_lang_file ?? '';
 if (file_exists($custom_lang_file)) {include "./lang_en_custom.php";}
 
 /**
@@ -16,7 +17,7 @@ $lang_tables=array('actions.php');
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if($edit&&!$_COOKIE[$local_user.$sid]) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
+if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
 $thisfile=basename(__FILE__);
 $breakfile="nursing-station-patientdaten.php?sid=$sid&lang=$lang&station=$station&pn=$pn&edit=$edit";
@@ -56,7 +57,7 @@ if($dblink_ok)
 
 		if(($indatetime_date&&$indatetime_time&&$pint&&$solution&&$solutionamount) || ($indatetime_date&&$indatetime_time&&$oralfluid&&$oralfluidamount)){
 
-		if ($_POST['editid'] != "") {
+		if (($_POST['editid'] ?? '') != "") {
 
 		    // Load the editor functions
 			include_once($root_path.'modules/news/includes/inc_editor_fx.php');
@@ -64,14 +65,14 @@ if($dblink_ok)
 			include_once($root_path.'include/core/inc_visual_signalling_fx.php');
 			// Prepare  the date
 			$indatetime_date=formatDate2STD($indatetime_date,$date_format);
-			$indatetime_time=$_POST['indatetime_time'].':00';
+			$indatetime_time=($_POST['indatetime_time'] ?? '').':00';
 
 			// PDO update
 			$updateSql = "UPDATE care_encounter_custom_inout SET indatetime = :indatetime, createid = :createid, pint = :pint, solution = :solution, solutionamount = :solutionamount, initial = :initial, oralfluid = :oralfluid, oralfluidamount = :oralfluidamount, urinetime = :urinetime, urineamount = :urineamount, rta = :rta, drain = :drain WHERE nr = :nr";
 			$stmt = Database::pdo()->prepare($updateSql);
 			$stmt->execute([
 				':indatetime' => $indatetime_date." ".$indatetime_time,
-				':createid' => $_SESSION['sess_login_userid'],
+				':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 				':pint' => $pint,
 				':solution' => $solution,
 				':solutionamount' => $solutionamount,
@@ -94,13 +95,13 @@ if($dblink_ok)
 			include_once($root_path.'include/core/inc_visual_signalling_fx.php');
 			// Prepare  the date
 			$indatetime_date=formatDate2STD($indatetime_date,$date_format);
-			$indatetime_time=$_POST['indatetime_time'].':00';
+			$indatetime_time=($_POST['indatetime_time'] ?? '').':00';
 			// PDO insert
 			$insertSql = "INSERT INTO care_encounter_custom_inout (encounter_nr, createid, indatetime, pint, solution, solutionamount, initial, oralfluid, oralfluidamount, urinetime, urineamount, rta, drain) VALUES (:encounter_nr, :createid, :indatetime, :pint, :solution, :solutionamount, :initial, :oralfluid, :oralfluidamount, :urinetime, :urineamount, :rta, :drain)";
 			$stmt = Database::pdo()->prepare($insertSql);
 			$stmt->execute([
 				':encounter_nr' => $pn,
-				':createid' => $_SESSION['sess_login_userid'],
+				':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 				':indatetime' => $indatetime_date." ".$indatetime_time,
 				':pint' => $pint,
 				':solution' => $solution,
@@ -220,7 +221,7 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo $_COOKIE[$local_user.$sid].'"' ?>;
+	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo ($_COOKIE[$local_user.$sid] ?? '').'"' ?>;
 	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
 	}
 function sethilite(d){
@@ -450,36 +451,36 @@ if($edit) {
 		</td>
 
 		<td valign="top"><?php echo $LDNoofPint ?>:<br>
-		<input type=text size=5 maxlength=6 name="pint"  id="pint" value="<?php if (!($saved)) echo $_POST['pint']?>">
+		<input type=text size=5 maxlength=6 name="pint"  id="pint" value="<?php if (!($saved)) echo ($_POST['pint'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDSolution ?>:<br>
-		<input type=text size=10 maxlength=32 name="solution"  id="solution" value="<?php if (!($saved)) echo $_POST['solution']?>">
+		<input type=text size=10 maxlength=32 name="solution"  id="solution" value="<?php if (!($saved)) echo ($_POST['solution'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDAmount ?>:<br>
-		<input type=text size=5 maxlength=6 name="solutionamount"  id="solutionamount" value="<?php if (!($saved)) echo $_POST['solutionamount']?>">
+		<input type=text size=5 maxlength=6 name="solutionamount"  id="solutionamount" value="<?php if (!($saved)) echo ($_POST['solutionamount'] ?? '')?>">
 		</td>
 			<td></td>
 		<td valign="top"><?php echo $LDInitial ?>:<br>
-		<input type=text size=5 maxlength=6 name="initial"  id="initial" value="<?php if (!($saved)) echo $_POST['initial']?>">
+		<input type=text size=5 maxlength=6 name="initial"  id="initial" value="<?php if (!($saved)) echo ($_POST['initial'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDOralFluid ?>:<br>
-		<input type=text size=10 maxlength=32 name="oralfluid"  id="oralfluid" value="<?php if (!($saved)) echo $_POST['oralfluid']?>">
+		<input type=text size=10 maxlength=32 name="oralfluid"  id="oralfluid" value="<?php if (!($saved)) echo ($_POST['oralfluid'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDAmount ?>:<br>
-		<input type=text size=5 maxlength=6 name="oralfluidamount"  id="oralfluidamount" value="<?php if (!($saved)) echo $_POST['oralfluidamount']?>">
+		<input type=text size=5 maxlength=6 name="oralfluidamount"  id="oralfluidamount" value="<?php if (!($saved)) echo ($_POST['oralfluidamount'] ?? '')?>">
 		</td>
 			<td></td>
 		<td valign="top"><?php echo $LDTime ?>:<br>
-		<input type=text size=5 maxlength=5 name="urinetime"  id="urinetime" value="<?php if (!($saved)) echo $_POST['urinetime']?>">
+		<input type=text size=5 maxlength=5 name="urinetime"  id="urinetime" value="<?php if (!($saved)) echo ($_POST['urinetime'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDAmount ?>:<br>
-		<input type=text size=5 maxlength=6 name="urineamount"  id="urineamount" value="<?php if (!($saved)) echo $_POST['urineamount']?>">
+		<input type=text size=5 maxlength=6 name="urineamount"  id="urineamount" value="<?php if (!($saved)) echo ($_POST['urineamount'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDRTA ?>:<br>
-		<input type=text size=5 maxlength=6 name="rta"  id="rta" value="<?php if (!($saved)) echo $_POST['rta']?>">
+		<input type=text size=5 maxlength=6 name="rta"  id="rta" value="<?php if (!($saved)) echo ($_POST['rta'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDDrain ?>:<br>
-		<input type=text size=5 maxlength=6 name="drain"  id="drain" value="<?php if (!($saved)) echo $_POST['drain']?>">
+		<input type=text size=5 maxlength=6 name="drain"  id="drain" value="<?php if (!($saved)) echo ($_POST['drain'] ?? '')?>">
 		</td><td colspan=2 align=center><a <?php
 
 			echo 'href=\'nursing-station-patientdaten-custom-inout.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'\'';
@@ -497,7 +498,7 @@ if($edit) {
 <table width="650"  cellpadding="0" cellspacing="0">
 <tr>
 <td>
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> width=99 height=24 alt="<?php echo $LDSave ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
 </td>
 
 <td>

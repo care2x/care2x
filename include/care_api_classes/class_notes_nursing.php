@@ -53,6 +53,7 @@ class NursingNotes extends Notes {
 	* @return mixed integer = record number if exists, FALSE=boolean if not exists
 	*/
 	function DailyWardNotesExists($enr){
+		$buf = $buf ?? array();
 		$buf;
 		if($this->_RecordExists("type_nr=6 AND encounter_nr=$enr")){
 			$buf=$this->result->FetchRow();
@@ -178,6 +179,7 @@ class NursingNotes extends Notes {
 	* @return boolean
 	*/
 	function saveDailyWardNotes(&$data){
+		$buf = $buf ?? array();
 		$buf;
 		if(empty($data)){
 			return false;

@@ -64,7 +64,7 @@ if($bPastDateError) echo '<font class="warnprompt">'.$LDInvalidDate.' '.$LDNoPas
 		if (!isset($to_dept_nr)) {
 			$to_dept_nr = 0;
 		}
-		foreach( as =>){
+		foreach($deptarray as $x=>$v){
 			echo '
 				<option value="'.$v['nr'].'" ';
 			if($v['nr']==$to_dept_nr) echo 'selected';
@@ -145,8 +145,8 @@ if(is_object($encounter_classes)){
    </tr>
 
  </table>
-<input type="hidden" name="encounter_nr" value="<?php echo $_SESSION['sess_en']; ?>">
-<input type="hidden" name="pid" value="<?php echo $_SESSION['sess_pid']; ?>">
+<input type="hidden" name="encounter_nr" value="<?php echo ($_SESSION['sess_en'] ?? ''); ?>">
+<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">
 <?php
 if($mode=='select'){
 ?>
@@ -157,6 +157,6 @@ if($mode=='select'){
 
 <input type="hidden" name="mode" value="<?php if($mode=='select') echo 'update'; else echo 'create';?>">
 <input type="hidden" name="target" value="<?php echo $target; ?>">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<?php echo createCssSubmitButton($LDSave,'','',array('title'=>$LDSaveData)); ?>
 
 </form>

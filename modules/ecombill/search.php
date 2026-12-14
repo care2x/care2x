@@ -10,6 +10,7 @@ define('SHOW_SQLQUERY',FALSE);
 $lang_tables[]='search.php';
 $lang_tables[]='billing.php';
 define('LANG_FILE','aufnahme.php');
+$thisfile=basename(__FILE__);
 $local_user='aufnahme_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'include/core/inc_date_format_functions.php');
@@ -32,7 +33,7 @@ if(!isset($mode)) $mode='';
 
 # Initialize page´s control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 
 	# Check the sort item
 	if($oitem=='encounter_nr') $oprep='enc';
@@ -60,7 +61,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
 
 	# Paginator object
 	include_once($root_path.'include/care_api_classes/class_paginator.php');
-	$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+	$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 	include_once($root_path.'include/care_api_classes/class_globalconfig.php');
 	$glob_obj=new GlobalConfig($GLOBAL_CONFIG);
@@ -149,7 +150,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('title',$LDIntraEmail);
+ $smarty->assign('title',$LDBilling . ' - ' . $LDSearch);
  ob_start();
 ?>
 <ul>
@@ -161,7 +162,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
 			</td>
 		</tr>
 	</table>
-	<p> <a href='<?php echo 'billingmenu.php'.URL_APPEND.'&target=search">'; ?>'><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> /></a>
+	<p> <a href='<?php echo 'billingmenu.php'.URL_APPEND.'&target=search">'; ?>'><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 	<p>
 		<?php
 if($mode=='search'||$mode=='paginate'){
@@ -171,7 +172,7 @@ if($mode=='search'||$mode=='paginate'){
 	if ($linecount) {
 
 	# Load the common icons
-	$img_options=createComIcon($root_path,'dollarsign.gif','0','',TRUE);
+	$img_options=createCssButton(care2xLangLabel($root_path,$lang,'actions','LDYesThisOne','Yes, this one'),'',array('title'=>'Bill this patient'));
 	$img_male=createComIcon($root_path,'spm.gif','0','',TRUE);
 	$img_female=createComIcon($root_path,'spf.gif','0','',TRUE);
 	$bgimg='tableHeaderbg3.gif';
@@ -225,7 +226,7 @@ if($mode=='search'||$mode=='paginate'){
 		echo '
 		<td><font face=arial size=2>&nbsp;
 			<a href="patientbill.php'.URL_APPEND.'&patnum='.$zeile['encounter_nr'].'&update=1&mode='.$mode.'&full_en='.$full_en.'">
-			<img '.$img_options.' alt="Bill this patient"></a>&nbsp;';
+			'.$img_options.'</a>&nbsp;';
 
 		if(!file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png')) {
 			echo "<img src='".$root_path."classes/barcode/image.php?code=".$full_en."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";

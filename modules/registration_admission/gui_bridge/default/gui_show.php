@@ -1,10 +1,10 @@
 <?php
 
-$returnfile=$_SESSION['sess_file_return'];
+$returnfile=($_SESSION['sess_file_return'] ?? '');
 
 $_SESSION['sess_file_return']=$thisfile;
 
-if($_COOKIE["ck_login_logged".$sid]) $breakfile = $root_path."main/startframe.php".URL_APPEND;
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile = $root_path."main/startframe.php".URL_APPEND;
 	else $breakfile = $breakfile.URL_APPEND."&target=entry";
 
 # Start Smarty templating here
@@ -23,8 +23,8 @@ if (!isset($rows)) {
 } else {
 	$smarty->assign('bShowNoRecord',false);
 }
-if($parent_admit) $sTitleNr= ($_SESSION['sess_full_en']);
-	else $sTitleNr = ($_SESSION['sess_full_pid']);
+if($parent_admit) $sTitleNr= (($_SESSION['sess_full_en'] ?? ''));
+	else $sTitleNr = (($_SESSION['sess_full_pid'] ?? ''));
 
 # Title in the toolbar
  $smarty->assign('sWindowTitle',"$page_title ($sTitleNr)");
@@ -40,13 +40,14 @@ $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'calendar.gif','0
  $smarty->assign('sOnLoadJs',"if (window.focus) window.focus();");
 
  # href for help button
+ $notestype = $notestype ?? '';
  $smarty->assign('pbHelp',"javascript:gethelp('notes_router.php','echo $notestype','".strtr($subtitle,' ','+')."','$mode','$rows')");
 
   # href for return button
  if (!isset($type_nr))
-	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=show');
+	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=show');
  else
-	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=show&type_nr='.$type_nr);
+	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=show&type_nr='.$type_nr);
 
 # Start buffering extra javascript output
 ob_start();
@@ -101,23 +102,30 @@ if($parent_admit&&$is_discharged){
 if($parent_admit) $smarty->assign('LDCaseNr',$LDAdmitNr);
 	else $smarty->assign('LDCaseNr',$LDRegistrationNr);
 
-if($parent_admit) $smarty->assign('sEncNrPID',$_SESSION['sess_full_en']);
-	else $smarty->assign('sEncNrPID',$_SESSION['sess_full_pid']);
+if($parent_admit) $smarty->assign('sEncNrPID',($_SESSION['sess_full_en'] ?? ''));
+	else $smarty->assign('sEncNrPID',($_SESSION['sess_full_pid'] ?? ''));
 
 $smarty->assign('img_source',"<img $img_source>");
 
 $smarty->assign('LDTitle',$LDTitle);
+$title = $title ?? '';
 $smarty->assign('title',$title);
 $smarty->assign('LDLastName',$LDLastName);
+$name_last = $name_last ?? '';
 $smarty->assign('name_last',$name_last);
 $smarty->assign('LDFirstName',$LDFirstName);
+$name_first = $name_first ?? '';
 $smarty->assign('name_first',$name_first);
+$name_2 = $name_2 ?? '';
 $smarty->assign('name_2',$name_2);
+$name_3 = $name_3 ?? '';
 $smarty->assign('name_3',$name_3);
+$name_middle = $name_middle ?? '';
 $smarty->assign('name_middle',$name_middle);
 
 # If person is dead show a black cross and assign death date
 
+$death_date = $death_date ?? '';
 if($death_date && $death_date != DBF_NODATE){
 	$smarty->assign('sCrossImg','<img '.createComIcon($root_path,'blackcross_sm.gif','0','',TRUE).'>');
 	$smarty->assign('sDeathDate',@formatDate2Local($death_date,$date_format));
@@ -162,10 +170,12 @@ $smarty->assign('LDBday',$LDBday);
 $smarty->assign('sBdayDate',@formatDate2Local($date_birth,$date_format));
 
 $smarty->assign('LDSex',$LDSex);
+$sex = $sex ?? '';
 if($sex=='m') $smarty->assign('sSexType',$LDMale);
 	elseif($sex=='f') $smarty->assign('sSexType',$LDFemale);
 
 $smarty->assign('LDBloodGroup',$LDBloodGroup);
+$blood_group = $blood_group ?? '';
 if($blood_group){
 	$buf='LD'.$blood_group;
 	$smarty->assign('blood_group',${$buf});
@@ -210,7 +220,7 @@ if($mode=='show'){
 
 		if($parent_admit && !$is_discharged && $thisfile!='show_diagnostics_result.php'){
 			$smarty->assign('sPromptIcon','<img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle',TRUE).'>');
-			$smarty->assign('sPromptLink','<a href="'.$thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=new">'.$LDEnterNewRecord.'</a>');
+			$smarty->assign('sPromptLink','<a href="'.$thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=new">'.$LDEnterNewRecord.'</a>');
  		}else{
 			$smarty->assign('sPromptIcon','');
 			$smarty->assign('sPromptLink','');
@@ -221,7 +231,7 @@ if($mode=='show'){
 }else {
 	# Buffer the option input block
 	ob_start();
-		include('./gui_bridge/default/gui_input_'.$thisfile);
+		if(file_exists('./gui_bridge/default/gui_input_'.$thisfile)) include('./gui_bridge/default/gui_input_'.$thisfile);
 		$sTemp = ob_get_contents();
 	ob_end_clean();
 	$smarty->assign('sOptionBlock',$sTemp);
@@ -246,7 +256,7 @@ ob_end_clean();
 $smarty->assign('sBottomControls',$sTemp);
 
 
-$smarty->assign('pbBottomClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0').'  title="'.$LDCancel.'"  align="absmiddle"></a>');
+$smarty->assign('pbBottomClose',createCssButton($LDClose,$breakfile,array('title'=>$LDCancel)));
 
 $smarty->assign('pbPersonData','');
 $smarty->assign('pbAdmitData','');

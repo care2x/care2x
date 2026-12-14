@@ -237,8 +237,8 @@ Wie kann ich in anderen OP Saal bzw. andere OP Abteilung wechseln?</b>
  	<b>Schritt 1: </b>W�hle die OP Abteilung aus dem Auswahlfeld
 				<select name="dept" size=1>
 				<?php
-$Or2Dept=get_meta_tags("../global_conf/resolve_or2ordept.pid");
-					$opabt=get_meta_tags("../global_conf/$lang/op_tag_dept.pid");
+$Or2Dept=file_exists("../global_conf/resolve_or2ordept.pid") ? get_meta_tags("../global_conf/resolve_or2ordept.pid") : array();
+					$opabt=file_exists("../global_conf/$lang/op_tag_dept.pid") ? get_meta_tags("../global_conf/$lang/op_tag_dept.pid") : array();
 
 					foreach($opabt as $x=>$v)
 					{

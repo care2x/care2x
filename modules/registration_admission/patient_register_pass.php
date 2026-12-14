@@ -104,14 +104,12 @@ echo '
 		$sNewPatientButton ='new_patient_green.gif';
 		$sNewPatientButtonGray ='admit-gray.gif';
 	}
-	//if($target=="entry") echo '<img '.createLDImgSrc($root_path,'register_green.gif','0').' alt="'.$LDNewPerson.'" title="'.$LDNewPerson.'">';
-	//	else{ echo'<a href="patient_register_pass.php?sid='.$sid.'&target=entry&lang='.$lang.'"><img '.createLDImgSrc($root_path,'register_gray.gif','0').' alt="'.$LDNewPerson.'" title="'.$LDNewPerson.'" '; if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-	if($target=="entry") echo '<img '.createLDImgSrc($root_path,$sNewPatientButton,'0').' alt="'.$LDNewPerson.'" title="'.$LDNewPerson.'">';
-		else{ echo'<a href="patient_register_pass.php?sid='.$sid.'&target=entry&lang='.$lang.'"><img '.createLDImgSrc($root_path,$sNewPatientButtonGray,'0').' alt="'.$LDNewPerson.'" title="'.$LDNewPerson.'" '; if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-	if($target=="search") echo '<img '.createLDImgSrc($root_path,'search_green.gif','0').' alt="'.$LDSearch.'" title="'.$LDSearch.'">';
-		else{ echo '<a href="patient_register_pass.php?sid='.$sid.'&target=search&lang='.$lang.'"><img '.createLDImgSrc($root_path,'such-gray.gif','0').' alt="'.$LDSearch.'"  title="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-	if($target=="archiv") echo '<img '.createLDImgSrc($root_path,'advsearch_green.gif','0').'  alt="'.$LDAdvancedSearch.'" title="'.$LDAdvancedSearch.'">';
-		else{ echo '<a href="patient_register_pass.php?sid='.$sid.'&target=archiv&lang='.$lang.'"><img '.createLDImgSrc($root_path,'advsearch_gray.gif','0').' alt="'.$LDAdvancedSearch.'"  title="'.$LDAdvancedSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
+	if($target=="entry") echo createCssButton($LDNewPerson,'',array('class'=>'care2x-btn-active','title'=>$LDNewPerson));
+		else{ echo createCssButton($LDNewPerson,'patient_register_pass.php?sid='.$sid.'&target=entry&lang='.$lang,array('title'=>$LDNewPerson));}
+	if($target=="search") echo createCssButton($LDSearch,'',array('class'=>'care2x-btn-active','title'=>$LDSearch));
+		else{ echo createCssButton($LDSearch,'patient_register_pass.php?sid='.$sid.'&target=search&lang='.$lang,array('title'=>$LDSearch));}
+	if($target=="archiv") echo createCssButton($LDAdvancedSearch,'',array('class'=>'care2x-btn-active','title'=>$LDAdvancedSearch));
+		else{ echo createCssButton($LDAdvancedSearch,'patient_register_pass.php?sid='.$sid.'&target=archiv&lang='.$lang,array('title'=>$LDAdvancedSearch));}
 ?>
 	</td>
 </tr>

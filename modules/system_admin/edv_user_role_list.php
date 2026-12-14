@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$ck_edvzugang_src = $ck_edvzugang_src ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -49,6 +50,7 @@ if($ergebnis=$db->Execute($sql)) {
  $smarty = new smarty_care('system_admin');
 
 # Title in toolbar
+ $LDListActualRoles = $LDListActualRoles ?? '';
  $smarty->assign('sToolbarTitle',$LDListActualRoles);
 
  # href for return button
@@ -77,6 +79,11 @@ if ($remark=='itemdelete') echo '<img '.createMascot($root_path,'mascot1_r.gif',
         echo '
 					<tr class="submenu">';
 		echo "
+					$LDActualAccessRoles = $LDActualAccessRoles ?? '';
+					$LDActualAccessRoles = $LDActualAccessRoles ?? '';
+					$LDActualAccessRoles = $LDActualAccessRoles ?? '';
+					$LDActualAccessRoles = $LDActualAccessRoles ?? '';
+					$LDActualAccessRoles = $LDActualAccessRoles ?? '';
 					<td colspan=8><FONT color=\"#800000\"><b>$LDActualAccessRoles</b></td>";
         echo "
 					</tr>";

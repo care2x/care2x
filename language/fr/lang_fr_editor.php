@@ -130,4 +130,10 @@ $LDDelete='Effacer';
 $LDDeleteCurrency='Etes-vous sur de vouloir effacer cette monaie?';
 $LDNoMainDelete='Vous ne pouvez pas effacer la monaie principale. \nSvp, selectionnez d\'abord une autre monaie principale.';
 $LDCurrencyExisting='Cette monaie existe déjà!';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDNewsDummy[1]='premier';
+$LDNewsDummy[2]='deuxième';
+$LDNewsDummy[3]='troisième';
+$LDNewsDummy[4]='quatrième';
 ?>

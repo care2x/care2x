@@ -1,4 +1,5 @@
 <?php
+$root_path = $root_path ?? '';
 require_once($root_path.'include/core/inc_config_color.php');
 ?>
 <?php html_rtl($lang); ?>

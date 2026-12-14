@@ -56,9 +56,9 @@ if(!isset($group_nr)) $group_nr=0;
 if(!isset($opnr)) $opnr=0;
 
 if($display=='composite'){
-	$drg=&$DRG_obj->ProcedureCodes($group_nr);
+	$drg=$DRG_obj->ProcedureCodes($group_nr);
 }else{
-	$drg=&$DRG_obj->OPProcedureCodes($opnr);
+	$drg=$DRG_obj->OPProcedureCodes($opnr);
 }
 /* Load the icon images */
 $img_delete=createComIcon($root_path,'delete2.gif','0','right',TRUE);
@@ -130,7 +130,7 @@ else  echo 'topmargin=2 marginheight=2';
 <?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
 <form>
 <?php if($display!="composite") : ?>
-<a href="javascript:window.history.back()" ><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?> width=110 height=24 align="right"></a>
+<a href="javascript:window.history.back()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 <FONT    SIZE=3  FACE="verdana,Arial" color="#006600">
 <b><?php echo $LDOps301 ?></b></font>&nbsp;
 <!--  <input type="button" value="<?php echo $LDSearch4OPS301 ?>" onClick="javascript:openOPSsearch('','0')">&nbsp;
@@ -155,10 +155,10 @@ else  echo 'topmargin=2 marginheight=2';
 <?php
 if (is_object($drg)) {
 	# Load the diagnosis categories
-	if($cat_obj=&$DRG_obj->ProcedureCategories()) $cat_ok=true;
+	if($cat_obj=$DRG_obj->ProcedureCategories()) $cat_ok=true;
 		else $cat_ok=false;
 	# Load the localization types
-	if($loc_obj=&$DRG_obj->LocalizationTypes()) $loc_ok=true;
+	if($loc_obj=$DRG_obj->LocalizationTypes()) $loc_ok=true;
 		else $loc_ok=false;
 
 	while($procedure=$drg->FetchRow()){
@@ -326,7 +326,7 @@ if (is_object($drg)) {
 		<?php
 			}
 		?>
-	<a href="javascript:window.parent.close()" ><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a></td>
+	<a href="javascript:window.parent.close()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 	<?php } ?>
 	</tr>
 </table>

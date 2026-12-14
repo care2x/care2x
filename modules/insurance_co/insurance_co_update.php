@@ -204,8 +204,8 @@ if(!empty($mode)){
     <td class="adm_input"><input type="text" name="contact_fax" size=50 maxlength=35 value="<?php echo $contact_fax ?>"><br></td>
   </tr>
   <tr>
-    <td><input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>></td>
-    <td  align=right><a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a></td>
+    <td><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?></td>
+    <td  align=right><a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a></td>
   </tr>
 </table>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">

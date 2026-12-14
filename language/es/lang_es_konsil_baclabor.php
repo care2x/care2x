@@ -304,4 +304,10 @@ $lab_TestResultId_2 = array('Sin crecimiento luego de 48 horas', 'Crecim. tipo a
 										   'Cocos.Cilindros.flora mixta','', '',
 										   'Sin evid.Bacteria microscop.', '', '',
 										   'NoG.oxacil.resist.Staphyloc.', '', '');
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDSMR[0]='Der';
+$LDBAC[0]='Patóg.I';
+$LDBAC[1]='Patóg.II';
+$LDBAC[2]='Patóg.III';
 ?>

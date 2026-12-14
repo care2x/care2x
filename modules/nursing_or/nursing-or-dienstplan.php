@@ -16,8 +16,8 @@ define('LANG_FILE','doctors.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-setcookie(username,"");
-setcookie(ck_plan,"1");
+setcookie('username',"");
+setcookie('ck_plan',"1");
 if($dept=="") $dept="plast";
 if($pmonth=="") $pmonth=date('n');
 if($pyear=="") $pyear=date('Y');
@@ -29,7 +29,7 @@ $dept_obj->preloadDept($dept_nr);
 
 require_once($root_path.'include/care_api_classes/class_personell.php');
 $pers_obj=new Personell;
-$dutyplan=&$pers_obj->getNOCDutyplan($dept_nr,$pyear,$pmonth);
+$dutyplan=$pers_obj->getNOCDutyplan($dept_nr,$pyear,$pmonth);
 
 
 $firstday=date("w",mktime(0,0,0,$pmonth,1,$pyear));
@@ -41,7 +41,7 @@ switch($retpath)
 {
 	case "menu": $rettarget=$root_path.'main/op-doku.php'.URL_APPEND; break;
 	case "qview": $rettarget='nursing-or-shift-fastview.php'.URL_APPEND.'&hilitedept='.$dept_nr; break;
-	default: $rettarget="javascript:window.history.back()";
+	default: $rettarget=$root_path.'main/op-doku.php'.URL_APPEND;
 }
 
 # Prepare page title
@@ -130,8 +130,8 @@ if ($pmonth==12) $sBuffer = $sBuffer.$monat[1];
 $smarty->assign('sNextMonth',$sBuffer.'</a>');
 
 # Assign control links
-$smarty->assign('sNewPlan',"<a href=\"nursing-or-main-pass.php".URL_APPEND."&target=dutyplan&dept_nr=$dept_nr&pmonth=$pmonth&pyear=$pyear&retpath=$retpath\"><img ".createLDImgSrc($root_path,'newplan.gif','0')."  alt=\"$LDNewPlan\"></a>");
-$smarty->assign('sCancel',"<a href=\"$rettarget\"><img ".createLDImgSrc($root_path,'close2.gif','0')." alt=\"$LDClosePlan\"></a>");
+$smarty->assign('sNewPlan',createCssButton(care2xLangLabel($root_path,$lang,'doctors','LDNewPlan','Create a new plan'),'nursing-or-main-pass.php'.URL_APPEND.'&target=dutyplan&dept_nr='.$dept_nr.'&pmonth='.$pmonth.'&pyear='.$pyear.'&retpath='.$retpath));
+$smarty->assign('sCancel','<a href="'.$rettarget.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
  # Buffer form
 
@@ -149,10 +149,14 @@ for ($i=1,$n=0,$wd=$firstday;$i<=$maxdays;$i++,$n++,$wd++){
 		default: $backcolor='class="weekday"';
 	}
 
-	$aelems=unserialize($dutyplan['duty_1_txt']);
-	$relems=unserialize($dutyplan['duty_2_txt']);
-	$a_pnr=unserialize($dutyplan['duty_1_pnr']);
-	$r_pnr=unserialize($dutyplan['duty_2_pnr']);
+	$aelems=is_array($dutyplan) ? unserialize($dutyplan['duty_1_txt'] ?? '') : array();
+	$relems=is_array($dutyplan) ? unserialize($dutyplan['duty_2_txt'] ?? '') : array();
+	$a_pnr=is_array($dutyplan) ? unserialize($dutyplan['duty_1_pnr'] ?? '') : array();
+	$r_pnr=is_array($dutyplan) ? unserialize($dutyplan['duty_2_pnr'] ?? '') : array();
+	if(!is_array($aelems)) $aelems=array();
+	if(!is_array($relems)) $relems=array();
+	if(!is_array($a_pnr)) $a_pnr=array();
+	if(!is_array($r_pnr)) $r_pnr=array();
 
 	echo '
 	<tr >
@@ -160,13 +164,13 @@ for ($i=1,$n=0,$wd=$firstday;$i<=$maxdays;$i++,$n++,$wd++){
 	</td>
 	<td height=5 '.$backcolor.'>';
 	//if (!$wd) echo '<font color=red>';
-	echo $LDShortDay[$wd].'
+	echo ($LDShortDay[$wd] ?? '').'
 	</td>
 	<td height=5 '.$backcolor.'>';
-	echo '&nbsp;<a href="javascript:popinfo(\''.$a_pnr['ha'.$n].'\')">'.$aelems['a'.$n].'</a>
+	echo '&nbsp;<a href="javascript:popinfo(\''.($a_pnr['ha'.$n] ?? '').'\')">'.($aelems['a'.$n] ?? '').'</a>
 	</td>
 	<td height=5 '.$backcolor.'>';
-	echo '&nbsp;<a href="javascript:popinfo(\''.$r_pnr['hr'.$n].'\')">'.$relems['r'.$n].'</a>
+	echo '&nbsp;<a href="javascript:popinfo(\''.($r_pnr['hr'.$n] ?? '').'\')">'.($relems['r'.$n] ?? '').'</a>
 	</td>
 	</tr>';
 	if ($wd==6)  $wd=-1;

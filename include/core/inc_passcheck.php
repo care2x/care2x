@@ -39,6 +39,11 @@ function validarea($zeile2, $permit_type_all = 1){
 
 if($dblink_ok)
 {*/
+if(!isset($userid)) $userid = ($_SESSION['sess_login_userid'] ?? '') ?? '';
+if(!isset($keyword)) $keyword = '';
+if(!isset($lognote)) $lognote = '';
+if(!isset($thisfile)) $thisfile = basename($_SERVER['SCRIPT_NAME'] ?? '');
+if(!isset($fileforward)) $fileforward = '';
 $sql='SELECT name, login_id, password, permission, lockflag FROM care_users WHERE login_id=\''.addslashes($userid).'\'';
 
 if($ergebnis=$db->Execute($sql))
@@ -49,12 +54,12 @@ if($ergebnis=$db->Execute($sql))
 	{
 		$dec_login = new Crypt_HCEMD5($key_login,'');
 		//$keyword = $dec_login->DecodeMimeSelfRand($_COOKIE['ck_login_pw'.$sid]);
-		$keyword = $dec_login->DecodeMimeSelfRand($_SESSION['sess_login_pw']);
+		$keyword = $dec_login->DecodeMimeSelfRand(($_SESSION['sess_login_pw'] ?? ''));
 	}else{
 		$checkintern=false;
 	}
 
-	if (($zeile['password']==md5($keyword))&&($zeile['login_id']==$userid))
+	if ($zeile && ($zeile['password']==md5($keyword))&&($zeile['login_id']==$userid))
 	{
 		if (!($zeile['lockflag']))
 		{
@@ -81,8 +86,12 @@ if($ergebnis=$db->Execute($sql))
 				//echo $fileforward;
 				$_SESSION['sess_user_name']=$zeile['name'];
 
-				header('Location:'.strtr($fileforward,' ','+').'&checkintern='.$checkintern);
-				exit;
+				if(!empty($fileforward)){
+					header('Location:'.strtr($fileforward,' ','+').'&checkintern='.$checkintern);
+					exit;
+				}
+				# No forward target: caller included us as an auth check only,
+				# so fall through and let the calling page render.
 			}else {$passtag=2;};
 		}else $passtag=3;
 	}else {$passtag=1;};

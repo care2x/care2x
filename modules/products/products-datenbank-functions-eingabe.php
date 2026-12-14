@@ -189,9 +189,9 @@ $sTemp='';
   <input type="hidden" name="userck" value="<?php echo $userck?>">
   <input type="hidden" name="picfilename" value="<?php echo  $picfilename ?>">
   <input type="hidden" name="mode" value="<?php if($saveok) echo "update"; else echo "save"; ?>">
-  <input type="hidden" name="encoder" value="<?php echo  str_replace(" ","+",$HTTP_COOKIES_VARS[$local_user.$sid])?>">
-  <input type="hidden" name="dstamp" value="<?php echo  str_replace("_",".",date(Y_m_d))?>">
-  <input type="hidden" name="tstamp" value="<?php echo  str_replace("_",".",date(H_i))?>">
+  <input type="hidden" name="encoder" value="<?php echo  str_replace(" ","+",($_COOKIE[$local_user.$sid] ?? ''))?>">
+  <input type="hidden" name="dstamp" value="<?php echo  str_replace("_",".",date('Y_m_d'))?>">
+  <input type="hidden" name="tstamp" value="<?php echo  str_replace("_",".",date('H_i'))?>">
   <input type="hidden" name="lockflag" value="<?php echo  $lockflag?>">
   <input type="hidden" name="update" value="<?php if($saveok) echo "1"; else echo $update;?>">
   <INPUT TYPE="hidden" name="MAX_FILE_SIZE" value="2000000">
@@ -225,7 +225,7 @@ if($saveok){
 	$smarty->assign('sNewProduct',"<a href=\"".$thisfile.URL_APPEND."&cat=$cat&userck=$userck&update=0\">$LDNewProduct</a>");
 
 	# Show update button
-	$smarty->assign('sUpdateButton','<input type="image" '.createLDImgSrc($root_path,'update.gif','0').'>');
+	$smarty->assign('sUpdateButton',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update')).'');
 
 	$sBreakImg ='close2.gif';
 
@@ -235,7 +235,7 @@ if($saveok){
 }
 $smarty->assign('sHiddenInputs',$sTemp);
 
- $smarty->assign('sBreakButton','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,$sBreakImg,'0','left').' alt="'.$LDBack2Menu.'"></a>');
+ $smarty->assign('sBreakButton','<a href="'.$breakfile.'">'.createCssButton($sBreakImg=='close2.gif'?care2xLangLabel($root_path,$lang,'actions','LDClose','Close'):care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'</a>');
 
 # Assign the form template to mainframe
 

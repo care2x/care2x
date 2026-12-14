@@ -55,6 +55,10 @@ if(!isset($_SESSION['sess_full_en'])) $_SESSION['sess_full_en'] = "";
 if(!isset($_SESSION['sess_pnr'])) $_SESSION['sess_pnr'] = "";
 if(!isset($_SESSION['sess_full_pnr'])) $_SESSION['sess_full_pnr'] = "";
 
+$personell_nr = $personell_nr ?? '';
+$pid = $pid ?? '';
+$full_nr = $full_nr ?? '';
+$full_pnr = $full_pnr ?? '';
 $patregtable='care_person';  // The table of the patient registration data
 
 //$dbtable='care_encounter'; // The table of admission data
@@ -62,7 +66,7 @@ $patregtable='care_person';  // The table of the patient registration data
 /* Create new person's insurance object */
 $pinsure_obj=new PersonInsurance($pid);
 /* Get the insurance classes */
-$insurance_classes=&$pinsure_obj->getInsuranceClassInfoObject('class_nr,name,LD_var');
+$insurance_classes=$pinsure_obj->getInsuranceClassInfoObject('class_nr,name,LD_var');
 
 /* Create new person object */
 $person_obj=new Person($pid);
@@ -86,7 +90,7 @@ if($pid||$personell_nr){
 			exit;
 		}
 		# Get the related insurance data
-		$p_insurance=&$pinsure_obj->getPersonInsuranceObject($pid);
+		$p_insurance=$pinsure_obj->getPersonInsuranceObject($pid);
 		if($p_insurance==FALSE) {
 			$insurance_show=TRUE;
 		} else {
@@ -95,7 +99,7 @@ if($pid||$personell_nr){
 			} elseif ($p_insurance->RecordCount()==1){
 				$buffer= $p_insurance->FetchRow();
 				extract($buffer);
-				//foreach( as =>) {${$x}=$v; }
+				//foreach($buffer as $x=>$v) {${$x}=$v; }
 				$insurance_show=TRUE;
 				$insurance_firm_name=$pinsure_obj->getFirmName($insurance_firm_id);
 			} else { $insurance_show=FALSE;}
@@ -111,17 +115,17 @@ if($pid||$personell_nr){
 				$error=TRUE;
 			}
 			# Get default user if needed
-			if(empty($_POST['encoder'])) $encoder=$_SESSION['sess_user_name'];
+			if(empty($_POST['encoder'])) $encoder=($_SESSION['sess_user_name'] ?? '');
 			# Start save routine if no error
 			if(!$error) {
 				if($update || $personell_nr){
 					//echo formatDate2STD($geburtsdatum,$date_format);
 					$itemno=$itemname;
-					if($_POST['date_join']) $_POST['date_join']=@formatDate2STD($_POST['date_join'],$date_format);
-					if($_POST['date_exit']) $_POST['date_exit']=@formatDate2STD($_POST['date_exit'],$date_format);
+					if(($_POST['date_join'] ?? '')) $_POST['date_join']=@formatDate2STD(($_POST['date_join'] ?? ''),$date_format);
+					if(($_POST['date_exit'] ?? '')) $_POST['date_exit']=@formatDate2STD(($_POST['date_exit'] ?? ''),$date_format);
 						else $_POST['date_exit']= DBF_NODATE;
-					if($_POST['contract_start']) $_POST['contract_start']=@formatDate2STD($_POST['contract_start'],$date_format);
-					if($_POST['contract_end']) $_POST['contract_end']=@formatDate2STD($_POST['contract_end'],$date_format);
+					if(($_POST['contract_start'] ?? '')) $_POST['contract_start']=@formatDate2STD(($_POST['contract_start'] ?? ''),$date_format);
+					if(($_POST['contract_end'] ?? '')) $_POST['contract_end']=@formatDate2STD(($_POST['contract_end'] ?? ''),$date_format);
 						else $_POST['contract_end']= DBF_NODATE;
 					$_POST['modify_id']=$encoder;
 					$_POST['modify_time']=date('YmdHis');
@@ -142,10 +146,10 @@ if($pid||$personell_nr){
 					$newdata=1;
 					if(!$personell_obj->InitPersonellNrExists($GLOBAL_CONFIG['personell_nr_init'])) $_POST['nr']=$GLOBAL_CONFIG['personell_nr_init'];
 
-					if($_POST['date_join']) $_POST['date_join']=@formatDate2STD($_POST['date_join'],$date_format);
-					if($_POST['date_exit']) $_POST['date_exit']=@formatDate2STD($_POST['date_exit'],$date_format);
-					if($_POST['contract_start']) $_POST['contract_start']=@formatDate2STD($_POST['contract_start'],$date_format);
-					if($_POST['contract_end']) $_POST['contract_end']=@formatDate2STD($_POST['contract_end'],$date_format);
+					if(($_POST['date_join'] ?? '')) $_POST['date_join']=@formatDate2STD(($_POST['date_join'] ?? ''),$date_format);
+					if(($_POST['date_exit'] ?? '')) $_POST['date_exit']=@formatDate2STD(($_POST['date_exit'] ?? ''),$date_format);
+					if(($_POST['contract_start'] ?? '')) $_POST['contract_start']=@formatDate2STD(($_POST['contract_start'] ?? ''),$date_format);
+					if(($_POST['contract_end'] ?? '')) $_POST['contract_end']=@formatDate2STD(($_POST['contract_end'] ?? ''),$date_format);
 
 					$_POST['create_id']=$encoder;
 					$_POST['create_time']=date('YmdHis');
@@ -173,8 +177,8 @@ if($pid||$personell_nr){
 		} // end of if($mode)
 		else{
 			$person_obj->setPID($pid);
-			if($data=&$person_obj->BasicDataArray($pid)){
-				//foreach( as =>)	${$x}=$v;
+			if($data=$person_obj->BasicDataArray($pid)){
+				//foreach($data as $x=>$v)	${$x}=$v;
 				extract($data);
 			}
 			# Get the citytown name
@@ -184,7 +188,7 @@ if($pid||$personell_nr){
 		# Load personnel data
 		$personell_obj->loadPersonellData($personell_nr);
 		if($personell_obj->is_loaded) {
-			$zeile=&$personell_obj->personell_data;
+			$zeile=$personell_obj->personell_data;
 			extract($zeile);
 			# Get insurance firm name
 			$insurance_firm_name=$pinsure_obj->getFirmName($insurance_firm_id);
@@ -196,10 +200,10 @@ if($pid||$personell_nr){
 # Load the wards info
 $ward_obj=new Ward;
 $items='nr,name';
-$ward_info=&$ward_obj->getAllWardsItemsObject($items);
+$ward_info=$ward_obj->getAllWardsItemsObject($items);
 
 if($update) $breakfile='personell_register_show.php'.URL_APPEND.'&personell_nr='.$personell_nr;
-	elseif($_COOKIE['ck_login_logged'.$sid]) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
+	elseif(($_COOKIE['ck_login_logged'.$sid] ?? '')) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
 		else $breakfile='personell_admin_pass.php'.URL_APPEND.'&target='.$target;
 
 # Prepare the photo filename

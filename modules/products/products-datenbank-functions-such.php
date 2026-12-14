@@ -151,7 +151,7 @@ require ("includes/inc_products_search_result_mod.php");
 	<input type="hidden" name="sid" value="<?php echo $sid?>">
 	<input type="hidden" name="lang" value="<?php echo $lang?>">
 	<input type="hidden" name="userck" value="<?php echo $userck?>">
-	<input type="image" <?php echo createLDImgSrc ( $root_path, 'cancel.gif', '0' )?> border=0 width=103 height=24 alt="<?php echo $LDBack2Menu?>">
+	<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'','',array('title'=>($LDBack2Menu ?? ''))); ?>
 </form>
 <?php
 if ($from == "multiple")

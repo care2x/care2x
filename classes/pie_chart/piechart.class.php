@@ -170,7 +170,7 @@ class piechart // modified by ELpidio Latorilla
 	function calculate()
 	{
 		$i=0;
-		$sum=array_sum($this->elements);
+		$sum=array_sum(array_map('floatval', is_array($this->elements) ? $this->elements : array()));
 		foreach ($this->elements as $value)
 		{
 			if ($sum != 0) {
@@ -198,7 +198,7 @@ class piechart // modified by ELpidio Latorilla
 		imagecolorTransparent($image,$white);
 		for ($k=0;$k<count($this->colors);$k++)
 		{
-			$fillcolor[$k]=imagecolorallocate($image,$this->colornames[$this->colors[$k]][0],$this->colornames[$this->colors[$k]][1],$this->colornames[$this->colors[$k]][2]);
+			$fillcolor[$k]=imagecolorallocate($image,($this->colornames[$this->colors[$k] ?? ''][0] ?? 0),($this->colornames[$this->colors[$k] ?? ''][1] ?? 0),($this->colornames[$this->colors[$k] ?? ''][2] ?? 0));
 		}
 		imagearc($image,$r,$r,$r*2-1,$r*2-1,0,360,$black);
 		imagefill($image,$r,$r,$fillcolor[0]);

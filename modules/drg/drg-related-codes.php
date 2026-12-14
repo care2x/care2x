@@ -71,8 +71,8 @@ if($mode=='save')
 }elseif(isset($group_nr) && $group_nr){
 
 	/* Load related codes */
-	$diag_obj=&$DRG_obj->RelatedDiagnoses($group_nr);
- 	$proc_obj=&$DRG_obj->RelatedProcedures($group_nr);
+	$diag_obj=$DRG_obj->RelatedDiagnoses($group_nr);
+ 	$proc_obj=$DRG_obj->RelatedProcedures($group_nr);
 
 }
 
@@ -80,7 +80,7 @@ if($mode=='save')
 include_once($root_path.'include/core/inc_date_format_functions.php');
 
 # Get the patient`s basic data
-if($enc=&$DRG_obj->getBasic4Data()){
+if($enc=$DRG_obj->getBasic4Data()){
 	$encounter=$enc->FetchRow();
 }
 ?>
@@ -132,7 +132,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 
 <BODY marginheight=2 marginwidth=2 leftmargin=2 topmargin=2  onLoad="if(window.focus) window.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
 <?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> align="right"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <FONT    SIZE=2  FACE="verdana,Arial" >
 
 <?php
@@ -280,7 +280,7 @@ $hidselector='ops_px';
 <p>
 <img <?php echo createMascot($root_path,'mascot1_r.gif','0','bottom') ?> align="bottom"><?php echo $LDNoQuickList ?>
 <p>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php endif ?>
 
 </ul>

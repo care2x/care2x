@@ -137,4 +137,10 @@ $LDDelete='Borrar';
 $LDDeleteCurrency='Está seguro que quiere borrar esta moneda?';
 $LDNoMainDelete='Usted no puede borrar la moneda principal. \n Por favor elija primero una moneda principal distinta.';
 $LDCurrencyExisting='Esta moneda ya existe!';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDNewsDummy[1]='primero';
+$LDNewsDummy[2]='segundo';
+$LDNewsDummy[3]='tercero';
+$LDNewsDummy[4]='cuarto';
 ?>

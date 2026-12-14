@@ -218,7 +218,7 @@ if($mode=='search')  {
 						// The original code of Jean-Philippe was modified to patch the bug of inaccurate result of "sizeof" command
 
 						$sql_java_string='';
-						foreach( as =>){
+						foreach($sql_value_without_key[$i] as $x=>$v){
 							if(is_integer($x)) continue;
 								else $sql_java_string.="$v|";
 						}
@@ -226,7 +226,7 @@ if($mode=='search')  {
 						echo "</td>";
 						echo "<td><font face=arial size=2>";
 						echo '<a href="javascript:setValue(\''.$sql_java_string.'\')">';
-						echo '<img '.createLDImgSrc($root_path,'ok_small.gif','0').' alt="'.$LDTestThisPatient.'"></a>&nbsp;';
+						echo ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDTestThisPatient ?? ''))).'</a>&nbsp;';
 						echo '</td></tr>';
 					}
 					echo "
