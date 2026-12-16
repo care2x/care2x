@@ -484,8 +484,7 @@ soft: code sets `status` to a "dead" value (the `Core` class filters
 accumulates a human-readable, append-only change log inside the row. This
 gives a crude but effective audit trail without history tables — at the cost
 of unbounded text growth and no machine-queryable change history. Login
-activity is separately logged in `care_accesslog` (which, notably, stores the
-attempted password in plain text — see §14).
+activity is separately logged in `care_accesslog`.
 
 ## 11. Configuration, menus, access control and multilingual data
 
@@ -566,18 +565,16 @@ models that share only `pid`/`encounter_nr`.
    transactions and crash safety; `care_menu_sub` also lacks a primary key.
 5. **Money in float/varchar.** Billing and TZ price columns should move to
    `DECIMAL(12,2)` with a data-cleaning pass.
-6. **`care_accesslog.password` stores attempted passwords in plain text.**
-   Stop storing the value (log success/failure only) and purge history.
-7. **Tables without primary keys** (11) block row-based replication and safe
+6. **Tables without primary keys** (11) block row-based replication and safe
    updates; add surrogate keys.
-8. **Duplicate/parallel structures** (`care_staff` vs `care_personell`,
+7. **Duplicate/parallel structures** (`care_staff` vs `care_personell`,
    `care_tz_region` vs `care_tz_regions`, original vs TZ billing/lab):
    document which is authoritative per deployment; do not merge casually.
-9. **Code–schema drift.** Appendix C lists tables the code references that no
+8. **Code–schema drift.** Appendix C lists tables the code references that no
    dump defines (notably TZ stock suppliers); a fresh install from the main
    dump alone cannot run the TZ modules. The installer should ship the TZ
    DDL as an optional, versioned add-on.
-10. **History text growth.** The in-row `history` log is unbounded; archive
+9. **History text growth.** The in-row `history` log is unbounded; archive
     or cap it in long-lived deployments.
 
 ## 15. Entity–relationship diagrams
