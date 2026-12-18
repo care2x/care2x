@@ -32,6 +32,6 @@
 			</TABLE>
 
 			<p>
-			<a href="{{$breakfile}}">{{$gifClose2}}</a>
+			<a href="{{$breakfile|h}}">{{$gifClose2}}</a>
 			<p>
 			</blockquote>

@@ -22,11 +22,11 @@ if(!isset($searchform_count) || !$searchform_count){
 ?>
 
 	<table border=0 cellspacing=5 cellpadding=5>
-		<tr bgcolor="<?php if($searchmask_bgcolor)  echo $searchmask_bgcolor; else echo "#ffffff"; ?>">
+		<tr bgcolor="<?php if($searchmask_bgcolor)  echo care2x_h($searchmask_bgcolor); else echo "#ffffff"; ?>">
 			<td>
 
 			<form	method="post" name="searchform<?php if($searchform_count) echo "_".$searchform_count; ?>" onSubmit="return chkSearch(this)"
-				<?php if(isset($search_script) && $search_script!='') echo 'action="'.$search_script.'"'; ?>
+				<?php if(isset($search_script) && $search_script!='') echo 'action="'.care2x_h($search_script).'"'; ?>
 			>
 				&nbsp;
 				<br>
@@ -41,14 +41,14 @@ if(!isset($searchform_count) || !$searchform_count){
 }
 ?>
 				<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>
-				<input type="hidden" name="sid" value="<?php echo $sid; ?>">
-				<input type="hidden" name="lang" value="<?php echo $lang; ?>">
-				<input type="hidden" name="noresize" value="<?php echo $noresize; ?>">
-				<input type="hidden" name="target" value="<?php echo $target; ?>">
-				<input type="hidden" name="user_origin" value="<?php echo $user_origin; ?>">
-				<input type="hidden" name="retpath" value="<?php echo $retpath; ?>">
-				<input type="hidden" name="aux1" value="<?php echo $aux1; ?>">
-				<input type="hidden" name="ipath" value="<?php echo $ipath; ?>">
+				<input type="hidden" name="sid" value="<?php echo care2x_h($sid ?? ''); ?>">
+				<input type="hidden" name="lang" value="<?php echo care2x_h($lang ?? ''); ?>">
+				<input type="hidden" name="noresize" value="<?php echo care2x_h($noresize ?? ''); ?>">
+				<input type="hidden" name="target" value="<?php echo care2x_h($target ?? ''); ?>">
+				<input type="hidden" name="user_origin" value="<?php echo care2x_h($user_origin ?? ''); ?>">
+				<input type="hidden" name="retpath" value="<?php echo care2x_h($retpath ?? ''); ?>">
+				<input type="hidden" name="aux1" value="<?php echo care2x_h($aux1 ?? ''); ?>">
+				<input type="hidden" name="ipath" value="<?php echo care2x_h($ipath ?? ''); ?>">
 				<input type="hidden" name="mode" value="search">
 			</form>
 

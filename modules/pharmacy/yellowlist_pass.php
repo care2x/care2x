@@ -23,37 +23,37 @@ $fileforward='http://www.gelbe-liste.de/index.htm?';
 $thisfile=basename(__FILE__);
 $breakfile='apotheke.php'.URL_APPEND;
 $title = $title ?? '';
-$lognote="$LDYellowList $title ok";
+$lognote=($LDYellowList ?? '')." $title ok";
 
 // reset all 2nd level lock cookies
 require($root_path.'include/core/inc_2level_reset.php');
 setcookie('ck_2level_sid'.$sid,'',0,'/');
 
 require($root_path.'include/core/inc_passcheck_internchk.php');
-if ($pass=='check') include($root_path.'include/core/inc_passcheck.php');
+if (($pass ?? '')=='check') include($root_path.'include/core/inc_passcheck.php');
 
-$errbuf=$LDYellowList;
+$errbuf=$LDYellowList ?? '';
 $minimal=1;
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
 
-<BODY  <?php if (!$nofocus) echo 'onLoad="document.passwindow.userid.focus()"'; echo  ' bgcolor='.$cfg['body_bgcolor'];
- if (!$cfg['dhtml']){ echo ' link='.$cfg['body_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['body_txtcolor']; }
+<BODY  <?php if (empty($nofocus)) echo 'onLoad="document.passwindow.userid.focus()"'; echo  ' bgcolor='.care2x_h($cfg['body_bgcolor'] ?? '');
+ if (empty($cfg['dhtml'])){ echo ' link='.care2x_h($cfg['body_txtcolor'] ?? '').' alink='.care2x_h($cfg['body_alink'] ?? '').' vlink='.care2x_h($cfg['body_txtcolor'] ?? ''); }
 ?>>
 
 <p>
 <FONT    SIZE=-1  FACE="Arial">
 
 <P>
-<FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=5  FACE="verdana"> <b><?php echo $LDYellowList ?></b></font>
+<FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor'] ?? '') ?>"  SIZE=5  FACE="verdana"> <b><?php echo $LDYellowList ?? '' ?></b></font>
 <p>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 
 <?php require($root_path.'include/core/inc_passcheck_mask.php') ?>
 
 <p>
-<!-- <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>"><?php echo "$LDIntro2 $LDPharmacy $title " ?></a><br>
-<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>"><?php echo "$LDWhat2Do $LDPharmacy $title " ?>?</a><br>
+<!-- <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>"><?php echo ($LDIntro2 ?? '').' '.($LDPharmacy ?? '')." $title " ?></a><br>
+<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>"><?php echo ($LDWhat2Do ?? '').' '.($LDPharmacy ?? '')." $title " ?>?</a><br>
  -->
 <p>
 

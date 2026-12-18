@@ -10,6 +10,14 @@ if (!defined('CURRENT_STOCK_ID')) define('CURRENT_STOCK_ID', 1); // Main Stock p
 * @author Alexander Irro (Version 1.0.0) - alexander.irro@merotech.de
 * @copyright 2006 Robert Meggle (MEROTECH info@merotech.de)
 * @package care_api from Elpidio Latirilla
+*
+* Stage 5 sweep (2026-12-17): every value is bound with ? placeholders
+* (identifiers such as the temp-table name stay internal constants),
+* write methods return the Execute() result instead of unconditional
+* true, and receiving claims a pending transfer exactly once.
+* Column names are the ones the existing code/GUIs already used; the
+* care_tz_* tables are not in the installer dump, so no schema is
+* invented here.
 */
 
 
@@ -30,7 +38,14 @@ class Stock_tz extends Product {
   var $rs=null;
   var $elem=null;
 
-  // Constructor
+  // Upper bound for one transfer's Amount when receiving: receiving
+  // inserts one care_tz_stock_item_amount row per unit (the stock
+  // count is a row count, see get_all_stock_amounts), so an unbounded
+  // Amount would insert rows indefinitely.
+  var $max_transfer_amount=1000;
+
+  // Constructor (PHP 4 style, kept for compatibility; property
+  // defaults above carry the state on PHP 8)
   function Stock_tz() {
     return TRUE;
   }
@@ -43,13 +58,14 @@ class Stock_tz extends Product {
  	global $db;
     $debug=false;
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
+    $keyword=(string)($keyword ?? '');
+    $supplier=(int)$supplier;
 
-    if ($debug) echo "class_tz_diagnostics::get_order_array_select_results starts here<br>";
-    if($keyword=="*")
+    if($keyword==="*")
     {
 	    $this->sql="SELECT `Supplier_item_id1`, `Supplier_item_id2`, `Supplier_item_name`, `Supplier_item_description`, `Supplier_item_packsize`, 100 as plausibility, `Supplier_item_name` FROM care_tz_stock_supplier_lists
-                WHERE Supplier_id = ".$supplier;
-	    return $db->Execute($this->sql);
+                WHERE Supplier_id = ?";
+	    return $db->Execute($this->sql, array($supplier));
 
   	}
   	else
@@ -58,7 +74,8 @@ class Stock_tz extends Product {
     if (strlen($keyword)<=3)
       return $this->get_all_order_items($supplier);
 
-    // Create the temporary table:
+    // Create the temporary table (name is an internal constant from
+    // class_tz_pharmacy, never request data):
     $db->Execute("DROP TEMPORARY TABLE IF EXISTS ".$this->tbl_temp);
     $this->sql="CREATE TEMPORARY TABLE ".$this->tbl_temp." (
                 `Supplier_item_id1` VARCHAR( 30 ) ,
@@ -69,61 +86,39 @@ class Stock_tz extends Product {
                 `Supplier_item_packsize` VARCHAR(30)
                 ) ENGINE = MEMORY ";
 
-    // Get at first a list of all item_numbers
     $db->Execute($this->sql);
 
     $this->arr_nice_factor = array();
-    if ($debug)
-      //$this->sql="SELECT `item_id`, `item_description` FROM ".$this->tbl_product_items." where diagnosis_code LIKE \"B5%\" LIMIT 1,100";
-      $this->sql="SELECT `Supplier_item_id1`, `Supplier_item_id2`, `Supplier_item_name`, `Supplier_item_description`, `Supplier_item_packsize` FROM care_tz_stock_supplier_lists WHERE Supplier_id = ".$supplier;
-    else
-        $this->sql="SELECT `Supplier_item_id1`, `Supplier_item_id2`, `Supplier_item_name`, `Supplier_item_description`, `Supplier_item_packsize` FROM care_tz_stock_supplier_lists WHERE Supplier_id = ".$supplier;
-
-
-    if ($debug) echo "class_tz_diagnostics::get_order_array_select_results -> TMP-table is created<br>";
+    $this->sql="SELECT `Supplier_item_id1`, `Supplier_item_id2`, `Supplier_item_name`, `Supplier_item_description`, `Supplier_item_packsize` FROM care_tz_stock_supplier_lists WHERE Supplier_id = ?";
 
     $this->arr_keywords = explode (" ", $keyword);
 
-    if ($debug) echo "class_tz_diagnostics::get_order_array_select_results -> keyword >".$keyword."< is splitted into ".count($this->arr_keywords)." words<br>";
-
     $this->EXACT_MATCH=FALSE;
-	if ($this->rs_tbl=$db->Execute($this->sql))
+	if ($this->rs_tbl=$db->Execute($this->sql, array($supplier)))
 	    while ($this->row_elem = $this->rs_tbl->FetchRow()) {
-	      if ($debug) echo "class_tz_diagnostics::get_order_array_select_results -> reading to the description >>".$this->row_elem[$this->tbl_col_content]."<<<br>";
-	      if ($debug) echo $this->row_elem['Supplier_item_name'];
-	      $this->arr_tbl_col_content = explode (" ", $this->row_elem['Supplier_item_name']);
+	      $this->arr_tbl_col_content = explode (" ", (string)($this->row_elem['Supplier_item_name'] ?? ''));
 
 	      $this->avg_levensthein=0;
 	      $this->arr_levenshtein=array();
+	      $this->arr_nice_factor=array();
+	      $this->EXACT_MATCH=FALSE;
 
-	      reset($this->arr_keywords);
-	      reset($this->arr_tbl_col_content);
-	      $nice_factor=0;
-
-	      while (list($keyword_index,$keyword_value) = each ($this->arr_keywords)) {
-	        reset($this->arr_tbl_col_content);
-	        while (list($content_index,$content_value) = each ( $this->arr_tbl_col_content )) {
+	      foreach ($this->arr_keywords as $keyword_value) {
+	        foreach ($this->arr_tbl_col_content as $content_value) {
 	          // if this word has more than three letters, then cover it into our search algorithm:
 	          if (strlen($content_value)>3 && strlen($keyword_value)>3 ) {
-	            if ($debug) echo "compare:".$keyword_value."<->".$content_value.":";
 	            if (strcmp($content_value,$keyword_value)==0) {
 	              $this->nice_factor=100;
 	              $this->EXACT_MATCH=TRUE;
 	              array_push($this->arr_nice_factor,"100");
-	              if ($debug) echo "<b>WOUW</b>:".$keyword_value." with ".$content_value." gives a nice factor of:".$this->nice_factor."<br>";
 	              continue 2;
 	            } else {
 	              $m1=metaphone(strtolower($keyword_value));
 	              $m2=metaphone(strtolower($content_value));
-	              //echo "<br>".$m1."::".$m2."<br>";
-	              //$nix=similar_text($m1,$m2,$this->nice_factor);
 	              $levenshtein=levenshtein(strtolower($keyword_value),strtolower($content_value));
 
-	              if ($debug) echo $levenshtein."<br>";
-	              if ($debug) echo 'DEBUG: '.$this->nice_factor.'<br>';
 	              // Step 1: Function value of levensthein comparison:
 	              $this->nice = - 1/2 * $levenshtein + strlen($keyword_value);
-	              if ($debug) echo 'Nice: '.$this->nice.'= -1/2 * '.$levenshtein.' + '.strlen($keyword_value).'<br>';
 	              // Step 2: Percent value of levensthein comparison:
 	              $this->nice_factor = 100/strlen($keyword_value)*$this->nice;
 
@@ -131,29 +126,17 @@ class Stock_tz extends Product {
 	              if ($this->nice_factor > 90) $this->nice_factor=500;
 	              if ($this->nice_factor >= 75) $this->nice_factor=200;
 
-
-	              //$this->nice_factor = ($levenshtein/strlen($keyword_value));
 	              if ($this->nice_factor) {
 	                array_push($this->arr_nice_factor,$this->nice_factor);
-	                if ($debug) echo "<u>".$keyword_value."</u> with <u>".$content_value."</u> gives a nice factor of:".$this->nice_factor."<br>";
 	              }
-	              $nice_factor=0;
 	            }
 	          } // end of if (strlen($content_value)>3)
-	        } // end of while (list($content_index,$content_value) = each ( $this->arr_tbl_col_content )
-	      } // (list($keyword_index,$keyword_value) = each ($this->arr_keywords))
+	        } // end of foreach content
+	      } // end of foreach keyword
 
       // If there is an exact match:
       if (!$this->EXACT_MATCH) {
-        // average of levensthein values:
         $this->nice_factor=0;
-        /*
-        for ($i=0; $i < count($this->arr_nice_factor); $i++)
-          $this->nice_factor = $this->nice_factor + ( 1 / $this->arr_nice_factor[$i]);
-        $this->nice_factor = 1 / count($this->arr_nice_factor) * ( $this->nice_factor );
-        $this->nice_factor = 1/ $this->nice_factor;
-        */
-
         for ($i=0; $i < count($this->arr_nice_factor); $i++)
           $this->nice_factor = $this->nice_factor + $this->arr_nice_factor[$i];
         $this->nice_factor = count($this->arr_nice_factor) ? $this->nice_factor / count($this->arr_nice_factor) : 0;
@@ -161,19 +144,18 @@ class Stock_tz extends Product {
         $this->nice_factor=1000;
       }
 
-      if ($debug) echo "=".$this->nice_factor."<br>";
-
       if ($this->nice_factor) {
-        $this->sql="INSERT INTO ".$this->tbl_temp." (`Supplier_item_id1`,`Supplier_item_id2`,`plausibility`, `Supplier_item_name`, `Supplier_item_description`, `Supplier_item_packsize`) VALUES ('".$this->row_elem['Supplier_item_id1']."','".$this->row_elem['Supplier_item_id2']."',".round($this->nice_factor,0).",'".$this->row_elem['Supplier_item_name']."','".$this->row_elem['Supplier_item_description']."','".$this->row_elem['Supplier_item_packsize']."')";
-        if ($debug) echo $this->sql."<br>";
-        $db->Execute($this->sql);
+        $this->sql="INSERT INTO ".$this->tbl_temp." (`Supplier_item_id1`,`Supplier_item_id2`,`plausibility`, `Supplier_item_name`, `Supplier_item_description`, `Supplier_item_packsize`) VALUES (?,?,?,?,?,?)";
+        $db->Execute($this->sql, array(
+          $this->row_elem['Supplier_item_id1'] ?? '',
+          $this->row_elem['Supplier_item_id2'] ?? '',
+          (int)round($this->nice_factor,0),
+          $this->row_elem['Supplier_item_name'] ?? '',
+          $this->row_elem['Supplier_item_description'] ?? '',
+          $this->row_elem['Supplier_item_packsize'] ?? ''));
         $this->EXACT_MATCH=FALSE; // Reset the exact match flag
       }
       $this->arr_nice_factor=array();
-
-
-
-
 
     } // end of while ($this->row_elem = $this->rs_tbl->FetchRow())
       $this->sql="SELECT `Supplier_item_id1`, `Supplier_item_id2`, `Supplier_item_name`, `Supplier_item_description`, `Supplier_item_packsize` FROM ".$this->tbl_temp." ORDER BY plausibility DESC LIMIT 0,40";
@@ -184,15 +166,14 @@ class Stock_tz extends Product {
 
 
 
-
   //------------------------------------------------------------------------------
 
   function get_all_order_items($supplier){
     global $db;
     $debug=false;
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-    $this->sql="SELECT `Supplier_item_id1`, `Supplier_item_id2`, `Supplier_item_name`, `Supplier_item_description`, `Supplier_item_packsize`, 'n/a' as plausibility FROM care_tz_stock_supplier_lists WHERE Supplier_id = ".(int)$supplier." ORDER BY Supplier_item_id1, Supplier_item_name";
-    return $db->Execute($this->sql);
+    $this->sql="SELECT `Supplier_item_id1`, `Supplier_item_id2`, `Supplier_item_name`, `Supplier_item_description`, `Supplier_item_packsize`, 'n/a' as plausibility FROM care_tz_stock_supplier_lists WHERE Supplier_id = ? ORDER BY Supplier_item_id1, Supplier_item_name";
+    return $db->Execute($this->sql, array((int)$supplier));
   }
 
   //------------------------------------------------------------------------------
@@ -200,10 +181,11 @@ class Stock_tz extends Product {
    function get_order_description($Supplier_item_id1) {
     global $db;
     $db->debug=false;
-    $this->sql="SELECT Supplier_item_name, Supplier_item_packsize FROM care_tz_stock_supplier_lists WHERE Supplier_item_id1='".$Supplier_item_id1."'";
-    $this->rs = $db->Execute($this->sql);
+    $this->sql="SELECT Supplier_item_name, Supplier_item_packsize FROM care_tz_stock_supplier_lists WHERE Supplier_item_id1=?";
+    $this->rs = $db->Execute($this->sql, array((string)($Supplier_item_id1 ?? '')));
     if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = $this->rs->FetchRow();
+      if (!$this->elem) return "N/A";
       return ($this->elem['Supplier_item_name'] ?? '').' ('.($this->elem['Supplier_item_packsize'] ?? '').' Pcs.)';
     }
     return "N/A";
@@ -216,7 +198,8 @@ class Stock_tz extends Product {
     $debug=false;
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
     $this->sql="SELECT ID, Name FROM care_tz_stock_suppliers ORDER by Name ASC";
-    $result =  $db->Execute($this->sql); $stock=array(); $transfers=array(); $stocks=array(); $types=array(); $suppliers=array();
+    $result =  $db->Execute($this->sql);
+    $suppliers=array();
     while($result && $row = $result->FetchRow())
     	$suppliers[$row['ID']] = $row['Name'];
     return $suppliers;
@@ -228,8 +211,9 @@ class Stock_tz extends Product {
     global $db;
     $debug=false;
 
-    if($debug) echo 'get_all_stock_amounts('.$orderby.', '.$purchasing_class.'); ';
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
+    // ORDER BY and the purchasing-class filter are whitelisted
+    // identifiers/literals, never bound request values.
     switch($orderby)
     {
     	case 'ID':
@@ -252,19 +236,18 @@ class Stock_tz extends Product {
     		$orderby="Drugamount DESC";
     		break;
     }
+    $filter_params=array();
     switch($purchasing_class)
     {
-    	case 'all':
-    		$filter="WHERE das.purchasing_class='drug_list' OR das.purchasing_class='supplies' OR das.purchasing_class='supplies_laboratory'";
-    		break;
     	case 'drug_list':
-    		$filter="WHERE das.purchasing_class = 'drug_list'";
-    		break;
     	case 'supplies':
-    		$filter="WHERE das.purchasing_class = 'supplies'";
-    		break;
     	case 'supplies_laboratory':
-    		$filter="WHERE das.purchasing_class = 'supplies_laboratory'";
+    		$filter="WHERE das.purchasing_class = ?";
+    		$filter_params=array($purchasing_class);
+    		break;
+    	case 'all':
+    	default:
+    		$filter="WHERE das.purchasing_class='drug_list' OR das.purchasing_class='supplies' OR das.purchasing_class='supplies_laboratory'";
     		break;
     }
 
@@ -275,7 +258,8 @@ class Stock_tz extends Product {
 	$filter
 	GROUP BY das.item_id, das.purchasing_class
 	ORDER BY ".$orderby;
-    $result =  $db->Execute($this->sql); $stock=array(); $transfers=array(); $stocks=array(); $types=array(); $suppliers=array();
+    $result =  $db->Execute($this->sql, $filter_params);
+    $stock=array();
     while($result && $row = $result->FetchRow())
     	$stock[] = $row;
     return $stock;
@@ -286,12 +270,23 @@ class Stock_tz extends Product {
    function get_stock_amounts_of_drugsandservices_id($drugsandservices_id){
     global $db;
     $debug=false;
-    if($debug) echo 'get_stock_amounts_of_drugsandservicesid('.$drugsandservices_id.'); ';
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-    if(!is_numeric($drugsandservices_id) || !is_numeric(CURRENT_STOCK_ID)) return array();
+    if(!is_numeric($drugsandservices_id)) return array();
 
-    $this->sql="SELECT sim.ID, sim.Timestamp, sim.Timestamp_change, das.item_description FROM care_tz_stock_item_amount sim, care_tz_drugsandservices das WHERE sim.Drugsandservices_id = das.item_id AND Stock_place_id=".CURRENT_STOCK_ID." AND Drugsandservices_id = ".$drugsandservices_id." ORDER BY Timestamp ASC";
-    $result =  $db->Execute($this->sql); $stock=array(); $transfers=array(); $stocks=array(); $types=array(); $suppliers=array();
+    // Select every column gui_stock_inventory_details reads: Amount
+    // and item_id for the amount inputs, Minimum/Reorder levels for
+    // the colour logic (from care_tz_stock_item_properties, as in
+    // get_all_stock_amounts), plus the timestamps already selected
+    // before. Amount is the per-row amount column; the headline
+    // stock count elsewhere is a row count.
+    $this->sql="SELECT sim.ID, sim.Amount, sim.Timestamp, sim.Timestamp_change, das.item_id, das.item_description, sip.Maximumlevel, sip.Reorderlevel, sip.Minimumlevel"
+      ." FROM care_tz_stock_item_amount sim"
+      ." JOIN care_tz_drugsandservices das ON sim.Drugsandservices_id = das.item_id"
+      ." LEFT JOIN care_tz_stock_item_properties sip ON das.item_id = sip.Drugsandservices_id"
+      ." WHERE sim.Stock_place_id=? AND sim.Drugsandservices_id=?"
+      ." ORDER BY sim.Timestamp ASC, sim.ID ASC";
+    $result =  $db->Execute($this->sql, array((int)CURRENT_STOCK_ID, (int)$drugsandservices_id));
+    $stock=array();
     while($result && $row = $result->FetchRow())
     	$stock[] = $row;
     return $stock;
@@ -299,14 +294,30 @@ class Stock_tz extends Product {
 
    //------------------------------------------------------------------------------
 
+   // "Change values" on the inventory-details page: update the
+   // Amount of one care_tz_stock_item_amount row by its ID.
+   function stock_amount_update($id, $amount){
+    global $db;
+    $debug=false;
+    ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
+    $id=(int)$id;
+    if($id<=0 || !is_numeric($amount)) return false;
+    $amount=(int)$amount;
+    if($amount<0 || $amount>$this->max_transfer_amount) return false;
+    $this->sql="UPDATE care_tz_stock_item_amount SET Amount=? WHERE ID=?";
+    return $db->Execute($this->sql, array($amount, $id));
+  }
+
+   //------------------------------------------------------------------------------
+
     function get_pending_transfers(){
     global $db;
     $debug=false;
-    if($debug) echo 'get_pending_transfers(); ';
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-    $this->sql="SELECT ID, Drugsandservices_id, Amount, Transfer_from, Transfer_to, Timestamp_started, Timestamp_finished" .
-    		" FROM care_tz_stock_transfer WHERE Timestamp_started < ".time()." AND Timestamp_finished = 0 AND Cancel_flag = 0 ORDER by Timestamp_started DESC, Drugsandservices_id ASC";
-    $result =  $db->Execute($this->sql); $stock=array(); $transfers=array(); $stocks=array(); $types=array(); $suppliers=array();
+    $this->sql="SELECT ID, Drugsandservices_id, Amount, Transfer_from, Transfer_to, Timestamp_started, Timestamp_finished"
+    		." FROM care_tz_stock_transfer WHERE Timestamp_started < ? AND Timestamp_finished = 0 AND Cancel_flag = 0 ORDER by Timestamp_started DESC, Drugsandservices_id ASC";
+    $result =  $db->Execute($this->sql, array(time()));
+    $transfers=array();
     while($result && $row = $result->FetchRow())
     	$transfers[] = $row;
     return $transfers;
@@ -314,27 +325,52 @@ class Stock_tz extends Product {
 
    //------------------------------------------------------------------------------
 
+    // Receive one pending transfer into stock.
+    // - Amount: inserts that many stock rows (legacy purchase rows
+    //   carry Amount 0/NULL for one unit each, so Amount<1 means 1);
+    //   Amount above the cap is refused, not truncated.
+    // - Destination: Transfer_to when set, else CURRENT_STOCK_ID.
+    // - Double-receive guard: the transfer is claimed with an
+    //   UPDATE that only matches a still-pending row; a resubmit
+    //   matches nothing and inserts nothing.
     function transfer_insert_into_stock($id){
     global $db;
     $debug=false;
-    if($debug) echo 'transfer_insert_into_stock('.$id.'); ';
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-    $this->sql="SELECT ID, Drugsandservices_id, Transfer_from, Transfer_to, Timestamp_started, Timestamp_finished" .
-    		" FROM care_tz_stock_transfer WHERE ID=$id";
-    $result =  $db->Execute($this->sql);
-    if($row = $result->FetchRow())
-    {
-    	$itemtotransfer = $row;
-    	$this->sql="UPDATE care_tz_stock_transfer SET Timestamp_finished=".time()." WHERE ID=".$id;
-    	$result =  $db->Execute($this->sql);
-    	$this->sql="INSERT INTO care_tz_stock_item_amount SET " .
-    			"Drugsandservices_id=".$itemtotransfer['Drugsandservices_id'].", " .
-    			"Stock_place_id=".CURRENT_STOCK_ID."," .
-    			"Timestamp=".time();
-    	$result =  $db->Execute($this->sql);
-    	return true;
+    $id=(int)$id;
+    if($id<=0) return false;
+    $this->sql="SELECT ID, Drugsandservices_id, Amount, Transfer_from, Transfer_to, Timestamp_started, Timestamp_finished, Cancel_flag"
+    		." FROM care_tz_stock_transfer WHERE ID=?";
+    $result =  $db->Execute($this->sql, array($id));
+    $row = $result ? $result->FetchRow() : false;
+    if(!$row) return false;
+    if(!empty($row['Timestamp_finished']) || !empty($row['Cancel_flag'])) return false;
+
+    $amount=(int)($row['Amount'] ?? 0);
+    if($amount<1) $amount=1;
+    if($amount>$this->max_transfer_amount) return false;
+    $destination=(int)($row['Transfer_to'] ?? 0);
+    if($destination<=0) $destination=(int)CURRENT_STOCK_ID;
+    $drug_id=(int)($row['Drugsandservices_id'] ?? 0);
+    if($drug_id<=0) return false;
+
+    $db->BeginTrans();
+    $this->sql="UPDATE care_tz_stock_transfer SET Timestamp_finished=? WHERE ID=? AND Timestamp_finished=0 AND Cancel_flag=0";
+    $claimed = $db->Execute($this->sql, array(time(), $id));
+    if(!$claimed || $db->Affected_Rows()<1){
+    	$db->RollbackTrans();
+    	return false;
     }
-    return false;
+    for($i=0; $i<$amount; $i++){
+    	$this->sql="INSERT INTO care_tz_stock_item_amount SET Drugsandservices_id=?, Amount=?, Stock_place_id=?, Timestamp=?";
+    	$inserted = $db->Execute($this->sql, array($drug_id, 1, $destination, time()));
+    	if(!$inserted){
+    		$db->RollbackTrans();
+    		return false;
+    	}
+    }
+    $db->CommitTrans();
+    return true;
   }
 
    //------------------------------------------------------------------------------
@@ -342,11 +378,16 @@ class Stock_tz extends Product {
       function transfer_update($id,$newdrugid,$amount){
 	    global $db;
 	    $debug=false;
-	    if($debug) echo 'transfer_update('.$id.', '.$newdrugid.', '.$amount.'); ';
 	    ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-	    $this->sql="UPDATE care_tz_stock_transfer SET Drugsandservices_id=".$newdrugid.", Amount=".$amount." WHERE ID=".$id;
-	    $result =  $db->Execute($this->sql);
-	    return true;
+	    $id=(int)$id;
+	    // Legacy rows can carry an empty Amount; the transfers form
+	    // posts every row back, so empty means 0, not a broken UPDATE.
+	    if($amount==='' || $amount===null) $amount=0;
+	    if($id<=0 || !is_numeric($newdrugid) || (int)$newdrugid<=0 || !is_numeric($amount)) return false;
+	    $amount=(int)$amount;
+	    if($amount<0 || $amount>$this->max_transfer_amount) return false;
+	    $this->sql="UPDATE care_tz_stock_transfer SET Drugsandservices_id=?, Amount=? WHERE ID=? AND Timestamp_finished=0 AND Cancel_flag=0";
+	    return $db->Execute($this->sql, array((int)$newdrugid, $amount, $id));
 	}
 
    //------------------------------------------------------------------------------
@@ -354,29 +395,29 @@ class Stock_tz extends Product {
     function transfer_cancel($id){
 	    global $db;
 	    $debug=false;
-	    if($debug) echo 'transfer_cancel('.$id.'); ';
 	    ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-	    $this->sql="UPDATE care_tz_stock_transfer SET Timestamp_finished=".time().", Cancel_flag=1 WHERE ID=".$id;
-	    $result =  $db->Execute($this->sql);
-	    return true;
+	    $id=(int)$id;
+	    if($id<=0) return false;
+	    $this->sql="UPDATE care_tz_stock_transfer SET Timestamp_finished=?, Cancel_flag=1 WHERE ID=? AND Timestamp_finished=0 AND Cancel_flag=0";
+	    $result = $db->Execute($this->sql, array(time(), $id));
+	    // Already finished/cancelled rows match nothing: report that
+	    // instead of claiming the cancel happened now.
+	    return ($result && $db->Affected_Rows()>=1) ? $result : false;
 	}
 
    //------------------------------------------------------------------------------
 
-  function create_new_transfer($Drugsandservices_id, $Transfer_from, $Transfer_to){
+  function create_new_transfer($Drugsandservices_id, $Transfer_from, $Transfer_to, $Amount=1){
     global $db;
     $debug=false;
-    if($debug) echo 'create_new_transfer('.$Drugsandservices_id.', '.$Transfer_from.', '.$Transfer_to.'); ';
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-    if(!is_numeric($Drugsandservices_id) || !is_numeric($Transfer_from) || !is_numeric($Transfer_to))
+    if(!is_numeric($Drugsandservices_id) || !is_numeric($Transfer_from) || !is_numeric($Transfer_to) || !is_numeric($Amount))
     	return false;
-    $this->sql="INSERT INTO care_tz_stock_transfer SET" .
-    		"	Drugsandservices_id=".$Drugsandservices_id."," .
-    		"	Transfer_from=".$Transfer_from.",".
-    		"	Transfer_to=".$Transfer_to.",".
-    		"	Timestamp_started=".time();
-    $result =  $db->Execute($this->sql);
-    return $result;
+    $Amount=(int)$Amount;
+    if((int)$Drugsandservices_id<=0 || (int)$Transfer_to<=0 || $Amount<1 || $Amount>$this->max_transfer_amount)
+    	return false;
+    $this->sql="INSERT INTO care_tz_stock_transfer SET Drugsandservices_id=?, Amount=?, Transfer_from=?, Transfer_to=?, Timestamp_started=?";
+    return $db->Execute($this->sql, array((int)$Drugsandservices_id, $Amount, (int)$Transfer_from, (int)$Transfer_to, time()));
   }
 
   //------------------------------------------------------------------------------
@@ -384,12 +425,12 @@ class Stock_tz extends Product {
   function get_all_stocks(){
     global $db;
     $debug=false;
-    if($debug) echo 'get_pending_transfers(); ';
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
     $this->sql="SELECT ID, Stockname, Stocktype, flag_disabled FROM care_tz_stock_place ORDER BY ID ASC";
-    if ($result =  $db->Execute($this->sql))
-	    while($result && $row = $result->FetchRow())
-	    	$stocks[] = $row;
+    $result =  $db->Execute($this->sql);
+    $stocks=array();
+    while($result && $row = $result->FetchRow())
+    	$stocks[] = $row;
     return $stocks;
   }
 
@@ -398,10 +439,10 @@ class Stock_tz extends Product {
   function get_all_stocktypes(){
     global $db;
     $debug=false;
-    if($debug) echo 'get_all_stocktypes(); ';
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
     $this->sql="SELECT ID, Description, Stocktype FROM care_tz_stock_place_types ORDER BY ID ASC";
-    $result =  $db->Execute($this->sql); $stock=array(); $transfers=array(); $stocks=array(); $types=array(); $suppliers=array();
+    $result =  $db->Execute($this->sql);
+    $types=array();
     while($result && $row = $result->FetchRow())
     	$types[] = $row;
     return $types;
@@ -412,12 +453,12 @@ class Stock_tz extends Product {
 	function stock_update($id, $description, $type, $trigger){
 	    global $db;
 	    $debug=false;
-	    if($debug) echo 'stock_update('.$id.', '.$description.', '.$type.', '.$trigger.'); ';
 	    ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-	    if($trigger) $trigger=1; else $trigger =0;
-	    $this->sql="UPDATE care_tz_stock_place SET Stockname='".$description."', Stocktype='".$type."', flag_disabled=".$trigger." WHERE ID=".$id;
-	    $result =  $db->Execute($this->sql);
-	    return true;
+	    $id=(int)$id;
+	    if($id<=0) return false;
+	    $trigger = $trigger ? 1 : 0;
+	    $this->sql="UPDATE care_tz_stock_place SET Stockname=?, Stocktype=?, flag_disabled=? WHERE ID=?";
+	    return $db->Execute($this->sql, array((string)($description ?? ''), (string)($type ?? ''), $trigger, $id));
 	}
 
 }

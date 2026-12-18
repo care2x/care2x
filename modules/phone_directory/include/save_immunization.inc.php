@@ -31,7 +31,7 @@ if($type&&$medicine&&$dosage&&$application_type_nr&&$application_by){
 		case 'update':
 								//$_POST['date']=@formatDate2STD($_POST['date'],$date_format);
 								//$imm_obj->setDataArray($_POST);
-								$imm_obj->setWhereCond("nr=$imm_nr");
+								$imm_obj->setWhereCond('nr=?',array($imm_nr));
 								if($imm_obj->updateDataFromInternalArray($dept_nr))
 									{
 										header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&pid=".($_SESSION['sess_pid'] ?? ''));

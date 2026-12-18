@@ -48,6 +48,14 @@ class smarty_care extends Smarty {
 
 //		$this->smarty();
 		parent::__construct();
+		# Plain-data escaping modifier (security Stage 5): {{$var|h}}.
+		# Autoescape (escape_html) stays OFF: most template variables
+		# are intentional HTML fragments (s*/pb*) or LD labels, so
+		# escaping is opt-in per plain-data variable. care2x_h() is
+		# loaded by inc_environment_global.php; require it here too
+		# in case a page builds smarty_care without that bootstrap.
+		require_once($root_path.'include/core/inc_escape.php');
+		$this->registerPlugin('modifier','h','care2x_h');
 		# Templates reference many optional variables; on PHP 8 each
 		# unassigned one warns. Suppress warnings inside templates only
 		# (real PHP warnings outside templates still show).
@@ -180,11 +188,11 @@ class smarty_care extends Smarty {
 		$this->assign('HTMLtag',html_ret_rtl($this->lang));
 
 		# Set colors
-		$this->assign('top_txtcolor',$this->cfg['top_txtcolor']);
-		$this->assign('top_bgcolor',$this->cfg['top_bgcolor']);
-		$this->assign('body_bgcolor',$this->cfg['body_bgcolor']);
-		$this->assign('body_txtcolor',$this->cfg['body_txtcolor']);
-		$this->assign('bot_bgcolor',$this->cfg['bot_bgcolor']);
+		$this->assign('top_txtcolor',care2x_h($this->cfg['top_txtcolor'] ?? ''));
+		$this->assign('top_bgcolor',care2x_h($this->cfg['top_bgcolor'] ?? ''));
+		$this->assign('body_bgcolor',care2x_h($this->cfg['body_bgcolor'] ?? ''));
+		$this->assign('body_txtcolor',care2x_h($this->cfg['body_txtcolor'] ?? ''));
+		$this->assign('bot_bgcolor',care2x_h($this->cfg['bot_bgcolor'] ?? ''));
 
 		# Set title bar buttons (Back/Help/Close are CSS capsules with
 		# translated text; variable names kept for template compatibility)
@@ -220,9 +228,9 @@ class smarty_care extends Smarty {
 
 			# Overload css  document body attributes
 
-			$this->assign('bgcolor','bgcolor='.$this->cfg['body_bgcolor']);
+			$this->assign('bgcolor','bgcolor="'.care2x_h($this->cfg['body_bgcolor'] ?? '').'"');
 			$this->assign('dhtml','class="fadedOut"');
-			$this->assign('sLinkColors','link='.$this->cfg['idx_txtcolor'].' alink='.$this->cfg['body_alink'].' vlink='.$this->cfg['idx_txtcolor']);
+			$this->assign('sLinkColors','link="'.care2x_h($this->cfg['idx_txtcolor'] ?? '').'" alink="'.care2x_h($this->cfg['body_alink'] ?? '').'" vlink="'.care2x_h($this->cfg['idx_txtcolor'] ?? '').'"');
 		}
 
 		# Show Copyright

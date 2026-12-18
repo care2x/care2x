@@ -9,7 +9,7 @@ function deleteCurrency(n,s)
 	}
 	else if (confirm("<?php echo $LDDeleteCurrency ?>"))
 		{
-			window.location.replace('<?php echo $thisfile.'?sid='.$sid.'&lang='.$lang ?>&mode=delete&item_no=' + n );
+			window.location.replace('<?php echo $thisfile.'?sid='.rawurlencode((string)($sid ?? '')).'&lang='.rawurlencode((string)($lang ?? '')) ?>&mode=delete&care2x_csrf_token=<?php echo function_exists('care2x_csrf_token') ? care2x_csrf_token() : ''; ?>&item_no=' + encodeURIComponent(n) );
 		}
 
 }
@@ -32,12 +32,13 @@ echo $LDPlsSelectCurrency;
 <table border=0 cellspacing=1 cellpadding=5>
 <?php
 
-while($currency=$ergebnis->FetchRow())
+while($ergebnis && $currency=$ergebnis->FetchRow())
 {
 	 if(($GLOBAL_CONFIG['kwamoja_database'] ?? '')!='') {
-		 $DefaultSQL = "SELECT currencydefault FROM " . $GLOBAL_CONFIG['kwamoja_database'] . ".companies";
+		 $kwdb=preg_match('/^[a-z0-9_]+$/i',(string)$GLOBAL_CONFIG['kwamoja_database']) ? $GLOBAL_CONFIG['kwamoja_database'] : '';
+		 $DefaultSQL = $kwdb!=='' ? "SELECT currencydefault FROM `".$kwdb."`.companies" : "SELECT '' AS currencydefault";
 		 $DefaultResult=$db->Execute($DefaultSQL);
-		 $DefaultCurrencyRow=$DefaultResult->FetchRow();
+		 $DefaultCurrencyRow=$DefaultResult ? $DefaultResult->FetchRow() : false;
 		 if ($currency['item_no']==$DefaultCurrencyRow['currencydefault']) {
 			 $currency['status']='main';
 		 } else {

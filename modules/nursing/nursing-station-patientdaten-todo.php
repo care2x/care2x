@@ -13,6 +13,9 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
 if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
 $thisfile='nursing-station-patientdaten-todo.php';
@@ -43,7 +46,7 @@ if($mode=='save'){
 		if($dateput&&$timeput&&$berichtput&&$author){
 			if($dateput)  $_POST['dateput']=formatDate2STD($dateput,$date_format);
 			$_POST['timeput']=($_POST['timeput'] ?? '').':00'; // adjust time to 00:00:00 format
-			$_POST['berichtput']=deactivateHotHtml($berichtput);
+			$_POST['berichtput']=$berichtput; # Stage 5: escaped on output, no word mangling
 			if($report_obj->saveDirective($_POST)){
 				// Get the last insert id
 				$_POST['ref_notes_nr']=$db->Insert_ID();
@@ -52,20 +55,20 @@ if($mode=='save'){
 				$saved=true;
 			}else{
 				$saved=false;
-				echo "<p>$report_obj->sql$LDDbNoSave";
+				echo "<p>"."$LDDbNoSave";
 			}
 		}
 		if($dateput2&&$berichtput2&&$author2){
 			if(!($_POST['ref_notes_nr'] ?? '')) $_POST['timeput']=date('H:i:s');
 			if($dateput2) $_POST['dateput2']=formatDate2STD($dateput2,$date_format);
-			$_POST['berichtput2']=deactivateHotHtml($berichtput2);
+			$_POST['berichtput2']=$berichtput2;
 			if($report_obj->saveInquiry($_POST)){
 				// Set the visual signal
 				setEventSignalColor($pn, SIGNAL_COLOR_QUERY_DOCTOR, SIGNAL_COLOR_LEVEL_FULL);
 				$saved=true;
 			}else{
 				$saved=false;
-				echo "<p>$report_obj->sql$LDDbNoSave";
+				echo "<p>"."$LDDbNoSave";
 			}
 		}
 		if($saved){
@@ -76,7 +79,7 @@ if($mode=='save'){
 	}
 }else{
 // end of if(mode==save)
-	$enc_obj->where=" encounter_nr=$pn";
+	$enc_obj->setWhereCondition('encounter_nr=?',array($pn));
 	if( $enc_obj->loadEncounterData($pn)) {
 		switch ($enc_obj->EncounterClass())
 		{
@@ -92,7 +95,7 @@ if($mode=='save'){
 		}
 	}else{
 		$sql = $sql ?? '';
-		echo "$sql<br>$LDDbNoRead";
+		echo "<br>$LDDbNoRead";
 		$mode='?';
 	}
 	// Load the nursing and effectivity reports in one instance
@@ -112,19 +115,19 @@ if($mode=='save'){
  $smarty = new smarty_care('nursing');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle',"$LDDocsPrescription $station");
+ $smarty->assign('sToolbarTitle',"$LDDocsPrescription ".care2x_h($station));
 
  # hide return button
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','docs','$station')");
+ $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','docs',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$LDDocsPrescription $station");
+ $smarty->assign('sWindowTitle',"$LDDocsPrescription ".care2x_h($station));
 
  # Body Onload JS
  $sOnLoadJs ='onLoad="if (window.focus) window.focus();';
@@ -177,7 +180,7 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?<?php echo "sid=$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo ($_COOKIE[$local_user.$sid] ?? '').'"' ?>;
+	urlholder="nursing-station.php?<?php echo "sid=".care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&route=validroute&patient=" + patientID + "&user=<?php echo (care2x_h($_COOKIE[$local_user.$sid] ?? '')).'"' ?>;
 	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
 	}
 function sethilite(d){
@@ -223,7 +226,7 @@ ob_start();
 		'.nl2br($result[address]).'<p>
 		'.$station.'&nbsp;'.$result[kasse].' '.$result[kassename].'</div>';*/
 
-echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.$sid.'&lang='.$lang.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>';
+echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>';
 
 ?>
 </td>
@@ -233,9 +236,9 @@ echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid
 
 echo '<font size="6"  >'.$LDDocsPrescription.' <p><font size=2>'.$LDPage.' 1/1
 		<br><font size=1>'.$LDFrom.'</font> ';
-		if(($dd_date_range['fe_date'] ?? '')) echo formatDate2Local(($dd_date_range['fe_date'] ?? ''),$date_format);
+		if(($dd_date_range['fe_date'] ?? '')) echo care2x_h(formatDate2Local(($dd_date_range['fe_date'] ?? ''),$date_format));
 		echo ' <font size=1>'.$LDTo.'</font> ';
-		if(($dd_date_range['le_date'] ?? '')) echo formatDate2Local(($dd_date_range['le_date'] ?? ''),$date_format).' ';
+		if(($dd_date_range['le_date'] ?? '')) echo care2x_h(formatDate2Local(($dd_date_range['le_date'] ?? ''),$date_format)).' ';
 ?>
 </div></td></tr>
 <?php
@@ -275,7 +278,7 @@ if($cnt){
 			//  Column for the nursing report
 			echo '
 			<td><div class=fa2_ml3>';
-			if(($buf['date'] ?? '')) echo formatDate2Local(($buf['date'] ?? ''),$date_format);
+			if(($buf['date'] ?? '')) echo care2x_h(formatDate2Local(($buf['date'] ?? ''),$date_format));
 			echo '&nbsp;</div>
 			</td>
 			<td><div class=fa2_ml3>'.($buf['time'] ?? '').'</div>
@@ -292,7 +295,7 @@ if($cnt){
 				// Column for the effectivity report
 				echo '
 				<td><div class=fa2_ml3>';
-				if(($buf['eff_date'] ?? '')) echo formatDate2Local(($buf['eff_date'] ?? ''),$date_format);
+				if(($buf['eff_date'] ?? '')) echo care2x_h(formatDate2Local(($buf['eff_date'] ?? ''),$date_format));
 				echo '&nbsp;</div>
 				</td>
 				<td><div class=fva2_ml3><i>';
@@ -315,7 +318,7 @@ if($cnt){
 		</tr>
 		<tr bgcolor="#ffcccc">
 <!-- 		<td valign="top"><?php echo $LDDate ?>:<br>
-		<input type=text size="8" name="dateput" onKeyUp=setDate(this) onFocus=this.select() value="<?php if(!$saved) echo $dateput; ?>"><br>
+		<input type=text size="8" name="dateput" onKeyUp=setDate(this) onFocus=this.select() value="<?php if(!$saved) echo care2x_h($dateput); ?>"><br>
 		<a href="javascript:document.berichtform.dateput.value='h';setDate(document.berichtform.dateput);"><img <?php echo createComIcon($root_path,'arrow-t.gif','0') ?> alt="<?php echo $LDInsertDate ?>"></a>
 		</td>
  -->
@@ -335,18 +338,18 @@ if($cnt){
  -->
          </td>
 		<td valign="top"><?php echo $LDClockTime ?>:<br>
-		<input type=text size="4" name="timeput"  value="<?php echo date('H:i'); ?>"  onKeyUp=setTime(this,'<?php echo $lang ?>') onFocus=this.select()><br>
+		<input type=text size="4" name="timeput"  value="<?php echo date('H:i'); ?>"  onKeyUp=setTime(this,'<?php echo care2x_h($lang) ?>') onFocus=this.select()><br>
 <!-- 		<a href="javascript:document.berichtform.timeput.value='j';setTime(document.berichtform.timeput);"><img <?php echo createComIcon($root_path,'arrow-t.gif','0','',TRUE) ?> alt="<?php echo $LDInsertTimeNow ?>"></a>
  -->		</td>
-		<td><?php echo $LDDocsPrescription ?>:<br>&nbsp;<textarea rows="4" cols="25" name="berichtput"><?php if(!$saved) echo $berichtput; ?></textarea><br>
+		<td><?php echo $LDDocsPrescription ?>:<br>&nbsp;<textarea rows="4" cols="25" name="berichtput"><?php if(!$saved) echo care2x_h($berichtput); ?></textarea><br>
 		<input type="checkbox" name="warn" <?php if((!$saved)&&($warn)) echo "checked"; ?> value="warn"> <img <?php echo createComIcon($root_path,'warn.gif','0','top',TRUE) ?>>
 		 <font size=1 face=arial><?php echo $LDInsertSymbol ?><br>
 		 &nbsp;<a href="javascript:sethilite(document.berichtform.berichtput)"><img <?php echo createComIcon($root_path,'hilite-s.gif','0','',TRUE) ?>></a>
 		<a href="javascript:endhilite(document.berichtform.berichtput)"><img <?php echo createComIcon($root_path,'hilite-e.gif','0','',TRUE) ?>></a>
 		</td>
-		<td valign="top"><?php echo $LDSignature ?>:<br><input type=text size="3" name="author" onFocus=this.select() value="<?php if(!$saved) echo $author; ?>">
+		<td valign="top"><?php echo $LDSignature ?>:<br><input type=text size="3" name="author" onFocus=this.select() value="<?php if(!$saved) echo care2x_h($author); ?>">
 		</td>
-<!-- 		<td valign="top"><?php echo $LDDate ?>:<br><input type=text size="8" name="dateput2" value="<?php if(!$saved) echo $dateput2; ?>" onKeyUp="setDate(this)" onFocus="this.select()"><br>
+<!-- 		<td valign="top"><?php echo $LDDate ?>:<br><input type=text size="8" name="dateput2" value="<?php if(!$saved) echo care2x_h($dateput2); ?>" onKeyUp="setDate(this)" onFocus="this.select()"><br>
 		<a href="javascript:document.berichtform.dateput2.value='h';setDate(document.berichtform.dateput2);"><img <?php echo createComIcon($root_path,'arrow-t.gif','0') ?> alt="<?php echo $LDInsertDate ?>"></a>
 		</td>
  -->
@@ -361,13 +364,13 @@ if($cnt){
 <!-- 		<a href="javascript:document.berichtform.dateput2.value='h';setDate(document.berichtform.dateput2);"><img <?php echo createComIcon($root_path,'arrow-t.gif','0') ?> alt="<?php echo $LDInsertDate ?>"></a>
  -->
         </td>
-		<td><?php echo $LDQueries ?>:<br>&nbsp;<textarea rows="4" cols="25"  name="berichtput2"><?php if(!$saved) echo $berichtput2; ?></textarea><br>
+		<td><?php echo $LDQueries ?>:<br>&nbsp;<textarea rows="4" cols="25"  name="berichtput2"><?php if(!$saved) echo care2x_h($berichtput2); ?></textarea><br>
 		<input type="checkbox" name="warn2" <?php if((!$saved)&&($warn2)) echo "checked"; ?> value="warn"> <img <?php echo createComIcon($root_path,'warn.gif','0','top',TRUE) ?>>
 		<font size=1 face=arial><?php echo $LDInsertSymbol ?><br>
 		 &nbsp;<a href="javascript:sethilite(document.berichtform.berichtput2)"><img <?php echo createComIcon($root_path,'hilite-s.gif','0','',TRUE) ?>></a>
 		<a href="javascript:endhilite(document.berichtform.berichtput2)"><img <?php echo createComIcon($root_path,'hilite-e.gif','0','',TRUE) ?>></a>
 		</td>
-		<td valign="top"><?php echo $LDSignature ?>:<br><input type=text size="3" name="author2" onFocus=this.select() value="<?php if(!$saved) echo $author2; ?>">
+		<td valign="top"><?php echo $LDSignature ?>:<br><input type=text size="3" name="author2" onFocus=this.select() value="<?php if(!$saved) echo care2x_h($author2); ?>">
 		</td>
 		</tr>
 <?php endif ?>
@@ -389,11 +392,11 @@ if($cnt){
 
 </tr>
 </table>
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="station" value="<?php echo $station ?>">
-<input type="hidden" name="pn" value="<?php echo $pn ?>">
-<input type="hidden" name="edit" value="<?php echo $edit ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+<input type="hidden" name="edit" value="<?php echo care2x_h($edit) ?>">
 <input type="hidden" name="mode" value="save">
 
 </form>

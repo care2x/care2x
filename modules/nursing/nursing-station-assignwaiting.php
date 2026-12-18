@@ -97,7 +97,7 @@ if(($mode=='')||($mode=='fresh')){
 if(isset($transfer) && $transfer){
 	$TP_TITLE=$LDTransferPatient;
 }else{
-	$TP_TITLE= $LDAssignOcc.' '.strtoupper($station);
+	$TP_TITLE= $LDAssignOcc.' '.care2x_h(strtoupper($station));
 	$transfer=false;
 }
 
@@ -119,7 +119,7 @@ if(isset($transfer) && $transfer){
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('inpatient_assignbed.php','$mode','$occup','$station','$LDStation')");
+ $smarty->assign('pbHelp',"javascript:gethelp('inpatient_assignbed.php',".care2x_h(json_encode($mode,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($occup,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($LDStation,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile',"javascript:window.close();");
@@ -143,7 +143,7 @@ if(isset($transfer) && $transfer){
   var urlholder;
 
 function getrem(pn){
-	urlholder="nursing-station-remarks.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&pday=$pday&pmonth=$pmonth&pyear=$pyear&station=$station"; ?>";
+	urlholder="nursing-station-remarks.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&pday=".care2x_h(rawurlencode((string)($pday)))."&pmonth=".care2x_h(rawurlencode((string)($pmonth)))."&pyear=".care2x_h(rawurlencode((string)($pyear)))."&station=".care2x_h(rawurlencode((string)($station))); ?>";
 	patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");
 	}
 
@@ -158,7 +158,7 @@ if(confirm("'.$LDSureAssignRoomBed.'"))
 {
 <?php
 echo '
-	urlholder="nursing-station.php?mode=newdata&sid='.$sid.'&lang='.$lang.'&rm="+rm+"&bd="+bd+"&pyear='.$pyear.'&pmonth='.$pmonth.'&pday='.$pday.'&pn="+pn+"&station='.$station.'&ward_nr='.$ward_nr.'"
+	urlholder="nursing-station.php?mode=newdata&care2x_csrf_token='.care2x_csrf_token().'&sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&rm="+rm+"&bd="+bd+"&pyear='.care2x_h(rawurlencode((string)($pyear))).'&pmonth='.care2x_h(rawurlencode((string)($pmonth))).'&pday='.care2x_h(rawurlencode((string)($pday))).'&pn="+pn+"&station='.care2x_h(rawurlencode((string)($station))).'&ward_nr='.care2x_h(rawurlencode((string)($ward_nr))).'"
 ';
 ?>
 	window.opener.location.replace(urlholder);
@@ -169,7 +169,7 @@ function transferBed(pn,rm,bd){
 
 <?php
 echo '
-urlholder="nursing-station-transfer-save.php?mode=transferbed&sid='.$sid.'&lang='.$lang.'&rm="+rm+"&bd="+bd+"&pyear='.$pyear.'&pmonth='.$pmonth.'&pday='.$pday.'&pn="+pn+"&station='.$station.'&ward_nr='.$ward_nr.'"
+urlholder="nursing-station-transfer-save.php?mode=transferbed&care2x_csrf_token='.care2x_csrf_token().'&sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&rm="+rm+"&bd="+bd+"&pyear='.care2x_h(rawurlencode((string)($pyear))).'&pmonth='.care2x_h(rawurlencode((string)($pmonth))).'&pday='.care2x_h(rawurlencode((string)($pday))).'&pn="+pn+"&station='.care2x_h(rawurlencode((string)($station))).'&ward_nr='.care2x_h(rawurlencode((string)($ward_nr))).'"
 ';
 ?>
 window.opener.location.replace(urlholder);
@@ -194,7 +194,7 @@ $smarty->assign('sClassInput','class="reg_input"');
 
 $smarty->assign('LDCaseNr',$LDAdmitNr);
 
-$smarty->assign('sEncNrPID',$pn);
+$smarty->assign('sEncNrPID',care2x_h($pn));
 
 $smarty->assign('img_source',"<img $img_source>");
 
@@ -209,7 +209,7 @@ $smarty->assign('name_first',$encounter['name_first']);
 
 if($encounter['death_date'] && $encounter['death_date'] != DBF_NODATE){
 	$smarty->assign('sCrossImg','<img '.createComIcon($root_path,'blackcross_sm.gif','0','',TRUE).'>');
-	$smarty->assign('sDeathDate',@formatDate2Local($encounter['death_date'],$date_format));
+	$smarty->assign('sDeathDate',@care2x_h(formatDate2Local($encounter['death_date'],$date_format)));
 }
 
 # Set a row span counter, initialize with 5
@@ -217,15 +217,15 @@ $iRowSpan = 5;
 
 if(trim($encounter['blood_group'])){
 	$smarty->assign('LDBloodGroup',$LDBloodGroup);
-	$buf=trim('LD'.$encounter['blood_group']);
+	$buf=care2x_h(trim('LD'.$encounter['blood_group']));
 	$smarty->assign('blood_group',${$buf});
 	$iRowSpan++;
 }
 
-$smarty->assign('sRowSpan',"rowspan=\"$iRowSpan\"");
+$smarty->assign('sRowSpan',"rowspan=\"".care2x_h($iRowSpan)."\"");
 
 $smarty->assign('LDBday',$LDBday);
-$smarty->assign('sBdayDate',@formatDate2Local($encounter['date_birth'],$date_format));
+$smarty->assign('sBdayDate',@care2x_h(formatDate2Local($encounter['date_birth'],$date_format)));
 
 $smarty->assign('LDSex',$LDSex);
 if($encounter['sex']=='m') $smarty->assign('sSexType',$LDMale);
@@ -251,7 +251,7 @@ $smarty->display('nursing/basic_data_admit.tpl');
 
 <table width=100% border=0 cellpadding="0" cellspacing=0>
 	<tr valign=top >
-		<td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
+		<td bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?> valign=top colspan=2>
 
 
 <!--  Show stop sign and warn if the initial ward assignment is different from this ward -->
@@ -261,7 +261,7 @@ if($encounter['current_ward_nr']!=$ward_nr){
 			<table border=0>
 				<tr>
 					<td><img <?php 	echo createLDImgSrc($root_path,'stop.png','0'); ?>></td>
-					<td><?php  echo str_replace('~ward_id~',$pat_station,$LDChkWardConflict); ?></td>
+					<td><?php  echo str_replace('~ward_id~',care2x_h($pat_station),$LDChkWardConflict); ?></td>
 				</tr>
 			</table>
 
@@ -397,7 +397,7 @@ if($ward_ok){
 
 			# If bed nr  is 1, show the room number
 			if($j==1){
-				$smarty->assign('sRoom',strtoupper($ward_info['roomprefix']).$i);
+				$smarty->assign('sRoom',care2x_h(strtoupper($ward_info['roomprefix'])).$i);
 			} else{
 				$smarty->assign('sRoom','');
 			}
@@ -407,7 +407,7 @@ if($ward_ok){
 
 			# If patient, show images by sex
 			if($is_patient){
-				$sBuffer = '<a href="javascript:popPic(\''.$bed['pid'].'\')">';
+				$sBuffer = '<a href="javascript:popPic('.care2x_h(json_encode($bed['pid'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 				switch(strtolower($bed['sex'])){
 					case 'f':
 						$smarty->assign('sBedIcon',$sBuffer.'<img '.createComIcon($root_path,'spf.gif','0','',TRUE).'></a>');
@@ -427,16 +427,16 @@ if($ward_ok){
 
 			if($is_patient&&($bed['encounter_nr']!="")){
 
-				$smarty->assign('sTitle',ucfirst($bed['title']));
+				$smarty->assign('sTitle',care2x_h(ucfirst($bed['title'])));
 
-				if(isset($sln) && $sln) $smarty->assign('sFamilyName',str_ireplace($sln,'<span style="background:yellow">'.ucfirst($sln).'</span>',ucfirst($bed['name_last'])));
-					else $smarty->assign('sFamilyName',ucfirst($bed['name_last']));
+				if(isset($sln) && $sln) $smarty->assign('sFamilyName',str_ireplace(care2x_h($sln),'<span style="background:yellow">'.care2x_h(ucfirst($sln)).'</span>',care2x_h(ucfirst($bed['name_last']))));
+					else $smarty->assign('sFamilyName',care2x_h(ucfirst($bed['name_last'])));
 
 				if($bed['name_last']) $smarty->assign('cComma',',');
 					else $smarty->assign('cComma','');
 
-				if(isset($sfn) && $sfn) $smarty->assign('sName',str_ireplace($sfn,'<span style="background:yellow">'.ucfirst($sln).'</span>',ucfirst($bed['name_first'])));
-					else $smarty->assign('sName',ucfirst($bed['name_first']));
+				if(isset($sfn) && $sfn) $smarty->assign('sName',str_ireplace(care2x_h($sfn),'<span style="background:yellow">'.care2x_h(ucfirst($sln)).'</span>',care2x_h(ucfirst($bed['name_first']))));
+					else $smarty->assign('sName',care2x_h(ucfirst($bed['name_first'])));
 
 			}else{
 				if(!$bed_locked){
@@ -447,7 +447,7 @@ if($ward_ok){
 						$as_label=care2xLangLabel($root_path,$lang,'actions','LDAssignHere','Assign here');
 						$js_fx='belegen';
 					}
-					$sTransBuffer ='<a href="javascript:'.$js_fx.'(\''.$pn.'\',\''.$i.'\',\''.$j.'\')">'.createCssButton($as_label,'',array('title'=>($LDClk2Occupy ?? ''))).'</a>';
+					$sTransBuffer ='<a href="javascript:'.$js_fx.'('.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).',\''.$i.'\',\''.$j.'\')">'.createCssButton($as_label,'',array('title'=>($LDClk2Occupy ?? ''))).'</a>';
 					$smarty->assign('sFamilyName',$sTransBuffer);
 				}else{
 					$smarty->assign('sFamilyName',$LDLocked);
@@ -459,8 +459,8 @@ if($ward_ok){
 
 			if($bed['date_birth']){
 
-				if(isset($sg) && $sg) $smarty->assign('sBirthDate',str_ireplace($sg,"<font color=#ff0000><b>".ucfirst($sg)."</b></font>",formatDate2Local($bed['date_birth'],$date_format)));
-					else $smarty->assign('sBirthDate',formatDate2Local($bed['date_birth'],$date_format));
+				if(isset($sg) && $sg) $smarty->assign('sBirthDate',str_ireplace(care2x_h($sg),"<font color=#ff0000><b>".care2x_h(ucfirst($sg))."</b></font>",care2x_h(formatDate2Local($bed['date_birth'],$date_format))));
+					else $smarty->assign('sBirthDate',care2x_h(formatDate2Local($bed['date_birth'],$date_format)));
 			}
 
 			//if ($bed['encounter_nr']) $smarty->assign('sPatNr',$bed['encounter_nr']);
@@ -475,7 +475,7 @@ if($ward_ok){
 
 			if(($is_patient)&&!empty($bed['encounter_nr'])){
 
-				$sBuffer = '<a href="javascript:getrem(\''.$bed['encounter_nr'].'\')"><img ';
+				$sBuffer = '<a href="javascript:getrem('.care2x_h(json_encode($bed['encounter_nr'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')"><img ';
 				if($bed['ward_notes']) $sBuffer = $sBuffer.createComIcon($root_path,'bubble3.gif','0','',TRUE);
 					else $sBuffer = $sBuffer.createComIcon($root_path,'bubble2.gif','0','',TRUE);
 				$sBuffer = $sBuffer.' alt="'.$LDNoticeRW.'"></a>';
@@ -502,8 +502,8 @@ if($ward_ok){
 }else{
 	echo '
 			<ul><img '.createMascot($root_path,'mascot1_r.gif','0','absmiddle').'><font face="Verdana, Arial" size=3>
-			<font class="prompt"><b>'.str_replace("~station~",strtoupper($station),$LDNoInit).'</b></font><br>
-			<a href="nursing-station-new.php'.URL_APPEND.'&station='.$station.'&edit='.$edit.'">'.$LDIfInit.' <img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','',TRUE).'></a><p></font>
+			<font class="prompt"><b>'.str_replace("~station~",care2x_h(strtoupper($station)),$LDNoInit).'</b></font><br>
+			<a href="nursing-station-new.php'.URL_APPEND.'&station='.care2x_h(rawurlencode((string)($station))).'&edit='.care2x_h(rawurlencode((string)($edit))).'">'.$LDIfInit.' <img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','',TRUE).'></a><p></font>
 			</ul>';
 }
 

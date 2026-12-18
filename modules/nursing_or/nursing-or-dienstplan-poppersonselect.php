@@ -89,7 +89,7 @@ echo ' '.$LDOn.'<br>';
  echo '<font color=navy>';
 /* if($month<10) echo '0'.$month; else echo $month;
 */
- echo formatDate2Local($year.'-'.$month.'-'.($elemid+1),$date_format);
+ echo care2x_h(formatDate2Local($year.'-'.$month.'-'.($elemid+1),$date_format));
 
  echo '</font> '.$LDFullDay[$wkday];
 ?>
@@ -104,10 +104,10 @@ if($pers_obj->record_count){
 
     while($row=$nurses->FetchRow()){
 	    echo '
-	    <a href="#" onClick="addelem(\''.$mode.$elemid.'\',\'h'.$mode.$elemid.'\',\''.ucfirst($row['name_last']).'\',\''.ucfirst($row['name_first']).'\',\''.$row['date_birth'].'\',\''.$row['personell_nr'].'\')">
+	    <a href="#" onClick="addelem(\''.care2x_h($mode).care2x_h($elemid).'\',\'h'.care2x_h($mode).care2x_h($elemid).'\',\''.care2x_h(ucfirst($row['name_last'])).'\',\''.care2x_h(ucfirst($row['name_first'])).'\','.care2x_h(json_encode($row['date_birth'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($row['personell_nr'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">
 	    <img ';
 	    if ($mode=="a") echo createComIcon($root_path,'mans-gr.gif','0') ; else echo  createComIcon($root_path,'mans-red.gif','0');
-	    echo '> '.ucfirst($row['name_last']).', '.ucfirst($row['name_first']).'</a>
+	    echo '> '.care2x_h(ucfirst($row['name_last'])).', '.care2x_h(ucfirst($row['name_first'])).'</a>
 	    <br>';
     }
     echo '
@@ -118,7 +118,7 @@ else
     echo '<form><font face="verdana,arial" size=2>
     <img '.createMascot($root_path,'mascot1_r.gif','0','left').'  > '.$LDNoPersonList.'
     <p>
-    <input type="button" value="'.$LDCreatePersonList.'" onClick="window.opener.location.href=\'nursing-or-dienst-personalliste.php?sid='.$sid.'&lang='.$lang.'&dept_nr='.$dept_nr.'&pmonth='.$month.'&pyear='.$year.'&retpath='.$retpath.'&ipath=plan\';window.opener.focus();window.close();">
+    <input type="button" value="'.$LDCreatePersonList.'" onClick="window.opener.location.href=\'nursing-or-dienst-personalliste.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&dept_nr='.care2x_h(rawurlencode((string)($dept_nr))).'&pmonth='.care2x_h(rawurlencode((string)($month))).'&pyear='.care2x_h(rawurlencode((string)($year))).'&retpath='.care2x_h(rawurlencode((string)($retpath))).'&ipath=plan\';window.opener.focus();window.close();">
     </form>';
 }
 ?>

@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'admit'); // Stage 3 guard
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System beta 2.0.1 - 2004-07-04
@@ -21,6 +22,7 @@ if(!isset($allow_update)) $allow_update=false;
 if(empty($mode)){
 	$mode='show';
 }elseif($mode=='newdata') {
+	care2x_require_post_for_modes($mode,array('newdata'));
 
 	include_once($root_path.'include/core/inc_date_format_functions.php');
 	$saved=false;
@@ -38,13 +40,13 @@ if(empty($mode)){
 	//echo $obj->getLastQuery();
 
 	if($allow_update){
-		$obj->setWhereCondition('pid='.($_POST['pid'] ?? ''));
+		$obj->setWhereCondition('pid=?',array(($_POST['pid'] ?? '')));
 		$obj->setDataArray($_POST);
 
 		if($obj->updateDataFromInternalArray(($_POST['pid'] ?? ''))) {
 			$saved=true;
 		}else{
-			echo $obj->getLastQuery."<br>$LDDbNoUpdate";
+			echo "<br>$LDDbNoUpdate";
 		}
 	}else{
 		# Deactivate the old record first if exists
@@ -59,7 +61,7 @@ if(empty($mode)){
 		if($obj->insertDataFromInternalArray()) {
 			$saved=true;
 		}else{
-			echo $obj->getLastQuery."<br>$LDDbNoSave";
+			echo "<br>$LDDbNoSave";
 		}
 	}
 	if($saved){
@@ -88,8 +90,8 @@ $_SESSION['sess_file_return']=$thisfile;
 
 $name_last = $name_last ?? '';
 $title = $title ?? '';
-$buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
-$norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
+$buffer=str_replace('~tag~',care2x_h($title).' '.care2x_h($name_last),$LDNoRecordFor);
+$norecordyet=str_replace('~obj~',care2x_h(strtolower((string)$subtitle)),$buffer);
 
 /* Load GUI page */
 require('./gui_bridge/default/gui_show.php');

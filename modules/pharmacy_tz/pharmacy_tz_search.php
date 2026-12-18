@@ -40,9 +40,9 @@ while ($all_cassifications_array && $classification_array = $all_cassifications_
 	$classification_array=array_values($classification_array);
 	if (($category ?? '')==($classification_array[0] ?? '')) {
 
-		$classfication_options=$classfication_options."<option selected>".$classification_array[0]."</option>\n";
+		$classfication_options=$classfication_options."<option selected>".care2x_h($classification_array[0] ?? '')."</option>\n";
 	} else {
-		$classfication_options=$classfication_options."<option>".$classification_array[0]."</option>\n";
+		$classfication_options=$classfication_options."<option>".care2x_h($classification_array[0] ?? '')."</option>\n";
 	}
 }
 
@@ -70,9 +70,9 @@ if (!empty($keyword) || !empty($category)) {
   $http_buffer = $http_buffer ?? '';
     }
 
-    $item_id = $search_element['item_id'];
+    $item_id = $search_element['item_id'] ?? '';
     $part_code = $search_element['partcode'] ?? '';
-    $item_plausibility = $search_element['plausibility'];
+    $item_plausibility = $search_element['plausibility'] ?? '';
     $item_description = $product_obj->get_description($item_id);
     $item_number = $product_obj->get_itemnumber($item_id);
     $item_classification = $product_obj->get_item_classification($item_id);
@@ -80,16 +80,19 @@ if (!empty($keyword) || !empty($category)) {
 	$inuse = $search_element['not_in_use'] ?? '';
     $check = ($inuse==1)?'checked=\"checked\"':'';
 
-    $http_buffer.=" <td class=\"b r\">".$item_number."</td>
-                    <td class=\"b r\">".$part_code."&nbsp;</td>
-                    <td class=\"b r\">".str_replace(strtolower(trim($keyword)),"<b>".trim($keyword)."</b>",strtolower($item_description))."</td>
-		   			<td class=\"b r\">".$item_classification."&nbsp;</td>
-					<td class=\"b r\" align=\"right\">".$item_unit_price."&nbsp;</td>
-                    <td class=\"b r\" align=\"right\">".$item_plausibility."&nbsp;</td>
-                    <td class=\"b r\"><div align=\"center\"><a href=\"pharmacy_tz_new_product.php?mode=show&item_id=".$item_id."&keyword=".$keyword."\"><img src=\"".$root_path."gui/img/common/default/common_infoicon.gif\" width=\"16\" height=\"16\" border=\"0\"></a></td>
-                    <td class=\"b r\"><div align=\"center\"><a href=\"pharmacy_tz_new_product.php?mode=edit&item_id=".$item_id."&GOBACKTOSEARCH=TRUE&category=".$category."&keyword=".$keyword."\"><img src=\"".$root_path."gui/img/common/default/hammer.gif\" width=\"16\" height=\"16\" border=\"0\"></a></td>
-                    <td class=\"b r\"><div align=\"center\"><a href=\"pharmacy_tz_new_product.php?mode=erase&item_id=".$item_id."&keyword=".$keyword."\"><img src=\"".$root_path."gui/img/common/default/delete.gif\" width=\"16\" height=\"16\" border=\"0\"></a></td>
-                    <td class=\"b\" nowrap id=\"nav".$item_id."\" class=\"redd\"><input type=\"checkbox\" id=\"itemx".$item_id."\"  value=\"itemx".$item_id."\" ".$check." onclick=\"sendQest(".$item_id.")\" ></td>";
+    $desc_html = care2x_h($item_description);
+    if (trim((string)$keyword) !== '' && trim((string)$keyword) !== '*')
+      $desc_html = preg_replace('/'.preg_quote(care2x_h(trim((string)$keyword)),'/').'/i', '<b>$0</b>', $desc_html);
+    $http_buffer.=" <td class=\"b r\">".care2x_h($item_number)."</td>
+                    <td class=\"b r\">".care2x_h($part_code)."&nbsp;</td>
+                    <td class=\"b r\">".$desc_html."</td>
+		   			<td class=\"b r\">".care2x_h($item_classification)."&nbsp;</td>
+					<td class=\"b r\" align=\"right\">".care2x_h($item_unit_price)."&nbsp;</td>
+                    <td class=\"b r\" align=\"right\">".care2x_h($item_plausibility)."&nbsp;</td>
+                    <td class=\"b r\"><div align=\"center\"><a href=\"pharmacy_tz_new_product.php?mode=show&item_id=".care2x_h(rawurlencode((string)$item_id))."&keyword=".care2x_h(rawurlencode((string)$keyword))."\"><img src=\"".$root_path."gui/img/common/default/common_infoicon.gif\" width=\"16\" height=\"16\" border=\"0\"></a></td>
+                    <td class=\"b r\"><div align=\"center\"><a href=\"pharmacy_tz_new_product.php?mode=edit&item_id=".care2x_h(rawurlencode((string)$item_id))."&GOBACKTOSEARCH=TRUE&category=".care2x_h(rawurlencode((string)($category ?? '')))."&keyword=".care2x_h(rawurlencode((string)$keyword))."\"><img src=\"".$root_path."gui/img/common/default/hammer.gif\" width=\"16\" height=\"16\" border=\"0\"></a></td>
+                    <td class=\"b r\"><div align=\"center\"><a href=\"pharmacy_tz_new_product.php?mode=erase&item_id=".care2x_h(rawurlencode((string)$item_id))."&keyword=".care2x_h(rawurlencode((string)$keyword))."\"><img src=\"".$root_path."gui/img/common/default/delete.gif\" width=\"16\" height=\"16\" border=\"0\"></a></td>
+                    <td class=\"b\" nowrap id=\"nav".care2x_h($item_id)."\" class=\"redd\"><input type=\"checkbox\" id=\"itemx".care2x_h($item_id)."\"  value=\"itemx".care2x_h($item_id)."\" ".$check." onclick=\"sendQest(".care2x_h(json_encode((string)$item_id,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")\" ></td>";
     $http_buffer.="</tr>";
   }
 }

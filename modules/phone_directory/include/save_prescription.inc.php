@@ -1,4 +1,7 @@
 <?php
+# Stage 3: include fragment - deny direct web access.
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { http_response_code(403); exit; }
+
 /*------begin------ This protection code was suggested by Luki R. luki@karet.org ---- */
 if (stristr($_SERVER['SCRIPT_NAME'],'save_immunization.inc.php')) 
 	die('<meta http-equiv="refresh" content="0; url=../">');
@@ -26,7 +29,7 @@ if($dblink_ok){
 		case 'update': 
 								$_POST['date']=@formatDate2STD(($_POST['date'] ?? ''),$date_format);
 								$obj->setDataArray($_POST);
-								$obj->where=' nr='.$imm_nr;
+								$obj->setWhereCondition('nr=?',array($imm_nr));
 								if($obj->updateDataFromInternalArray($dept_nr)) 
 									{
 										header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&pid=".($_SESSION['sess_pid'] ?? ''));

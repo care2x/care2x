@@ -54,8 +54,11 @@ $edit=0; /* Set script mode to no edit*/
 
 $formtitle=$LDBacteriologicalLaboratory;
 
+# Table-suffix identifier allowlist (Stage 5 laboratory).
+if(!in_array(($subtarget ?? ''),array('chemlabor','baclabor','blood','generic','patho','radio'),true)) $subtarget='baclabor';
 $db_request_table=$subtarget;
 $subtarget_sub=$subtarget . '_sub';
+$db_request_table_sub=$subtarget_sub; # was undefined (findings join broken)
 /* Here begins the real work */
 
 /* Get the pending test requests */
@@ -63,7 +66,7 @@ if(!isset($mode) || empty($mode)) {
 
 	$sql="SELECT batch_nr,encounter_nr,send_date,dept_nr FROM care_test_request_".$db_request_table."
 				WHERE status='pending' ORDER BY  send_date DESC";
-	if($requests=$db->Execute($sql)){
+	if($requests=$db->Execute($sql,array())){
 		/* If request is available, load the date format functions */
 		require_once($root_path.'include/core/inc_date_format_functions.php');
 		$batchrows=$requests->RecordCount();
@@ -74,7 +77,7 @@ if(!isset($mode) || empty($mode)) {
 			$batch_nr=$test_request['batch_nr'];
 		}
 	}else{
-		echo "<p>$sql<p>$LDDbNoRead";
+		echo "<p>$LDDbNoRead";
 		exit;
 	}
 	$mode="show";
@@ -107,9 +110,9 @@ if($batchrows && $pn){
 		$sql  = "SELECT * FROM care_test_request_".$subtarget." ";
 		$sql .= "INNER JOIN care_test_request_".$subtarget_sub." ON ";
 		$sql .= "( care_test_request_".$subtarget.".batch_nr = care_test_request_".$subtarget_sub.".batch_nr) ";
-		$sql .= "WHERE care_test_request_".$subtarget.".batch_nr='".$batch_nr."'";
+		$sql .= "WHERE care_test_request_".$subtarget.".batch_nr=?";
 
-		if($ergebnis=$db->Execute($sql)){
+		if($ergebnis=$db->Execute($sql,array($batch_nr))){
 			if($editable_rows=$ergebnis->RecordCount()){
 				while ( !$ergebnis->EOF ) {
 					$stored_material[$ergebnis->fields['material']] = $ergebnis->fields['material'];
@@ -121,16 +124,16 @@ if($batchrows && $pn){
 				$edit_form=1;
 			}
 		}else{
-			echo "<p>$sql<p>$LDDbNoRead";
+			echo "<p>$LDDbNoRead";
 		}
 	}
 
     $sql  = "SELECT * FROM care_test_findings_".$db_request_table." ";
 	$sql .= "INNER JOIN care_test_findings_".$db_request_table_sub." ON ";
 	$sql .= "( care_test_findings_".$db_request_table.".batch_nr = care_test_findings_".$db_request_table_sub.".batch_nr) ";
-	$sql .= "WHERE care_test_findings_".$db_request_table.".batch_nr='".$batch_nr."' ";
+	$sql .= "WHERE care_test_findings_".$db_request_table.".batch_nr=? ";
 
-	if($ergebnis=$db->Execute($sql)){
+	if($ergebnis=$db->Execute($sql,array($batch_nr))){
 		if($editable_rows=$ergebnis->RecordCount()){
 			while ( !$ergebnis->EOF ) {
 					$parsed_type[$ergebnis->fields['type_general']] = $ergebnis->fields['type_general'];
@@ -141,7 +144,8 @@ if($batchrows && $pn){
 					$ergebnis->MoveNext();
 			}
 
-			if($stored_findings['status']=='done') $edit_findings=0; /* Inhibit editing of the findings */
+			if(isset($stored_findings['notes'])) $stored_findings['notes']=htmlspecialchars_decode((string)$stored_findings['notes'],ENT_QUOTES); # legacy encode-on-save
+		if($stored_findings['status']=='done') $edit_findings=0; /* Inhibit editing of the findings */
 
 			$mode='update';
 			$edit_form=1;
@@ -260,9 +264,9 @@ function sendLater()
 
 function printOut()
 {
-	urlholder="labor_test_findings_printpop.php?sid=<?php echo $sid ?>&lang=<?php echo $lang ?>&user_origin=<?php echo $user_origin ?>&subtarget=baclabor&batch_nr=<?php echo $batch_nr ?>&pn=<?php echo $pn ?>";
-	testprintout<?php echo $sid ?>=window.open(urlholder,"testprintout<?php echo $sid ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
-    //testprintout<?php echo $sid ?>.print();
+	urlholder="labor_test_findings_printpop.php?sid=<?php echo rawurlencode((string)($sid)) ?>&lang=<?php echo rawurlencode((string)($lang)) ?>&user_origin=<?php echo rawurlencode((string)($user_origin)) ?>&subtarget=baclabor&batch_nr=<?php echo rawurlencode((string)($batch_nr)) ?>&pn=<?php echo rawurlencode((string)($pn)) ?>";
+	testprintout<?php echo care2x_h($sid) ?>=window.open(urlholder,"testprintout<?php echo care2x_h($sid) ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
+    //testprintout<?php echo care2x_h($sid) ?>.print();
 }
 
 
@@ -306,7 +310,7 @@ require('includes/inc_test_request_lister_fx.php');
 
 		<!--<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0','absmiddle') ?> title="<?php // echo $LDSaveEntry ?>">-->
 		<a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a>
-        <a href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['entry_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
+        <a href="<?php echo 'labor_test_findings_'.care2x_h($subtarget).'.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&batch_nr='.care2x_h(rawurlencode((string)($batch_nr))).'&pn='.care2x_h(rawurlencode((string)($pn))).'&entry_date='.care2x_h(rawurlencode((string)($stored_request['entry_date']))).'&target='.care2x_h(rawurlencode((string)($target))).'&subtarget='.care2x_h(rawurlencode((string)($subtarget))).'&user_origin='.care2x_h(rawurlencode((string)($user_origin))).'&tracker='.care2x_h(rawurlencode((string)($tracker))); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
 
 <?php
 

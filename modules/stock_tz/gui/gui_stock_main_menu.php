@@ -33,7 +33,7 @@ A:visited:hover {color: #cc0033;}
 <!--
 function popPic(pid,nm){
 
- if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo $sid."&lang=".$lang;?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
+ if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo care2x_h($sid ?? '')."&lang=".care2x_h($lang ?? 'en');?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
 
 }
 // -->
@@ -45,7 +45,7 @@ function popPic(pid,nm){
 <!--
 function closewin()
 {
-	location.href='startframe.php?sid=<?php echo $sid."&lang=".$lang;?>';
+	location.href='startframe.php?sid=<?php echo care2x_h($sid ?? '')."&lang=".care2x_h($lang ?? 'en');?>';
 }
 
 
@@ -115,7 +115,7 @@ function open_lab_request(){
                       <TR> 
                         <td align=center><img src="../../gui/img/common/default/xchange.gif" border=0></td>
                         <TD class="submenu_item"><nobr><a href="assignments_step1.php">Assignments</a></nobr></TD>
-                        <TD>Transfer items between stocks</TD>
+                        <TD>Transfer items between stocks (not implemented yet)</TD>
                       </tr>
 
                       <TR  height=1> 
@@ -146,7 +146,7 @@ function open_lab_request(){
 			</TABLE>
 
 			<p>
-			<a href="../../main/startframe.php?ntid=false&lang=<?php echo $lang; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+			<a href="../../main/startframe.php?ntid=false&lang=<?php echo care2x_h($lang ?? 'en'); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 			<p>
 			</blockquote>									
@@ -167,7 +167,7 @@ function open_lab_request(){
 <!-- Script Begin
 function openCreditsWindow() {
 
-	urlholder="../../language/$lang/$lang_credits.php?lang=$lang";
+	urlholder="../../language/<?php echo care2x_h($lang ?? 'en'); ?>/<?php echo care2x_h($lang ?? 'en'); ?>_credits.php?lang=<?php echo care2x_h($lang ?? 'en'); ?>";
 	creditswin=window.open(urlholder,"creditswin","width=500,height=600,menubar=no,resizable=yes,scrollbars=yes");
 
 }
@@ -177,7 +177,7 @@ function openCreditsWindow() {
 	
  <a href="http://www.care2x.org" target=_new>CARE2X ELCT Ver.2.05.3.9</a> :: <a href="../../legal_gnu_gpl.htm" target=_new> License</a> ::
  <a href=mailto:info@care2x.org>Contact</a>  :: <a href="../../language/en/en_privacy.htm" target="pp"> Our Privacy Policy </a> ::
- <a href="../../docs/show_legal.php?lang=$lang" target="lgl"> Legal </a> ::
+ <a href="../../docs/show_legal.php?lang=<?php echo care2x_h($lang ?? 'en'); ?>" target="lgl"> Legal </a> ::
  <a href="javascript:openCreditsWindow()"> Credits </a> ::.<br>
 
 </div>

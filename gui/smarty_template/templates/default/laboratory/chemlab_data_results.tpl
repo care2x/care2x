@@ -10,7 +10,7 @@
 					<tbody>
 						<tr>
 							<td class="adm_item">{{$LDCaseNr}}:</td>
-							<td class="adm_input">{{$encounter_nr}}</td>
+							<td class="adm_input">{{$encounter_nr|h}}</td>
 						</tr>
 						<tr>
 							<td class="adm_item">{{$LDLastName}}, {{$LDName}}, {{$LDBday}}:</td>

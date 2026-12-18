@@ -1,13 +1,17 @@
 <?php
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path, 'op_room'); // Stage 3 guard
+?><?php
 $sid = $sid ?? '';
-if (($sid == NULL) || ($sid != ${$ck_sid_buffer}) || ($user == NULL)) {
+if ((($user ?? NULL) == NULL)) { // Stage 3: sid-cookie part removed, user check kept
 	header ( "Location: invalid-access-warning.php?mode=close" ) ;
 	exit () ;
 }
 ;
 
-srand ( time () * 10000 ) ;
-$r = rand ( 1, 10000 ) ;
+$r = random_int ( 1, 10000 ) ;
 // initializations
 require_once ($root_path . 'include/core/inc_config_color.php') ;
 

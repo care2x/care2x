@@ -43,19 +43,17 @@ if($mode!='')
 					if($ergebnis->RecordCount())
 					{
 						$content=$ergebnis->FetchRow();
-						if(md5($password)==$content['pw'])
+						if(care2x_password_verify($password,$content['pw'] ?? ''))
 						{
-						    /**
-						    * Init crypt to use 2nd level key and encrypt the sid.
-						    * Store to cookie the "$ck_2level_sid.$sid"
-							* There is no need to call another include of the inc_init_crypt.php since it is already included at the start
-							* of the script that called this script.
-							*/
-    						$enc_2level = new Crypt_HCEMD5($key_2level, makeRand());
-							$ciphersid=$enc_2level->encodeMimeSelfRand($sid);
-							setcookie(ck_2level_sid.$sid,$ciphersid);
-							setcookie('ck_intra_email_user'.$sid,$content['email']);
-							header("location:$forwardfile");
+						    # Stage 6: no HCEMD5 ck_2level_sid cookie is minted
+						    # any more; only the intra-email user cookie below
+						    # (read as the mailbox identity by the mail pages).
+    						# Transparently upgrade a legacy stored hash
+							if(care2x_password_needs_upgrade($content['pw'] ?? '')){
+								$db->Execute("UPDATE $dbtable SET pw=? WHERE email=?",array(care2x_password_hash($password),$content['email']));
+							}
+							care2x_set_cookie('ck_intra_email_user'.$sid,$content['email'],0,'/');
+							header('location:'.care2x_safe_redirect($forwardfile,'intra-email.php'.URL_REDIRECT_APPEND.'&mode=listmail'));
 							exit;
 						} else $onError=$LDErrorLogin;
 					}
@@ -107,7 +105,7 @@ if($mode!='')
 										(	'$name',
 											'$addr@$dept',
 											'$alias',
-											'".md5($pw1)."'
+											'".care2x_password_hash($pw1)."'
 										)";
 /*								$sql="INSERT INTO $dbtable
 										( 	user_name,

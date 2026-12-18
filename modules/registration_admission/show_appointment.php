@@ -2,6 +2,7 @@
 
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'admit'); // Stage 3 guard
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System beta 2.0.1 - 2004-07-04
@@ -32,6 +33,7 @@ if(empty($mode)){
 	# Validate date against past date
 	#
 	if($mode=='create'||$mode=='update') {
+		care2x_require_post_for_modes($mode,array('create','update'));
 		include_once($root_path.'include/core/inc_date_format_functions.php');
 		$_POST['date']=@formatDate2STD(($_POST['date'] ?? ''),$date_format);
 		$sBufDate = (int) str_replace('-','',($_POST['date'] ?? ''));
@@ -107,8 +109,8 @@ $dept_obj=new Department;
 $deptarray=$dept_obj->getAllMedical();
 $name_last = $name_last ?? '';
 $title = $title ?? '';
-$buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordYet);
-$norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
+$buffer=str_replace('~tag~',care2x_h($title).' '.care2x_h($name_last),$LDNoRecordYet);
+$norecordyet=str_replace('~obj~',care2x_h(strtolower((string)$subtitle)),$buffer);
 $notestype='appointments';
 /* Load GUI page */
 require('./gui_bridge/default/gui_show.php');

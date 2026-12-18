@@ -30,12 +30,12 @@ require($root_path.'include/core/inc_2level_reset.php');
 <!--
 function closewin()
 {
-	location.href='startframe.php?sid=<?php echo "$sid&lang=$lang";?>';
+	location.href='startframe.php?sid=<?php echo rawurlencode((string)($sid))."&lang=".care2x_h(rawurlencode((string)($lang)));?>';
 }
 function gethelp(x,s,x1,x2,x3)
 {
 	if (!x) x="";
-	urlholder="help-router.php?lang=<?php echo $lang ?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3;
+	urlholder="help-router.php?lang=<?php echo rawurlencode((string)($lang)) ?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3;
 	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
 	window.helpwin.moveTo(0,0);
 }
@@ -51,17 +51,17 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 </HEAD>
 
 <BODY topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
-<?php if (!$cfg['dhtml']){ echo 'link='.$cfg['body_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['body_txtcolor']; } ?>>
+<?php if (!$cfg['dhtml']){ echo 'link='.care2x_h($cfg['body_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['body_txtcolor']); } ?>>
 
 <table width=100% border=0 height=100% cellpadding="0" cellspacing="0" >
 <tr valign=top>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10">
-<FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial">
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" height="10">
+<FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']); ?>"  SIZE=+2  FACE="Arial">
 <STRONG> &nbsp; <?php echo $LDLab ?></STRONG></FONT></td>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right><a href="startframe.php?sid=<?php echo "$sid&lang=$lang" ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a href="javascript:gethelp('submenu1.php','<?php echo $LDLab ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" height="10" align=right><a href="startframe.php?sid=<?php echo care2x_h(rawurlencode((string)($sid)))."&lang=".care2x_h(rawurlencode((string)($lang))) ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a href="javascript:gethelp('submenu1.php',<?php echo care2x_h(json_encode($LDLab,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>)"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 </tr>
 <tr valign=top >
-<td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2><p><br>
+<td bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?> valign=top colspan=2><p><br>
 
 <ul>
 
@@ -76,7 +76,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 </tr>
 
 <tr>
-<td bgcolor=<?php echo $cfg['bot_bgcolor']; ?> height=70 colspan=2>
+<td bgcolor=<?php echo care2x_h($cfg['bot_bgcolor']); ?> height=70 colspan=2>
 <?php
 require($root_path.'include/core/inc_load_copyrite.php');?>
 </td>

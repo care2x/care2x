@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'op_room'); // Stage 3 guard
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -166,7 +167,7 @@ $dbtable='care_encounter_op';
 
 									//if((($g=="entry_out")||($g=="cut_close")) && $resetmainput) header("Location: $fileforward&resetmainput=1");
  											//else header("Location: $fileforward");
-									header("Location: $fileforward&resetmainput=$resetmainput");
+									header("Location: ".care2x_safe_redirect($fileforward."&resetmainput=".rawurlencode((string)$resetmainput),"oplogtimebar.php?sid=".rawurlencode((string)$sid)."&lang=".rawurlencode((string)$lang)));
 									exit;
 								}
 								else
@@ -188,5 +189,5 @@ $dbtable='care_encounter_op';
 
 	 			}else echo "<p>".$sql."<p>$LDDbNoRead";
 
-header("Location: $fileforward");
+header("Location: ".care2x_safe_redirect($fileforward,"oplogtimebar.php?sid=".rawurlencode((string)$sid)."&lang=".rawurlencode((string)$lang)));
 ?>

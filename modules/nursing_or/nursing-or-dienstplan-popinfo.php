@@ -58,7 +58,7 @@ div.box { border: double; border-width: thin; width: 100%; border-color: black; 
 <font face=verdana,arial size=5 color=maroon>
 <b>
 <?php
-echo ucfirst(($person['name_last'] ?? '')).', '.ucfirst(($person['name_first'] ?? ''));
+echo care2x_h(ucfirst(($person['name_last'] ?? ''))).', '.care2x_h(ucfirst(($person['name_first'] ?? '')));
 ?>
 </b>
 <img <?php echo $img_source; ?> width=137 align="right">
@@ -71,8 +71,8 @@ echo ucfirst(($person['name_last'] ?? '')).', '.ucfirst(($person['name_first'] ?
 </td>
 </tr>
 <tr>
-<td><UL><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo ($person['funk1'] ?? ''); ?><br>
-<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo ($person['inphone1'] ?? ''); ?><br></font></ul>
+<td><UL><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo (care2x_h($person['funk1'] ?? '')); ?><br>
+<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo (care2x_h($person['inphone1'] ?? '')); ?><br></font></ul>
 </td>
 </tr>
 <tr>
@@ -80,9 +80,9 @@ echo ucfirst(($person['name_last'] ?? '')).', '.ucfirst(($person['name_first'] ?
 </td>
 </tr>
 <tr>
-<td><UL><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo ($dept['funk1'] ?? ''); ?>
+<td><UL><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo (care2x_h($dept['funk1'] ?? '')); ?>
 <br>
-<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo ($dept['inphone1'] ?? ''); ?><br></font></ul>
+<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo (care2x_h($dept['inphone1'] ?? '')); ?><br></font></ul>
 </td>
 </tr>
 
@@ -93,7 +93,7 @@ echo ucfirst(($person['name_last'] ?? '')).', '.ucfirst(($person['name_first'] ?
 </tr>
 
 <tr>
-<td><font face=verdana,arial size=2 ><?php echo ($pinfo["info"] ?? ''); ?></font>
+<td><font face=verdana,arial size=2 ><?php echo (care2x_h($pinfo["info"] ?? '')); ?></font>
 </td>
 </tr>
  -->

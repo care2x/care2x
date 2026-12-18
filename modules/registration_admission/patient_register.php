@@ -60,7 +60,7 @@ $target='entry';
 
  $smarty->assign('sOnLoadJs',"if (window.focus) window.focus();");
 
- $smarty->assign('pbHelp',"javascript:gethelp('person_reg_newform.php','".$error."','".$error_person_exists."')");
+ $smarty->assign('pbHelp',"javascript:gethelp('person_reg_newform.php',".care2x_h(json_encode((string)($error ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($error_person_exists ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).")");
 
  # Hide the return button
  $smarty->assign('pbBack',FALSE);

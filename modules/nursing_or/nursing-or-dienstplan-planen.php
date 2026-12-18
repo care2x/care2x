@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -15,6 +16,9 @@ $lang_tables[]='departments.php';
 define('LANG_FILE','doctors.php');
 $local_user='ck_op_dienstplan_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
 
 if(!isset($dept_nr)||!$dept_nr){
 	header('Location:nursing-or-select-dept.php'.URL_REDIRECT_APPEND.'&retpath='.$retpath);
@@ -65,11 +69,11 @@ if($dblink_ok)
 					}
 
 					$ref_buffer=array();
-					// Serialize the data
-					$ref_buffer['duty_1_txt']=serialize($arr_1_txt);
-					$ref_buffer['duty_2_txt']=serialize($arr_2_txt);
-					$ref_buffer['duty_1_pnr']=serialize($arr_1_pnr);
-					$ref_buffer['duty_2_pnr']=serialize($arr_2_pnr);
+					// Encode the data as JSON (Stage 6; reads dual-format)
+					$ref_buffer['duty_1_txt']=care2x_serial_encode($arr_1_txt);
+					$ref_buffer['duty_2_txt']=care2x_serial_encode($arr_2_txt);
+					$ref_buffer['duty_1_pnr']=care2x_serial_encode($arr_1_pnr);
+					$ref_buffer['duty_2_pnr']=care2x_serial_encode($arr_2_pnr);
 
 					$ref_buffer['dept_nr']=$dept_nr;
 					$ref_buffer['role_nr']=14; // 14 = oncall nurse (role person)
@@ -89,13 +93,13 @@ if($dblink_ok)
 								$pers_obj->deleteDBCache('NOCS_'.date('Y-m-d'));
 							}
 							header("location:$thisfile?sid=$sid&lang=$lang&saved=1&dept_nr=$dept_nr&pyear=$pyear&pmonth=$pmonth&retpath=$retpath");
-						}else echo "<p>".$pers_obj->sql."<p>$LDDbNoSave";
+						}else echo "<p>$LDDbNoSave";
 					} // else create new entry
 					else
 					{
 						$ref_buffer['history']="Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n";
 						$ref_buffer['create_id']=($_SESSION['sess_user_name'] ?? '');
-						$ref_buffer['create_time']='NULL';
+						$ref_buffer['create_time']=SqlExpr::null();
 						// Point to the internal data array
 						$pers_obj->setDataArray($ref_buffer);
 						if($pers_obj->insertDataFromInternalArray()){
@@ -107,7 +111,7 @@ if($dblink_ok)
 
 								header("location:$thisfile?sid=$sid&lang=$lang&saved=1&dept_nr=$dept_nr&pyear=$pyear&pmonth=$pmonth&retpath=$retpath");
 						}else{
-							echo "<p>".$pers_obj->sql."<p>$LDDbNoSave";
+							echo "<p>$LDDbNoSave";
 						}
 					}//end of else
 		 }// end of if(mode==save)
@@ -159,7 +163,7 @@ function makefwdpath($path,$dpt,$mo,$yr,$saved)
  $smarty->assign('sToolbarTitle',$sTitle);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('op_duty.php','plan','$rows')");
+ $smarty->assign('pbHelp',"javascript:gethelp('op_duty.php','plan',".care2x_h(json_encode($rows,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
 # href for return button
  $smarty->assign('pbBack',$breakfile ?? 'javascript:history.back()');
@@ -204,7 +208,7 @@ function popselect(elem,mode)
 	wh=500;
 	var tmonth=document.dienstplan.month.value;
 	var tyear=document.dienstplan.jahr.value;
-	urlholder="nursing-or-dienstplan-poppersonselect.php?elemid="+elem + "&dept_nr=<?php echo $dept_nr ?>&month="+tmonth+"&year="+tyear+ "&mode=" + mode + "&retpath=<?php echo $retpath ?>&user=<?php echo ($ck_op_dienstplan_user ?? '')."&lang=$lang&sid=$sid"; ?>";
+	urlholder="nursing-or-dienstplan-poppersonselect.php?elemid="+elem + "&dept_nr=<?php echo care2x_h($dept_nr) ?>&month="+tmonth+"&year="+tyear+ "&mode=" + mode + "&retpath=<?php echo care2x_h($retpath) ?>&user=<?php echo (care2x_h($ck_op_dienstplan_user ?? ''))."&lang=".care2x_h(rawurlencode((string)($lang)))."&sid=".care2x_h(rawurlencode((string)($sid))); ?>";
 
 	popselectwin=window.open(urlholder,"pop","width=" + ww + ",height=" + wh + ",menubar=no,resizable=yes,scrollbars=yes"); if(popselectwin) popselectwin.focus();
 	
@@ -217,7 +221,7 @@ function killchild()
 
 function cal_update()
 {
-	var filename="nursing-or-dienstplan-planen.php?<?php echo "sid=$sid&lang=$lang" ?>&retpath=<?php echo $retpath ?>&dept_nr=<?php echo $dept_nr; ?>&pmonth="+document.dienstplan.month.value+"&pyear="+document.dienstplan.jahr.value;
+	var filename="nursing-or-dienstplan-planen.php?<?php echo "sid=".care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&retpath=<?php echo care2x_h($retpath) ?>&dept_nr=<?php echo care2x_h($dept_nr); ?>&pmonth="+document.dienstplan.month.value+"&pyear="+document.dienstplan.jahr.value;
 	window.location.replace(filename);
 }
 </script>
@@ -237,7 +241,7 @@ $sBuffer = '<select name="month" size="1" onChange="cal_update()">';
 for ($i=1;$i<13;$i++){
 	 $sBuffer = $sBuffer.'<option  value="'.$i.'" ';
 	 if (($pmonth)==$i)  $sBuffer = $sBuffer.'selected';
-	  $sBuffer = $sBuffer.'>'.$monat[$i].'</option>';
+	  $sBuffer = $sBuffer.'>'.care2x_h($monat[$i]).'</option>';
 	  $sBuffer = $sBuffer."\n";
 }
 $sBuffer = $sBuffer.'</select>';
@@ -265,15 +269,15 @@ $smarty->assign('sFormAction','action="nursing-or-dienstplan-planen.php"');
 
 <input type="hidden" name="mode" value="save">
 <input type="hidden" name="dept" value="<?php echo $dept_obj->ID(); ?>">
-<input type="hidden" name="dept_nr" value="<?php echo $dept_nr; ?>">
-<input type="hidden" name="pmonth" value="<?php echo $pmonth; ?>">
-<input type="hidden" name="pyear" value="<?php echo $pyear; ?>">
-<input type="hidden" name="planid" value="<?php echo $ck_plan; ?>">
-<input type="hidden" name="maxelement" value="<?php echo $maxdays; ?>">
-<input type="hidden" name="encoder" value="<?php echo ($ck_op_dienstplan_user ?? ''); ?>">
-<input type="hidden" name="retpath" value="<?php echo $retpath; ?>">
-<input type="hidden" name="lang" value="<?php echo $lang; ?>">
-<input type="hidden" name="sid" value="<?php echo $sid; ?>">
+<input type="hidden" name="dept_nr" value="<?php echo care2x_h($dept_nr); ?>">
+<input type="hidden" name="pmonth" value="<?php echo care2x_h($pmonth); ?>">
+<input type="hidden" name="pyear" value="<?php echo care2x_h($pyear); ?>">
+<input type="hidden" name="planid" value="<?php echo care2x_h($ck_plan); ?>">
+<input type="hidden" name="maxelement" value="<?php echo care2x_h($maxdays); ?>">
+<input type="hidden" name="encoder" value="<?php echo (care2x_h($ck_op_dienstplan_user ?? '')); ?>">
+<input type="hidden" name="retpath" value="<?php echo care2x_h($retpath); ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
 
 <?php
 
@@ -287,10 +291,10 @@ $smarty->assign('sFormAction','action="nursing-or-dienstplan-planen.php"');
 $smarty->assign('sSave',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'</a>');
 $smarty->assign('sClose','<a href="'.$breakfile.'" onUnload="killchild()">'.$sBuffer.'</a>');
 
-	$aelems=unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_txt'] ?? '') : '');
-	$relems=unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_txt'] ?? '') : '');
-	$a_pnr=unserialize(is_array($dutyplan) ? ($dutyplan['duty_1_pnr'] ?? '') : '');
-	$r_pnr=unserialize(is_array($dutyplan) ? ($dutyplan['duty_2_pnr'] ?? '') : '');
+	$aelems=care2x_serial_decode(is_array($dutyplan) ? ($dutyplan['duty_1_txt'] ?? '') : '',array());
+	$relems=care2x_serial_decode(is_array($dutyplan) ? ($dutyplan['duty_2_txt'] ?? '') : '',array());
+	$a_pnr=care2x_serial_decode(is_array($dutyplan) ? ($dutyplan['duty_1_pnr'] ?? '') : '',array());
+	$r_pnr=care2x_serial_decode(is_array($dutyplan) ? ($dutyplan['duty_2_pnr'] ?? '') : '',array());
 
 $sTemp='';
 
@@ -310,15 +314,15 @@ for ($i=1,$n=0,$wd=$firstday;$i<=$maxdays;$i++,$n++,$wd++)
 
 	if (empty($aelems['a'.$n])) $smarty->assign('sIcon1','<img '.createComIcon($root_path,'warn.gif','0').'>');
 		else $smarty->assign('sIcon1','<img '.createComIcon($root_path,'mans-gr.gif','0').'>');
-	$smarty->assign('sInput1','<input type="hidden" name="ha'.$n.'" value="'.($a_pnr['ha'.$n] ?? '').'">
-		<input type="text" name="a'.$n.'" size="15" onFocus=this.select() value="'.($aelems['a'.$n] ?? '').'">');
+	$smarty->assign('sInput1','<input type="hidden" name="ha'.$n.'" value="'.(care2x_h($a_pnr['ha'.$n] ?? '')).'">
+		<input type="text" name="a'.$n.'" size="15" onFocus=this.select() value="'.(care2x_h($aelems['a'.$n] ?? '')).'">');
 
 	$smarty->assign('sPopWin1','<button type="button" onclick="javascript:popselect(\''.$n.'\',\'a\')"><img '.createComIcon($root_path,'patdata.gif','0').' alt="'.$LDClk2Plan.'"></button>');
 
 	if (empty($relems['r'.$n])) $smarty->assign('sIcon2','<img '.createComIcon($root_path,'warn.gif','0').'>');
 		else $smarty->assign('sIcon2','<img '.createComIcon($root_path,'mans-red.gif','0').'>');
-	$smarty->assign('sInput2','<input type="hidden" name="hr'.$n.'" value="'.($r_pnr['hr'.$n] ?? '').'">
-	<input type="text" size="15" name="r'.$n.'" onFocus=this.select() value="'.($relems['r'.$n] ?? '').'">');
+	$smarty->assign('sInput2','<input type="hidden" name="hr'.$n.'" value="'.(care2x_h($r_pnr['hr'.$n] ?? '')).'">
+	<input type="text" size="15" name="r'.$n.'" onFocus=this.select() value="'.(care2x_h($relems['r'.$n] ?? '')).'">');
 
 	$smarty->assign('sPopWin2','<button type="button" onclick="javascript:popselect(\''.$n.'\',\'r\')"><img '.createComIcon($root_path,'patdata.gif','0').' alt="'.$LDClk2Plan.'"></button>');
 	if($wd==6) $wd=-1;

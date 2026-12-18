@@ -81,7 +81,7 @@ if(!$cfg['dhtml']){
 $TP_logo=createLogo($root_path,'care_logo.png','0');
 
 $tp_body=$TP_obj->load('tp_main_index_menu_body.htm');
-eval("echo $tp_body;");
+care2x_echo_template($tp_body,get_defined_vars());
 
 #
 # Generate the menu tree

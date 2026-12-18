@@ -65,8 +65,7 @@ if($enc_obj->loadEncounterData($pn)){
 				$person=new Person;
 				$death['death_date']=$date;
 				$death['death_encounter_nr']=$pn;
-				if($dbtype=='mysql') $death['history']="CONCAT(history,'Discharged ".date('Y-m-d H:i:s')." $encoder\n')";
-					else $death['history']="history || 'Discharged ".date('Y-m-d H:i:s')." $encoder\n' ";
+				$death['history']=SqlExpr::concatSelf('history',"Discharged ".date('Y-m-d H:i:s')." $encoder\n");
 				$death['modify_id']=$encoder;
 				$death['modify_time']=date('YmdHis');
 				@$person->setDeathInfo($enc_obj->PID(),$death);

@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_login($root_path, array('mode'=>'403')); // Stage 3 guard
 error_reporting($ErrorLevel);
 require($root_path.'classes/datetimemanager/class.dateTimeManager.php');
 $dateshifter=new dateTimeManager();

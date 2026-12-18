@@ -227,6 +227,9 @@ class Diagnostics extends Core {
 	* @param string The string to append to "care_test_request_" to create a complete table name.
 	*/
 	function useRequestTable($index){
+		# Identifier allowlist (Stage 5 laboratory): table/property
+		# names cannot be bound. No live caller today.
+		if(!in_array($index,array('chemlabor','chemlabor_sub','baclabor','baclabor_sub'),true)) return FALSE;
 		$this->setTable('care_test_request_'.$index);
 		$this->setRefArray($this->$index);
 	}
@@ -236,7 +239,7 @@ class Diagnostics extends Core {
 	* @access public
 	* @param string The string to append to "care_test_request_" to create a complete table name.
 	*/
-	function setWhereCond($cond){
-		$this->where=$cond;
+	function setWhereCond($cond,$params=array()){
+		$this->setWhereCondition($cond,$params);
 	}
 }

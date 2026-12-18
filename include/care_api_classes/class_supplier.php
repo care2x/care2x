@@ -64,11 +64,12 @@ class Supplier extends Core {
 	* @param string  Determines the return type whether adodb object (_OBJECT) or assoc array (_ARRAY, '', empty)
 	* @return mixed boolean or adodb record object or assoc array, determined by param $ret_type
 	*/
-	function _getalldata($cond='1',$sort='',$ret_type=''){
+	function _getalldata($cond='1',$sort='',$ret_type='',$params=array()){
 	    global $db;
-		if(empty($sort)) $sort='supplier';
+		# $cond code-side only; sort identifier allowlist.
+		if(!in_array($sort,$this->fld_furnmain,true)) $sort='supplier';
 		$this->sql="SELECT * FROM $this->tb WHERE $cond ORDER BY $sort";
-		if ($this->res['_gald']=$db->Execute($this->sql)) {
+		if ($this->res['_gald']=$db->Execute($this->sql,$params)) {
 		    if ($this->dept_count=$this->res['_gald']->RecordCount()){
 				$this->rec_count=$this->dept_count;
 		        if($ret_type=='_OBJECT') return $this->res['_gald'];
@@ -115,9 +116,8 @@ class Supplier extends Core {
 		global $db;
 		if(empty($type)||!$nr) return false;
 		$this->useSupplier($type);
-		$this->sql="SELECT supplier FROM $this->coretable WHERE supplier='$nr'";
-
-        if($buf=$db->Execute($this->sql)) {
+		$this->sql="SELECT supplier FROM $this->coretable WHERE supplier=?";
+        if($buf=$db->Execute($this->sql,array((string)$nr))) {
             if($buf->RecordCount()) {
 				return true;
 			} else { return false; }
@@ -133,10 +133,10 @@ class Supplier extends Core {
 	*/
 	function FormalName($nr=0){
 		global $db;
-		if ($this->result=$db->Execute("SELECT supplier FROM care_supplier WHERE idcare_supplier='$nr'")) {
+		if ($this->result=$db->Execute("SELECT supplier FROM care_supplier WHERE idcare_supplier=?",array((int)$nr))) {
 		    if ($this->result->RecordCount()) {
 		    	$row=$this->result->FetchRow();
-			    return $row['supplier'];
+			    return is_array($row) ? ($row['supplier'] ?? FALSE) : FALSE;
 			} else {
 				return FALSE;
 			}
@@ -155,7 +155,7 @@ class Supplier extends Core {
 	*/
 	function ReturnSupplierData($nr=0){
 		global $db;
-		if ($this->result=$db->Execute("SELECT * FROM care_supplier WHERE idcare_supplier='$nr'")) {
+		if ($this->result=$db->Execute("SELECT * FROM care_supplier WHERE idcare_supplier=?",array((int)$nr))) {
 		    if ($this->result->RecordCount()) {
 		    	$row=$this->result->FetchRow();
 			    return $row;

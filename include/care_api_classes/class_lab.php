@@ -121,14 +121,14 @@ class Lab extends Encounter {
 				'median_y',
 				'hi_bound_y',
 				'lo_bound_y',
-				'hi_critica$l_y',
+				'hi_critical_y',
 				'lo_critical_y',
 				'hi_toxic_y',
 				'lo_toxic_y',
 				'median_c',
 				'hi_bound_c',
 				'lo_bound_c',
-				'hi_critica$l_c',
+				'hi_critical_c',
 				'lo_critical_c',
 				'hi_toxic_c',
 				'lo_toxic_c',
@@ -175,9 +175,9 @@ class Lab extends Encounter {
 	function createResultsList($enc_nr){
 	    global $db;
 
-		$this->sql="SELECT job_id,test_date,test_time,group_id FROM $this->tb_find_chemlab WHERE encounter_nr='$enc_nr' AND status<>'hidden' ORDER BY batch_nr DESC";
+		$this->sql="SELECT job_id,test_date,test_time,group_id FROM $this->tb_find_chemlab WHERE encounter_nr=? AND status<>'hidden' ORDER BY batch_nr DESC";
 
-		if($this->result=$db->Execute($this->sql)){
+		if($this->result=$db->Execute($this->sql,array($enc_nr))){
 		    if($this->rec_count=$this->result->RecordCount()) {
 				return $this->result;
 			} else {return FALSE;}
@@ -193,8 +193,8 @@ class Lab extends Encounter {
 	*/
 	function BatchNr($enc_nr,$job_id,$grp_id){
 	    global $db;
-		$this->sql="SELECT batch_nr FROM $this->tb_find_chemlab WHERE encounter_nr='$enc_nr' AND job_id='$job_id' AND group_id='$grp_id'";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT batch_nr FROM $this->tb_find_chemlab WHERE encounter_nr=? AND job_id=? AND group_id=?";
+		if($this->result=$db->Execute($this->sql,array($enc_nr,$job_id,$grp_id))){
 		    if($this->rec_count=$this->result->RecordCount()) {
 				$row=$this->result->FetchRow();
 				return $row['batch_nr'];
@@ -221,9 +221,9 @@ class Lab extends Encounter {
 	*/
 	function hideResultIfExists($enc_nr,$job_id){
 		global $_SESSION;
-		$this->sql="UPDATE $this->tb_find_chemlab_sub SET status='hidden',history=".$this->ConcatHistory("Hide ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n")."
-								WHERE encounter_nr='$enc_nr' AND job_id='$job_id' AND status NOT IN ($this->dead_stat)";
-		return $this->Transact();
+		$this->sql="UPDATE $this->tb_find_chemlab_sub SET status='hidden',history=CONCAT(history,?)"
+								." WHERE encounter_nr=? AND job_id=? AND status NOT IN ($this->dead_stat)";
+		return $this->Transact($this->sql,array("Hide ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n",$enc_nr,$job_id));
 	}
 	/**
 	* Gets the test result data basing on the batch number key.
@@ -238,8 +238,8 @@ class Lab extends Encounter {
 		global $db;
 		$this->sql  = "SELECT * FROM $this->tb_find_chemlab INNER JOIN $this->tb_find_chemlab_sub ";
 		$this->sql .= "ON ($this->tb_find_chemlab.job_id = $this->tb_find_chemlab_sub.job_id) ";
-		$this->sql .= "WHERE $this->tb_find_chemlab.batch_nr=$bn";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql .= "WHERE $this->tb_find_chemlab.batch_nr=?";
+		if($this->result=$db->Execute($this->sql,array($bn))){
 		    if($this->rec_count=$this->result->RecordCount()) {
 				return $this->result;
 			} else {return FALSE;}
@@ -261,8 +261,8 @@ class Lab extends Encounter {
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql  = "SELECT * FROM $this->tb_find_chemlab INNER JOIN $this->tb_find_chemlab_sub ";
 		$this->sql .= "ON ($this->tb_find_chemlab.job_id = $this->tb_find_chemlab_sub.job_id) ";
-		$this->sql .= "WHERE $this->tb_find_chemlab.encounter_nr='$this->enc_nr' AND $this->tb_find_chemlab.job_id='$job_id' AND $this->tb_find_chemlab.group_id='$grp_id' AND $this->tb_find_chemlab.status<>'hidden'";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql .= "WHERE $this->tb_find_chemlab.encounter_nr=? AND $this->tb_find_chemlab.job_id=? AND $this->tb_find_chemlab.group_id=? AND $this->tb_find_chemlab.status<>'hidden'";
+		if($this->result=$db->Execute($this->sql,array($this->enc_nr,$job_id,$grp_id))){
 		    if($this->rec_count=$this->result->RecordCount()) {
 				return $this->result;
 			} else {return FALSE;}
@@ -282,8 +282,8 @@ class Lab extends Encounter {
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql  = "SELECT * FROM $this->tb_find_chemlab INNER JOIN $this->tb_find_chemlab_sub ";
 		$this->sql .= "ON ($this->tb_find_chemlab.job_id = $this->tb_find_chemlab_sub.job_id) ";
-		$this->sql .= "WHERE $this->tb_find_chemlab.encounter_nr='$this->enc_nr' AND $this->tb_find_chemlab.status NOT IN ($this->dead_stat) ORDER BY $this->tb_find_chemlab_sub.test_date";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql .= "WHERE $this->tb_find_chemlab.encounter_nr=? AND $this->tb_find_chemlab.status NOT IN ($this->dead_stat) ORDER BY $this->tb_find_chemlab_sub.test_date";
+		if($this->result=$db->Execute($this->sql,array($this->enc_nr))){
 		    if($this->rec_count=$this->result->RecordCount()) {
 				return $this->result;
 			} else {return FALSE;}
@@ -302,10 +302,11 @@ class Lab extends Encounter {
 	*/
 	function TestParams($group_id=''){
 		global $db;
+		$params=array();
 		if(empty($group_id)) $cond='';
-			else $cond="group_id='$group_id' AND";
+			else {$cond="group_id=? AND"; $params[]=$group_id;}
 		$this->sql="SELECT * FROM $this->tb_test_param WHERE $cond status NOT IN ($this->dead_stat) ORDER BY name";
-		if($this->tparams=$db->Execute($this->sql)){
+		if($this->tparams=$db->Execute($this->sql,$params)){
 		    if($this->rec_count=$this->tparams->RecordCount()) {
 				return $this->tparams;
 			} else {return FALSE;}
@@ -324,10 +325,11 @@ class Lab extends Encounter {
 	*/
 	function TestParamsAdmin($group_id=''){
 		global $db;
+		$params=array();
 		if(empty($group_id)) $cond='';
-			else $cond="group_id='$group_id'";
-		$this->sql="SELECT * FROM $this->tb_test_param WHERE $cond ORDER BY name";
-		if($this->tparams=$db->Execute($this->sql)){
+			else {$cond="WHERE group_id=?"; $params[]=$group_id;}
+		$this->sql="SELECT * FROM $this->tb_test_param $cond ORDER BY name";
+		if($this->tparams=$db->Execute($this->sql,$params)){
 		    if($this->rec_count=$this->tparams->RecordCount()) {
 				return $this->tparams;
 			} else {return FALSE;}
@@ -342,11 +344,12 @@ class Lab extends Encounter {
 	 */
 	function GetTestsToDo($id=''){
 		global $db;
+		$params=array();
 		if(empty($id)) $cond='';
-			else $cond="batch_nr='$id'";
+			else {$cond="WHERE batch_nr=?"; $params[]=$id;}
 			$sub = "_sub";
-		$this->sql  = "SELECT paramater_name, parameter_value FROM $this->tb_req_chemlab$sub  WHERE $cond";
-		if($this->tparams=$db->Execute($this->sql)){
+		$this->sql  = "SELECT paramater_name, parameter_value FROM $this->tb_req_chemlab$sub  $cond";
+		if($this->tparams=$db->Execute($this->sql,$params)){
 		    if($this->rec_count=$this->tparams->RecordCount()) {
 				return $this->tparams;
 			} else {return FALSE;}
@@ -361,10 +364,11 @@ class Lab extends Encounter {
 	 */
 	function GetTestUrgent($id=''){
 		global $db;
+		$params=array();
 		if(empty($id)) $cond='';
-			else $cond="batch_nr='$id'";
-		$this->sql="SELECT urgent FROM $this->tb_req_chemlab WHERE $cond";
-		if($this->tparams=$db->Execute($this->sql)){
+			else {$cond="WHERE batch_nr=?"; $params[]=$id;}
+		$this->sql="SELECT urgent FROM $this->tb_req_chemlab $cond";
+		if($this->tparams=$db->Execute($this->sql,$params)){
 		    if($this->rec_count=$this->tparams->RecordCount()) {
 				return $this->tparams;
 			} else {return FALSE;}
@@ -378,10 +382,11 @@ class Lab extends Encounter {
 	 */
 	function TestParamsDetails($id=''){
 		global $db;
+		$params=array();
 		if(empty($id)) $cond='';
-			else $cond="WHERE id='$id'";
+			else {$cond="WHERE id=?"; $params[]=$id;}
 		$this->sql="SELECT * FROM $this->tb_test_param $cond";
-		if($this->tparamsdetails=$db->Execute($this->sql)){
+		if($this->tparamsdetails=$db->Execute($this->sql,$params)){
 		    if($this->rec_count=$this->tparamsdetails->RecordCount()) {
 				return $this->tparamsdetails->FetchRow();
 			} else {return FALSE;}
@@ -395,11 +400,12 @@ class Lab extends Encounter {
 	 */
 	function TestParamsGroupsDetails($id=''){
 		global $db;
+		$params=array();
 		if(empty($id)) $cond='';
-			else $cond="AND p.id='$id'";
+			else {$cond="AND p.id=?"; $params[]=$id;}
 		$this->sql="SELECT p.*, g.is_enabled FROM $this->tb_test_param p, $this->tb_test_group g WHERE
 		p.id = g.id	$cond";
-		if($this->tparamsdetails=$db->Execute($this->sql)){
+		if($this->tparamsdetails=$db->Execute($this->sql,$params)){
 		    if($this->rec_count=$this->tparamsdetails->RecordCount()) {
 				return $this->tparamsdetails->FetchRow();
 			} else {return FALSE;}
@@ -413,11 +419,11 @@ class Lab extends Encounter {
 	 */
 	function TestParamsDetailsByNr($nr=''){
 		global $db;
+		$params=array();
 		if(empty($nr)) $cond='';
-			else $cond="WHERE nr='$nr'";
-			//echo "SELECT * FROM $this->tb_test_param $cond";
+			else {$cond="WHERE nr=?"; $params[]=$nr;}
 		$this->sql="SELECT * FROM $this->tb_test_param $cond";
-		if($this->tparamsdetails=$db->Execute($this->sql)){
+		if($this->tparamsdetails=$db->Execute($this->sql,$params)){
 		    if($this->rec_count=$this->tparamsdetails->RecordCount()) {
 				return $this->tparamsdetails->FetchRow();
 			} else {return FALSE;}
@@ -433,11 +439,12 @@ class Lab extends Encounter {
 	function TestGroups($nr=''){
 		global $db;
 		$cond = 'WHERE group_id = \'-1\' ';
+		$params=array();
 		if(empty($nr)) $cond .='';
-			else $cond .="AND nr='$nr'";
+			else {$cond .="AND nr=?"; $params[]=$nr;}
 		//$this->sql="SELECT * FROM $this->tb_test_param $cond ORDER BY sort_nr";
 		$this->sql="SELECT * FROM $this->tb_test_param $cond";
-		if($this->tgroups=$db->Execute($this->sql)){
+		if($this->tgroups=$db->Execute($this->sql,$params)){
 		    if($this->rec_count=$this->tgroups->RecordCount()) {
 				return $this->tgroups;
 			} else {return FALSE;}
@@ -454,7 +461,7 @@ class Lab extends Encounter {
 		global $db;
 		//$this->sql="SELECT * FROM $this->tb_test_param WHERE group_id = '-1' AND status NOT IN ($this->dead_stat) ORDER BY sort_nr";
 		$this->sql="SELECT * FROM $this->tb_test_param WHERE status NOT IN ($this->dead_stat)";
-		if($this->tgroups=$db->Execute($this->sql)){
+		if($this->tgroups=$db->Execute($this->sql,array())){
 		    if($this->rec_count=$this->tgroups->RecordCount()) {
 				return $this->tgroups;
 			} else {return FALSE;}
@@ -471,8 +478,8 @@ class Lab extends Encounter {
 		$buf = $buf ?? '';
 		$buf;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-		$this->sql="SELECT nr FROM $this->tb_find_chemlab WHERE encounter_nr='$this->enc_nr' AND status NOT IN ($this->dead_stat)";
-		if($buf=$db->Execute($this->sql)){
+		$this->sql="SELECT nr FROM $this->tb_find_chemlab WHERE encounter_nr=? AND status NOT IN ($this->dead_stat)";
+		if($buf=$db->Execute($this->sql,array($this->enc_nr))){
 		    if($this->rec_count=$buf->RecordCount()) {
 				return TRUE;
 			} else {return FALSE;}
@@ -493,15 +500,16 @@ class Lab extends Encounter {
 	*/
 	function getTestParam($nr=0,$id=''){
 		global $db;
+		$params=array();
 		if($nr){
-			$cond="nr='$nr'";
+			$cond="nr=?"; $params[]=$nr;
 		}elseif(!empty($id)){
-			$cond="id='$id'";
+			$cond="id=?"; $params[]=$id;
 		}else{
 			return FALSE;
 		}
 		$this->sql="SELECT * FROM $this->tb_test_param WHERE $cond";
-		if($this->buffer=$db->Execute($this->sql)){
+		if($this->buffer=$db->Execute($this->sql,$params)){
 		    if($this->buffer->RecordCount()) {
 				return $this->buffer;
 			} else {return FALSE;}
@@ -534,28 +542,32 @@ class Lab extends Encounter {
 				FROM $this->tb_find_chemlab AS f
 				LEFT JOIN $this->tb_enc AS e ON e.encounter_nr = f.encounter_nr
 				LEFT JOIN $this->tb_person AS p ON p.pid = e.pid";
+		$params=array();
 		if(is_numeric($key)){
-			$key=(int)$key;
-			$this->sql.=" WHERE e.encounter_nr = $key";
+			$this->sql.=" WHERE e.encounter_nr = ?";
+			$params[]=(int)$key;
 		}else{
+			$like=addcslashes((string)$key,'%_\\').'%';
 			$this->sql.=" WHERE e.encounter_nr = f.encounter_nr
 						AND f.status NOT IN ($this->dead_stat)
 						AND
-						(e.encounter_nr $sql_LIKE '$key%'
-						OR p.pid $sql_LIKE '$key%'
-						OR p.name_last $sql_LIKE '$key%'
-						OR p.name_first $sql_LIKE '$key%'
-						OR p.date_birth $sql_LIKE '$key%') ";
-			$enc_class = $enc_class ?? '';
-			if($enc_class) $this->sql.="	AND e.encounter_class_nr=$enc_class";
+						(e.encounter_nr $sql_LIKE ?
+						OR p.pid $sql_LIKE ?
+						OR p.name_last $sql_LIKE ?
+						OR p.name_first $sql_LIKE ?
+						OR p.date_birth $sql_LIKE ?) ";
+			$params=array($like,$like,$like,$like,$like);
 		}
+		# $add_opt is only ever a sort directive built by
+		# searchLimitEncounterLabResults() from an allowlist; validate
+		# the shape here too so no caller can append raw SQL.
+		if(!preg_match('/^\s*ORDER BY [a-z_]+ (ASC|DESC)\s*$/i',(string)$add_opt)) $add_opt='';
 		# Append the common condition
 		$this->sql.=" GROUP BY f.encounter_nr, e.encounter_class_nr, p.pid, p.name_last, p.name_first, p.date_birth, p.sex  $add_opt";
-		//echo $this->sql;
 		if($limit){
-	    	$this->res['selr']=$db->SelectLimit($this->sql,$len,$so);
+	    	$this->res['selr']=$db->SelectLimit($this->sql,$len,$so,$params);
 		}else{
-	    	$this->res['selr']=$db->Execute($this->sql);
+	    	$this->res['selr']=$db->Execute($this->sql,$params);
 		}
 	    if ($this->res['selr']) {
 		   	if ($this->record_count=$this->res['selr']->RecordCount()) {
@@ -579,8 +591,9 @@ class Lab extends Encounter {
 	* @return mixed adodb record object or boolean
 	*/
 	function searchLimitEncounterLabResults($key,$len,$so,$sortitem='',$order='ASC'){
-		if(!empty($sortitem)){
-			$option=" ORDER BY $sortitem $order";
+		$allowed=array('encounter_nr','encounter_class_nr','pid','name_last','name_first','date_birth','sex');
+		if(!empty($sortitem) && in_array($sortitem,$allowed,true)){
+			$option=" ORDER BY $sortitem ".(strtoupper((string)$order)==='DESC'?'DESC':'ASC');
 		}else{
 			$option='';
 		}
@@ -599,8 +612,8 @@ class Lab extends Encounter {
 		$row = $row ?? array();
 		$row;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-		$this->sql="SELECT modify_time FROM $this->tb_find_chemlab WHERE encounter_nr='$this->enc_nr' AND status NOT IN ($this->dead_stat) ORDER BY modify_time DESC";
-		if($buf=$db->SelectLimit($this->sql,1)){
+		$this->sql="SELECT modify_time FROM $this->tb_find_chemlab WHERE encounter_nr=? AND status NOT IN ($this->dead_stat) ORDER BY modify_time DESC";
+		if($buf=$db->SelectLimit($this->sql,1,0,array($this->enc_nr))){
 		    if($buf->RecordCount()) {
 				$row=$buf->FetchRow();
 				return $row['modify_time'];
@@ -616,8 +629,8 @@ class Lab extends Encounter {
 	 */
 	function moveUp($nr,$sortnr) {
 		global $db;
-		$this->sql = "UPDATE $this->tb_test_param SET sort_nr = '$sortnr' WHERE nr = '$nr'";
-		return  $this->Transact();
+		$this->sql = "UPDATE $this->tb_test_param SET sort_nr = ? WHERE nr = ?";
+		return  $this->Transact($this->sql,array($sortnr,$nr));
 	}
 
 	/**
@@ -629,8 +642,8 @@ class Lab extends Encounter {
 	 */
 	function moveDown($nr,$sortnr) {
 		global $db;
-		$this->sql = "UPDATE $this->tb_test_param SET sort_nr = '$sortnr' WHERE nr = '$nr'";
-		return  $this->Transact();
+		$this->sql = "UPDATE $this->tb_test_param SET sort_nr = ? WHERE nr = ?";
+		return  $this->Transact($this->sql,array($sortnr,$nr));
 	}
 	/**
 	* Returns the group name for the give group id.
@@ -641,8 +654,8 @@ class Lab extends Encounter {
 	*/
 	function getGroupName( $id ){
 		global $db;
-		$this->sql="SELECT name FROM $this->tb_test_param WHERE group_id = '-1' AND status NOT IN ($this->dead_stat) AND id = '$id'";
-		if($this->tgroups=$db->Execute($this->sql)){
+		$this->sql="SELECT name FROM $this->tb_test_param WHERE group_id = '-1' AND status NOT IN ($this->dead_stat) AND id = ?";
+		if($this->tgroups=$db->Execute($this->sql,array($id))){
 		    if($this->rec_count=$this->tgroups->RecordCount()) {
 				return $this->tgroups;
 			} else {return FALSE;}

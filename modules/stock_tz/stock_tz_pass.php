@@ -31,7 +31,7 @@ setcookie($userck.$sid,'',0,'/');
 require($root_path.'include/core/inc_2level_reset.php'); setcookie('ck_2level_sid'.$sid,'',0,'/');
 
 require($root_path.'include/core/inc_passcheck_internchk.php');
-if ($pass=='check') 	
+if (($pass ?? '')=='check') 	
 	include($root_path.'include/core/inc_passcheck.php');
 
 $errbuf=$LDAdmission;
@@ -39,8 +39,8 @@ $errbuf=$LDAdmission;
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
 
-<BODY  onLoad="document.passwindow.userid.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
-<?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<BODY  onLoad="document.passwindow.userid.focus();" bgcolor="<?php echo care2x_h($cfg['body_bgcolor'] ?? ''); ?>"
+<?php if (empty($cfg['dhtml'])){ echo ' link='.care2x_h($cfg['idx_txtcolor'] ?? '').' alink='.care2x_h($cfg['body_alink'] ?? '').' vlink='.care2x_h($cfg['idx_txtcolor'] ?? ''); } ?>>
 
 <FONT    SIZE=-1  FACE="Arial">
 

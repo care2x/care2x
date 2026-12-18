@@ -1,12 +1,16 @@
-<?php if (($sid=="")or($sid==NULL)or($sid!=${$ck_sid_buffer})or($ck_edv_db_user==""))
+<?php
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path, 'edp'); // Stage 3 guard
+?><?php // Stage 3: legacy sid-cookie check removed; session guard above is the gate.
 $sid = $sid ?? '';
-{header("Location: invalid-access-warning.php"); exit;}
 
 require_once($root_path.'include/core/inc_config_color.php');
 
 
 //create unique id
-$r=uniqid("");
+$r=bin2hex(random_bytes(8)); // cache-buster uid
 
 //erase relevant cookies
 setcookie('ck_edvzugang_user',"");
@@ -26,7 +30,7 @@ setcookie('ck_edv_sysadmin',"");
 <!--
 function closewin()
 {
-	location.href='edv.php?sid=<?php echo ${$ck_sid_buffer}.'&uid='.$r;?>';
+	location.href='edv.php?sid=<?php echo $sid.'&uid='.$r;?>';
 }
 // -->
 </script>
@@ -43,11 +47,11 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <table width=100% border=0 cellspacing=0 height=100%>
 
 <tr valign=top height=10>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" ><FONT  COLOR="<?php echo  $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG>&nbsp; &nbsp; EDV Datenbank mit Menuführung</STRONG></FONT></td>
+<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" ><FONT  COLOR="<?php echo  $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG>&nbsp; &nbsp; EDV Datenbank mit Menufhrung</STRONG></FONT></td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
 <a href="#" onClick=history.back()><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?>';?></a>
 <a href="#"><img src="../img/hilfe.gif" border=0  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
-<a href="startframe.php?sid=<?php echo ${$ck_sid_buffer};?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>';?></a></td></tr>
+<a href="startframe.php?sid=<?php echo $sid;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>';?></a></td></tr>
 <tr valign=top >
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2><p><br>
 <ul><FONT
@@ -68,9 +72,9 @@ echo "$ck_edv_db_user!";
 <a href="#">Neue Tabelle erstellen</a><br>
 <a href="#">Neue Daten eingeben</a><br>
 <a href="#">Vorhandene Daten aktualisieren</a><br>
-<a href="#">Daten löschen</a><br>
-<a href="#">Tabelle löschen</a><br>
-<a href="#">Datenbank löschen</a><br>
+<a href="#">Daten lschen</a><br>
+<a href="#">Tabelle lschen</a><br>
+<a href="#">Datenbank lschen</a><br>
 <a href="#">Daten Suchen</a><p>
 <a href="#" onClick=closewin()><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 

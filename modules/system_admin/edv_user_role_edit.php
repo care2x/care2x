@@ -26,7 +26,7 @@ require_once($root_path.'include/care_api_classes/class_access.php');
 $role = new Access();
 
 $breakfile = 'edv-system-admi-welcome.php' . URL_APPEND ;
-$returnfile = $_SESSION [ 'sess_file_return' ] . URL_APPEND ;
+$returnfile = basename((string)($_SESSION [ 'sess_file_return' ] ?? 'edv-system-admi-welcome.php')) . URL_APPEND ;
 $_SESSION [ 'sess_file_return' ] = basename ( __FILE__ ) ;
 
 $edit = 0 ;
@@ -38,6 +38,11 @@ if (! isset ( $role_name ))
 	$role_name = '' ;
 if (! isset ( $errorbereich ))
 	$errorbereich = '' ;
+$errorname = 0;
+$erroruser = 0;
+$id = (int)$id;
+if(!is_scalar($role_name)) $role_name='';
+care2x_require_post_for_modes($mode ?? '',array('save','update')); // Stage 5: POST-only writes (form is method=post)
 
 if ($mode != '') {
 	if ($mode != 'edit' && $mode != 'update' && $mode != 'data_saved') {
@@ -52,74 +57,68 @@ if ($mode != '') {
 
 	if (($mode == 'save' && ! $error) || ($mode == 'update' && ! $erroruser)) {
 
-		/* Prepare the permission codes */
-
-		$p_areas = '' ;
-
-		foreach($_POST as $x => $v) {
-			if (! preg_match ( '/_a_/', $x ))
-				continue ;
-
-			if ($_POST [ $x ] != '')
-				$p_areas .= $v . ' ' ;
+		/* Permission areas: only known area codes from the
+		   allowlist, posted as name=value pairs. Arbitrary
+		   _a_* POST fields cannot inject permission strings. */
+		$p_areas = '';
+		foreach ((array)($area_opt ?? array()) as $x => $v) {
+			if (isset($_POST[$x]) && $_POST[$x] === $x) $p_areas .= $x . ' ';
 		}
-		/* If permission area is available, save it */
-		if ($p_areas != '') {
-			if($mode == 'save' && $role->roleExistsByName($role_name)) {
-				header ( 'Location:edv_user_role_edit.php' . URL_REDIRECT_APPEND . '&id=' .  $nr . '&mode=error_double' ) ;
-				exit () ;
-			}elseif ($mode == 'save' && !$role->roleExistsByName($role_name)) {
-				$sql = "INSERT INTO care_user_roles
-						(
-						   role_name,
-						   permission,
-						   history,
-						   modify_id,
-						   modify_time,
-						   create_id,
-						   create_time
-						 )
-						 VALUES
-						 (
-						   '" . $role_name . "',
-						   '" . $p_areas . "',
-						   'Created by " . $_SESSION [ 'sess_user_name' ] . " on " . '  ' . date ( 'Y-m-d' ) . ' ' . date ( 'H:i:s' ) . "',
-						   '" . $_SESSION [ 'sess_user_name' ] . "',
-						   '" . date ( 'YmdHis' ) . "',
-						   '" . $_SESSION [ 'sess_user_name' ] . "',
-						   '" . date ( 'YmdHis' ) . "'
-						 )" ;
+		$modify_id = (string)($_SESSION['sess_user_name'] ?? $_SESSION['sess_login_userid'] ?? '');
 
-			} elseif ($role->roleExistsByName($role_name)) {
-				$sql = "UPDATE care_user_roles SET permission='$p_areas', modify_id='" . $_COOKIE [ $local_user . $sid ] . "'  WHERE id='$id'" ;
-				$sqlUsers = "UPDATE care_users SET permission='$p_areas', modify_id='" . $_COOKIE [ $local_user . $sid ] . "'  WHERE user_role='$id'" ;
-			}
-			/* Do the query */
-			$db->BeginTrans () ;
-			$ok = $db->Execute ( $sql ) ;
-			if($sqlUsers) $okUsers = $db->Execute ( $sqlUsers ) ;
-			if ($ok && $db->CommitTrans ()) {
-				$nr = $db->Insert_ID();
-				if( $nr == 0 ) $nr=$id;
-				header ( 'Location:edv_user_role_edit.php' . URL_REDIRECT_APPEND . '&id=' .  $nr . '&mode=data_saved' ) ;
-				exit () ;
+		if ($p_areas != '') {
+			if ($mode == 'save') {
+				if ($role->roleExistsByName($role_name)) {
+					$mode = 'error_double';
+				} else {
+					$db->BeginTrans();
+					$ok = $db->Execute(
+						"INSERT INTO care_user_roles (role_name,permission,history,modify_id,modify_time,create_id,create_time)
+						 VALUES (?,?,?,?,NOW(),?,NOW())",
+						array($role_name,$p_areas,
+							'Created by '.$modify_id.' on '.date('Y-m-d H:i:s'),
+							$modify_id,$modify_id));
+					if ($ok && $db->CommitTrans()) {
+						header('Location:edv_user_role_edit.php' . URL_REDIRECT_APPEND . '&id=' . (int)$db->Insert_ID() . '&mode=data_saved');
+						exit();
+					}
+					$db->RollbackTrans();
+					$mode = 'error_double';
+				}
 			} else {
-				$db->RollbackTrans () ;
-				if ($mode != 'save')
-					$edit = 1 ;
-				$mode = 'error_double' ;
-				//echo "$sql $LDDbNoSave";
+				/* Update by id (audit #10): the old code built SQL
+				   only if the role name resolved, else executed an
+				   undefined statement. Both the role row and its
+				   users are updated, and both results are checked. */
+				if (!$role->roleExists($id)) {
+					$edit = 1;
+					$mode = 'error_double';
+				} else {
+					$db->BeginTrans();
+					$ok = $db->Execute(
+						"UPDATE care_user_roles SET permission=?, modify_id=?, modify_time=NOW() WHERE id=?",
+						array($p_areas,$modify_id,$id));
+					$okUsers = $ok ? $db->Execute(
+						"UPDATE care_users SET permission=?, modify_id=? WHERE user_role=?",
+						array($p_areas,$modify_id,$id)) : false;
+					if ($ok && $okUsers && $db->CommitTrans()) {
+						header('Location:edv_user_role_edit.php' . URL_REDIRECT_APPEND . '&id=' . $id . '&mode=data_saved');
+						exit();
+					}
+					$db->RollbackTrans();
+					$edit = 1;
+					$mode = 'error_double';
+				}
 			}
 		} else {
-			if ($mode != 'save')
-				$edit = 1 ;
-			$mode = 'error_noareas' ;
-		} // end if ($p_areas!="")
-	} // end of if($mode=="save"
+			if ($mode != 'save') $edit = 1;
+			$mode = 'error_noareas';
+		}
+	}
 
 	if ($mode == 'edit' || $mode == 'data_saved' || $edit) {
-		$sql = "SELECT id, role_name, permission FROM care_user_roles WHERE id='$id'" ;
-		if ($ergebnis = $db->Execute ( $sql )) {
+		$sql = "SELECT id, role_name, permission FROM care_user_roles WHERE id=?" ;
+		if ($ergebnis = $db->Execute ( $sql, array($id) )) {
 			if ($ergebnis->RecordCount ()) {
 				$userRole = $ergebnis->FetchRow () ;
 				$edit = 1 ;
@@ -201,14 +200,14 @@ if (($mode == "") and (isset($remark) and $remark != 'fromlist')) {
 		echo $LDGoodDay ;
 	if ($gtime > '18.00')
 		echo $LDGoodEvening ;
-	echo ' ' . $_COOKIE [ $local_user . $sid ] ;
+	echo ' ' . care2x_h($_SESSION['sess_user_name'] ?? $_SESSION['sess_login_userid'] ?? '') ;
 }
 ?>
 
 <p>
 <FORM action="edv_user_role_list.php" name="all">
-	<input type="hidden"name="sid" value="<?php echo $sid ;?>">
-	<input type="hidden" name="lang" value="<?php echo $lang ; ?>">
+	<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ;?>">
+	<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ; ?>">
 	<input type="submit" name=message value="<?php echo $LDListActual ?>">
 </form>
 <p>
@@ -235,25 +234,25 @@ if ($mode == 'data_saved' || $edit) {
 				<tr bgcolor="#dddddd">
 					<td><input type=hidden name=route value=validroute>
 						<?php
-						if (isset($errorname)) {
+						if (!empty($errorname)) {
 							echo "<font color=red > <b>$LDRole</b> : " ;
 						} else {
 							echo $LDRole . " : " ;
 						}
 						if ($edit) {
-							echo '<input type="hidden" name="role_name" value="' . $userRole [ 'role_name' ] . '">' . '<b>' . $userRole [ 'role_name' ] . '</b>' ;
+							echo '<input type="hidden" name="role_name" value="' . care2x_h($userRole [ 'role_name' ] ?? '') . '">' . '<b>' . care2x_h($userRole [ 'role_name' ] ?? '') . '</b>' ;
 						} elseif (isset ( $is_employee ) && $is_employee) {
 							?>
 							<input name="role_name" type="hidden"
 								<?php
 							if ($role_name != "")
-								echo ' value="' . $role_name . '"><br><b>' . $role_name . '</b>' ; else
+								echo ' value="' . care2x_h($role_name) . '"><br><b>' . care2x_h($role_name) . '</b>' ; else
 								echo '>' ;
 						} else {
 							?>
 							<input name="role_name" type="text" <?php
 							if ($role_name != "")
-								echo ' value="' . $role_name . '"' ;
+								echo ' value="' . care2x_h($role_name) . '"' ;
 							?>>
 						<?php
 						}
@@ -305,8 +304,8 @@ foreach($access_areas as $x => $v) {
 				echo '
 		                      <td  valign=top colspan=5><img  ' . createComIcon ( $root_path, 'redpfeil.gif', '0', 'absmiddle' ) . '>';
 				if (substr($x, 0, 5) != 'title') {
-					echo '<input type="checkbox" name="' . $x . '" value="' . $x . '" ' ;
-					if ($edit && strstr ( $userRole [ 'permission' ], $x ))
+					echo '<input type="checkbox" name="' . care2x_h($x) . '" value="' . care2x_h($x) . '" ' ;
+					if ($edit && strstr ( (string)($userRole [ 'permission' ] ?? ''), $x ))
 						echo 'checked ><FONT SIZE=2  FACE="Arial" color="#ff0000">	' ; else
 						echo '>' ;
 				}
@@ -314,32 +313,32 @@ foreach($access_areas as $x => $v) {
 			break ;
 			case 1 :
 				echo '
-		                      <td><img src="p.gif" width=15></td><td  valign=top colspan=4><img src="tl2-blue.gif" border=0 width=20 height=21 align="absmiddle"><input type="checkbox" name="' . $x . '" value="' . $x . '" ' ;
-				if ($edit && strstr ( $userRole [ 'permission' ], $x ))
+		                      <td><img src="p.gif" width=15></td><td  valign=top colspan=4><img src="tl2-blue.gif" border=0 width=20 height=21 align="absmiddle"><input type="checkbox" name="' . care2x_h($x) . '" value="' . care2x_h($x) . '" ' ;
+				if ($edit && strstr ( (string)($userRole [ 'permission' ] ?? ''), $x ))
 					echo 'checked ><FONT    SIZE=2  FACE="Arial" color="#ff0000">' ; else
 					echo '>' ;
 				echo $v . '</td>' ;
 			break ;
 			case 2 :
 				echo '
-		                      <td><img src="p.gif" width=15><td><img src="p.gif" width=15><td  valign=top colspan=3><img src="tl2-blue.gif" border=0 width=20 height=21 align="absmiddle"><input type="checkbox" name="' . $x . '" value="' . $x . '" ' ;
-				if ($edit && strstr ( $userRole [ 'permission' ], $x ))
+		                      <td><img src="p.gif" width=15><td><img src="p.gif" width=15><td  valign=top colspan=3><img src="tl2-blue.gif" border=0 width=20 height=21 align="absmiddle"><input type="checkbox" name="' . care2x_h($x) . '" value="' . care2x_h($x) . '" ' ;
+				if ($edit && strstr ( (string)($userRole [ 'permission' ] ?? ''), $x ))
 					echo 'checked ><FONT    SIZE=2  FACE="Arial" color="#ff0000">' ; else
 					echo '>' ;
 				echo $v . '</td>' ;
 			break ;
 			case 3 :
 				echo '
-		                       <td><img src="p.gif" width=15><td><img src="p.gif" width=15><td><img src="p.gif" width=15><td  valign=top colspan=2><img src="tl2-blue.gif" border=0 width=20 height=21 align="absmiddle"><input type="checkbox" name="' . $x . '" value="' . $x . '" ' ;
-				if ($edit && strstr ( $userRole [ 'permission' ], $x ))
+		                       <td><img src="p.gif" width=15><td><img src="p.gif" width=15><td><img src="p.gif" width=15><td  valign=top colspan=2><img src="tl2-blue.gif" border=0 width=20 height=21 align="absmiddle"><input type="checkbox" name="' . care2x_h($x) . '" value="' . care2x_h($x) . '" ' ;
+				if ($edit && strstr ( (string)($userRole [ 'permission' ] ?? ''), $x ))
 					echo 'checked ><FONT    SIZE=2  FACE="Arial" color="#ff0000">' ; else
 					echo '>' ;
 				echo $v . '</td>' ;
 			break ;
 			case 4 :
 				echo '
-		                       <td><img src="p.gif" width=15><td><img src="p.gif" width=15><td><img src="p.gif" width=15><td><img src="p.gif" width=15><td  valign=top colspan=1><img src="tl2-blue.gif" border=0 width=20 height=21 align="absmiddle"><input type="checkbox" name="' . $x . '" value="' . $x . '" ' ;
-				if ($edit && strstr ( $userRole [ 'permission' ], $x ))
+		                       <td><img src="p.gif" width=15><td><img src="p.gif" width=15><td><img src="p.gif" width=15><td><img src="p.gif" width=15><td  valign=top colspan=1><img src="tl2-blue.gif" border=0 width=20 height=21 align="absmiddle"><input type="checkbox" name="' . care2x_h($x) . '" value="' . care2x_h($x) . '" ' ;
+				if ($edit && strstr ( (string)($userRole [ 'permission' ] ?? ''), $x ))
 					echo 'checked ><FONT    SIZE=2  FACE="Arial" color="#ff0000">' ; else
 					echo '>' ;
 				echo $v . '</td>' ;
@@ -360,9 +359,9 @@ foreach($access_areas as $x => $v) {
 <tr bgcolor="#dddddd">
 <td colspan=3>
 <p>
-<input type="hidden" name="id" value="<?php echo $id ; ?>">
-<input type="hidden" name="sid" value="<?php echo $sid ; ?>">
-<input type="hidden" name="lang" value="<?php echo $lang; ?>">
+<input type="hidden" name="id" value="<?php echo (int)$id ; ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ; ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
 <input type="hidden" name="mode" value="<?php
 	if ($edit || $mode == 'data_saved' || $mode == 'edit')
 		echo 'update' ; else

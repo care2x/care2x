@@ -41,7 +41,7 @@ $returnfile=$root_path.'main/spediens.php'.URL_APPEND;
  $smarty->assign('sToolbarTitle',$LDBilling.' <a href="#" title="About eComBill" onclick="window.open(\'credits.php'.URL_APPEND.'\',\'ecombillcredits\',\'width=460,height=380,menubar=no,resizable=yes,scrollbars=yes\');return false;"><span style="display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:bold;vertical-align:middle;">?</span></a>');
 
  # Added for the common header top block
- $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDBilling')");
+ $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php',".care2x_h(json_encode($LDBilling,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  $smarty->assign('breakfile',$breakfile);
 

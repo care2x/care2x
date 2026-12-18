@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 $LDOR = $LDOR ?? '';
 $person1 = $person1 ?? '';
 $person2 = $person2 ?? '';
@@ -42,15 +43,15 @@ $dbtable='care_dutyplan_oncall';
 //$dept_nr=4;
 
 $sql="SELECT duty_1_pnr,duty_2_pnr FROM $dbtable
-			WHERE dept_nr='$dept_nr'
-							AND year='$pyear'
-							AND month='".(int)$pmonth."'";
+			WHERE dept_nr=?
+							AND year=?
+							AND month=?";
 
-if($ergebnis=$db->Execute($sql)){
+if($ergebnis=$db->Execute($sql,array($dept_nr,$pyear,(int)$pmonth))){
 	if($rows=$ergebnis->RecordCount()){
 		$result=$ergebnis->FetchRow();
-		$duty1=unserialize(is_array($result) ? ($result['duty_1_pnr'] ?? '') : '');
-		$duty2=unserialize(is_array($result) ? ($result['duty_2_pnr'] ?? '') : '');
+		$duty1=care2x_serial_decode(is_array($result) ? ($result['duty_1_pnr'] ?? '') : '',array());
+		$duty2=care2x_serial_decode(is_array($result) ? ($result['duty_2_pnr'] ?? '') : '',array());
 					//echo $sql."<br>";
 	}
 }
@@ -121,7 +122,7 @@ function popinfo(l,f,b)
 	h=window.screen.height;
 	ww=400;
 	wh=400;
-	urlholder="op-pflege-dienstplan-popinfo.php?ln="+l+"&fn="+f+"&bd="+b+"&dept=<?php echo "$dept&sid=$sid&lang=$lang" ?>&route=validroute&user=<?php echo $aufnahme_user.'"' ?>;
+	urlholder="op-pflege-dienstplan-popinfo.php?ln="+l+"&fn="+f+"&bd="+b+"&dept=<?php echo care2x_h($dept)."&sid=".care2x_h(rawurlencode((string)($sid)))."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&route=validroute&user=<?php echo care2x_h($aufnahme_user).'"' ?>;
 
 	infowin=window.open(urlholder,"infowin","width=" + ww + ",height=" + wh +",menubar=no,resizable=yes,scrollbars=yes");
 	window.infowin.moveTo((w/2)+20,(h/2)-(wh/2));
@@ -135,7 +136,7 @@ function popinfo(l,f,b)
 <BODY  bgcolor="#ffffff" alink="navy" vlink="navy"  onLoad="window.resizeTo(600,600)">
 <font face="Verdana, Arial" size=2>
 
-<b> <?php echo "$LDOnCallDuty ($dept_name) $LDOn ".formatDate2Local("$pyear-$pmonth-$pday",$date_format); ?></b>
+<b> <?php echo "$LDOnCallDuty (".care2x_h($dept_name).") $LDOn ".care2x_h(formatDate2Local("$pyear-$pmonth-$pday",$date_format)); ?></b>
 <p>
 <?php if($person1) {
 
@@ -146,7 +147,7 @@ function popinfo(l,f,b)
 <font face=verdana,arial size=+1 color=maroon>
 <b>
 <?php
-echo ucfirst($person1['name_last']).', '.ucfirst($person1['name_first']);
+echo care2x_h(ucfirst($person1['name_last'])).', '.care2x_h(ucfirst($person1['name_first']));
 ?>
 </b>
 <img <?php echo $img_source; ?> align="right">
@@ -159,8 +160,8 @@ echo ucfirst($person1['name_last']).', '.ucfirst($person1['name_first']);
 </td>
 </tr>
 <tr>
-<td><font face=verdana,arial size=2 >&nbsp;&nbsp;<b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo $person1['funk1']; ?><br>
-<font color=navy>&nbsp;&nbsp;<b><?php echo $LDPhone ?>:</b> <?php echo $person1['inphone1']; ?></font>
+<td><font face=verdana,arial size=2 >&nbsp;&nbsp;<b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo care2x_h($person1['funk1']); ?><br>
+<font color=navy>&nbsp;&nbsp;<b><?php echo $LDPhone ?>:</b> <?php echo care2x_h($person1['inphone1']); ?></font>
 </td>
 </tr>
 <tr>
@@ -168,9 +169,9 @@ echo ucfirst($person1['name_last']).', '.ucfirst($person1['name_first']);
 </td>
 </tr>
 <tr>
-<td><font face=verdana,arial size=2 >&nbsp;&nbsp;<b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo $dept['funk1']; ?>
+<td><font face=verdana,arial size=2 >&nbsp;&nbsp;<b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo care2x_h($dept['funk1']); ?>
 <br>
-<font color=navy>&nbsp;&nbsp;<b><?php echo $LDPhone ?>:</b> <?php echo $dept['inphone1']; ?></font>
+<font color=navy>&nbsp;&nbsp;<b><?php echo $LDPhone ?>:</b> <?php echo care2x_h($dept['inphone1']); ?></font>
 </td>
 </tr>
 
@@ -179,7 +180,7 @@ echo ucfirst($person1['name_last']).', '.ucfirst($person1['name_first']);
 </td>
 </tr>
 <tr>
-<td><font face=verdana,arial size=2 ><?php echo $pinfo["info"]; ?></font>
+<td><font face=verdana,arial size=2 ><?php echo care2x_h($pinfo["info"]); ?></font>
 </td>
 </tr>
  --></table>
@@ -197,7 +198,7 @@ echo ucfirst($person1['name_last']).', '.ucfirst($person1['name_first']);
 <font face=verdana,arial size=+1 color=maroon>
 <b>
 <?php
-echo ucfirst($person2['name_last']).', '.ucfirst($person2['name_first']);
+echo care2x_h(ucfirst($person2['name_last'])).', '.care2x_h(ucfirst($person2['name_first']));
 ?>
 </b>
 <img <?php echo $img_source; ?> align="right">
@@ -212,8 +213,8 @@ echo ucfirst($person2['name_last']).', '.ucfirst($person2['name_first']);
 </td>
 </tr>
 <tr>
-<td><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo $person2['funk1']; ?><br>
-<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo $person2['inphone1']; ?><br></font>
+<td><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo care2x_h($person2['funk1']); ?><br>
+<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo care2x_h($person2['inphone1']); ?><br></font>
 </td>
 </tr>
 <tr>
@@ -221,9 +222,9 @@ echo ucfirst($person2['name_last']).', '.ucfirst($person2['name_first']);
 </td>
 </tr>
 <tr>
-<td><font face=verdana,arial size=2 >&nbsp;&nbsp;<b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo $dept['funk1']; ?>
+<td><font face=verdana,arial size=2 >&nbsp;&nbsp;<b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo care2x_h($dept['funk1']); ?>
 <br>
-<font color=navy>&nbsp;&nbsp;<b><?php echo $LDPhone ?>:</b> <?php echo $dept['inphone1']; ?><br></font>
+<font color=navy>&nbsp;&nbsp;<b><?php echo $LDPhone ?>:</b> <?php echo care2x_h($dept['inphone1']); ?><br></font>
 </td>
 </tr>
 
@@ -232,7 +233,7 @@ echo ucfirst($person2['name_last']).', '.ucfirst($person2['name_first']);
 </td>
 </tr>
 <tr>
-<td><font face=verdana,arial size=2 ><?php echo $pinfo["info"]; ?></font>
+<td><font face=verdana,arial size=2 ><?php echo care2x_h($pinfo["info"]); ?></font>
 </td>
 </tr>
  --></table>

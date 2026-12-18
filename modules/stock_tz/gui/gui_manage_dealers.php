@@ -45,10 +45,10 @@ A:visited:hover {color: #cc0033;}
 		<td bgcolor=#ffffff valign=top>
 			<blockquote>
 <?php if ($message !== '') { ?>
-			<p><font color="#006600"><b><?php echo $message; ?></b></font></p>
+			<p><font color="#006600"><b><?php echo care2x_h($message); ?></b></font></p>
 <?php } ?>
 <?php if ($error !== '') { ?>
-			<p><font color="#cc0000"><b><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></b></font></p>
+			<p><font color="#cc0000"><b><?php echo care2x_h($error); ?></b></font></p>
 <?php } ?>
 
 <?php if ($confirm_delete) { ?>
@@ -56,7 +56,7 @@ A:visited:hover {color: #cc0033;}
 			<TBODY class="submenu">
 			<TR>
 				<TD>
-				<p>Delete dealer <b><?php echo htmlspecialchars($confirm_delete['Name'], ENT_QUOTES, 'UTF-8'); ?></b>?</p>
+				<p>Delete dealer <b><?php echo care2x_h($confirm_delete['Name'] ?? ''); ?></b>?</p>
 <?php if ((int)$confirm_delete['item_count'] > 0) { ?>
 				<p><font color="#cc0000">This dealer still has <?php echo (int)$confirm_delete['item_count']; ?> item(s) in its supplier list and cannot be deleted until those items are removed.</font></p>
 				<p><a href="manage_dealers.php<?php echo URL_APPEND; ?>">Back to dealer list</a></p>
@@ -87,7 +87,7 @@ A:visited:hover {color: #cc0033;}
 <?php if ($edit_dealer) { ?>
 				<input type="hidden" name="dealer_id" value="<?php echo (int)$edit_dealer['ID']; ?>">
 <?php } ?>
-				Dealer name: <input type="text" name="dealer_name" size="40" maxlength="255" value="<?php echo $edit_dealer ? htmlspecialchars($edit_dealer['Name'], ENT_QUOTES, 'UTF-8') : ''; ?>">
+				Dealer name: <input type="text" name="dealer_name" size="40" maxlength="255" value="<?php echo $edit_dealer ? care2x_h($edit_dealer['Name'] ?? '') : ''; ?>">
 				<input type="submit" value="<?php echo $edit_dealer ? 'Save' : 'Add dealer'; ?>">
 <?php if ($edit_dealer) { ?>
 				&nbsp;<a href="manage_dealers.php<?php echo URL_APPEND; ?>">Cancel edit</a>
@@ -114,7 +114,7 @@ A:visited:hover {color: #cc0033;}
 <?php } ?>
 <?php foreach ($dealers as $dealer) { ?>
 			<TR>
-				<TD><?php echo htmlspecialchars($dealer['Name'], ENT_QUOTES, 'UTF-8'); ?></TD>
+				<TD><?php echo care2x_h($dealer['Name'] ?? ''); ?></TD>
 				<TD align="center"><?php echo (int)$dealer['item_count']; ?></TD>
 				<TD><a href="manage_dealers.php<?php echo URL_APPEND; ?>&amp;edit=1&amp;dealer_id=<?php echo (int)$dealer['ID']; ?>">Edit</a></TD>
 				<TD><a href="manage_dealers.php<?php echo URL_APPEND; ?>&amp;delete=1&amp;dealer_id=<?php echo (int)$dealer['ID']; ?>">Delete</a></TD>

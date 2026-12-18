@@ -14,6 +14,9 @@ define('LANG_FILE','nursing.php');
 $local_user='ck_edv_user';
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('update','close_ward'));
 ///$db->debug = true;
 $thisfile=basename(__FILE__);
 /* Load the ward object */
@@ -59,7 +62,7 @@ $rows=0;
 				header("location:nursing-station-info.php".URL_REDIRECT_APPEND."&edit=0&mode=show&ward_id=$station&ward_nr=$ward_nr");
 				exit;
 			}else{
-				echo $ward_obj->getLastQuery()."<br>$LDDbNoSave";
+				echo $LDDbNoSave;
 			}
 
 			break;
@@ -137,7 +140,7 @@ if($wards){
  $smarty->assign('sToolbarTitle',"$LDNursing $LDStation - $LDProfile");
  $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'patdata.gif','0').'>');
 
- $smarty->assign('pbHelp',"javascript:gethelp('nursing_ward_mng.php','$mode','$edit')");
+ $smarty->assign('pbHelp',"javascript:gethelp('nursing_ward_mng.php',".care2x_h(json_encode($mode,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($edit,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile',$breakfile);
@@ -241,11 +244,11 @@ if($rows==1) {
 				else $trc='#efefef';
 			$toggle=!$toggle;
 			$sTemp=$sTemp.'
-				<tr bgcolor="'.$trc.'">
-				<td>&nbsp;'.strtoupper($ward['roomprefix']).' '.$room['room_nr'].'&nbsp;
+				<tr bgcolor="'.care2x_h($trc).'">
+				<td>&nbsp;'.care2x_h(strtoupper($ward['roomprefix'])).' '.care2x_h($room['room_nr']).'&nbsp;
 				</td>
-				<td class=pv >&nbsp;<font color="#ff0000">&nbsp;'.$room['nr_of_beds'].'</td>
-				<td class=pv >&nbsp;'.$room['info'].'</td>
+				<td class=pv >&nbsp;<font color="#ff0000">&nbsp;'.care2x_h($room['nr_of_beds']).'</td>
+				<td class=pv >&nbsp;'.care2x_h($room['info']).'</td>
 				</tr>';
 		}
 
@@ -259,12 +262,12 @@ if($rows==1) {
 		ob_start();
 ?>
 		<form name="closer" method="post" action="<?php echo $thisfile ?>" onSubmit="return checkReopen()" onReset="return checkClose(this)">
-			<input type="hidden" name="ward_nr" value="<?php echo $ward['nr'] ?>">
+			<input type="hidden" name="ward_nr" value="<?php echo care2x_h($ward['nr']) ?>">
 			<input type="hidden" name="mode" value="close_ward">
 			<input type="hidden" name="close_type" value="re_open">
-			<input type="hidden" name="sid" value="<?php echo $sid ?>">
-			<input type="hidden" name="lang" value="<?php echo $lang ?>">
-			<input type="hidden" name="ward_id" value="<?php echo $ward['ward_id'] ?>">
+			<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+			<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+			<input type="hidden" name="ward_id" value="<?php echo care2x_h($ward['ward_id']) ?>">
 			<?php echo createCssSubmitButton($LDReopenWard); ?>
 			<?php echo createCssResetButton($LDIrreversiblyCloseWard); ?>
 		</form>
@@ -279,12 +282,12 @@ if($rows==1) {
 		ob_start();
 ?>
 			<form name="closer" method="post" action="<?php echo $thisfile ?>" onSubmit="return checkTempClose()" onReset="return checkClose(this)">
-				<input type="hidden" name="ward_nr" value="<?php echo $ward['nr'] ?>">
+				<input type="hidden" name="ward_nr" value="<?php echo care2x_h($ward['nr']) ?>">
 				<input type="hidden" name="mode" value="close_ward">
 				<input type="hidden" name="close_type" value="temporary">
-				<input type="hidden" name="sid" value="<?php echo $sid ?>">
-				<input type="hidden" name="lang" value="<?php echo $lang ?>">
-				<input type="hidden" name="ward_id" value="<?php echo $ward['ward_id'] ?>">
+				<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+				<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+				<input type="hidden" name="ward_id" value="<?php echo care2x_h($ward['ward_id']) ?>">
 				<?php echo createCssSubmitButton($LDTemporaryCloseWard); ?>
 				<?php echo createCssResetButton($LDIrreversiblyCloseWard); ?>
 			</form>
@@ -329,20 +332,20 @@ if($rows==1) {
 		if($toggle)	$trc='wardlistrow2';
 			else $trc='wardlistrow1';
 		$toggle=!$toggle;
-		$buf='nursing-station-info.php'.URL_APPEND.'&mode=show&station='.$result['name'].'&ward_nr='.$result['nr'];
+		$buf='nursing-station-info.php'.URL_APPEND.'&mode=show&station='.care2x_h(rawurlencode((string)($result['name']))).'&ward_nr='.care2x_h(rawurlencode((string)($result['nr'])));
 		echo '
-	<tr class="'.$trc.'">
-    <td>&nbsp;<a href="'.$buf.'"><img '.createComIcon($root_path,'bul_arrowgrnsm.gif','0','absmiddle').'>&nbsp;&nbsp;<font face="Verdana, Arial" size=2>'.strtoupper($result['name'] ?? '').'</a></td>
-	<td><a href="'.$buf.'">'.ucfirst($result['name']).'</a> &nbsp;</td>
-	<td>&nbsp;<a href="'.$buf.'">'.ucfirst($result['ward_id']).'</a> &nbsp;</td>
-	<td>'.ucfirst($result['description']).'&nbsp;</td>
+	<tr class="'.care2x_h($trc).'">
+    <td>&nbsp;<a href="'.$buf.'"><img '.createComIcon($root_path,'bul_arrowgrnsm.gif','0','absmiddle').'>&nbsp;&nbsp;<font face="Verdana, Arial" size=2>'.care2x_h(strtoupper($result['name'] ?? '')).'</a></td>
+	<td><a href="'.$buf.'">'.care2x_h(ucfirst($result['name'])).'</a> &nbsp;</td>
+	<td>&nbsp;<a href="'.$buf.'">'.care2x_h(ucfirst($result['ward_id'])).'</a> &nbsp;</td>
+	<td>'.care2x_h(ucfirst($result['description'])).'&nbsp;</td>
 	<td>';
 	if($result['is_temp_closed']){
 		echo '<font  color="red">'.$LDTemporaryClosed.'</font>';
 	}elseif(empty($wbuf[$result['nr']])){
-		echo $LDRoomNotCreated.'<a href="nursing-station-new-createbeds.php'.URL_APPEND.'&ward_nr='.$result['nr'].'"> '.$LDCreate.'>></a>';
+		echo $LDRoomNotCreated.'<a href="nursing-station-new-createbeds.php'.URL_APPEND.'&ward_nr='.care2x_h(rawurlencode((string)($result['nr']))).'"> '.$LDCreate.'>></a>';
 	}else{
-		echo $wbuf[$result['nr']].' '.$LDRoom;
+		echo care2x_h($wbuf[$result['nr']] ?? '').' '.$LDRoom;
 	}
 	echo '&nbsp;</td>
 	</tr>';

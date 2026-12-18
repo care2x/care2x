@@ -208,7 +208,7 @@ class Product extends Core {
 		if($type=='pharma'){
 			$this->coretable=$this->tb_pmain;
 			$this->ref_array=$this->fld_prodmain;
-		}elseif($type=='medlager' or $type='supply'){
+		}elseif($type=='medlager' or $type=='supply'){
 			$this->coretable=$this->tb_mmain;
 			$this->ref_array=$this->fld_prodmain;
 		}else{return false;}
@@ -222,8 +222,8 @@ class Product extends Core {
 	*/
 	function DeleteOrder($order_nr,$type){
 		$this->useOrderList($type);
-		$this->sql="DELETE  FROM $this->coretable WHERE order_nr='$order_nr'";
-       	return $this->Transact();
+		$this->sql="DELETE  FROM $this->coretable WHERE order_nr=?";
+       	return $this->Transact($this->sql,array((int)$order_nr));
 	}
 	/**
 	* Deletes an order by a supplier.
@@ -234,8 +234,8 @@ class Product extends Core {
 	*/
 	function DeleteOrderSupplier($idcare_supply,$type){
 		//$this->useOrderList($type);
-		$this->sql="DELETE FROM care_supply WHERE idcare_supply='$idcare_supply'";
-		return $this->Transact();
+		$this->sql="DELETE FROM care_supply WHERE idcare_supply=?";
+		return $this->Transact($this->sql,array((int)$idcare_supply));
 	}
 	/**
 	* Returns the actual order catalog of a department.
@@ -251,8 +251,8 @@ class Product extends Core {
 		global $db;
 		if(empty($type)||empty($dept_nr) ) return false;
 		$this->useOrderCatalog($type);
-		$this->sql="SELECT * FROM $this->coretable WHERE dept_nr='$dept_nr' ORDER BY hit DESC";
-		if($this->res['aoc']=$db->Execute($this->sql)) {
+		$this->sql="SELECT * FROM $this->coretable WHERE dept_nr=? ORDER BY hit DESC";
+		if($this->res['aoc']=$db->Execute($this->sql,array((int)$dept_nr))) {
             if($this->rec_count=$this->res['aoc']->RecordCount()) {
 				return $this->res['aoc'];
 			} else { return false; }
@@ -272,8 +272,8 @@ class Product extends Core {
 		global $db;
 		if(empty($type)||empty($bestellnum)) return false;
 		$this->useOrderCatalog($type);
-		$this->sql="SELECT * FROM care_pharma_products_main_sub WHERE bestellnum='$bestellnum' AND pcs > 0  AND idcare_pharma = $pharma ORDER BY expiry_date ASC";
-		if($this->res['aoc']=$db->Execute($this->sql)) {
+		$this->sql="SELECT * FROM care_pharma_products_main_sub WHERE bestellnum=? AND pcs > 0  AND idcare_pharma = ? ORDER BY expiry_date ASC";
+		if($this->res['aoc']=$db->Execute($this->sql,array((string)$bestellnum,(int)$pharma))) {
 			if($this->rec_count=$this->res['aoc']->RecordCount()) {
 				return $this->res['aoc'];
 			} else { return false; }
@@ -293,8 +293,8 @@ class Product extends Core {
 		global $db;
 		if(empty($type)||empty($bestellnum)) return false;
 		$this->useOrderCatalog($type);
-		$this->sql="SELECT * FROM care_med_products_main_sub WHERE bestellnum='$bestellnum' AND pcs > 0 ORDER BY  expiry_date ASC";
-		if($this->res['aoc']=$db->Execute($this->sql)) {
+		$this->sql="SELECT * FROM care_med_products_main_sub WHERE bestellnum=? AND pcs > 0 ORDER BY  expiry_date ASC";
+		if($this->res['aoc']=$db->Execute($this->sql,array((string)$bestellnum))) {
             if($this->rec_count=$this->res['aoc']->RecordCount()) {
 				return $this->res['aoc'];
 			} else { return false; }
@@ -312,8 +312,8 @@ class Product extends Core {
 	*/
 	function ActualOrderCatalogSupply($supplier_nr,$type=''){
 		global $db;
-		$this->sql="SELECT DISTINCT * FROM care_med_ordercatalog WHERE supplier_nr='$supplier_nr' ORDER BY hit DESC";
-		if($this->res['aoc']=$db->Execute($this->sql)) {
+		$this->sql="SELECT DISTINCT * FROM care_med_ordercatalog WHERE supplier_nr=? ORDER BY hit DESC";
+		if($this->res['aoc']=$db->Execute($this->sql,array((int)$supplier_nr))) {
             if($this->rec_count=$this->res['aoc']->RecordCount()) {
 				return $this->res['aoc'];
 			} else { return false; }
@@ -361,8 +361,8 @@ class Product extends Core {
 	function DeleteCatalogItem($item_nr,$type){
 		if(!$item_nr||!$type) return false;
 		$this->useOrderCatalog($type);
-		$this->sql="DELETE FROM $this->coretable WHERE item_no='$item_nr'";
-       	return $this->Transact();
+		$this->sql="DELETE FROM $this->coretable WHERE item_no=?";
+       	return $this->Transact($this->sql,array((int)$item_nr));
 	}
 	/**
 	* Returns all orders of a department marked as draft or are still unsent.
@@ -398,13 +398,13 @@ class Product extends Core {
 		if(empty($type)||empty($dept_nr)) return false;
 		$this->useOrderList($type);
 		$this->sql="SELECT * FROM $this->coretable
-						WHERE sent_datetime = '".DBF_NODATETIME."'
+						WHERE sent_datetime = ?
 						AND validator=''
 						AND (status='draft' OR status='')
-						AND dept_nr=$dept_nr
+						AND dept_nr=?
 						ORDER BY order_date";
 
-        if($this->res['od']=$db->Execute($this->sql)) {
+        if($this->res['od']=$db->Execute($this->sql,array(DBF_NODATETIME,(int)$dept_nr))) {
             if($this->rec_count=$this->res['od']->RecordCount()) {
 				return $this->res['od'];
 			} else { return false; }
@@ -444,12 +444,12 @@ class Product extends Core {
 		if(empty($type)||empty($supplier_nr)) return false;
 		//$this->useOrderList($type);
 		$this->sql="SELECT * FROM care_supply
-						WHERE sent_datetime = '".DBF_NODATETIME."'
+						WHERE sent_datetime = ?
 						AND (status='draft' OR status='')
-						AND idcare_supplier=$supplier_nr
+						AND idcare_supplier=?
 						ORDER BY order_date";
 
-        if($this->res['od']=$db->Execute($this->sql)) {
+        if($this->res['od']=$db->Execute($this->sql,array(DBF_NODATETIME,(int)$supplier_nr))) {
             if($this->rec_count=$this->res['od']->RecordCount()) {
 				return $this->res['od'];
 			} else { return false; }
@@ -487,9 +487,9 @@ class Product extends Core {
 		global $db;
 		if(empty($type)||!$nr) return false;
 		$this->useProduct($type);
-		$this->sql="SELECT bestellnum FROM $this->coretable WHERE bestellnum='$nr'";
+		$this->sql="SELECT bestellnum FROM $this->coretable WHERE bestellnum=?";
 
-        if($buf=$db->Execute($this->sql)) {
+        if($buf=$db->Execute($this->sql,array((string)$nr))) {
             if($buf->RecordCount()) {
 				return true;
 			} else { return false; }
@@ -504,11 +504,10 @@ class Product extends Core {
 	*/
 	function ProductNameExists($artikelname='',$table=''){
 		global $db;
-		$nr = $nr ?? '';
-		if(empty($type)||!$nr) return false;
-		$this->useProduct($type);
-		$this->sql="SELECT artikelname FROM care_med_pharma_main WHERE artikelname='$artikelname'";
-        if($buf=$db->Execute($this->sql)) {
+		if(empty($artikelname)) return false;
+		$tbl=in_array($table,array('care_med_pharma_main','care_pharma_products_main','care_med_products_main'),true) ? $table : 'care_med_pharma_main';
+		$this->sql="SELECT artikelname FROM $tbl WHERE artikelname=?";
+        if($buf=$db->Execute($this->sql,array((string)$artikelname))) {
             if($buf->RecordCount()) {
 				return true;
 			} else { return false; }
@@ -537,8 +536,8 @@ class Product extends Core {
                          INNER JOIN $tbsub ON (
                          $tbmain.bestellnum =
                           $tbsub.bestellnum)
-                    WHERE $tbsub.id = '$idsub'";
-	    if($buf = $db->Execute($this->sql)) {
+                    WHERE $tbsub.id = ?";
+	    if($buf = $db->Execute($this->sql,array((int)$idsub))) {
         	if($buf->RecordCount()) {
 				return $buf->fields;
 			} else { return false; }
@@ -553,8 +552,8 @@ class Product extends Core {
 		global $db;
 		if(empty($dept_nr)||!$dept_nr) return false;
 		//cleanup things a bit
-		$this->sql = "DELETE FROM $this->tb_pocat WHERE $this->tb_pocat.dept_nr = $dept_nr";
-		$db->Execute($this->sql);
+		$this->sql = "DELETE FROM $this->tb_pocat WHERE $this->tb_pocat.dept_nr = ?";
+		$db->Execute($this->sql,array((int)$dept_nr));
 		$this->coretable=$this->tb_prescription_sub;
 		$this->ref_array=$this->fld_presc_sub;
 		$this->sql="INSERT INTO $this->tb_pocat(bestellnum, quantity, artikelname,
@@ -573,7 +572,7 @@ class Product extends Core {
                          $this->tb_pmain.bestellnum = $this->tb_prescription_sub.bestellnum)
                          INNER JOIN care_encounter_prescription ON (
                          $this->tb_prescription_sub.prescription_nr = care_encounter_prescription.nr)
-                    WHERE care_encounter_prescription.dept_nr = $dept_nr AND $this->tb_prescription_sub.status = 'printed'
+                    WHERE care_encounter_prescription.dept_nr = ? AND $this->tb_prescription_sub.status = 'printed'
                     GROUP BY $this->tb_prescription_sub.bestellnum,
                              $this->tb_pmain.artikelname,
                              $this->tb_pmain.minorder,
@@ -583,7 +582,7 @@ class Product extends Core {
                              $this->tb_pmain.packing,
                              care_encounter_prescription.dept_nr
                     ORDER BY $this->tb_prescription_sub.companion DESC";
-        if($this->res['od']=$db->Execute($this->sql)) {
+        if($this->res['od']=$db->Execute($this->sql,array((int)$dept_nr))) {
             if($this->rec_count=$this->res['od']->RecordCount()) {
 				return $this->res['od'];
 			} else { return false; }
@@ -613,10 +612,10 @@ class Product extends Core {
                     FROM $this->tb_polist
                          INNER JOIN $this->tb_polist_sub ON ($this->tb_polist.order_nr =
                           $this->tb_polist_sub.order_nr_sub)
-                    WHERE $this->tb_polist.dept_nr = $dept_nr AND
+                    WHERE $this->tb_polist.dept_nr = ? AND
                           $this->tb_polist.status = 'pending'
                     GROUP BY $this->tb_polist_sub.bestellnum";
-		if($buf = $db->Execute($this->sql)) {
+		if($buf = $db->Execute($this->sql,array((int)$dept_nr))) {
             if($this->rec_count=$buf->RecordCount()) {
 				$actualPrices = $buf;
 			} else { return false; }
@@ -628,19 +627,19 @@ class Product extends Core {
 			$bnum = $actualProduct['bestellnum'];
 			$this->sql = "UPDATE $this->tb_prescription,
                                $this->tb_prescription_sub
-                        SET $this->tb_prescription_sub.price = $price,
+                        SET $this->tb_prescription_sub.price = ?,
                         	$this->tb_prescription_sub.status = 'done'
                         WHERE $this->tb_prescription.nr =
                          $this->tb_prescription_sub.prescription_nr AND
-                              $this->tb_prescription_sub.bestellnum = $bnum AND
+                              $this->tb_prescription_sub.bestellnum = ? AND
                               $this->tb_prescription_sub.status = 'printed' AND
-                              $this->tb_prescription.dept_nr = $dept_nr AND
+                              $this->tb_prescription.dept_nr = ? AND
                               $this->tb_prescription.status = 'printed'";
-			if($db->Execute($this->sql))
+			if($db->Execute($this->sql,array((string)$price,(string)$bnum,(int)$dept_nr)))
 				$doneUpdate = true;
 		}
 		//finaly i update the status of the actual prescriptions
-		$db->Execute("UPDATE $this->tb_prescription SET $this->tb_prescription.status = 'done' WHERE $this->tb_prescription.dept_nr = $dept_nr");
+		$db->Execute("UPDATE $this->tb_prescription SET $this->tb_prescription.status = 'done' WHERE $this->tb_prescription.dept_nr = ?",array((int)$dept_nr));
 		if($doneUpdate == true)
 			return true;
 		else

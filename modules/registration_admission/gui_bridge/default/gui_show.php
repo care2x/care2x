@@ -27,8 +27,8 @@ if($parent_admit) $sTitleNr= (($_SESSION['sess_full_en'] ?? ''));
 	else $sTitleNr = (($_SESSION['sess_full_pid'] ?? ''));
 
 # Title in the toolbar
- $smarty->assign('sWindowTitle',"$page_title ($sTitleNr)");
- $smarty->assign('sToolbarTitle',"$page_title ($sTitleNr)");
+ $smarty->assign('sWindowTitle',care2x_h($page_title)." ($sTitleNr)");
+ $smarty->assign('sToolbarTitle',care2x_h($page_title)." ($sTitleNr)");
  # href for help button
  $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDPatientRegister')");
 $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'calendar.gif','0').'>');
@@ -41,13 +41,13 @@ $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'calendar.gif','0
 
  # href for help button
  $notestype = $notestype ?? '';
- $smarty->assign('pbHelp',"javascript:gethelp('notes_router.php','echo $notestype','".strtr($subtitle,' ','+')."','$mode','$rows')");
+ $smarty->assign('pbHelp',"javascript:gethelp('notes_router.php',".care2x_h(json_encode((string)($notestype ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($subtitle ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($mode ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($rows ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).")");
 
   # href for return button
  if (!isset($type_nr))
-	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=show');
+	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=show');
  else
-	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=show&type_nr='.$type_nr);
+	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=show&type_nr='.(int)($type_nr));
 
 # Start buffering extra javascript output
 ob_start();
@@ -102,8 +102,8 @@ if($parent_admit&&$is_discharged){
 if($parent_admit) $smarty->assign('LDCaseNr',$LDAdmitNr);
 	else $smarty->assign('LDCaseNr',$LDRegistrationNr);
 
-if($parent_admit) $smarty->assign('sEncNrPID',($_SESSION['sess_full_en'] ?? ''));
-	else $smarty->assign('sEncNrPID',($_SESSION['sess_full_pid'] ?? ''));
+if($parent_admit) $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_en'] ?? '')));
+	else $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_pid'] ?? '')));
 
 $smarty->assign('img_source',"<img $img_source>");
 
@@ -128,7 +128,7 @@ $smarty->assign('name_middle',$name_middle);
 $death_date = $death_date ?? '';
 if($death_date && $death_date != DBF_NODATE){
 	$smarty->assign('sCrossImg','<img '.createComIcon($root_path,'blackcross_sm.gif','0','',TRUE).'>');
-	$smarty->assign('sDeathDate',@formatDate2Local($death_date,$date_format));
+	$smarty->assign('sDeathDate',care2x_h(@formatDate2Local($death_date,$date_format)));
 } else {
 	$smarty->assign('sCrossImg','');
 	$smarty->assign('sDeathDate','');
@@ -164,10 +164,10 @@ if($death_date && $death_date != DBF_NODATE){
 	*/
 
 
-$smarty->assign('sRowSpan',"rowspan=\"$iRowSpan\"");
+$smarty->assign('sRowSpan',"rowspan=\"".care2x_h($iRowSpan)."\"");
 
 $smarty->assign('LDBday',$LDBday);
-$smarty->assign('sBdayDate',@formatDate2Local($date_birth,$date_format));
+$smarty->assign('sBdayDate',care2x_h(@formatDate2Local($date_birth,$date_format)));
 
 $smarty->assign('LDSex',$LDSex);
 $sex = $sex ?? '';
@@ -200,7 +200,7 @@ if($mode=='show'){
 	if($parent_admit) $bgimg='tableHeaderbg3.gif';
 		else $bgimg='tableHeader_gr.gif';
 
-	$tbg= 'background="'.$root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg.'"';
+	$tbg= 'background=\"'.care2x_h($root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg).'\"';
 
 	if($rows){
 
@@ -220,7 +220,7 @@ if($mode=='show'){
 
 		if($parent_admit && !$is_discharged && $thisfile!='show_diagnostics_result.php'){
 			$smarty->assign('sPromptIcon','<img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle',TRUE).'>');
-			$smarty->assign('sPromptLink','<a href="'.$thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=new">'.$LDEnterNewRecord.'</a>');
+			$smarty->assign('sPromptLink','<a href="'.$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=new">'.$LDEnterNewRecord.'</a>');
  		}else{
 			$smarty->assign('sPromptIcon','');
 			$smarty->assign('sPromptLink','');

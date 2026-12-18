@@ -1321,7 +1321,7 @@ function openFont($font){
   if (file_exists($dir.'php_'.$name.'.afm')){
     $this->addMessage('openFont: php file exists '.$dir.'php_'.$name.'.afm');
     $tmp = file($dir.'php_'.$name.'.afm');
-    $this->fonts[$font]=unserialize($tmp[0]);
+    $this->fonts[$font]=@unserialize($tmp[0],array('allowed_classes'=>false));
     if (!isset($this->fonts[$font]['_version_']) || $this->fonts[$font]['_version_']<1){
       // if the font file is old, then clear it out and prepare for re-creation
       $this->addMessage('openFont: clear out, make way for new version.');

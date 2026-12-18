@@ -100,7 +100,7 @@ $date_end=$dateshifter->shift_dates($date_start,-6,'d');
 	$glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 	$glob_obj->getConfig('patient_%');
 
-	$enc_obj->where=" encounter_nr=$pn";
+	$enc_obj->setWhereCondition('encounter_nr=?',array($pn));
 	// Preload the patient encounter object
 	if( $enc_obj->loadEncounterData($pn)) {
 /*		switch ($enc_obj->EncounterClass())
@@ -146,7 +146,7 @@ $date_end=$dateshifter->shift_dates($date_start,-6,'d');
 			// get daily prescription notes
 			$daily_medis=$charts_obj->getChartDailyPrescriptionNotes($pn,$date_start,$date_end);
 		}
-	}else {echo $enc_obj->getLastQuery()."<p>$LDDbNoRead"; exit;}
+	}else {echo "<p>$LDDbNoRead"; exit;}
 	include_once($root_path.'include/core/inc_date_format_functions.php');
 
 
@@ -220,7 +220,7 @@ $sTitle = $sTitle.")";
  $smarty->assign('sToolbarTitle',$sTitle);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('nursing_feverchart.php','main','','$station','Fever chart')");
+ $smarty->assign('pbHelp',"javascript:gethelp('nursing_feverchart.php','main','',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",'Fever chart')");
 
  # hide return button
  $smarty->assign('pbBack',FALSE);
@@ -277,20 +277,20 @@ div.pcont {
   var h600=600;
 function popgetinfowin(winID,patientID,jahrID,monatID,tagID,tagS,tagN)
 	{
-	urlholder="nursing-popgetinfo.php?sid=<?php echo "$sid&lang=$lang&edit=$edit" ?>&winid=" + winID + "&station=<?php echo $station ?>&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID+ "&dystart="+ tagS + "&dyname="+ tagN;
+	urlholder="nursing-popgetinfo.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit))) ?>&winid=" + winID + "&station=<?php echo care2x_h($station) ?>&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID+ "&dystart="+ tagS + "&dyname="+ tagN;
 	infowin=window.open(urlholder,"kurvendaten","width="+w600+",height="+h400+",menubar=no,resizable=yes,scrollbars=yes");
    	window.infowin.moveTo(sw-(w600/2),sh-(h400/2));
    	infowinflag=1;
 	}
 function popgetdailyinfo(winID,patientID,jahrID,monatID,tagID,tagIDX,jahrS,monatS,tagS,tagN)
 	{
-	urlholder="nursing-getdailyinfo.php?sid=<?php echo "$sid&lang=$lang&edit=$edit" ?>&winid=" + winID + "&station=<?php echo $station ?>&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX+"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
+	urlholder="nursing-getdailyinfo.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit))) ?>&winid=" + winID + "&station=<?php echo care2x_h($station) ?>&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX+"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
 	dailywin=window.open(urlholder,"dailydaten","width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
    	infowinflag=1;
 	}
 function popgetdailybpt(winID,patientID,jahrID,monatID,tagID,tagIDX,jahrS,monatS,tagS,tagN)
 	{
-	urlholder="nursing-getdailybp_t.php?sid=<?php echo "$sid&lang=$lang&edit=$edit" ?>&winid=" + winID + "&station=<?php echo $station ?>&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX +"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
+	urlholder="nursing-getdailybp_t.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit))) ?>&winid=" + winID + "&station=<?php echo care2x_h($station) ?>&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX +"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
 	dailybpt=window.open(urlholder,"dailybpt","width="+w600+",height="+h600+",menubar=no,resizable=yes,scrollbars=yes");
    	window.dailybpt.moveTo(sw-(w600/2),sh-(h600/2));
    	infowinflag=1;
@@ -298,14 +298,14 @@ function popgetdailybpt(winID,patientID,jahrID,monatID,tagID,tagIDX,jahrS,monatS
 function popgetmedx(winID,patientID,tagID)
 	{
 	w=1000;
-	urlholder="nursing-getmedx.php?sid=<?php echo "$sid&lang=$lang&edit=$edit&dept_nr=$dept_nr&" ?>&winid=" + winID + "&station=<?php echo $station ?>&pn=" + patientID + "<?php echo "&yr=$jahr&mo=$kmonat&dystart=$tag&dyname=$tagname&dy="; ?>" + tagID ;
+	urlholder="nursing-getmedx.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit)))."&dept_nr=".care2x_h(rawurlencode((string)($dept_nr)))."&" ?>&winid=" + winID + "&station=<?php echo care2x_h($station) ?>&pn=" + patientID + "<?php echo "&yr=".care2x_h(rawurlencode((string)($jahr)))."&mo=".care2x_h(rawurlencode((string)($kmonat)))."&dystart=".care2x_h(rawurlencode((string)($tag)))."&dyname=".care2x_h(rawurlencode((string)($tagname)))."&dy="; ?>" + tagID ;
 	dailymedx=window.open(urlholder,"medx","width="+w+",height="+h600+",menubar=no,resizable=yes,scrollbars=yes");
    	window.dailymedx.moveTo(sw-(w/2),sh-(h600/2));
    	infowinflag=1;
 	}
 function popgetdailymedx(winID,patientID,jahrID,monatID,tagID,tagIDX,jahrS,monatS,tagS,tagN)
 	{
-	urlholder="nursing-getdailymedx.php?sid=<?php echo "$sid&lang=$lang&edit=$edit" ?>&winid=" + winID + "&station=<?php echo $station ?>&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX+"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
+	urlholder="nursing-getdailymedx.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit))) ?>&winid=" + winID + "&station=<?php echo care2x_h($station) ?>&pn=" + patientID + "&yr=" + jahrID + "&mo=" + monatID + "&dy="+ tagID + "&dyidx="+ tagIDX+"&yrstart="+jahrS+"&monstart="+monatS+"&dystart="+ tagS + "&dyname="+ tagN ;
 	dailymedx=window.open(urlholder,"dailymedx","width="+w600+",height="+h600+",menubar=no,resizable=yes,scrollbars=yes");
    	window.dailymedx.moveTo(sw-(w600/2),sh-(h600/2));
    	infowinflag=1;
@@ -323,7 +323,7 @@ if($cfg['bname']=='msie'){
 		if(winID=="dayfwd") dayID="<?php echo $LDEndDate ?>";
 		if(confirm("<?php echo $LDConfirmSetDate ?>"))
 			{
-			urlholder="nursing-station-patientdaten-setstartdate.php?sid=<?php echo "$sid&lang=$lang&edit=$edit" ?>&winid="+winID+"&pn=" + patientID + "&jahr=" + jahrID + "&kmonat=" + monatID + "&tag="+ tagID + "&station="+station+"&tagname="+ tagN ;
+			urlholder="nursing-station-patientdaten-setstartdate.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit))) ?>&winid="+winID+"&pn=" + patientID + "&jahr=" + jahrID + "&kmonat=" + monatID + "&tag="+ tagID + "&station="+station+"&tagname="+ tagN ;
 			setdatewin=window.open(urlholder,"setdatewin","width=400,height=250,menubar=no,resizable=yes,scrollbars=yes");
    			infowinflag=1;
 			}
@@ -334,7 +334,7 @@ if($cfg['bname']=='msie'){
 ?>
 		{
 		// alert("left click");
-		urlholder="nursing-station-patientdaten-kurve.php?sid=<?php echo "$sid&lang=$lang&edit=$edit" ?>&"+winID+"=1&pn=" + patientID + "&jahr=" + jahrID + "&kmonat=" + monatID + "&tag="+ tagID + "&station="+station+"&tagname="+ tagN ;
+		urlholder="nursing-station-patientdaten-kurve.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit))) ?>&"+winID+"=1&pn=" + patientID + "&jahr=" + jahrID + "&kmonat=" + monatID + "&tag="+ tagID + "&station="+station+"&tagname="+ tagN ;
  		window.location.replace(urlholder);
    		}
 }
@@ -397,13 +397,13 @@ var dblclk=0;
 echo '
 		<table   cellpadding="0" cellspacing=1 border="0" >
 		<tr  >
-		<td bgcolor="aqua" class=pblock><font size="2" ><div class=pcont><b>'.$full_en.'</b></div></td>
+		<td bgcolor="aqua" class=pblock><font size="2" ><div class=pcont><b>'.care2x_h($full_en).'</b></div></td>
 		<td bgcolor="white" >';
 
 //****************************** Allergy ********************************
 		if($edit){
 			echo '
-			<a href="javascript:popgetinfowin(\'allergy\',\''.$pn.'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tag.'\',\''.$tagname.'\')">
+			<a href="javascript:popgetinfowin(\'allergy\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">
 			<font face="verdana,arial" size="2" color=red >'.$LDAllergy.':
 			<img '.createComIcon($root_path,'clip2.gif','0').' alt="'.str_replace("~tagword~",$LDAllergy,$LDClk2Enter).'" ></a>
 			';
@@ -438,11 +438,11 @@ for ($i=$tag,$acttag=$tag,$d=0,$tgbuf=$tagname;$i<($tag+7);$i++,$d++,$tgbuf++,$a
 
 	if(!$d) echo' align=left width="98">';else if($d>5) echo' align=right width="98">';else echo' align=center width="98">';
 	if(!$d) echo '<a href="#">
-		<img '.createComIcon($root_path,'l_arrowgrnsm.gif','0','',TRUE).' alt="'.$LDBackDay.'" onMouseDown="setStartDate(\'dayback\',\''.$pn.'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$station.'\',\''.$tagname.'\');return false;"></a>';
+		<img '.createComIcon($root_path,'l_arrowgrnsm.gif','0','',TRUE).' alt="'.$LDBackDay.'" onMouseDown="setStartDate(\'dayback\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).');return false;"></a>';
 	echo '
-	<font face="verdana,arial" size="2" color="#000000" >'.formatShortDate2Local($actmonat,$acttag,$date_format).' . '.$tage[$tgbuf];
+	<font face="verdana,arial" size="2" color="#000000" >'.formatShortDate2Local($actmonat,$acttag,$date_format).' . '.care2x_h($tage[$tgbuf]);
 	if ($d==6) echo ' <a href="#">
-		<img '.createComIcon($root_path,'r_arrowgrnsm.gif','0','',TRUE).' alt="'.$LDFwdDay.'" onMouseDown="setStartDate(\'dayfwd\',\''.$pn.'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$station.'\',\''.$tagname.'\')"></a>';
+		<img '.createComIcon($root_path,'r_arrowgrnsm.gif','0','',TRUE).' alt="'.$LDFwdDay.'" onMouseDown="setStartDate(\'dayfwd\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')"></a>';
 
 	echo '</td>';
 	//$tgbuf++;
@@ -462,11 +462,11 @@ for ($i=$tag,$acttag=$tag,$d=0;$i<($tag+7);$i++,$d++,$acttag++)
 	echo '
 	<td bgcolor=white align=center class="a12" width="98">';
 	if($edit) echo '
-	<a href="javascript:popgetdailyinfo(\'diet\',\''.$pn.'\',\''.$actjahr.'\',\''.$actmonat.'\',\''.$acttag.'\',\''.($d+$tagnamebuf).'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tagname.'\')" title="'.$LDClk2PlanDiet.'">';
+	<a href="javascript:popgetdailyinfo(\'diet\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actjahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($acttag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).',\''.($d+$tagnamebuf).'\','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')" title="'.$LDClk2PlanDiet.'">';
 	echo '
 	<font face="verdana,arial" size="2" color="#0" >';
 
-	if($r=getlatestdata($diet,$i,$kmonat,$jahr))  echo hilite($r['short_notes']);
+	if($r=getlatestdata($diet,$i,$kmonat,$jahr))  echo hilite(care2x_h($r['short_notes']));
 	 	else  echo $LDDiet;
 
 }
@@ -479,17 +479,17 @@ echo '</td>
 		</tr>
 		<tr   valign="top">
 		<td bgcolor="#ffffcc" class=pblock width="130"><font size=2>
-		<div class=pcont><b>'.ucfirst($result['name_last']).', '.ucfirst($result['name_first']).'</b> <br>
-		<font color=maroon>'.formatDate2Local($result['date_birth'],$date_format).'</font> <p>
-		<font size=1>'.$result['addr_str'].' '.$result['addr_str_nr'].'<br>'.$result['addr_zip'].' '.$result['citytown_name'].'<p>
-		'.strtoupper($station).'&nbsp;'.$result['insurance_class_nr'].'  '.$result['insurance_firm_id'].'</div></td>';
+		<div class=pcont><b>'.care2x_h(ucfirst($result['name_last'])).', '.care2x_h(ucfirst($result['name_first'])).'</b> <br>
+		<font color=maroon>'.care2x_h(formatDate2Local($result['date_birth'],$date_format)).'</font> <p>
+		<font size=1>'.care2x_h($result['addr_str']).' '.care2x_h($result['addr_str_nr']).'<br>'.care2x_h($result['addr_zip']).' '.care2x_h($result['citytown_name']).'<p>
+		'.care2x_h(strtoupper($station)).'&nbsp;'.care2x_h($result['insurance_class_nr']).'  '.care2x_h($result['insurance_firm_id']).'</div></td>';
 
 //**************** allergy data ************************************
 echo'
 		<td bgcolor=white ><font face="verdana,arial" size="2" color=red ><img '.createComIcon($root_path,'scale.gif','0','right').'>';
 		if(is_object($allergy)){
 			while($buff=$allergy->FetchRow()){
-				echo hilite(nl2br($buff['notes'])).'<br>';
+				echo hilite(nl2br(care2x_h($buff['notes']))).'<br>';
 			}
 		}
 		echo '</td>';
@@ -518,7 +518,7 @@ if($edit)
 echo '
 		<img';
 if($edit) echo ' ismap usemap="#FrontPageMap"';
-echo ' src="'.$root_path.'main/imgcreator/datacurve.php'.URL_APPEND.'&pn='.$pn.'&max=15&yr='.$jahr.'&mo='.$kmonat.'&dy='.$tag.'" height=135 width=700 border=0 >
+echo ' src="'.$root_path.'main/imgcreator/datacurve.php'.URL_APPEND.'&pn='.care2x_h(rawurlencode((string)($pn))).'&max=15&yr='.care2x_h(rawurlencode((string)($jahr))).'&mo='.care2x_h(rawurlencode((string)($kmonat))).'&dy='.care2x_h(rawurlencode((string)($tag))).'" height=135 width=700 border=0 >
 		</td>
 		</tr>
 		<tr   valign="top" >
@@ -528,14 +528,14 @@ echo ' src="'.$root_path.'main/imgcreator/datacurve.php'.URL_APPEND.'&pn='.$pn.'
 /******************** Main diagnose Therapy *****************************************/
 if($edit){
 	echo '
-		 <a href="javascript:popgetinfowin(\'diag_ther\',\''.$pn.'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tag.'\',\''.$tagname.'\')">'.$LDDiagnosisTherapy.'
+		 <a href="javascript:popgetinfowin(\'diag_ther\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">'.$LDDiagnosisTherapy.'
 		<img '.createComIcon($root_path,'clip2.gif','0').' alt="'.str_replace("~tagword~",$LDDiagnosisTherapy,$LDClk2Enter).'" ></a>';
 }else{
 	echo $LDDiagnosisTherapy;
 }
 		if(is_object($diagnosis)){
 			while($buff=$diagnosis->FetchRow()){
-				echo '<br>'.hilite(nl2br($buff['notes']));
+				echo '<br>'.hilite(nl2br(care2x_h($buff['notes'])));
 			}
 		}
 		echo '</td>';
@@ -550,7 +550,7 @@ for ($i=$tag,$acttag=$tag,$d=0;$i<($tag+7);$i++,$d++,$acttag++)
 	echo '
 		<td bgcolor=white  height="150" width="98"><font face="verdana,arial" size="1" color="#000000">';
 	if($edit) echo '
-		<a href="javascript:popgetdailyinfo(\'diag_ther_dailyreport\',\''.$pn.'\',\''.$actjahr.'\',\''.$actmonat.'\',\''.$acttag.'\',\''.($d+$tagnamebuf).'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tagname.'\')">';
+		<a href="javascript:popgetdailyinfo(\'diag_ther_dailyreport\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actjahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($acttag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).',\''.($d+$tagnamebuf).'\','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 
 	if($r=getdata($main_notes,$i,$kmonat,$jahr))  echo hilite(nl2br($r));
 	else
@@ -568,13 +568,13 @@ echo '
 <font size=1 face="verdana,arial">';
 if($edit){
 	echo '
-	<a href="javascript:popgetinfowin(\'xdiag_specials\',\''.$pn.'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tag.'\',\''.$tagname.'\')">'.$LDSpecialsExtra.' <img '.createComIcon($root_path,'clip2.gif','0').' alt="'.str_replace("~tagword~",$LDSpecialsExtra,$LDClk2Enter).'" ></a>';
+	<a href="javascript:popgetinfowin(\'xdiag_specials\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">'.$LDSpecialsExtra.' <img '.createComIcon($root_path,'clip2.gif','0').' alt="'.str_replace("~tagword~",$LDSpecialsExtra,$LDClk2Enter).'" ></a>';
 }else{
 	echo $LDSpecialsExtra;
 }
 		if(is_object($x_diagnosis)){
 			while($buff=$x_diagnosis->FetchRow()){
-				echo '<br>'.hilite(nl2br($buff['notes']));
+				echo '<br>'.hilite(nl2br(care2x_h($buff['notes'])));
 			}
 		}
 echo '</td>';
@@ -589,7 +589,7 @@ for ($i=$tag,$acttag=$tag,$d=0;$i<($tag+7);$i++,$d++,$acttag++)
 	echo '
 		<td bgcolor=white  height="50"><font face="verdana,arial" size="1" color="#000000">';
 	if($edit) echo '
-		<a href="javascript:popgetdailyinfo(\'kg_atg_etc\',\''.$pn.'\',\''.$actjahr.'\',\''.$actmonat.'\',\''.$acttag.'\',\''.($d+$tagnamebuf).'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tagname.'\')" title="'.str_replace("~tagword~",$LDPtAtgEtc,$LDClk2EnterDaily).'">';
+		<a href="javascript:popgetdailyinfo(\'kg_atg_etc\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actjahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($acttag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).',\''.($d+$tagnamebuf).'\','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')" title="'.str_replace("~tagword~",$LDPtAtgEtc,$LDClk2EnterDaily).'">';
 	echo $LDPtAtgEtc.':';
 	if($edit) echo '</a>';
 	echo '<br>';
@@ -619,14 +619,14 @@ echo '
 echo ' <font size=1 face="verdana,arial">';
 if($edit){
     echo '<font size=1 face="verdana,arial">
-         <a href="javascript:popgetinfowin(\'anticoag\',\''.$pn.'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tag.'\',\''.$tagname.'\')">'.$LDAntiCoag.'
+         <a href="javascript:popgetinfowin(\'anticoag\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">'.$LDAntiCoag.'
         <img '.createComIcon($root_path,'clip2.gif','0').' alt="'.str_replace("~tagword~",$LDAntiCoag,$LDClk2Enter).'" ></a>';
 }else{
     echo $LDAntiCoag;
 }
         if($reccount){
             while($buff=$anticoag_notes->FetchRow()){
-                echo ' '.hilite($buff['notes']);
+                echo ' '.hilite(care2x_h($buff['notes']));
             }
         }
 echo '</font></td>';
@@ -643,10 +643,10 @@ for ($i=$tag,$acttag=$tag,$d=0;$i<($tag+7);$i++,$d++,$acttag++)
 	if(!empty($r)) echo "bgcolor=aqua"; else echo "bgcolor=white";
 	echo '><font face="verdana,arial" size="1" color="#000000">';
 	if($edit) echo '
-	<a href="javascript:popgetdailyinfo(\'anticoag_dailydose\',\''.$pn.'\',\''.$actjahr.'\',\''.$actmonat.'\',\''.$acttag.'\',\''.($d+$tagnamebuf).'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tagname.'\')" title="'.str_replace("~tagword~",$LDAntiCoag,$LDClk2EnterDaily).'" >';
+	<a href="javascript:popgetdailyinfo(\'anticoag_dailydose\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actjahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($acttag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).',\''.($d+$tagnamebuf).'\','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')" title="'.str_replace("~tagword~",$LDAntiCoag,$LDClk2EnterDaily).'" >';
 
 	if(!empty($r))
-	 echo $r;
+	 echo care2x_h($r);
 	else
 	  if($edit) echo '<img src="p.gif" width="95" height="12"  align="absmiddle"  border=0 alt="'.str_replace("~tagword~",$LDAntiCoag,$LDClk2EnterDaily).'" >';
 	if($edit) echo '</a>';
@@ -663,13 +663,13 @@ echo '
 		<td bgcolor=white valign="top" width="130" class="a10">
 		';
 if($edit){
-	echo ' <a href="javascript:popgetinfowin(\'lot_mat_etc\',\''.$pn.'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tag.'\',\''.$tagname.'\')">'.$LDExtraNotes.': <img '.createComIcon($root_path,'clip2.gif','0').'  alt="'.str_replace("~tagword~",$LDExtraNotes,$LDClk2Enter).'" ></a>';
+	echo ' <a href="javascript:popgetinfowin(\'lot_mat_etc\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">'.$LDExtraNotes.': <img '.createComIcon($root_path,'clip2.gif','0').'  alt="'.str_replace("~tagword~",$LDExtraNotes,$LDClk2Enter).'" ></a>';
 }else{
 	echo $LDExtraNotes;
 }
 	if(is_object($lot_mat)){
 			while($buff=$lot_mat->FetchRow()){
-				echo '<br>'.hilite(nl2br($buff['notes']));
+				echo '<br>'.hilite(nl2br(care2x_h($buff['notes'])));
 			}
 		}
 
@@ -686,7 +686,7 @@ if(!$maxmedx||$maxmedx<10) $maxmedx=10;
 
 echo '
 		<td bgcolor="#ffffff" ><nobr><font size=1 face="verdana,arial" >';
-	if($edit) echo '<a href="javascript:popgetmedx(\'medication\',\''.$pn.'\',\''.$tag.'\')" title="'.str_replace("~tagword~",$LDMedication,$LDClk2Enter).'">';
+	if($edit) echo '<a href="javascript:popgetmedx(\'medication\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')" title="'.str_replace("~tagword~",$LDMedication,$LDClk2Enter).'">';
 echo $LDMedication;
 	if($edit) echo '</a>';
 echo ' <font color="#ff3366">'.$LDIvPort.'></font></font></nobr><br>';
@@ -699,8 +699,8 @@ $toggle=0;
 for ($i=0;$i<$maxmedx;$i++){
 		$m=$medis->FetchRow();
 		if ($toggle) $bgc="#efefef"; else $bgc="#ffffff";
-		echo '<tr><td bgcolor="'.$bgc.'" class="a10">';
-		if($m['article']) echo substr($m['article'],0,strpos($m['article'], '-')).'/'.$m['admin_time']; else echo '&nbsp;';
+		echo '<tr><td bgcolor="'.care2x_h($bgc).'" class="a10">';
+		if($m['article']) echo care2x_h(substr($m['article'],0,strpos($m['article'], '-'))).'/'.care2x_h($m['admin_time']); else echo '&nbsp;';
 		echo '
 			</td></tr>';
 		echo "\n";
@@ -723,10 +723,10 @@ for ($i=$tag,$acttag=$tag,$d=0;$i<($tag+7);$i++,$d++,$acttag++) {
 	if($r) echo "bgcolor=#ff99cc"; else echo "bgcolor=white";
 	echo '><font face="verdana,arial" size="1" color="#000000">';
 
-	if($edit) echo '<a href="javascript:popgetdailyinfo(\'iv_needle\',\''.$pn.'\',\''.$actjahr.'\',\''.$actmonat.'\',\''.$acttag.'\',\''.($d+$tagnamebuf).'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tagname.'\')" title="'.str_replace("~tagword~",$LDIvPort,$LDClk2EnterDaily).'">';
+	if($edit) echo '<a href="javascript:popgetdailyinfo(\'iv_needle\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actjahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($acttag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).',\''.($d+$tagnamebuf).'\','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')" title="'.str_replace("~tagword~",$LDIvPort,$LDClk2EnterDaily).'">';
 
 	if($r){
-		echo substr($r,0,13);
+		echo care2x_h(substr($r,0,13));
 	}elseif($edit){
 		echo '<img src="p.gif" width="95" height="9"  align="absmiddle"  border=0 alt="'.str_replace("~tagword~",$LDIvPort,$LDClk2EnterDaily).'">';
 	}
@@ -758,11 +758,11 @@ for ($i=$tag,$acttag=$tag,$d=0;$i<($tag+7);$i++,$d++,$acttag++) {
 			}
 			$daily_medis->MoveFirst();
 		}
-		echo ' bgcolor="'.$bgc.'" class="a10">&nbsp;';
-		if($edit) echo '<a href="javascript:popgetdailymedx(\'medication\',\''.$pn.'\',\''.$actjahr.'\',\''.$actmonat.'\',\''.$acttag.'\',\''.($d+$tagnamebuf).'\',\''.$jahr.'\',\''.$kmonat.'\',\''.$tag.'\',\''.$tagname.'\')" title="'.str_replace("~tagword~",$LDMedication,$LDClk2PlanDaily).'">';
+		echo ' bgcolor="'.care2x_h($bgc).'" class="a10">&nbsp;';
+		if($edit) echo '<a href="javascript:popgetdailymedx(\'medication\','.care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actjahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($actmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($acttag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).',\''.($d+$tagnamebuf).'\','.care2x_h(json_encode($jahr,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($kmonat,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tag,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($tagname,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')" title="'.str_replace("~tagword~",$LDMedication,$LDClk2PlanDaily).'">';
 
 		if($ok)
-			echo $dosis['short_notes'];
+			echo care2x_h($dosis['short_notes']);
 		else
 			echo'<img src="p.gif" width="90" height="9"  align="absmiddle"  border=0>';
 		if($edit) echo '</a>';

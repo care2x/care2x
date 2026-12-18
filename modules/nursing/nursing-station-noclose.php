@@ -33,7 +33,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
      <td><font size=3 face="verdana,arial" color="#990000"><b>
 	 <?php
 	 	$ward_id = $ward_id ?? '';
-	 	echo str_replace('~str~',strtoupper($ward_id),$LDWardNoClose);
+	 	echo str_replace('~str~',care2x_h(strtoupper($ward_id)),$LDWardNoClose);
      ?></b>
 	 </font>
 	  </td>
@@ -42,10 +42,10 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
  <p>
 <font size=2 face="verdana,arial" color="#990000">
-<a href="nursing-station-info.php<?php echo URL_APPEND."&mode=show&ward_id=$ward_id&ward_nr=$ward_nr"; ?>">
+<a href="nursing-station-info.php<?php echo URL_APPEND."&mode=show&ward_id=".care2x_h(rawurlencode((string)($ward_id)))."&ward_nr=".care2x_h(rawurlencode((string)($ward_nr))); ?>">
 <?php echo $LDBackToWardProfile.'... '.$LDClkHere ?></a>
 <p>
- <a href="nursing-station.php<?php echo URL_APPEND."&edit=1&ward_id=$ward_id&ward_nr=$ward_nr&retpath=ward_mng"; ?>">
+ <a href="nursing-station.php<?php echo URL_APPEND."&edit=1&ward_id=".care2x_h(rawurlencode((string)($ward_id)))."&ward_nr=".care2x_h(rawurlencode((string)($ward_nr)))."&retpath=ward_mng"; ?>">
 <?php echo $LDShowWardOccupancy.'... '.$LDClkHere ?></a>
 
 </center>

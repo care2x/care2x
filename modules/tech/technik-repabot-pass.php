@@ -1,11 +1,18 @@
 <?php
-$sid = $sid ?? '';
-if(($sid==NULL)||($sid!=${$ck_sid_buffer})) { header("location:invalid-access-warning.php"); exit;}
+# Stage 6: this page had no bootstrap and gated on $sid vs the
+# (never-defined here) ck_sid cookie variable, so it always
+# redirected. It now bootstraps and requires an authenticated
+# System_Admin session before showing the repabot password form.
+# (The legacy handler below still calls the removed mysql_* API
+# and a missing inc_passcheck_f2.php; it remains dead code.)
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path,'System_Admin');
 
 require_once($root_path.'include/core/inc_config_color.php');
 
-srand(time()*1000);
-$r=rand(1,1000);
+$r=random_int(1,1000);
 $dbname="maho";
 $allowedarea="System_Admin";
 $fileforward="technik.php";

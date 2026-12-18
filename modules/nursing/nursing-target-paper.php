@@ -16,6 +16,9 @@ define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 //define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save','update'));
 /* Create nursing notes object */
 require_once($root_path.'include/care_api_classes/class_target.php');
 $report_obj= new Target;
@@ -41,10 +44,10 @@ if($mode=='save'){
 	}
 	$_POST['location_id']=$station;
 	if($report_obj->saveDailyWardNotes($_POST)){
-		//echo $report_obj->getLastQuery();
+		//echo $LDDbNoSave;
 		header("Location:$thisfile".URL_REDIRECT_APPEND."&pn=$pn&station=$station&dept_nr=$dept_nr&location_nr=$location_nr&saved=1");
 		exit;
-	}else{echo $report_obj->getLastQuery()."<p>$LDDbNoUpdate";}
+	}else{echo "<p>$LDDbNoUpdate";}
 } elseif ($mode=='update') {
 	# Know where we are
 	switch(($_SESSION['sess_user_origin'] ?? '')){
@@ -55,10 +58,10 @@ if($mode=='save'){
 	}
 	$_POST['location_id']=$station;
 	if($report_obj->updateDailyWardNotes($_POST)){
-		//echo $report_obj->getLastQuery();
+		//echo $LDDbNoSave;
 		header("Location:$thisfile".URL_REDIRECT_APPEND."&pn=$pn&station=$station&dept_nr=$dept_nr&location_nr=$location_nr&saved=1");
 		exit;
-	}else{echo $report_obj->getLastQuery()."<p>$LDDbNoUpdate";}
+	}else{echo "<p>$LDDbNoUpdate";}
 }else{
 	if($d_notes=$report_obj->getDailyWardNotes($pn)){
    		include_once($root_path.'modules/news/includes/inc_editor_fx.php');
@@ -78,7 +81,7 @@ if($mode=='save'){
 						$obj= new Ward;
 						$station=$obj->WardName($location_nr);
 		}
-		echo $obj->getLastQuery();
+		echo $LDDbNoSave;
 	}
 }
 
@@ -94,13 +97,13 @@ if($mode=='save'){
  $smarty = new smarty_care('nursing');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle', $LDTarget.' :: '.$station.' ('.formatDate2Local($s_date,$date_format).')');
+ $smarty->assign('sToolbarTitle', $LDTarget.' :: '.care2x_h($station).' ('.care2x_h(formatDate2Local($s_date,$date_format)).')');
 
    # hide back button
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('patient_remarks.php','','','$station','$LDNotes')");
+ $smarty->assign('pbHelp',"javascript:gethelp('patient_remarks.php','','',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($LDNotes,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile','javascript:window.close()');
@@ -113,7 +116,7 @@ if($mode=='save'){
  $smarty->assign('sOnLoadJs','onLoad="'.$sTemp.' if (window.focus) window.focus();"');
 
  # Window bar title
- $smarty->assign('sWindowTitle',$LDTarget.' :: '.$station.' ('.formatDate2Local($s_date,$date_format).')');
+ $smarty->assign('sWindowTitle',$LDTarget.' :: '.care2x_h($station).' ('.care2x_h(formatDate2Local($s_date,$date_format)).')');
 
  # Collect extra javascript code
 
@@ -174,15 +177,15 @@ if($occup){
 
 
   <tr  class="<?php echo $sRowClass ?>"  valign="top">
-    <td><?php if(!empty($row['date'])) echo @formatDate2Local($row['date'],$date_format); ?></td>
-    <td><?php if($row['time']) echo $row['time']; ?></td>
+    <td><?php if(!empty($row['date'])) echo @care2x_h(formatDate2Local($row['date'],$date_format)); ?></td>
+    <td><?php if($row['time']) echo care2x_h($row['time']); ?></td>
     <td><FONT color="#000033">
 	<?php
-		if(!empty($row['notes'])) echo deactivateHotHtml(nl2br($row['notes']));
-		if(!empty($row['short_notes'])) echo '<br>[ '.deactivateHotHtml($row['short_notes']).' ]';
+		if(!empty($row['notes'])) echo nl2br(care2x_h($row['notes']));
+		if(!empty($row['short_notes'])) echo '<br>[ '.care2x_h($row['short_notes']).' ]';
 	?>
 	</td>
-    <td><?php if($row['personell_name']) echo $row['personell_name']; ?></td>
+    <td><?php if($row['personell_name']) echo care2x_h($row['personell_name']); ?></td>
   </tr>
 
 <?php
@@ -216,73 +219,73 @@ if($occup){
 <table>
 <tr>
 <td><strong>Stato nutrizionale</strong><br>
-<textarea name="stato_nutrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['stato_nutrizione'] ?></textarea></td>
+<textarea name="stato_nutrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['stato_nutrizione']) ?></textarea></td>
 <td><strong>Decubito</strong><br>
-<textarea name="decubito" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['decubito'] ?></textarea></td>
+<textarea name="decubito" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['decubito']) ?></textarea></td>
 </tr>
 <tr>
 <td><strong>Psiche</strong><br>
-<textarea name="psiche" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['psiche'] ?></textarea></td>
+<textarea name="psiche" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['psiche']) ?></textarea></td>
 <td><strong>Cute</strong><br>
-<textarea name="cute" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['cute'] ?></textarea></td>
+<textarea name="cute" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['cute']) ?></textarea></td>
 </tr>
 </table>
 
 <table>
 <tr>
 <td><strong>Mucose</strong><br>
-<textarea name="descrizione_mucose" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['descrizione_mucose'] ?></textarea></td>
+<textarea name="descrizione_mucose" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['descrizione_mucose']) ?></textarea></td>
 <td><strong>Annessi cutanei</strong><br>
-<textarea name="annessi_cutanei" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['annessi_cutanei'] ?></textarea></td>
+<textarea name="annessi_cutanei" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['annessi_cutanei']) ?></textarea></td>
 </tr>
 </table>
  Edemi  <select name='edemi'><option name='No'<?php if (($occup)&&($row['edemi']=="No")) echo "selected"; ?>>No</option><option name='Si' <?php if (($occup)&&($row['edemi']=="Si")) echo "selected"; ?>>Si</option></select><br>
-<strong>Descrizione edemi</strong><br><textarea name="sottocutaneo_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['sottocutaneo_descrizione'] ?></textarea><br>
+<strong>Descrizione edemi</strong><br><textarea name="sottocutaneo_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['sottocutaneo_descrizione']) ?></textarea><br>
 <table>
  <tr>
  	<td>Temperatura</td><td><select name='temperatura'><option name='Apiressia' <?php if (($occup)&&($row['temperatura']=="Apiressia")) echo "selected"; ?>>Apiressia</option><option name='Febbre' <?php if (($occup)&&($row['temperatura']=="Febbre")) echo "selected"; ?>>Febbre</option><option name='Ipotermia' <?php if (($occup)&&($row['temperatura']=="Ipotermia")) echo "selected"; ?>>Ipotermia</option></select></td>
- 	<td>Pulso centrale  </i></td><td><input type="text" name="polso_battiti" size=10 maxlength=10 <?php if ($occup) echo "value='".$row['polso_battiti']."'" ?>></td>
+ 	<td>Pulso centrale  </i></td><td><input type="text" name="polso_battiti" size=10 maxlength=10 <?php if ($occup) echo "value='".care2x_h($row['polso_battiti'])."'" ?>></td>
  	<td>Pulso periferico</td><td><select name='polso'><option name='Regolare' <?php if (($occup)&&($row['polso']=="Regolare")) echo "selected"; ?>>Regolare</option><option name='Piccolo' <?php if (($occup)&&($row['polso']=="Piccolo")) echo "selected"; ?>>Piccolo</option><option name='Molle' <?php if (($occup)&&($row['polso']=="Molle")) echo "selected"; ?>>Molle</option><option name='Teso' <?php if (($occup)&&($row['polso']=="Teso")) echo "selected"; ?>>Teso</option><option name='Aritmico' <?php if (($occup)&&($row['polso']=="Aritmico")) echo "selected"; ?>>Aritmico</option></select></td>
  </tr>
  </table>
  <table>
  <tr>
- 	<td>Pressione diastolica </i></td><td><input type="text" name="pressione_min" size=10 maxlength=10 <?php if ($occup) echo "value='".$row['pressione_min']."'" ?>></td>
- 	<td>Pressione sistolica</i></td><td><input type="text" name="pressione_max" size=10 maxlength=10 <?php if ($occup) echo "value='".$row['pressione_max']."'" ?>></td>
+ 	<td>Pressione diastolica </i></td><td><input type="text" name="pressione_min" size=10 maxlength=10 <?php if ($occup) echo "value='".care2x_h($row['pressione_min'])."'" ?>></td>
+ 	<td>Pressione sistolica</i></td><td><input type="text" name="pressione_max" size=10 maxlength=10 <?php if ($occup) echo "value='".care2x_h($row['pressione_max'])."'" ?>></td>
  	</tr>
  </table>
  <strong>Linfoghiandole</strong><br>
- <textarea name="linfoghiandolare_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['linfoghiandolare_descrizione'] ?></textarea><br>
+ <textarea name="linfoghiandolare_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['linfoghiandolare_descrizione']) ?></textarea><br>
  <strong>Testa</strong><br>
- <textarea name="capo_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['capo_descrizione'] ?></textarea><br>
+ <textarea name="capo_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['capo_descrizione']) ?></textarea><br>
  Globi oculari  <select name='globi_oculari'><option name='Normoprotrusi' <?php if (($occup)&&($row['globi_oculari']=="Normoprotrusi")) echo "selected"; ?>>Normoprotrusi</option><option name='Esoftalmo' <?php if (($occup)&&($row['globi_oculari']=="Esoftalmo")) echo "selected"; ?>>Esoftalmo</option><option name='Enfotalmo' <?php if (($occup)&&($row['globi_oculari']=="Enfotalmo")) echo "selected"; ?>>Enfotalmo</option></select><br>
  <table>
 <tr>
 <td>Sclere<br>
-<textarea name="sclere_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['sclere_descrizione'] ?></textarea></td>
+<textarea name="sclere_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['sclere_descrizione']) ?></textarea></td>
 <td>Pupille<br>
-<textarea name="pupille" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['pupille'] ?></textarea></td>
+<textarea name="pupille" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['pupille']) ?></textarea></td>
 </tr>
 <tr>
 <td>Riflesso corneale<br>
-<textarea name="riflesso_corneale" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['riflesso_corneale'] ?></textarea></td>
+<textarea name="riflesso_corneale" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['riflesso_corneale']) ?></textarea></td>
 <td>Orecchie<br>
-<textarea name="orecchie" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['orecchie'] ?></textarea></td>
+<textarea name="orecchie" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['orecchie']) ?></textarea></td>
 </tr>
 <tr>
 <td>Naso<br>
-<textarea name="naso" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['naso'] ?></textarea></td>
+<textarea name="naso" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['naso']) ?></textarea></td>
 <td>Cavo orale<br>
-<textarea name="cavo_orofaringeo" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['cavo_orofaringeo'] ?></textarea></td
+<textarea name="cavo_orofaringeo" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['cavo_orofaringeo']) ?></textarea></td
 ></tr>
 </table>
  Lingua <select name='lingua'><option name='Epitelizzata' <?php if (($occup)&&($row['lingua']=="Epitelizzata")) echo "selected"; ?>>Ben epitelizzata</option><option name='Atrofica' <?php if (($occup)&&($row['lingua']=="Atrofica")) echo "selected"; ?>>Atrofica</option><option name='Patinosa' <?php if (($occup)&&($row['lingua']=="Patinosa")) echo "selected"; ?>>Patinosa</option><option name='Secca' <?php if (($occup)&&($row['lingua']=="Secca")) echo "selected"; ?>>Secca</option></select><br>
  <table>
 <tr>
 <td>Dentizione<br>
-<textarea name="dentatura" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['dentatura'] ?></textarea></td>
+<textarea name="dentatura" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['dentatura']) ?></textarea></td>
 <td>Tonsille<br>
-<textarea name="tonsille" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['tonsille'] ?></textarea></td>
+<textarea name="tonsille" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['tonsille']) ?></textarea></td>
 </tr>
 </table>
  <p><strong>Collo</strong></p>
@@ -290,15 +293,15 @@ if($occup){
  <table>
 <tr>
 <td>Forma<br>
-<textarea name="collo_forma" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['collo_forma'] ?></textarea></td>
+<textarea name="collo_forma" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['collo_forma']) ?></textarea></td>
 <td>Mobilità<br>
-<textarea name="mobilita" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['mobilita'] ?></textarea></td>
+<textarea name="mobilita" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['mobilita']) ?></textarea></td>
 </tr>
 <tr>
 <td>Postura<br>
-<textarea name="atteggiamento" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['atteggiamento'] ?></textarea></td>
+<textarea name="atteggiamento" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['atteggiamento']) ?></textarea></td>
 <td>Esame<br>
-<textarea name="collo_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['collo_descrizione'] ?></textarea></td>
+<textarea name="collo_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['collo_descrizione']) ?></textarea></td>
 </tr>
 </table>
 <table>
@@ -313,9 +316,9 @@ if($occup){
  <table>
 <tr>
 <td>Forma<br>
-<textarea name="torace_forma" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['torace_forma'] ?></textarea></td>
+<textarea name="torace_forma" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['torace_forma']) ?></textarea></td>
 <td>Mammelle<br>
-<textarea name="mammelle" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['mammelle'] ?></textarea></td>
+<textarea name="mammelle" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['mammelle']) ?></textarea></td>
 </tr>
 </table>
  Reperti <select name='reperti_torace'><option name='Si'<?php if (($occup)&&($row['reperti_torace']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_torace']=="No")) echo "selected"; ?>>No</option></select><br>
@@ -323,15 +326,15 @@ if($occup){
 <table>
 <tr>
 <td>Ispezione<br>
-<textarea name="ispezione_respiratoria" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['ispezione_respiratoria'] ?></textarea></td>
+<textarea name="ispezione_respiratoria" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['ispezione_respiratoria']) ?></textarea></td>
 <td>Palpazione<br>
-<textarea name="palpazione_respiratoria" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['palpazione_respiratoria'] ?></textarea></td>
+<textarea name="palpazione_respiratoria" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['palpazione_respiratoria']) ?></textarea></td>
 </tr>
 <tr>
 <td>Percussionei<br>
-<textarea name="percussione_respiratoria" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['percussione_respiratoria'] ?></textarea></td>
+<textarea name="percussione_respiratoria" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['percussione_respiratoria']) ?></textarea></td>
 <td>Auscultazione<br>
-<textarea name="ascoltazione_respiratoria" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['ascoltazione_respiratoria'] ?></textarea></td>
+<textarea name="ascoltazione_respiratoria" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['ascoltazione_respiratoria']) ?></textarea></td>
 </tr>
 </table>
 Reperti <select name='reperti_respiratoria'><option name='Si'<?php if (($occup)&&($row['reperti_respiratoria']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_respiratoria']=="No")) echo "selected"; ?>>No</option></select><br>
@@ -340,15 +343,15 @@ Reperti <select name='reperti_respiratoria'><option name='Si'<?php if (($occup)&
 <table>
 <tr>
 <td>Ispezione<br>
-<textarea name="ispezione_cuore" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['ispezione_cuore'] ?></textarea></td>
+<textarea name="ispezione_cuore" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['ispezione_cuore']) ?></textarea></td>
 <td>Palpazione<br>
-<textarea name="palpazione_cuore" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['palpazione_cuore'] ?></textarea></td>
+<textarea name="palpazione_cuore" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['palpazione_cuore']) ?></textarea></td>
 </tr>
 <tr>
 <td>Percussione<br>
-<textarea name="percussione_cuore" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['percussione_cuore'] ?></textarea></td>
+<textarea name="percussione_cuore" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['percussione_cuore']) ?></textarea></td>
 <td>Auscultazione<br>
-<textarea name="ascoltazione_cuore" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['ascoltazione_cuore'] ?></textarea></td>
+<textarea name="ascoltazione_cuore" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['ascoltazione_cuore']) ?></textarea></td>
 </tr>
 </table>
 Reperti <select name='reperti_cuore'><option name='Si'<?php if (($occup)&&($row['reperti_cuore']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_cuore']=="No")) echo "selected"; ?>>No</option></select><br>
@@ -357,11 +360,11 @@ Reperti <select name='reperti_cuore'><option name='Si'<?php if (($occup)&&($row[
  <table>
 <tr>
 <td>Descrizione<br>
-<textarea name="vasi_periferici_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['vasi_periferici_descrizione'] ?></textarea></td>
+<textarea name="vasi_periferici_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['vasi_periferici_descrizione']) ?></textarea></td>
 <td>Arterie<br>
-<textarea name="arterie" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['arterie'] ?></textarea></td>
+<textarea name="arterie" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['arterie']) ?></textarea></td>
 <td>Vene<br>
-<textarea name="vene" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['vene'] ?></textarea></td>
+<textarea name="vene" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['vene']) ?></textarea></td>
 </tr>
 </table>
  Reperti <select name='reperti_vasi'><option name='Si'<?php if (($occup)&&($row['reperti_vasi']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_vasi']=="No")) echo "selected"; ?>>No</option></select><br>
@@ -369,26 +372,26 @@ Reperti <select name='reperti_cuore'><option name='Si'<?php if (($occup)&&($row[
 <table>
 <tr>
 <td>Ispezione<br>
-<textarea name="addome_ispezione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['addome_ispezione'] ?></textarea></td>
+<textarea name="addome_ispezione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['addome_ispezione']) ?></textarea></td>
 <td>Palpazione<br>
-<textarea name="addome_palpazione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['addome_palpazione'] ?></textarea></td>
+<textarea name="addome_palpazione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['addome_palpazione']) ?></textarea></td>
 </tr>
 <tr>
 <td>Percussione<br>
-<textarea name="addome_percussione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['addome_percussione'] ?></textarea></td>
+<textarea name="addome_percussione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['addome_percussione']) ?></textarea></td>
 <td>Auscultazione<br>
-<textarea name="addome_ascoltazione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['addome_ascoltazione'] ?></textarea></td>
+<textarea name="addome_ascoltazione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['addome_ascoltazione']) ?></textarea></td>
 </tr>
 <tr>
 <td>Descrizione<br>
-<textarea name="addome_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['addome_descrizione'] ?></textarea></td>
+<textarea name="addome_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['addome_descrizione']) ?></textarea></td>
 <td>Esplorazione rettale<br>
-<textarea name="rettale" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['rettale'] ?></textarea></td>
+<textarea name="rettale" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['rettale']) ?></textarea></td>
 </tr>
 </table>
  Reperti <select name='reperti_addome'><option name='Si'<?php if (($occup)&&($row['reperti_addome']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_addome']=="No")) echo "selected"; ?>>No</option></select><br>
 <strong>Fegato</strong><br>
-<textarea name="fegato_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['fegato_descrizione'] ?></textarea><br>
+<textarea name="fegato_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['fegato_descrizione']) ?></textarea><br>
 <table>
 <tr>
 <td>Epatomegalia </td><td><select name='epatomegalia'><option name='No'<?php if (($occup)&&($row['epatomegalia']=="No")) echo "selected"; ?>>No</option><option name='Si' <?php if (($occup)&&($row['epatomegalia']=="Si")) echo "selected"; ?>>si</option></select></td>
@@ -400,15 +403,15 @@ Reperti <select name='reperti_cuore'><option name='Si'<?php if (($occup)&&($row[
 </table>
 Reperti <select name='reperti_fegato'><option name='Si'<?php if (($occup)&&($row['reperti_fegato']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_fegato']=="No")) echo "selected"; ?>>No</option></select><br>
 <strong>Milza</strong><br>
-<textarea name="milza_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['milza_descrizione'] ?></textarea><br>
+<textarea name="milza_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['milza_descrizione']) ?></textarea><br>
 Reperti <select name='reperti_milza'><option name='Si'<?php if (($occup)&&($row['reperti_milza']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_milza']=="No")) echo "selected"; ?>>No</option></select><br>
 <strong>Apparato urogenitale</strong><br>
  <table>
 <tr>
 <td>Maschio<br>
-<textarea name="urogenitale_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['urogenitale_descrizione'] ?></textarea></td>
+<textarea name="urogenitale_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['urogenitale_descrizione']) ?></textarea></td>
 <td>Femmina<br>
-<textarea name="esplorazione_vaginale" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['esplorazione_vaginale'] ?></textarea></td>
+<textarea name="esplorazione_vaginale" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['esplorazione_vaginale']) ?></textarea></td>
 </tr>
 </table>
 Reperti <select name='reperti_genitale'><option name='Si'<?php if (($occup)&&($row['reperti_genitale']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_genitale']=="No")) echo "selected"; ?>>No</option></select><br>
@@ -416,9 +419,9 @@ Reperti <select name='reperti_genitale'><option name='Si'<?php if (($occup)&&($r
  <table>
 <tr>
 <td>Descrizione<br>
-<textarea name="osteoarticolare_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['osteoarticolare_descrizione'] ?></textarea></td>
+<textarea name="osteoarticolare_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['osteoarticolare_descrizione']) ?></textarea></td>
 <td>Muscolatura<br>
-<textarea name="muscolare_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['muscolare_descrizione'] ?></textarea></td>
+<textarea name="muscolare_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['muscolare_descrizione']) ?></textarea></td>
 </tr>
 </table>
 Reperti <select name='reperti_muscolare'><option name='Si'<?php if (($occup)&&($row['reperti_muscolare']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_muscolare']=="No")) echo "selected"; ?>>No</option></select><br>
@@ -426,29 +429,29 @@ Reperti <select name='reperti_muscolare'><option name='Si'<?php if (($occup)&&($
  <table>
 <tr>
 <td>Descrizione<br>
-<textarea name="nervoso_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['nervoso_descrizione'] ?></textarea></td>
+<textarea name="nervoso_descrizione" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['nervoso_descrizione']) ?></textarea></td>
 <td>Nervi cranici<br>
-<textarea name="nervi_cranici" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['nervi_cranici'] ?></textarea></td>
+<textarea name="nervi_cranici" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['nervi_cranici']) ?></textarea></td>
 <td>Riflessi superficiali<br>
-<textarea name="riflessi_superficiali" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['riflessi_superficiali'] ?></textarea></td>
+<textarea name="riflessi_superficiali" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['riflessi_superficiali']) ?></textarea></td>
 </tr>
 </table>
 Reperti <select name='reperti_nervoso'><option name='Si'<?php if (($occup)&&($row['reperti_nervoso']=="Si")) echo "selected"; ?>>Si</option><option name='No' <?php if (($occup)&&($row['reperti_nervoso']=="No")) echo "selected"; ?>>No</option></select><br>
 
 
-<input type="text" name="personell_name" size=60 maxlength=60 value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>" readonly>
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="station" value="<?php echo $station ?>">
-<input type="hidden" name="location_nr" value="<?php echo $location_nr; ?>">
+<input type="text" name="personell_name" size=60 maxlength=60 value="<?php echo (care2x_h($_SESSION['sess_user_name'] ?? '')); ?>" readonly>
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+<input type="hidden" name="location_nr" value="<?php echo care2x_h($location_nr); ?>">
 <?php if ($occup) { ?>
 	<input type="hidden" name="mode" value="update">
-		<input type="hidden" name="nr" value="<?php echo $row['nr'] ?>">
+		<input type="hidden" name="nr" value="<?php echo care2x_h($row['nr']) ?>">
 <?php } else { ?>
 	<input type="hidden" name="mode" value="save">
 <?php } ?>
-<input type="hidden" name="pn" value="<?php echo $pn ?>">
-<input type="hidden" name="dept_nr" value="<?php echo $dept_nr ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+<input type="hidden" name="dept_nr" value="<?php echo care2x_h($dept_nr) ?>">
 <p>
  <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 </form>

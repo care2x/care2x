@@ -241,7 +241,7 @@ if($mode=='show'){
 
 	$TP_aux_notes=nl2br($row['aux_notes']);
 
-	if(stristr($row['short_notes'],'marre_keshille_mjekesore')) $TP_YesNo=$LDYes;
+	if((stristr($row['short_notes'],'marre_keshille_mjekesore')||stristr($row['short_notes'],'got_medical_advice'))) $TP_YesNo=$LDYes;
 		else $TP_YesNo=$LDNo;
 
 	$TP_diagnosis=nl2br($row['diagnosis']);
@@ -250,7 +250,7 @@ if($mode=='show'){
 	$TP_personell_name=$row['personell_name'];
 	# Load and output the template
 	$TP_form=$TP_obj->load('medocs/tp_medocs_showdata.htm');
-	eval("echo $TP_form;");
+	care2x_echo_template($TP_form,get_defined_vars());
 
 	# Create a new form
 }else {
@@ -269,7 +269,7 @@ if($mode=='show'){
 		$TP_user_name=($_SESSION['sess_user_name'] ?? '');
 		# Load and output the template
 		$TP_form=$TP_obj->load('medocs/tp_medocs_newform.htm');
-		eval("echo $TP_form;");
+		care2x_echo_template($TP_form,get_defined_vars());
 	?>
 	<input type="hidden" name="encounter_nr" value="<?php echo ($_SESSION['sess_en'] ?? ''); ?>">
 	<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">

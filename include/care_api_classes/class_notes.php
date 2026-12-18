@@ -94,6 +94,56 @@ class Notes extends Core {
 		$this->setRefArray($this->fld_notes);
 	}
 	/**
+	* Author column names for the notes table actually installed.
+	*
+	* The installer schema names them staff_nr/staff_name, while the
+	* code (field list, form fields, display pages) has always used
+	* personell_nr/personell_name. Inserts therefore died silently
+	* with "Unknown column 'personell_name'" -- fever-chart helper
+	* windows (allergy, diet, daily notes) appeared to save but no
+	* row was written. Detect the real columns once per table and
+	* map between the two namings, so both schema vintages work.
+	* @return array array('name'=>col,'nr'=>col)
+	*/
+	function _authorColumns(){
+		static $cache=array();
+		if(isset($cache[$this->tb_notes])) return $cache[$this->tb_notes];
+		$cols=array('name'=>'personell_name','nr'=>'personell_nr');
+		global $db;
+		if(isset($db)&&$db&&preg_match('/^[a-z0-9_]+$/i',(string)$this->tb_notes)){
+			$res=$db->Execute("SHOW COLUMNS FROM `".$this->tb_notes."`");
+			if(is_object($res)){
+				$have=array();
+				while($row=$res->FetchRow()){
+					if(isset($row['Field'])) $have[$row['Field']]=true;
+				}
+				if(isset($have['staff_name'])&&!isset($have['personell_name'])){
+					$cols=array('name'=>'staff_name','nr'=>'staff_nr');
+				}
+			}
+		}
+		$cache[$this->tb_notes]=$cols;
+		return $cols;
+	}
+	/**
+	* Translate personell_* keys in the data/ref arrays to the
+	* installed author column names before insert/update.
+	*/
+	function _mapAuthorColumns(){
+		$cols=$this->_authorColumns();
+		if($cols['name']==='personell_name') return;
+		foreach(array('personell_name'=>$cols['name'],
+			'personell_nr'=>$cols['nr']) as $from=>$to){
+			if(array_key_exists($from,$this->data_array)){
+				if(!array_key_exists($to,$this->data_array)){
+					$this->data_array[$to]=$this->data_array[$from];
+				}
+				unset($this->data_array[$from]);
+			}
+			$this->ref_array=str_replace($from,$to,$this->ref_array);
+		}
+	}
+	/**
 	* Checks if a certain notes record of a certain type exists in the database.
 	* @access private
 	* @param int Encounter number
@@ -101,7 +151,7 @@ class Notes extends Core {
 	* @return boolean
 	*/
 	function _Exists($enr,$type_nr){
-		if($this->_RecordExists("type_nr=$type_nr AND encounter_nr=$enr")){
+		if($this->_RecordExists("type_nr=? AND encounter_nr=?",array($type_nr,$enr))){
 			return true;
 		}else{return false;}
 	}
@@ -114,8 +164,9 @@ class Notes extends Core {
 	function getAllTypesSort($sort=''){
 	    global $db;
 
-		if(empty($sort)) $sort=" ORDER BY nr";
-			else $sort=" ORDER BY $sort";
+		# Stage 5: sort identifier allowlist (cannot be bound).
+		if(!in_array($sort,array('nr','type','name','LD_var'),true)) $sort='nr';
+		$sort=" ORDER BY $sort";
 	    if ($this->result=$db->Execute("SELECT nr,type,name,LD_var AS \"LD_var\" FROM $this->tb_types WHERE status NOT IN ($this->dead_stat) $sort")) {
 		    if ($this->result->RecordCount()) {
 		        return $this->result->GetArray();
@@ -151,7 +202,7 @@ class Notes extends Core {
 	function getType($nr=1){
 	    global $db;
 
-	    if ($this->res['gt']=$db->Execute("SELECT nr,type,name,LD_var AS \"LD_var\" FROM $this->tb_types WHERE nr=$nr")) {
+	    if ($this->res['gt']=$db->Execute("SELECT nr,type,name,LD_var AS \"LD_var\" FROM $this->tb_types WHERE nr=?",array($nr))) {
 		    if ($this->res['gt']->RecordCount()) {
 		        return $this->res['gt']->FetchRow();
 			} else {
@@ -169,11 +220,20 @@ class Notes extends Core {
 	* @param string Sort directive in complete syntax e.g. "ORDER BY date DESC"
 	* @return mixed adodb record object or boolean
 	*/
-	function _getNotes($cond,$order='ORDER BY date,time DESC'){
+	function _getNotes($cond,$order='ORDER BY date,time DESC',$params=null){
 	    global $db;
-		$this->sql="SELECT * FROM $this->tb_notes WHERE $cond $order";
-		///echo $this->sql;
-	    if ($this->result=$db->Execute($this->sql)) {
+		# Stage 5: $cond may carry ? placeholders bound via $params;
+		# $order is code-side only (allowlisted shape check).
+		if(!preg_match('/^ORDER BY [a-z0-9_, ]+(ASC|DESC)?$/i',(string)$order)) $order='';
+		# $cond shape: column comparisons / NOT IN literal list,
+		# joined by AND/OR, values bound via $params.
+		if(!preg_match('/^\(?[a-z_][a-z0-9_]*\s*(=|<>|!=|>=|<=|>|<)\s*(\?|-?\d+|\'[a-z0-9_ -]*\')\)?(\s+(AND|OR)\s+\(?[a-z_][a-z0-9_]*\s*((=|<>|!=|>=|<=|>|<)\s*(\?|-?\d+|\'[a-z0-9_ -]*\')|NOT IN \(\'[a-z]+\'(,\'[a-z]+\')*\))\)?)*$/i',trim((string)$cond))) return false;
+		# Alias the author columns to the personell_* names the
+		# display pages read, whichever naming is installed.
+		$acols=$this->_authorColumns();
+		$this->sql="SELECT *, ".$acols['name']." AS personell_name, "
+			.$acols['nr']." AS personell_nr FROM $this->tb_notes WHERE $cond $order";
+	    if ($this->result=$db->Execute($this->sql,$params)) {
 		    if ($this->result->RecordCount()) {
 		        //return true;
 		        return $this->result;
@@ -198,6 +258,7 @@ class Notes extends Core {
 		$this->data_array['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['create_time']=date('YmdHis');
 		$this->data_array['history']="Create: ".date('Y-m-d H-i-s')." ".($_SESSION['sess_user_name'] ?? '')."\n\r";
+		$this->_mapAuthorColumns();
         	return $this->insertDataFromInternalArray();
 	}
 	/**
@@ -213,6 +274,7 @@ class Notes extends Core {
 		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['modify_time']=date('YmdHis');
 		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H-i-s')." ".($_SESSION['sess_user_name'] ?? '')."\n\r");
+		$this->_mapAuthorColumns();
 		return $this->updateDataFromInternalArray($nr);
 		/*
 		if($this->updateDataFromInternalArray($nr)){
@@ -230,16 +292,18 @@ class Notes extends Core {
 	* @param string Condition string. Query constraint.
 	* @return boolean
 	*/
-	function _getNotesDateRange($enr='',$type_nr=0,$cond=''){
+	function _getNotesDateRange($enr='',$type_nr=0,$cond='',$params=null){
 		global $db;
 		if(empty($enr)){
 			return false;
 		}else{
 			if(empty($cond) && $type_nr){
-				$cond="encounter_nr=$enr AND type_nr=$type_nr";
+				$cond="encounter_nr=? AND type_nr=?";
+				$params=array($enr,$type_nr);
 			}
+			if(!preg_match('/^\(?[a-z_][a-z0-9_]*\s*(=|<>|!=|>=|<=|>|<)\s*(\?|-?\d+)\)?(\s+(AND|OR)\s+\(?[a-z_][a-z0-9_]*\s*(=|<>|!=|>=|<=|>|<)\s*(\?|-?\d+)\)?)*$/i',trim((string)$cond))) return false;
 			$this->sql="SELECT MIN(date) AS fe_date, MAX(date) AS le_date FROM $this->tb_notes WHERE $cond";
-			if($this->result=$db->Execute($this->sql)){
+			if($this->result=$db->Execute($this->sql,$params)){
 				if($this->result->RecordCount()){
 					return true;
 				}else{return false;}
@@ -253,7 +317,7 @@ class Notes extends Core {
 	* @return mixed adodb record object or boolean
 	*/
 	function getEncounterNotes($nr){
-		return $this->_getNotes("nr=$nr AND status NOT IN ($this->dead_stat)",'');
+		return $this->_getNotes("nr=? AND status NOT IN ($this->dead_stat)",'',array($nr));
 	}
 }
 ?>

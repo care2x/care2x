@@ -21,6 +21,7 @@ $append=URL_REDIRECT_APPEND.'&from=pass';
 
 if(!isset($_SESSION['sess_user_origin'])) $_SESSION['sess_user_origin'] = "";
 
+$target=$target ?? '';
 switch($target)
 {
 	case 'entry':$fileforward='medocs_start.php'.$append;
@@ -52,7 +53,7 @@ setcookie('ck_2level_sid'.$sid,'');
 $_SESSION['sess_user_origin']='';
 
 require($root_path.'include/core/inc_passcheck_internchk.php');
-if ($pass=='check')
+if (($pass ?? '')=='check')
 	include($root_path.'include/core/inc_passcheck.php');
 
 $errbuf=$LDMedocs;
@@ -60,14 +61,14 @@ $errbuf=$LDMedocs;
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
 
-<BODY  onLoad="document.passwindow.userid.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
-<?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<BODY  onLoad="document.passwindow.userid.focus();" bgcolor="<?php echo care2x_h($cfg['body_bgcolor'] ?? ''); ?>"
+<?php if (empty($cfg['dhtml'])){ echo ' link='.care2x_h($cfg['idx_txtcolor'] ?? '').' alink='.care2x_h($cfg['body_alink'] ?? '').' vlink='.care2x_h($cfg['idx_txtcolor'] ?? ''); } ?>>
 
 <FONT    SIZE=-1  FACE="Arial">
 
 <P>
 <?php
-if($cfg['dhtml'])
+if(!empty($cfg['dhtml']))
  {
  switch($target)
 {
@@ -81,7 +82,7 @@ echo '
 <script language=javascript>
 <!--
  if (window.screen.width)
- { if((window.screen.width)>1000) document.write(\'<img '.createComIcon($root_path,'penpaper.gif','0','top').'><FONT  COLOR="'.$cfg['top_txtcolor'].'"  SIZE=6  FACE="verdana"> <b>'.$buf.'</b></font>\');}
+ { if((window.screen.width)>1000) document.write(\'<img '.createComIcon($root_path,'penpaper.gif','0','top').'><FONT  COLOR="'.care2x_h($cfg['top_txtcolor'] ?? '').'"  SIZE=6  FACE="verdana"> <b>'.$buf.'</b></font>\');}
  //-->
  </script>';
  }
@@ -91,9 +92,9 @@ echo '
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
 <td colspan=3><?php if($target=="entry") echo createCssButton($LDAdmit,'',array('class'=>'care2x-btn-active','title'=>$LDAdmit));
-								else{ echo createCssButton($LDAdmit,'medocs_pass.php?sid='.$sid.'&target=entry&lang='.$lang,array('title'=>$LDAdmit));}
+								else{ echo createCssButton($LDAdmit,'medocs_pass.php?sid='.rawurlencode((string)($sid ?? '')).'&target=entry&lang='.rawurlencode((string)($lang ?? '')),array('title'=>$LDAdmit));}
 							if($target=="search") echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''),'class'=>'care2x-btn-active'));
-								else{ echo '<a href="medocs_pass.php?sid='.$sid.'&target=search&lang='.$lang.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''))).'</a>';}
+								else{ echo '<a href="'.care2x_h('medocs_pass.php?sid='.rawurlencode((string)($sid ?? '')).'&target=search&lang='.rawurlencode((string)($lang ?? ''))).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''))).'</a>';}
 						?></td>
 </tr>
 

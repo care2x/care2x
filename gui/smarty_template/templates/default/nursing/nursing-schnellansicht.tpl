@@ -40,7 +40,7 @@ var urlholder;
 <div class="warnprompt">
 	<img {{$gifVarrow}} alt="">{{if $is_today}} {{$LDTodays}} {{else}} {{$LDOld}} {{/if}} {{$LDOccupancy}}
 	&nbsp;&nbsp;
-	({{$formatDate2Local}})
+	({{$formatDate2Local|h}})
 </div>
 
 <table  cellpadding="0" cellspacing=0 border="0"  width="100%">
@@ -66,13 +66,13 @@ var urlholder;
 	</p>
 	
 	<p>
-	<a href="{{$LINKArchiv}}">{{$LDClk2Archive}} <img {{$gifBul_arrowgrnlrg}} alt=""></a>
+	<a href="{{$LINKArchiv|h}}">{{$LDClk2Archive}} <img {{$gifBul_arrowgrnlrg}} alt=""></a>
 	</p>
 	<br>&nbsp;
 {{/if}}
 
 {{if $from == "arch"}}
-	<a href="{{$LINKArchiv}}">{{$pbBack2}}</a>
+	<a href="{{$LINKArchiv|h}}">{{$pbBack2}}</a>
 {{else}}
-	<a href="{{$breakfile}}">{{$gifClose2}}</a>
+	<a href="{{$breakfile|h}}">{{$gifClose2}}</a>
 {{/if}}

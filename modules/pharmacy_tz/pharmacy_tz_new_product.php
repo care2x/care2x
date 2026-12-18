@@ -8,8 +8,8 @@ $ERROR_MSG = $ERROR_MSG ?? '';
 $MSG = $MSG ?? '';
 $purchasing_class = $purchasing_class ?? $item_classification ?? '';
 if ($GO_BACK_TO_SEARCH) {
-  if ($mode!="delete" && $mode!="update") {
-    header('Location: pharmacy_tz_search.php?keyword='.($keyword ?? '').'&category='.$category);
+  if (($mode ?? '')!="delete" && ($mode ?? '')!="update") {
+    header('Location: pharmacy_tz_search.php?keyword='.rawurlencode((string)($keyword ?? '')).'&category='.rawurlencode((string)$category));
     exit();
   }
 }
@@ -30,6 +30,7 @@ require($root_path.'include/care_api_classes/class_tz_pharmacy.php');
 $lang_tables[]='pharmacy.php';
 define('NO_2LEVEL_CHK',1);
 require($root_path.'include/core/inc_front_chain_lang.php');
+care2x_require_post_for_modes($mode ?? '',array('insert','update','delete')); // Stage 5: POST-only write modes (form converted from GET; CSRF token enforced centrally)
 
 $debug=FALSE;
 
@@ -71,7 +72,7 @@ $product_obj->usePriceDescriptionTable();
 $allItems=$product_obj->getAllDataObject();
 
 $index=0;
-while($row=$allItems->FetchRow()){
+while($allItems && $row=$allItems->FetchRow()){
 	$short[$index] = $row['ShowDescription'];
 	$long[$index] = $row['FullDescription'];
 	$is_insurance[$index] = $row['is_insurance_price'];
@@ -81,13 +82,13 @@ while($row=$allItems->FetchRow()){
 
 }
 // quite navie, but's working:
-$short_1=$short[0]; $long_1=$long[0]; $is_insured_1 = $is_insurance[0];
-$short_2=$short[1]; $long_2=$long[1]; $is_insured_2 = $is_insurance[1];
-$short_3=$short[2]; $long_3=$long[2]; $is_insured_3 = $is_insurance[2];
-$short_4=$short[3]; $long_4=$long[3]; $is_insured_4 = $is_insurance[3];
+$short_1=($short[0] ?? ''); $long_1=($long[0] ?? ''); $is_insured_1 = ($is_insurance[0] ?? '');
+$short_2=($short[1] ?? ''); $long_2=($long[1] ?? ''); $is_insured_2 = ($is_insurance[1] ?? '');
+$short_3=($short[2] ?? ''); $long_3=($long[2] ?? ''); $is_insured_3 = ($is_insurance[2] ?? '');
+$short_4=($short[3] ?? ''); $long_4=($long[3] ?? ''); $is_insured_4 = ($is_insurance[3] ?? '');
 
 $short_5=($short[4] ?? ''); $long_5=($long[4] ?? ''); $is_insured_5 = ($is_insurance[4] ?? '');
-$short_6=$short[5]; $long_6=$long[5]; $is_insured_6 = $is_insurance[5];
+$short_6=($short[5] ?? ''); $long_6=($long[5] ?? ''); $is_insured_6 = ($is_insurance[5] ?? '');
 $short_7=($short[6] ?? ''); $long_7=($long[6] ?? ''); $is_insured_7 = ($is_insurance[6] ?? '');
 
 
@@ -116,7 +117,7 @@ if (!empty($mode)) {
 
     if ($product_obj->check_form_variable($selian_item_number)) {
       if ($debug) echo "ERROR: <b>Selian item Number is empty</b>";
-      $ERROR=TRUE; print_r($_GET);
+      $ERROR=TRUE;
       $ERROR_SELIAN_ITEM_NUMBER = TRUE;
     }
     if ($mode=="insert") {
@@ -231,7 +232,7 @@ if ( !empty($mode) && !$ERROR ) {
     if ($debug) echo "current mode is insert!<br>";
     if ($product_obj -> item_number_exists ($selian_item_number)) {
       // The item still exists in the database!
-      $ERROR_MSG.="Sorry, this item with code \"".$selian_item_number."\" still exists in the database! <br>
+      $ERROR_MSG.="Sorry, this item with code \"".care2x_h($selian_item_number ?? '')."\" still exists in the database! <br>
                    Please check the field Selians item number, you can just update or delete it!<br>";
       $ERROR_SELIAN_ITEM_NUMBER = TRUE;
       $ERROR=TRUE;
@@ -239,7 +240,7 @@ if ( !empty($mode) && !$ERROR ) {
       // This is a new item, store it into the database
       $product_obj->setDataArray($db_buffer);
       $product_obj->insertDataFromInternalArray();
-      $MSG.="Item with code \"".$selian_item_number."\" is now archived in the database<br>";
+      $MSG.="Item with code \"".care2x_h($selian_item_number ?? '')."\" is now archived in the database<br>";
     }
   } // end of if ($mode=="insert")
 
@@ -252,15 +253,15 @@ if ( !empty($mode) && !$ERROR ) {
       if ($debug) { echo "Database fields are:"; print_r($db_buffer); }
       $product_obj->setDataArray($db_buffer);
       $product_obj->updatePharmacyDataFromInternalArray($item_id,FALSE);
-      $MSG.="Item with code \"".$selian_item_number."\" is now updated<br>";
+      $MSG.="Item with code \"".care2x_h($selian_item_number ?? '')."\" is now updated<br>";
     } else {
       // There is no item with such an item number in the database
-      $ERROR_MSG.="Something is wrong, the item code \"".$selian_item_number."\" is not available in the database! <br>";
+      $ERROR_MSG.="Something is wrong, the item code \"".care2x_h($selian_item_number ?? '')."\" is not available in the database! <br>";
       $ERROR_SELIAN_ITEM_NUMBER = TRUE;
       $ERROR=TRUE;
     }
     if ($GO_BACK_TO_SEARCH && !$ERROR) {
-      header('Location: pharmacy_tz_search.php?keyword='.$keyword.'&category='.$item_classification);
+      header('Location: pharmacy_tz_search.php?keyword='.rawurlencode((string)($keyword ?? '')).'&category='.rawurlencode((string)($item_classification ?? '')));
     }
   } // end of if ($mode=="update")
 
@@ -271,17 +272,17 @@ if ( !empty($mode) && !$ERROR ) {
     if ($product_obj -> item_number_exists ($selian_item_number)) {
       // The item still exists in the database!
       $product_obj->delete_item($selian_item_number);
-      $MSG.="Item with code \"".$selian_item_number."\" is deleted now<br>";
+      $MSG.="Item with code \"".care2x_h($selian_item_number ?? '')."\" is deleted now<br>";
     } else {
       // This is a new item
 
       // There is no item with such an item number in the database
-      $ERROR_MSG.="Something is wrong, the item code \"".$selian_item_number."\" is not available in the database! <br>";
+      $ERROR_MSG.="Something is wrong, the item code \"".care2x_h($selian_item_number ?? '')."\" is not available in the database! <br>";
       $ERROR_SELIAN_ITEM_NUMBER = TRUE;
       $ERROR=TRUE;
     }
     if ($GO_BACK_TO_SEARCH && !$ERROR) {
-      header('Location: pharmacy_tz_search.php?keyword='.$keyword.'&category='.$item_classification);
+      header('Location: pharmacy_tz_search.php?keyword='.rawurlencode((string)($keyword ?? '')).'&category='.rawurlencode((string)($item_classification ?? '')));
     }
   } // end of if ($mode=="erase")
 

@@ -10,7 +10,7 @@
 		{{$pretext}}
 		
 		{{if $bSetAsForm}}
-		<form method="post" action="{{$thisfile}}" name="aufnahmeform" ENCTYPE="multipart/form-data" onSubmit="return chkform(this)">
+		<form method="post" action="{{$thisfile|h}}" name="aufnahmeform" ENCTYPE="multipart/form-data" onSubmit="return chkform(this)">
 		{{/if}}
 
 		<table border=0 cellspacing=0 cellpadding=0 {{$sFormWidth}}>
@@ -19,7 +19,7 @@
 						{{$LDRegistryNr}}
 					</td>
 					<td class="reg_input">
-						{{$pid}}
+						{{$pid|h}}
 						<br>
 						{{$sBarcodeImg}}
 					</td>

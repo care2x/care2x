@@ -10,7 +10,7 @@ function createTR($input_name, $ld_text, $input_val, $colspan = 2, $input_size =
 <tr>
 <td class="reg_item"><?php echo $ld_text ?>:
 </td>
-<td colspan=<?php echo $colspan; ?> class="reg_input"><input name="<?php echo $input_name; ?>" type="text" size="<?php echo $input_size; ?>" value="<?php if(isset($input_val)) echo $input_val; ?>">
+<td colspan=<?php echo $colspan; ?> class="reg_input"><input name="<?php echo $input_name; ?>" type="text" size="<?php echo $input_size; ?>" value="<?php if(isset($input_val)) echo care2x_h($input_val); ?>">
 </td>
 </tr>
 
@@ -137,9 +137,9 @@ $img_female=createComIcon($root_path,'spf.gif','0');
 	echo 'class="wardlistrow1"';
 	$toggle=1;
 	}
-  $buf='patient_register_show.php'.URL_APPEND.'&origin=archive&pid='.$result['pid'].'&target=archiv';
+  $buf='patient_register_show.php'.URL_APPEND.'&origin=archive&pid='.(int)$result['pid'].'&target=archiv';
   echo '>
-    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">';
+    <td>&nbsp; &nbsp;<a href="'.care2x_h($buf).'" title="'.$LDClk2Show.'">';
 
 	switch($result['sex']){
 		case 'f': echo '<img '.$img_female.'>'; break;
@@ -148,17 +148,17 @@ $img_female=createComIcon($root_path,'spf.gif','0');
 	}
 
 	echo '</a></td>
-    <td>&nbsp; <a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_last'].'</a></td>
-    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_first'].'</a>';
+    <td>&nbsp; <a href="'.care2x_h($buf).'" title="'.$LDClk2Show.'">'.care2x_h($result['name_last']).'</a></td>
+    <td>&nbsp; &nbsp;<a href="'.care2x_h($buf).'" title="'.$LDClk2Show.'">'.care2x_h($result['name_first']).'</a>';
 	
 	# If person is dead show a black cross
 	if($result['death_date']&&$result['death_date']!=$dbf_nodate) echo '&nbsp;<img '.createComIcon($root_path,'blackcross_sm.gif','0','absmiddle').'>';
 	
 	echo '</td>
-    <td>&nbsp; &nbsp;'.@formatDate2Local($result['date_birth'],$date_format).'</td>
-    <td align=right>&nbsp; &nbsp;'.$result['addr_zip'].'</td>
-    <td align=right>&nbsp; &nbsp;'.$result['pid'].'</td>
-    <td align=right>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.@formatDate2Local($result['date_reg'],$date_format).'</a></td>
+    <td>&nbsp; &nbsp;'.care2x_h(@formatDate2Local($result['date_birth'],$date_format)).'</td>
+    <td align=right>&nbsp; &nbsp;'.care2x_h($result['addr_zip']).'</td>
+    <td align=right>&nbsp; &nbsp;'.(int)($result['pid']).'</td>
+    <td align=right>&nbsp; &nbsp;<a href="'.care2x_h($buf).'" title="'.$LDClk2Show.'">'.care2x_h(@formatDate2Local($result['date_reg'],$date_format)).'</a></td>
   </tr>
   <tr>
   <td colspan=8 height=1 class="thinrow_vspacer"><img src="../../gui/img/common/default/pixel.gif" border=0 width=1 height=1></td>
@@ -311,19 +311,19 @@ else
 <tr>
 <td class="reg_item"><?php echo $LDStreet ?>:
 </td>
-<td class="reg_input"><input name="addr_str" type="text" size="35" value="<?php if(isset($addr_str)) echo $addr_str; ?>">
+<td class="reg_input"><input name="addr_str" type="text" size="35" value="<?php if(isset($addr_str)) echo care2x_h($addr_str); ?>">
 </td>
-<td class="reg_input">&nbsp;&nbsp;&nbsp;<?php if (isset($errorstreetnr) && $errorstreetnr) echo "<font color=red>"; ?><?php echo $LDStreetNr ?>:<input name="addr_str_nr" type="text" size="10" value="<?php echo $addr_str_nr; ?>">
+<td class="reg_input">&nbsp;&nbsp;&nbsp;<?php if (isset($errorstreetnr) && $errorstreetnr) echo "<font color=red>"; ?><?php echo $LDStreetNr ?>:<input name="addr_str_nr" type="text" size="10" value="<?php echo care2x_h($addr_str_nr); ?>">
 </td>
 </tr>
 
 <tr>
 <td class="reg_item"><?php echo $LDTownCity ?>:
 </td>
-<td class="reg_input"><input name="addr_citytown_name" type="text" size="35" value="<?php if(isset($addr_citytown_name)) echo $addr_citytown_name; ?>">
+<td class="reg_input"><input name="addr_citytown_name" type="text" size="35" value="<?php if(isset($addr_citytown_name)) echo care2x_h($addr_citytown_name); ?>">
 <a href="javascript:popSearchWin('citytown','aufnahmeform.addr_citytown_nr','aufnahmeform.addr_citytown_name')"><img <?php echo createComIcon($root_path,'l-arrowgrnlrg.gif','0') ?>></a>
 </td>
-<td class="reg_input">&nbsp;&nbsp;&nbsp;<?php if (isset($errorzip) && $errorzip) echo "<font color=red>"; ?><?php echo $LDZipCode ?>:<input name="addr_zip" type="text" size="10" value="<?php echo $addr_zip; ?>">
+<td class="reg_input">&nbsp;&nbsp;&nbsp;<?php if (isset($errorzip) && $errorzip) echo "<font color=red>"; ?><?php echo $LDZipCode ?>:<input name="addr_zip" type="text" size="10" value="<?php echo care2x_h($addr_zip); ?>">
 </td>
 </tr>
 

@@ -6,7 +6,7 @@
 		<td>{{$LDDate}}</td>
 		<td>{{$LDDiagnosis}}</td>
 		<td>{{$LDTherapy}}</td>
-		<td>{{ $LDDetails}}</td>
+		<td>{{$LDDetails}}</td>
 		<td >&nbsp;</td>
 		<td>{{$LDBy}}</td>
 	</tr>

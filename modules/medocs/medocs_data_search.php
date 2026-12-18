@@ -37,6 +37,10 @@ $entry_body_bgcolor='#ffffff';
 
 if(!isset($searchkey)) $searchkey='';
 if(!isset($mode)) $mode='';
+$linecount=0;
+$ergebnis=null;
+$append='&target=search';
+$parent_admit=$parent_admit ?? false;
 
 # Initialize page's control variables
 if($mode=='paginate'){
@@ -92,43 +96,49 @@ if(($mode=='search'||$mode=='paginate')&&($searchkey))
 					  			care_person AS reg
 					  WHERE  ';
 
-			if($numeric) $sql2.=" enc.encounter_nr $sql_LIKE '".addslashes($suchbuffer)."'";
-				else $sql2.= "( reg.name_last $sql_LIKE '".addslashes($suchwort)."%'
-			              OR reg.name_first $sql_LIKE '".addslashes($suchwort)."%')";
-
+			# Stage 5: values bound as parameters. LIKE policy as in
+			# the swept admission search: the legacy *? -> %_ wildcard
+			# translation above stays live, backslash is escaped so it
+			# matches literally, quotes cannot break out of the value.
+			$like_esc=function($v){ return str_replace('\\','\\\\',(string)$v); };
+			$sql_params=array();
+			if($numeric){
+				$sql2.=" enc.encounter_nr $sql_LIKE ?";
+				$sql_params[]= (string)$suchbuffer;
+			}else{
+				$sql2.=" ( reg.name_last $sql_LIKE ? OR reg.name_first $sql_LIKE ?)";
+				$sql_params[]=$like_esc($suchwort).'%';
+				$sql_params[]=$like_esc($suchwort).'%';
+			}
 			$sql2.="  AND enc.pid=reg.pid
 					  AND (enc.encounter_status<>'cancelled' OR enc.encounter_status IS NULL)
 					  AND  enc.is_discharged IN ('',0)
-					  AND (enc.in_ward  NOT IN ('',0) OR enc.in_dept NOT IN ('',0))
+					  /* Located: in_ward/in_dept flags were not set by
+					     older admission saves (only status + current
+					     ward/dept), so accept those signals too --
+					     otherwise such patients (e.g. Medocs entered
+					     via registration) are invisible here. Same
+					     recognition as the admission-data options. */
+					  AND (enc.in_ward  NOT IN ('',0) OR enc.in_dept NOT IN ('',0)
+					       OR enc.status IN ('in_ward','in_dept')
+					       OR enc.current_ward_nr NOT IN ('',0)
+					       OR enc.current_dept_nr NOT IN ('',0))
 					  AND enc.status NOT IN ('void','hidden','deleted','inactive') ";
-/*			$sql2= '
-			          WHERE
-					  (
-			               reg.name_last LIKE "'.addslashes($suchwort).'%"
-			              OR reg.name_first LIKE "'.addslashes($suchwort).'%"
-			              OR reg.date_birth LIKE "'.@formatDate2STD($suchwort,$date_format).'%"
-			              OR enc.encounter_nr LIKE "'.addslashes($suchbuffer).'"
-					  )
-					  AND enc.pid=reg.pid
-					  AND enc.encounter_status<>"cancelled"
-					  AND NOT enc.is_discharged
-					  AND (enc.in_ward OR enc.in_dept)
-					  AND enc.status NOT IN ("void","hidden","deleted","inactive")
-			          ORDER BY ';
-*/
+		# ORDER BY identifiers cannot be bound: allowlist, else default.
+		if(!in_array($oitem ?? '',array('encounter_nr','sex','name_last','name_first','date_birth'),true)) $oitem='name_last';
+		$odir=strtoupper((string)($odir ?? ''));
+		if(!in_array($odir,array('ASC','DESC'),true)) $odir='ASC';
 		if($oitem=='encounter_nr') $sql3 =" ORDER BY enc.$oitem $odir";
 			else $sql3=" ORDER BY reg.$oitem $odir";
 
-		//echo $sql.$dbtable.$sql2;
-
-		if($ergebnis=$db->SelectLimit($sql.$dbtable.$sql2.$sql3,$pagen->MaxCount(),$pagen->BlockStartIndex())){
+		if($ergebnis=$db->SelectLimit($sql.$dbtable.$sql2.$sql3,$pagen->MaxCount(),$pagen->BlockStartIndex(),$sql_params)){
 
 				if ($linecount=$ergebnis->RecordCount())
 				{
 					if(($linecount==1) && $numeric&&$mode=='search')
 					{
 						$zeile=$ergebnis->FetchRow();
-						header("location:aufnahme_daten_zeigen.php".URL_REDIRECT_APPEND."&from=such&target=search&pid=".$zeile['pid']."&encounter_nr=".$zeile['encounter_nr']."&sem=".(!$zeile['is_discharged']));
+						header("location:show_medocs.php".URL_REDIRECT_APPEND."&from=such&target=entry&pid=".(int)$zeile['pid']."&encounter_nr=".(int)$zeile['encounter_nr']);
 						exit;
 					}
 
@@ -141,8 +151,7 @@ if(($mode=='search'||$mode=='paginate')&&($searchkey))
 						# Count total available data
 						$sql='SELECT COUNT(enc.encounter_nr) AS maxnr '.$dbtable.$sql2;
 						//$sql='SELECT enc.encounter_nr '.$dbtable.$sql2;
-						//echo $sql;
-						if($result=$db->Execute($sql)){
+						if($result=$db->Execute($sql,$sql_params)){
 							if ($result->RecordCount()) {
 								$rescount=$result->FetchRow();
     								$totalcount=$rescount['maxnr'];
@@ -150,14 +159,13 @@ if(($mode=='search'||$mode=='paginate')&&($searchkey))
 							//$totalcount=$result->RecordCount();
 						}
 						$pagen->setTotalDataCount($totalcount);
-						//echo $totalcount;
 					}
 					# Set the sort parameters
 					$pagen->setSortItem($oitem);
 					$pagen->setSortDirection($odir);
 				}
 			}
-			 else {echo "<p>".$sql."<p>$LDDbNoRead";};
+			 else {echo "<p>$LDDbNoRead";};
 }else{
 	$mode='';
 }
@@ -181,7 +189,7 @@ if($parent_admit) $sTitleNr= (($_SESSION['sess_full_en'] ?? ''));
  # href for help button
  $smarty->assign('pbHelp',"javascript:gethelp('medocs_search.php')");
 
- $smarty->assign('breakfile',$breakfile);
+ $smarty->assign('breakfile',care2x_h($breakfile ?? ''));
 
  # Window bar title
  $smarty->assign('title',"Medocs :: $LDSearch ");
@@ -207,7 +215,7 @@ ob_start();
 ?>
 
 <ul>
-	<table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+	<table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
 		<tr>
 			<td>
 				<?php
@@ -218,18 +226,25 @@ ob_start();
    </table>
 
 <p>
-<a href="<?php echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
+<a href="<?php echo care2x_h($breakfile ?? ''); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <p>
 
 <?php
 if($mode=='search'||$mode=='paginate'){
 
-	if ($linecount) echo '<hr width=80% align=left>'.str_replace("~nr~",$totalcount,$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';
+	if ($linecount) echo '<hr width=80% align=left>'.str_replace("~nr~",(int)$totalcount,$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';
 		else echo str_replace('~nr~','0',$LDSearchFound);
 
 	if ($linecount) {
 
-		# Load the common icons
+					# Select button gate: authenticated session with admit-area
+			# permission (legacy chain cookie no longer grants/shows it,
+			# so entry paths skipping the module passcheck still work).
+			$care2x_can_select=function_exists('care2x_session_authenticated')
+				&& care2x_session_authenticated()
+				&& function_exists('care2x_permission_allows')
+				&& care2x_permission_allows(care2x_session_permission_tokens(),array('_a_1_admissionwrite','_a_1_medocswrite'));
+			# Load the common icons
 		$img_options=createCssButton(care2xLangLabel($root_path,$lang,'actions','LDYesThisOne','Yes, this one'),'',array('title'=>($LDShowData ?? '')));
 	 	$img_male=createComIcon($root_path,'spm.gif','0');
 		$img_female=createComIcon($root_path,'spf.gif','0');
@@ -264,7 +279,7 @@ if($mode=='search'||$mode=='paginate'){
 							<tr bgcolor=";
 						if($toggle) { echo "#efefef>"; $toggle=0;} else {echo "#ffffff>"; $toggle=1;};
 						echo"<td>";
-                        echo '&nbsp;'.$full_en;
+                        echo '&nbsp;'.care2x_h($full_en);
 						if($zeile['encounter_class_nr']==2) echo ' <img '.createComIcon($root_path,'redflag.gif').'> <font size=1 color="red">'.$LDAmbulant.'</font>';
                         echo "</td><td>";
 
@@ -275,10 +290,10 @@ if($mode=='search'||$mode=='paginate'){
 						}
 
 						echo"</td><td>";
-						echo "&nbsp;".ucfirst($zeile['name_last']);
+						echo "&nbsp;".care2x_h(ucfirst((string)$zeile['name_last']));
                         echo "</td>";
 						echo"<td>";
-						echo "&nbsp;".ucfirst($zeile['name_first']);
+						echo "&nbsp;".care2x_h(ucfirst((string)$zeile['name_first']));
 
 						# If person is dead show a black cross
 						if($zeile['death_date']&&$zeile['death_date']!=$dbf_nodate) echo '&nbsp;<img '.createComIcon($root_path,'blackcross_sm.gif','0','absmiddle').'>';
@@ -286,17 +301,14 @@ if($mode=='search'||$mode=='paginate'){
 
                         echo "</td>";
 						echo"<td>";
-						echo "&nbsp;".formatDate2Local($zeile['date_birth'],$date_format);
+						echo "&nbsp;".care2x_h(@formatDate2Local($zeile['date_birth'],$date_format));
                         echo "</td>";
 
-					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
-						<td>&nbsp;
-							<a href=show_medocs.php'.URL_APPEND.'&from=such&pid='.$zeile['pid'].'&encounter_nr='.$zeile['encounter_nr'].'&target=entry>
-							'.$img_options.'</a>&nbsp;';
-
-                       if(!file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png'))
+					    echo '<td>&nbsp;';
+							if($care2x_can_select) echo '<a href="'.care2x_h('show_medocs.php'.URL_APPEND.'&from=such&pid='.(int)$zeile['pid'].'&encounter_nr='.(int)$zeile['encounter_nr'].'&target=entry').'">'.$img_options.'</a>&nbsp;';
+							if(!file_exists($root_path.'cache/barcodes/en_'.(int)$full_en.'.png'))
 	      		       {
-			               echo "<img src='".$root_path."classes/barcode/image.php?code=".$full_en."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
+			               echo "<img src='".care2x_h($root_path."classes/barcode/image.php?code=".(int)$full_en."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en")."' border=0 width=0 height=0>";
 		               }
 						echo '</td></tr>';
 
@@ -312,7 +324,7 @@ if($mode=='search'||$mode=='paginate'){
 					    $searchform_count=2;
 					?>
 			<p>
-		 <table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+		 <table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
      <tr>
        <td>
 	   <?php

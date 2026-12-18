@@ -109,7 +109,7 @@ foreach($aSubMenuItem as $x=>$v){
 	ob_start();
 		if($cfg['icons'] != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');
 		$smarty2->assign('sSubMenuItem',$v);
-		$smarty2->assign('sSubMenuText',$aSubMenuText[$iRunner]);
+		$smarty2->assign('sSubMenuText',care2x_h($aSubMenuText[$iRunner]));
 		$smarty2->display('common/submenu_row.tpl');
  		$sTemp = ob_get_contents();
  	ob_end_clean();

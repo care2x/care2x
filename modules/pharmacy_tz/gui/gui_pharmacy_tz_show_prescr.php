@@ -33,7 +33,7 @@ A:visited:hover {color: #cc0033;}
 <!--
 function popPic(pid,nm){
 
- if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=6ac874bb63e983fd6ec8b9fdc544cab5&lang=$lang&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
+ if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? ''))); ?>&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
 
 }
 // -->
@@ -44,7 +44,7 @@ function popPic(pid,nm){
 <!--
 function closewin()
 {
-	location.href='startframe.php?sid=6ac874bb63e983fd6ec8b9fdc544cab5&lang=$lang';
+	location.href='startframe.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? ''))); ?>&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>';
 }
 // -->
 </script>
@@ -89,7 +89,7 @@ function reset()
   <td bgcolor="#99ccff" align=right><a
    href="pharmacy_tz.php<?php echo URL_APPEND; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a
    href="javascript:gethelp('insurance_companies_overview.php','Administrative Companies :: Overview')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
-   href="pharmacy_tz_pass.php?ntid=false&lang=$lang" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>  </td>
+   href="pharmacy_tz_pass.php?ntid=false&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>  </td>
  </tr>
 
  </table>		</td>
@@ -146,7 +146,7 @@ function reset()
 
 		<table cellSpacing=1  width=600  cellpadding=3>
 		<TBODY class="submenu">
-<tr class="titlebar" bgcolor=#ffffff colspan="2"><td align="center"><font color=#000000><?php echo $prescr_date ?></font></td></tr>
+<tr class="titlebar" bgcolor=#ffffff colspan="2"><td align="center"><font color=#000000><?php echo care2x_h($prescr_date) ?></font></td></tr>
 
 		<tr>
                     <td class="submenu_item"><?php echo $LDPrescrWithoutServices?></td>
@@ -161,33 +161,29 @@ function reset()
 			$coreObjOuter = new Core;
 			$coreObjInner = new Core;
 
-			$sqlOuter = "select * from care_encounter where current_ward_nr=".(is_numeric($ward_nr ?? '') ? $ward_nr : 0)." and is_discharged=0";
+			$sqlOuter = "select * from care_encounter where current_ward_nr=? and is_discharged=0";
 
-			$coreObjOuter->result = $db->Execute($sqlOuter);
+			$coreObjOuter->result = $db->Execute($sqlOuter,array(is_numeric($ward_nr ?? '') ? $ward_nr : 0));
 
 			//while ($coreObjOuter->result && $rowEncounter=$coreObjOuter->result->FetchRow()){
 
 			//select *, sum(dosage) from care_encounter_prescription INNER JOIN care_tz_drugsandservices ON care_tz_drugsandservices.item_id=care_encounter_prescription.article_item_number where encounter_nr in(2009000011, 2009000012) and purchasing_class='drug_list' group by article_item_number order by article
 
-			$crit = '(';
+			$encounter_nrs = array();
 
 			while ($coreObjOuter->result && $rowEncounter=$coreObjOuter->result->FetchRow()){
-
-				$encounterNr = $rowEncounter['encounter_nr'];
-				if ($crit=='(')
-						$crit .= $encounterNr;
-				else
-						$crit .= ', '.$encounterNr;
-
-
+				$encounter_nrs[] = $rowEncounter['encounter_nr'];
 			}
-
-			$crit .= ')';
-
 
 			$dateSQL = substr($prescr_date, 6,4).'-'.substr($prescr_date, 3,2).'-'.substr($prescr_date, 0,2);
 
-			$crit .= " and prescribe_date = '$dateSQL' ";
+			if ($encounter_nrs) {
+				$crit = '('.implode(',',array_fill(0,count($encounter_nrs),'?')).') and prescribe_date = ?';
+				$crit_params = array_merge($encounter_nrs,array($dateSQL));
+			} else {
+				$crit = '(NULL) and prescribe_date = ?';
+				$crit_params = array($dateSQL);
+			}
 
 
 				echo '<TR  height=1>
@@ -231,7 +227,7 @@ function reset()
 
 				//echo $sqlInner;
 
-				$coreObjInner->result = $db->Execute($sqlInner);
+				$coreObjInner->result = $db->Execute($sqlInner,$crit_params);
 
 				$prescr = '';
 
@@ -247,7 +243,7 @@ function reset()
 
 
 					//$prescr .= $article.'</td><td>'.$dosage.'</td><td>'.$times_per_day.'</td><td>'.$notes;
-					$prescr .= $article.'</td><td>'.$dosage;
+					$prescr .= care2x_h($article ?? '').'</td><td>'.care2x_h($dosage ?? '');
 					$prescr .= '</td></tr>';
 
 					$prescr .= '<TR  height=10><TD colSpan=2 class="vspace"><IMG height=1 src="../../gui/img/common/default/pixel.gif" width=5></TD>
@@ -279,7 +275,7 @@ function reset()
 		<input name="prescr_date" type="text" size="15" maxlength=10 value="<?php
 
 		{
-			echo $prescr_date;
+			echo care2x_h($prescr_date);
 
 		}
  ?>"
@@ -293,7 +289,7 @@ function reset()
 				<font size=1>[
 <?php
 					$dfbuffer="LD_".strtr($date_format,".-/","phs");
-					echo $$dfbuffer;
+					echo $$dfbuffer ?? '';
 ?>
 				 ] </font><br>
 
@@ -304,7 +300,7 @@ function reset()
 			<input type="submit" value="show" name="name">
   			<!--<input height="21" border="0"  width="76" type="image" name="save" value="save" onClick="saveData()" alt="Save data" src="../../gui/img/control/blue_aqua/en/en_savedisc.gif"/>-->
 			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-			<a href="pharmacy_tz_pass.php?ntid=false&lang=$lang" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+			<a href="pharmacy_tz_pass.php?ntid=false&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 		</td></tr>
 
 
@@ -318,18 +314,18 @@ function reset()
 		</tr>
 
 		</table>
-		<input type="hidden" name="insurance_ID" value=<?php echo $insurance_ID?>>
-		<input type="hidden" name="status" value="<?php echo $status?>">
+		<input type="hidden" name="insurance_ID" value="<?php echo care2x_h($insurance_ID ?? '');?>">
+		<input type="hidden" name="status" value="<?php echo care2x_h($status ?? '');?>">
 
-		<input type="hidden" name="name_old" value='<?php echo $name?>'>
-		<input type="hidden" name="max_pay_old" value=<?php echo $max_pay?>>
-		<input type="hidden" name="id_insurer_old" value=<?php echo $id_insurer?>>
+		<input type="hidden" name="name_old" value="<?php echo care2x_h($name ?? '');?>">
+		<input type="hidden" name="max_pay_old" value="<?php echo care2x_h($max_pay ?? '');?>">
+		<input type="hidden" name="id_insurer_old" value="<?php echo care2x_h($id_insurer ?? '');?>">
 
-		<input type="hidden" name="contact_person_old" value='<?php echo $contact_person?>'>
-		<input type="hidden" name="po_box_old" value='<?php echo $po_box?>'>
-		<input type="hidden" name="city_old" value='<?php echo $city?>'>
-		<input type="hidden" name="phone_old" value='<?php echo $phone?>'>
-		<input type="hidden" name="email_old" value='<?php echo $email?>'>
+		<input type="hidden" name="contact_person_old" value="<?php echo care2x_h($contact_person ?? '');?>">
+		<input type="hidden" name="po_box_old" value="<?php echo care2x_h($po_box ?? '');?>">
+		<input type="hidden" name="city_old" value="<?php echo care2x_h($city ?? '');?>">
+		<input type="hidden" name="phone_old" value="<?php echo care2x_h($phone ?? '');?>">
+		<input type="hidden" name="email_old" value="<?php echo care2x_h($email ?? '');?>">
 		</td>
 
 		</tr>
@@ -339,7 +335,7 @@ function reset()
   			<!--<input height="21" border="0" align="absmiddle" width="76" type="image" name="save" value="save" onClick="saveData()" alt="Save data" src="../../gui/img/control/blue_aqua/en/en_savedisc.gif"/>-->
 
 			</p>
-			<a href="pharmacy_tz_pass.php?ntid=false&lang=$lang" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+			<a href="pharmacy_tz_pass.php?ntid=false&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 		</form>
 
@@ -362,7 +358,7 @@ function reset()
 <!-- Script Begin
 function openCreditsWindow() {
 
-	urlholder="../../language/$lang/$lang_credits.php?lang=$lang";
+	urlholder="../../language/<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>/<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>_credits.php?lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>";
 	creditswin=window.open(urlholder,"creditswin","width=500,height=600,menubar=no,resizable=yes,scrollbars=yes");
 
 }
@@ -372,7 +368,7 @@ function openCreditsWindow() {
 
  <a href="http://www.care2x.org" target=_new>CARE2X ELCT Ver.2.05.3.9</a> :: <a href="../../legal_gnu_gpl.htm" target=_new> License</a> ::
  <a href=mailto:info@care2x.org>Contact</a>  :: <a href="../../language/en/en_privacy.htm" target="pp"> Our Privacy Policy </a> ::
- <a href="../../docs/show_legal.php?lang=$lang" target="lgl"> Legal </a> ::
+ <a href="../../docs/show_legal.php?lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>" target="lgl"> Legal </a> ::
  <a href="javascript:openCreditsWindow()"> Credits </a> ::.<br>
 
 </div>

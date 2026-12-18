@@ -43,19 +43,22 @@ $abtarr=array();
 $abtname=array();
 $datum=date("d.m.Y");
 
-if(!isset($hilitedept) && isset($dept_nr)) $hilitedept=$dept_nr; else $hilitedept='';
+$retpath=(string)($retpath ?? '');
+if(empty($hilitedept) && !empty($dept_nr)) $hilitedept=$dept_nr;
+if(!isset($hilitedept)) $hilitedept='';
 
 # Load the department list with oncall doctors
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
 $dept_DOC=$dept_obj->getAllActiveWithDOC();
+if(!is_array($dept_DOC)) $dept_DOC=array();
 
 switch($target){
 	case 'plist': $title=$LDCreateDoctorsList;
-					  $fileforward='doctors-dienst-personalliste.php'.URL_APPEND.'&retpath='.$retpath;
+					  $fileforward='doctors-dienst-personalliste.php'.URL_APPEND.'&retpath='.rawurlencode($retpath);
 					  break;
 	default: $title=$LDMakeDutyPlan;
-					  $fileforward='doctors-dienstplan-planen.php'.URL_APPEND.'&retpath='.$retpath;
+					  $fileforward='doctors-dienstplan-planen.php'.URL_APPEND.'&retpath='.rawurlencode($retpath);
 					  break;
 }
 
@@ -99,17 +102,17 @@ foreach($dept_DOC as $x => $v){
 
 	$bold='';
 	$boldx='';
-	if($hilitedept==$v['nr']) 	{ echo '<tr bgcolor="yellow">'; $bold="<font color=\"red\" size=2><b>";$boldx="</b></font>"; }
+	if($hilitedept==($v['nr'] ?? '')) 	{ echo '<tr bgcolor="yellow">'; $bold="<font color=\"red\" size=2><b>";$boldx="</b></font>"; }
 	else
 		if ($toggler==0)
 			{ echo '<tr class="wardlistrow1">'; $toggler=1;}
 				else { echo '<tr class="wardlistrow2">'; $toggler=0;}
 	echo '<td ><font face="verdana,arial" size="2" >&nbsp;'.$bold;
-	$buff=$v['LD_var'];
-	if(isset(${$buff})&&!empty(${$buff})) echo ${$buff};
-		else echo $v['name_formal'];
+	$buff=$v['LD_var'] ?? '';
+	if($buff!=='' && isset(${$buff})&&!empty(${$buff})) echo ${$buff};
+		else echo care2x_h($v['name_formal'] ?? '');
 	echo $boldx.'&nbsp;</td>';
-	echo '<td >&nbsp; <a href="'.$fileforward.'&dept_nr='.$v['nr'].'&nr='.$nr.'">
+	echo '<td >&nbsp; <a href="'.care2x_h($fileforward.'&dept_nr='.(int)($v['nr'] ?? 0).'&nr='.rawurlencode((string)$nr)).'">
 	'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDShowActualPlan ?? ''))).'</a> </td></tr>';
 	echo "\n";
 }
@@ -121,7 +124,7 @@ $sTemp = ob_get_contents();
 
  $smarty->assign('sDeptRows',$sTemp);
 
-$smarty->assign('sBackLink','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'');
+$smarty->assign('sBackLink','<a href="'.care2x_h($breakfile).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
  $smarty->assign('sMainBlockIncludeFile','or/select_dept.tpl');
 

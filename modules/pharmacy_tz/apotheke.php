@@ -45,7 +45,7 @@ $_SESSION['sess_user_origin']='pharma';
  $smarty->assign('sToolbarTitle',$LDPharmacy);
 
  # Added for the common header top block
- $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDPharmacy')");
+ $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php',".care2x_h(json_encode($LDPharmacy,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  $smarty->assign('breakfile',$breakfile);
 
@@ -65,7 +65,7 @@ $_SESSION['sess_user_origin']='pharma';
 <!--
 function closewin()
 {
-	location.href='startframe.php?sid=<?php echo "$sid&lang=$lang";?>';
+	location.href='startframe.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')))."&lang=".care2x_h(rawurlencode((string)($lang ?? '')));?>';
 }
 <?php 
 
@@ -74,7 +74,7 @@ if($stb)
 echo '
 function startbot()
 {
-	pharmabotwin'.$sid.'=window.open("'.$root_path.'modules/products/products-bestellbot.php'.URL_REDIRECT_APPEND.'&cat=pharma&userck='.$userck.'","pharmabotwin'.$sid.'","width=200,height=180,menubar=no,resizable=yes,scrollbars=yes");
+	window.open('.json_encode($root_path.'modules/products/products-bestellbot.php'.URL_REDIRECT_APPEND.'&cat=pharma&userck='.rawurlencode((string)($userck ?? '')),JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP).','.json_encode('pharmabotwin'.($sid ?? ''),JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP).',"width=200,height=180,menubar=no,resizable=yes,scrollbars=yes");
 }
 ';
 
@@ -136,10 +136,10 @@ $aSubMenuItem=array('LDPrescriptionsText' => "<a href=\"prescription-pass.php".U
 
 $iRunner = 0;
 
-while(list($x,$v)=each($aSubMenuItem)){
+foreach($aSubMenuItem as $x=>$v){
 	$sTemp='';
 	ob_start();
-		if($cfg['icons'] != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');
+		if(($cfg['icons'] ?? '') != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');
 		$smarty2->assign('sSubMenuItem',$v);
 		$smarty2->assign('sSubMenuText',$aSubMenuText[$iRunner]);
 		$smarty2->display('common/submenu_row.tpl');

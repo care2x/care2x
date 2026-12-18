@@ -42,6 +42,8 @@ $smarty = new smarty_care ( 'nursing' );
 
 $thisfile = basename ( __FILE__ );
 
+# Table-suffix identifier allowlist (Stage 5 laboratory).
+if(!in_array(($target ?? ''),array('chemlabor','baclabor','blood','generic','patho','radio'),true)) $target='chemlabor';
 $db_request_table = $target;
 $db_request_table_sub = $target . "_sub";
 
@@ -83,14 +85,14 @@ if (!isset ( $mode ))
 if ($enc_obj->is_loaded) {
 	if( $target == 'patho' || $target == 'blood' || $target == 'radio'){
 		$sql = "SELECT * FROM care_test_request_" . $db_request_table . " ";
-		$sql .= "WHERE care_test_request_" . $db_request_table . ".batch_nr='" . $batch_nr . "' ";
+		$sql .= "WHERE care_test_request_" . $db_request_table . ".batch_nr=? ";
 	} else {
 		$sql = "SELECT * FROM care_test_request_" . $db_request_table . " ";
 		$sql .= "INNER JOIN care_test_request_" . $db_request_table_sub . " ON ";
 		$sql .= "( care_test_request_" . $db_request_table . ".batch_nr = care_test_request_" . $db_request_table_sub . ".batch_nr) ";
-		$sql .= "WHERE care_test_request_" . $db_request_table . ".batch_nr='" . $batch_nr . "' ";
+		$sql .= "WHERE care_test_request_" . $db_request_table . ".batch_nr=? ";
 	}
-	if ($ergebnis = $db->Execute ( $sql )) {
+	if ($ergebnis = $db->Execute ( $sql, array($batch_nr) )) {
 		if ($editable_rows = $ergebnis->RecordCount ()) {
 			if ($target == 'baclabor') {
 				while ( !$ergebnis->EOF ) {
@@ -115,7 +117,7 @@ if ($enc_obj->is_loaded) {
 			$printmode = 1;
 		}
 	} else {
-		echo "<p>$sql<p>$LDDbNoRead";
+		echo "<p>$LDDbNoRead";
 	}
 }
 
@@ -202,7 +204,7 @@ $smarty->assign ( 'gifClose2', '<span class="care2x-btn care2x-btn-titlebar">'.h
 # Added for the common header top block
 
 
-$smarty->assign ( 'sToolbarTitle', "$LDTestRequest ::  $formtitle" );
+$smarty->assign ( 'sToolbarTitle', "$LDTestRequest ::  ".care2x_h($formtitle) );
 
 $smarty->assign ( 'pbBack', 'javascript:window.history.back()' );
 $smarty->assign ( 'gifBack2', '<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),ENT_QUOTES,'UTF-8',false).'</span>' );
@@ -244,17 +246,17 @@ ob_start ();
 <!--
 function printOut() {
 	urlholder="labor_test_request_printpop.php?sid=<?php
-		echo $sid?>&lang=<?php
-		echo $lang?>&user_origin=<?php
-		echo $user_origin?>&subtarget=<?php
-		echo $target?>&batch_nr=<?php
-		echo $batch_nr?>&pn=<?php
-		echo $pn?>";
+		echo rawurlencode((string)($sid))?>&lang=<?php
+		echo rawurlencode((string)($lang))?>&user_origin=<?php
+		echo rawurlencode((string)($user_origin))?>&subtarget=<?php
+		echo rawurlencode((string)($target))?>&batch_nr=<?php
+		echo rawurlencode((string)($batch_nr))?>&pn=<?php
+		echo rawurlencode((string)($pn))?>";
 	testprintout<?php
-		echo $sid?>=window.open(urlholder,"testprintout<?php
-		echo $sid?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
+		echo care2x_h($sid)?>=window.open(urlholder,"testprintout<?php
+		echo care2x_h($sid)?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
     //testprintout<?php
-				echo $sid?>.print();
+				echo care2x_h($sid)?>.print();
 }
 // -->
 </script>
@@ -277,14 +279,14 @@ $smarty->assign ( 'LDWhatToDo', $LDWhatToDo );
 $smarty->assign ( 'pbPrintOut', 'javascript:printOut()' );
 $smarty->assign ( 'gifGrnArrow', '<img ' . createComIcon ( $root_path, 'bul_arrowgrnsm.gif', '0', 'absmiddle', TRUE ) . '>' );
 $smarty->assign ( 'LDPrintForm', $LDPrintForm );
-$smarty->assign ( 'pbEditForm', $root_path . "modules/nursing/nursing-station-patientdaten-doconsil-" . $target . ".php" . URL_APPEND . "&pn=$pn&edit=$edit&station=$station&target=$target&dept_nr=$dept_nr&user_origin=$user_origin&noresize=$noresize&mode=edit&batch_nr=$batch_nr" );
+$smarty->assign ( 'pbEditForm', $root_path . "modules/nursing/nursing-station-patientdaten-doconsil-" . care2x_h($target) . ".php" . URL_APPEND . "&pn=".care2x_h(rawurlencode((string)($pn)))."&edit=".care2x_h(rawurlencode((string)($edit)))."&station=".care2x_h(rawurlencode((string)($station)))."&target=".care2x_h(rawurlencode((string)($target)))."&dept_nr=".care2x_h(rawurlencode((string)($dept_nr)))."&user_origin=".care2x_h(rawurlencode((string)($user_origin)))."&noresize=".care2x_h(rawurlencode((string)($noresize)))."&mode=edit&batch_nr=".care2x_h(rawurlencode((string)($batch_nr))) );
 $smarty->assign ( 'LDEditForm', $LDEditForm );
-$smarty->assign ( 'pbNewSamePatient', $root_path . "modules/nursing/nursing-station-patientdaten-doconsil-" . $target . ".php" . URL_APPEND . "&pn=$pn&edit=$edit&station=$station&target=$target&dept_nr=$dept_nr&user_origin=$user_origin&noresize=$noresize&mode=" );
+$smarty->assign ( 'pbNewSamePatient', $root_path . "modules/nursing/nursing-station-patientdaten-doconsil-" . care2x_h($target) . ".php" . URL_APPEND . "&pn=".care2x_h(rawurlencode((string)($pn)))."&edit=".care2x_h(rawurlencode((string)($edit)))."&station=".care2x_h(rawurlencode((string)($station)))."&target=".care2x_h(rawurlencode((string)($target)))."&dept_nr=".care2x_h(rawurlencode((string)($dept_nr)))."&user_origin=".care2x_h(rawurlencode((string)($user_origin)))."&noresize=".care2x_h(rawurlencode((string)($noresize)))."&mode=" );
 $smarty->assign ( 'LDNewFormSamePatient', $LDNewFormSamePatient );
 
 if ($user_origin == 'lab') {
 	$smarty->assign ( 'user_origin_lab', TRUE );
-	$smarty->assign ( 'pbNewForm', $root_path . "modules/nursing/nursing-station-patientdaten-doconsil-" . $target . ".php" . URL_APPEND . "&edit=0&station=$station&target=$target&dept_nr=$dept_nr&user_origin=$user_origin&noresize=$noresize" );
+	$smarty->assign ( 'pbNewForm', $root_path . "modules/nursing/nursing-station-patientdaten-doconsil-" . care2x_h($target) . ".php" . URL_APPEND . "&edit=0&station=".care2x_h(rawurlencode((string)($station)))."&target=".care2x_h(rawurlencode((string)($target)))."&dept_nr=".care2x_h(rawurlencode((string)($dept_nr)))."&user_origin=".care2x_h(rawurlencode((string)($user_origin)))."&noresize=".care2x_h(rawurlencode((string)($noresize))) );
 	$smarty->assign ( 'LDNewFormOtherPatient', $LDNewFormOtherPatient );
 
 }

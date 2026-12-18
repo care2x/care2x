@@ -1,4 +1,4 @@
 <?php
 $root_path='../../';
-$top_dir='modules/pharmacy/';
+$top_dir='modules/stock_tz/';
 ?>

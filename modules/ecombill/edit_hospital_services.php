@@ -83,7 +83,7 @@ $smarty->assign('LDCostPerUnit',$LDCostPerUnit);
 $smarty->assign('LDDiscount',$LDDiscount);
 
 $smarty->assign('pbSubmit',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
+$smarty->assign('pbCancel','<a href="'.care2x_h($breakfile).'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 
 /**
@@ -92,17 +92,17 @@ $smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLa
 $sListRows='';
 for($cnt=0;$cnt<$cntLT;$cnt++) {
 	$itemdetails="";
-	$result=$resultqryLT->FetchRow();
+	$result=$resultqryLT->FetchRow() ?: array();
 
-	$smarty->assign('TP_code',$result['item_code']);
-	$smarty->assign('TP_description',$result['item_description']);
+	$smarty->assign('TP_code',($result['item_code'] ?? ''));
+	$smarty->assign('TP_description',($result['item_description'] ?? ''));
 	$smarty->assign('itemnmcnt','itemnm' . '#' . $cnt);
-	$smarty->assign('TP_unit_cost',$result['item_unit_cost']);
+	$smarty->assign('TP_unit_cost',($result['item_unit_cost'] ?? ''));
 	$smarty->assign('itemcscnt','itemcs' . '#' . $cnt);
-	$smarty->assign('TP_discount_max',$result['item_discount_max_allowed']);
+	$smarty->assign('TP_discount_max',($result['item_discount_max_allowed'] ?? ''));
 	$smarty->assign('itemdccnt','itemdc' . '#' . $cnt);
 
-	$itemcd=$result['item_code'];
+	$itemcd=($result['item_code'] ?? '');
 	$itemcd1=$itemcd1.$itemcd;
 	$itemcd1=$itemcd1."#";
 
@@ -116,10 +116,10 @@ for($cnt=0;$cnt<$cntLT;$cnt++) {
 $smarty->assign('ItemLine',$sListRows);
 $itemcd=$itemcd1;
 
-$smarty->assign('sHiddenInputs','<input type="hidden" name="itemcd" value="'. $itemcd .'">
-					<input type="hidden" name="lang" value="'. $lang .'">
-					<input type="hidden" name="sid" value="'. $sid .'">
-					<input type="hidden" name="full_en" value="'. $full_en .'">');
+$smarty->assign('sHiddenInputs','<input type="hidden" name="itemcd" value="'.care2x_h($itemcd).'">
+					<input type="hidden" name="lang" value="'.care2x_h($lang).'">
+					<input type="hidden" name="sid" value="'.care2x_h($sid).'">
+					<input type="hidden" name="full_en" value="'.care2x_h($full_en).'">');
 
 $smarty->assign('sMainBlockIncludeFile','ecombill/edit_item.tpl');
 

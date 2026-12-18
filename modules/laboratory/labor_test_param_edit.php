@@ -27,6 +27,7 @@ global $db;
 # Load the date formatter */
 include_once($root_path.'include/core/inc_date_format_functions.php');
 
+care2x_require_post_for_modes(($mode ?? ''),array('save','savenew'));
 if(isset($mode) && !empty($mode)) {
 	if($mode=='save'){
 		# Save the nr
@@ -54,13 +55,10 @@ if(isset($mode) && !empty($mode)) {
 			exit;
 		}
 	else{
-		$rs = $db->Execute($lab_obj->getLastQuery());
-		if($rs){
-			echo "Update was successful";
-		}
-		else {
-			echo "Update failed with query\n".$lab_obj->getLastQuery();
-		}
+		# Was: re-executed getLastQuery() and echoed it. The query is
+		# a placeholder template now; re-running it cannot succeed
+		# and would double-apply. Report failure only.
+		echo $LDDbNoSave;
 	}
 	# end of if(mode==save)
 	}
@@ -120,8 +118,8 @@ $tgroups=$lab_obj->TestActiveGroups();
 <!--
 function editParam(nr)
 {
-	urlholder="labor_test_param_edit?sid=<?php echo "$sid&lang=$lang" ?>&nr="+nr;
-	editparam_<?php echo $sid ?>=window.open(urlholder,"editparam_<?php echo $sid ?>","width=500,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	urlholder="labor_test_param_edit?sid=<?php echo rawurlencode((string)($sid))."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&nr="+nr;
+	editparam_<?php echo rawurlencode((string)($sid)) ?>=window.open(urlholder,"editparam_<?php echo rawurlencode((string)($sid)) ?>","width=500,height=600,menubar=no,resizable=yes,scrollbars=yes");
 }
 // -->
 </script>
@@ -144,21 +142,21 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <?php
 
 /*if($newid) echo ' onLoad="document.datain.test_date.focus();" ';*/
- if (!$cfg['dhtml']){ echo 'link='.$cfg['body_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['body_txtcolor']; }
+ if (!$cfg['dhtml']){ echo 'link='.care2x_h($cfg['body_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['body_txtcolor']); }
  ?>>
 
 <table width=100% border=0 cellspacing=0 cellpadding=0>
 
 <tr>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" >
-<FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp;
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" >
+<FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']); ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp;
 <?php
-	if(isset($parameters[($tp['id'] ?? '')])&&!empty($parameters[($tp['id'] ?? '')])) echo $parameters[($tp['id'] ?? '')];
-		else echo ($tp['name'] ?? '');
+	if(isset($parameters[($tp['id'] ?? '')])&&!empty($parameters[($tp['id'] ?? '')])) echo rawurlencode((string)($parameters))[(care2x_h($tp['id'] ?? ''))];
+		else echo (care2x_h($tp['name'] ?? ''));
  ?>
  </STRONG></FONT>
 </td>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right ><nobr><a href="javascript:gethelp('lab_param_edit.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="javascript:window.close()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></nobr></td>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" height="10" align=right ><nobr><a href="javascript:gethelp('lab_param_edit.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="javascript:window.close()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></nobr></td>
 </tr>
 <tr align="center">
 <td  bgcolor=#dde1ec colspan=2>
@@ -199,11 +197,11 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 $toggle=0;
 	echo '<div class="TabbedPanelsContent"><table border="0" cellpadding=2 cellspacing=1>
 	<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDParameter.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="name" size=15 maxlength=15 value="'.($tp['name'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="name" size=15 maxlength=15 value="'.(care2x_h($tp['name'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDMsrUnit.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="msr_unit" size=15 maxlength=15 value="'.($tp['msr_unit'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="msr_unit" size=15 maxlength=15 value="'.(care2x_h($tp['msr_unit'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 /*	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDID.'</td>
@@ -211,11 +209,11 @@ $toggle=0;
 			</td></tr>
 			';	*/
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDMethod.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="method" size=15 maxlength=50 value="'.($tp['method'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="method" size=15 maxlength=50 value="'.(care2x_h($tp['method'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDShowParam.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b">
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b">
 			<select name="status">
 			  <option value="">'.$LDShow.'</option>
 			  <option value="hidden"';
@@ -231,11 +229,11 @@ $toggle=0;
 
 	while($tg=$tgroups->FetchRow()){
 		$sTemp = $sTemp ?? '';
-		$sTemp = $sTemp.'<option value="'.$tg['id'].'"';
+		$sTemp = $sTemp.'<option value="'.care2x_h($tg['id']).'"';
 		if(($tp['group_id'] ?? '')==($tg['id'] ?? '')) $sTemp = $sTemp.' selected';
 		$sTemp = $sTemp.'>';
-		if(isset($parametergruppe[$tg['id']])&&!empty($parametergruppe[$tg['group_id']])) $sTemp = $sTemp.$parametergruppe[$tg['id']];
-			else $sTemp = $sTemp.$tg['name'];
+		if(isset($parametergruppe[$tg['id']])&&!empty($parametergruppe[$tg['group_id']])) $sTemp = $sTemp.care2x_h($parametergruppe[$tg['id']]);
+			else $sTemp = $sTemp.care2x_h($tg['name']);
 		$sTemp = $sTemp.'</option>';
 		$sTemp = $sTemp."\n";
 	}
@@ -246,146 +244,146 @@ $toggle=0;
 	//males
 	echo '<div class="TabbedPanelsContent"><table border="0" cellpadding=2 cellspacing=1>
 	<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDMedian.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="median" size=15 maxlength=15 value="'.($tp['median'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="median" size=15 maxlength=15 value="'.(care2x_h($tp['median'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_bound" size=15 maxlength=15 value="'.($tp['hi_bound'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_bound" size=15 maxlength=15 value="'.(care2x_h($tp['hi_bound'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_bound" size=15 maxlength=15 value="'.($tp['lo_bound'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_bound" size=15 maxlength=15 value="'.(care2x_h($tp['lo_bound'] ?? '')).'">&nbsp;
 			</td></tr>';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_critical" size=15 maxlength=15 value="'.($tp['hi_critical'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_critical" size=15 maxlength=15 value="'.(care2x_h($tp['hi_critical'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_critical" size=15 maxlength=15 value="'.($tp['lo_critical'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_critical" size=15 maxlength=15 value="'.(care2x_h($tp['lo_critical'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_toxic" size=15 maxlength=15 value="'.($tp['hi_toxic'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_toxic" size=15 maxlength=15 value="'.(care2x_h($tp['hi_toxic'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_toxic" size=15 maxlength=15 value="'.($tp['lo_toxic'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_toxic" size=15 maxlength=15 value="'.(care2x_h($tp['lo_toxic'] ?? '')).'">&nbsp;
 			</td></tr></table></div>
 			';
 	//females
 	echo '<div class="TabbedPanelsContent"><table border="0" cellpadding=2 cellspacing=1>
 	<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDMedian.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="median_f" size=15 maxlength=15 value="'.($tp['median_f'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="median_f" size=15 maxlength=15 value="'.(care2x_h($tp['median_f'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_bound_f" size=15 maxlength=15 value="'.($tp['hi_bound_f'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_bound_f" size=15 maxlength=15 value="'.(care2x_h($tp['hi_bound_f'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_bound_f" size=15 maxlength=15 value="'.($tp['lo_bound_f'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_bound_f" size=15 maxlength=15 value="'.(care2x_h($tp['lo_bound_f'] ?? '')).'">&nbsp;
 			</td></tr>';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_critical_f" size=15 maxlength=15 value="'.($tp['hi_critical_f'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_critical_f" size=15 maxlength=15 value="'.(care2x_h($tp['hi_critical_f'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_critical_f" size=15 maxlength=15 value="'.($tp['lo_critical_f'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_critical_f" size=15 maxlength=15 value="'.(care2x_h($tp['lo_critical_f'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_toxic_f" size=15 maxlength=15 value="'.($tp['hi_toxic_f'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_toxic_f" size=15 maxlength=15 value="'.(care2x_h($tp['hi_toxic_f'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_toxic_f" size=15 maxlength=15 value="'.($tp['lo_toxic_f'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_toxic_f" size=15 maxlength=15 value="'.(care2x_h($tp['lo_toxic_f'] ?? '')).'">&nbsp;
 			</td></tr></table></div>
 			';
 	//from 0 - 1 moth
 	echo '<div class="TabbedPanelsContent"><table border="0" cellpadding=2 cellspacing=1>
 	<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDMedian.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="median_n" size=15 maxlength=15 value="'.($tp['median_n'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="median_n" size=15 maxlength=15 value="'.(care2x_h($tp['median_n'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_bound_n" size=15 maxlength=15 value="'.($tp['hi_bound_n'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_bound_n" size=15 maxlength=15 value="'.(care2x_h($tp['hi_bound_n'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_bound_n" size=15 maxlength=15 value="'.($tp['lo_bound_n'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_bound_n" size=15 maxlength=15 value="'.(care2x_h($tp['lo_bound_n'] ?? '')).'">&nbsp;
 			</td></tr>';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_critical_n" size=15 maxlength=15 value="'.($tp['hi_critical_n'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_critical_n" size=15 maxlength=15 value="'.(care2x_h($tp['hi_critical_n'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_critical_n" size=15 maxlength=15 value="'.($tp['lo_critical_n'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_critical_n" size=15 maxlength=15 value="'.(care2x_h($tp['lo_critical_n'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_toxic_n" size=15 maxlength=15 value="'.($tp['hi_toxic_n'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_toxic_n" size=15 maxlength=15 value="'.(care2x_h($tp['hi_toxic_n'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_toxic_n" size=15 maxlength=15 value="'.($tp['lo_toxic_n'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_toxic_n" size=15 maxlength=15 value="'.(care2x_h($tp['lo_toxic_n'] ?? '')).'">&nbsp;
 			</td></tr></table></div>
 			';
 	//from 1 - 12 month
 	echo '<div class="TabbedPanelsContent"><table border="0" cellpadding=2 cellspacing=1>
 	<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDMedian.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="median_y" size=15 maxlength=15 value="'.($tp['median_y'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="median_y" size=15 maxlength=15 value="'.(care2x_h($tp['median_y'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_bound_y" size=15 maxlength=15 value="'.($tp['hi_bound_y'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_bound_y" size=15 maxlength=15 value="'.(care2x_h($tp['hi_bound_y'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_bound_y" size=15 maxlength=15 value="'.($tp['lo_bound_y'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_bound_y" size=15 maxlength=15 value="'.(care2x_h($tp['lo_bound_y'] ?? '')).'">&nbsp;
 			</td></tr>';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_critical_y" size=15 maxlength=15 value="'.($tp['hi_critical_y'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_critical_y" size=15 maxlength=15 value="'.(care2x_h($tp['hi_critical_y'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_critical_y" size=15 maxlength=15 value="'.($tp['lo_critical_n'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_critical_y" size=15 maxlength=15 value="'.(care2x_h($tp['lo_critical_y'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_toxic_y" size=15 maxlength=15 value="'.($tp['hi_toxic_y'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_toxic_y" size=15 maxlength=15 value="'.(care2x_h($tp['hi_toxic_y'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_toxic_y" size=15 maxlength=15 value="'.($tp['lo_toxic_y'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_toxic_y" size=15 maxlength=15 value="'.(care2x_h($tp['lo_toxic_y'] ?? '')).'">&nbsp;
 			</td></tr></table></div>
 			';
 	//from 1 - 14 years
 	echo '<div class="TabbedPanelsContent"><table border="0" cellpadding=2 cellspacing=1>
 	<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDMedian.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="median_c" size=15 maxlength=15 value="'.($tp['median_c'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="median_c" size=15 maxlength=15 value="'.(care2x_h($tp['median_c'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_bound_c" size=15 maxlength=15 value="'.($tp['hi_bound_c'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_bound_c" size=15 maxlength=15 value="'.(care2x_h($tp['hi_bound_c'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerBound.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_bound_c" size=15 maxlength=15 value="'.($tp['lo_bound_c'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_bound_c" size=15 maxlength=15 value="'.(care2x_h($tp['lo_bound_c'] ?? '')).'">&nbsp;
 			</td></tr>';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_critical_c" size=15 maxlength=15 value="'.($tp['hi_critical_c'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_critical_c" size=15 maxlength=15 value="'.(care2x_h($tp['hi_critical_c'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerCritical.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_critical_c" size=15 maxlength=15 value="'.($tp['lo_critical_c'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_critical_c" size=15 maxlength=15 value="'.(care2x_h($tp['lo_critical_c'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDUpperToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="hi_toxic_c" size=15 maxlength=15 value="'.($tp['hi_toxic_c'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="hi_toxic_c" size=15 maxlength=15 value="'.(care2x_h($tp['hi_toxic_c'] ?? '')).'">&nbsp;
 			</td></tr>
 			';
 	echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;'.$LDLowerToxic.'</td>
-			<td bgcolor="'.$bgc.'"  class="a12_b"><input type="text" name="lo_toxic_c" size=15 maxlength=15 value="'.($tp['lo_toxic_c'] ?? '').'">&nbsp;
+			<td bgcolor="'.care2x_h($bgc).'"  class="a12_b"><input type="text" name="lo_toxic_c" size=15 maxlength=15 value="'.(care2x_h($tp['lo_toxic_c'] ?? '')).'">&nbsp;
 			</td></tr></table></div>
 			';
 ?>
@@ -397,9 +395,9 @@ echo 'var TabbedPanels1 = new Spry.Widget.TabbedPanels("TabbedPanels1");'
 ?>
 </script>
 
-<input type=hidden name="nr" value="<?php echo $nr; ?>">
-<input type=hidden name="sid" value="<?php echo $sid; ?>">
-<input type=hidden name="lang" value="<?php echo $lang; ?>">
+<input type=hidden name="nr" value="<?php echo care2x_h($nr); ?>">
+<input type=hidden name="sid" value="<?php echo care2x_h($sid); ?>">
+<input type=hidden name="lang" value="<?php echo care2x_h($lang); ?>">
 <?php if($mode=='new') { ?>
 <input type=hidden name="mode" value="savenew">
 <?php } else { ?>

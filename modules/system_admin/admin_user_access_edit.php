@@ -1,5 +1,7 @@
 <?php
 require ('./roots.php') ;
+require_once ($root_path . 'include/core/inc_auth_hardening.php') ;
+require_once ($root_path . 'include/core/inc_serial_json.php') ; # Stage 6: JSON instead of serialize()
 require ($root_path . 'include/helpers/inc_environment_global.php') ;
 error_reporting($ErrorLevel);
 /**
@@ -95,6 +97,13 @@ if ($mode != '') {
 		/* If permission area is available, save it */
 		if ($selected_role != '') {
 			///$db->debug=true;
+			/* Departments: always store an int array, JSON-encoded (Stage 6;
+			   mirrors edv_user_access_edit). The old serialize($dept_nr) could
+			   store the scalar '0', which dept_nr readers cannot use. Int-cast
+			   also keeps the interpolated SQL below free of quote characters. */
+			$dept_list = array();
+			if (is_array($dept_nr)) { foreach ($dept_nr as $d) $dept_list[] = (int)$d; }
+			$dept_nr_encoded = care2x_serial_encode($dept_list);
 			if ($mode == 'save') {
 				$sql = "INSERT INTO care_users (
 						   name,
@@ -113,12 +122,12 @@ if ($mode != '') {
 						 ) VALUES (
 						   '" . addslashes ( $username ) . "',
 						   '" . addslashes ( $userid ) . "',
-						   '" . md5 ( $pass ) . "',
+						   '" . care2x_password_hash ( $pass ) . "',
 						   '" . $permission . "',
 						   '" . (( int ) $staff_nr) . "',
 						   '" . date ( 'Y-m-d' ) . "',
 						   '" . date ( 'H:i:s' ) . "',
-						   '" .  serialize($dept_nr)  . "',
+						   '" .  $dept_nr_encoded  . "',
 						   '" . $selected_role . "',
 						   'normal',
 						   '',
@@ -127,7 +136,7 @@ if ($mode != '') {
 						 )" ;
 
 			} else {
-				$sql = "UPDATE care_users SET permission='$permission', dept_nr='" . serialize($dept_nr) ."', user_role ='$selected_role' ,modify_id='" . $_COOKIE [ $local_user . $sid ] . "'  WHERE login_id='$userid'" ;
+				$sql = "UPDATE care_users SET permission='$permission', dept_nr='" . $dept_nr_encoded ."', user_role ='$selected_role' ,modify_id='" . $_COOKIE [ $local_user . $sid ] . "'  WHERE login_id='$userid'" ;
 			}
 
 			/* Do the query */
@@ -363,7 +372,8 @@ if ($edit)
 <td colspan="2"><b> <?php echo $LDDept ?> : </b><br>
 <?php
 foreach($deptarray as $x=>$dept){
-	$actualDept = unserialize(is_array($user) ? ($user['dept_nr'] ?? '') : '');
+	$actualDept = care2x_serial_decode(is_array($user) ? ($user['dept_nr'] ?? '') : '',array());
+	if(!is_array($actualDept)) $actualDept = array();
 	$subDepts = $dept_obj->getAllSubDepts($dept['nr']);
 ?>
 	<label>

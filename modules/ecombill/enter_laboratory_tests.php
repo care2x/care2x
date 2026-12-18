@@ -59,22 +59,22 @@ function check() {
 	LP=document.lab.LabPrice.value;
 	DC=document.lab.Discount.value;
 	if(LTN=="") {
-		alert("<?php echo $LDalertNameLabService; ?>");
+		alert(<?php echo json_encode($LDalertNameLabService ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		return false;
 	} else if(TC=="") {
-		alert("<?php echo $LDalertEnterTestCodeNo; ?>");
+		alert(<?php echo json_encode($LDalertEnterTestCodeNo ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		return false;
 	} else if(LP=="") {
-		alert("<?php echo $LDalertEnterPriceperUnit; ?>");
+		alert(<?php echo json_encode($LDalertEnterPriceperUnit ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		return false;
 	} else if(DC=="") {
-		alert("<?php echo $LDalertEnterDiscountallowed; ?>");
+		alert(<?php echo json_encode($LDalertEnterDiscountallowed ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		return false;
 	} else if(isNaN(LP)) {
-		alert("<?php echo $LDalertEnterNumericValueforPrice; ?>");
+		alert(<?php echo json_encode($LDalertEnterNumericValueforPrice ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		return false;
 	} else if(isNaN(DC)) {
-		alert("<?php echo $LDalertEnterNumericValueforDiscount; ?>");
+		alert(<?php echo json_encode($LDalertEnterNumericValueforDiscount ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		return false;
 	} else {
 		document.lab.action="post_service_entry.php?type=LT";
@@ -98,11 +98,11 @@ $smarty->assign('LDCode',$LDCode);
 $smarty->assign('LDPriceUnit',$LDPriceUnit);
 $smarty->assign('LDEnterValueDiscount',$LDEnterValueDiscount);
 
-$smarty->assign('sHiddenInputs','<input type="hidden" name="lang" value="'. $lang .'">
-		<input type="hidden" name="sid" value="'. $sid .'">');
+$smarty->assign('sHiddenInputs','<input type="hidden" name="lang" value="'.care2x_h($lang).'">
+		<input type="hidden" name="sid" value="'.care2x_h($sid).'">');
 
 $smarty->assign('pbSubmit',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
+$smarty->assign('pbCancel','<a href="'.care2x_h($breakfile).'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
 
 $smarty->assign('sMainBlockIncludeFile','ecombill/create_item.tpl');
  /**

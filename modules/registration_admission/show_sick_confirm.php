@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'admit'); // Stage 3 guard
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System beta 2.0.1 - 2004-07-04
@@ -34,6 +35,7 @@ if(!isset($mode)||empty($mode)){
 	}
 
 }elseif($mode=='create'||$mode=='update') {
+	care2x_require_post_for_modes($mode,array('create','update'));
 	//$db->debug=true;
 	include_once($root_path.'include/core/inc_date_format_functions.php');
 	# Convert date to standard format
@@ -52,7 +54,7 @@ if(!isset($mode)||empty($mode)){
 		$get_nr=$db->Insert_ID();
 		header("location:".$thisfile.URL_REDIRECT_APPEND."&get_nr=$get_nr&dept_nr=$dept_nr&target=$target&type_nr=$type_nr&pid=".($_SESSION['sess_pid'] ?? ''));
 		exit;
-	} else echo "$obj->sql<br>$LDDbNoSave";
+	} else echo "<br>$LDDbNoSave";
 }
 
 if($mode=='new'){
@@ -76,8 +78,8 @@ $notestype='sickness';
 
 $name_last = $name_last ?? '';
 $title = $title ?? '';
-$buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
-$norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
+$buffer=str_replace('~tag~',care2x_h($title).' '.care2x_h($name_last),$LDNoRecordFor);
+$norecordyet=str_replace('~obj~',care2x_h(strtolower((string)$subtitle)),$buffer);
 $_SESSION['sess_file_return']=$thisfile;
 
 /* Load all  medical depts info */

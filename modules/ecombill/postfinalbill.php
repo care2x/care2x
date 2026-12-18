@@ -8,6 +8,8 @@
  */
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'admit'); // Stage 3 guard
+care2x_require_post_for_modes('save',array('save')); // Stage 5: POST-only write handler (CSRF token enforced centrally)
 error_reporting($ErrorLevel);
 require_once($root_path.'include/care_api_classes/class_core.php');
 require($root_path.'include/care_api_classes/class_ecombill.php');
@@ -50,7 +52,6 @@ if($receipt_no==10000000000) $receipt_no="6".$ybr."000000";
 
 $patientno = $patientno ?? '';
 $chkfinalresult = $eComBill->checkFinalBillExist($patientno);
-print_r($chkfinalresult);
 if(!is_object($chkfinalresult)) {
 	$amtdue = $amtdue ?? '';
 	$discount = $discount ?? '';
@@ -63,8 +64,8 @@ if(!is_object($chkfinalresult)) {
 $eComBill->createPaymentItem($patientno,$receipt_no,$presdatetime,$currentamt,'0','0','0','0',$currentamt);
 
 $service = $service ?? '';
-$patmenu="patientbill.php".URL_REDIRECT_APPEND."&patnum=$patientno&full_en=$full_en&service=$service";
+$patmenu="patientbill.php".URL_REDIRECT_APPEND."&patnum=".rawurlencode((string)$patientno)."&full_en=".rawurlencode((string)($full_en ?? ''))."&service=".rawurlencode((string)$service);
 
-header('Location:'.$patmenu);
+header('Location:'.care2x_safe_redirect($patmenu,'billingmenu.php'.URL_REDIRECT_APPEND));
 exit;
 ?>

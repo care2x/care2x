@@ -4,7 +4,7 @@
 {{* - /modules/registration_admission/aufnahme_daten_zeigen.php *}}
 
 	{{if $bSetAsForm}}
-	<form method="post" action="{{$thisfile}}" name="aufnahmeform" onSubmit="return chkform(this)"  ENCTYPE="multipart/form-data">
+	<form method="post" action="{{$thisfile|h}}" name="aufnahmeform" onSubmit="return chkform(this)"  ENCTYPE="multipart/form-data">
 	{{/if}}
 
 		<table border="0" cellspacing=1 cellpadding=0 width="100%">
@@ -75,7 +75,7 @@
 						{{$LDTitle}}:
 					</td>
 					<td class="adm_input">
-						{{$title}}
+						{{$title|h}}
 					</td>
 				</tr>
 
@@ -84,7 +84,7 @@
 						{{$LDLastName}}:
 					</td>
 					<td bgcolor="#ffffee" class="vi_data"><b>
-						{{$name_last}}</b>
+						{{$name_last|h}}</b>
 					</td>
 				</tr>
 
@@ -93,7 +93,7 @@
 						{{$LDFirstName}}:
 					</td>
 					<td bgcolor="#ffffee" class="vi_data">
-						{{$name_first}} &nbsp; {{$sCrossImg}}
+						{{$name_first|h}} &nbsp; {{$sCrossImg}}
 					</td>
 				</tr>
 
@@ -103,7 +103,7 @@
 						{{$LDName2}}:
 					</td>
 					<td bgcolor="#ffffee">
-						{{$name_2}}
+						{{$name_2|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -114,7 +114,7 @@
 						{{$LDName3}}:
 					</td>
 					<td bgcolor="#ffffee">
-						{{$name_3}}
+						{{$name_3|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -125,7 +125,7 @@
 						{{$LDNameMid}}:
 					</td>
 					<td bgcolor="#ffffee">
-						{{$name_middle}}
+						{{$name_middle|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -148,7 +148,7 @@
 						{{$LDBloodGroup}}:
 					</td>
 					<td class="adm_input" colspan=2>&nbsp;
-						{{$blood_group}}
+						{{$blood_group|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -158,9 +158,9 @@
 						{{$LDAddress}}:
 					</td>
 					<td colspan=2 class="adm_input">
-						{{$addr_str}}  {{$addr_str_nr}}
+						{{$addr_str|h}}  {{$addr_str_nr|h}}
 						<br>
-						{{$addr_zip}} {{$addr_citytown_name}}
+						{{$addr_zip|h}} {{$addr_citytown_name|h}}
 					</td>
 				</tr>
 

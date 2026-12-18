@@ -43,7 +43,7 @@ $debug=FALSE;
 				$coreObj = new Core;
 				$sql = "select * from care_ward";
 				$coreObj->result=$db->Execute($sql);
-				$row=$coreObj->result->FetchRow();
+				$row=$coreObj->result ? $coreObj->result->FetchRow() : array();
 				$ward_nr = ($row['nr'] ?? '');
 			}
 
@@ -62,6 +62,9 @@ $debug=FALSE;
 
      		// $status: '1' means 'active insurances'
 
+     		$status = $status ?? '';
+
+
      		if (isset($toggle))
      		{
      			$status = !$status;
@@ -79,10 +82,10 @@ $debug=FALSE;
      		// DELETE active insurance
 			if (isset($_GET['deletebutton']) )
 			{
-
-				$sql_add=", deleted_hist=".$insurance_tz->ConcatFieldString("deleted_hist", "deleted on ".date('Y-m-d H:i:s')." by ".$_SESSION['sess_user_name']." \n");
-				$coreObj->sql="UPDATE care_tz_insurances_admin SET deleted=1".$sql_add." WHERE insurance_ID=$delete";
-				$db->execute($coreObj->sql);
+				care2x_require_csrf_token(); // Stage 5: GET state changer (no UI form submits this)
+				$sql_add=", deleted_hist=".$insurance_tz->ConcatFieldString("deleted_hist", "deleted on ".date('Y-m-d H:i:s')." by ".($_SESSION['sess_user_name'] ?? '')." \n");
+				$coreObj->sql="UPDATE care_tz_insurances_admin SET deleted=1".$sql_add." WHERE insurance_ID=?";
+				$db->Execute($coreObj->sql,array($delete ?? ''));
 
 				$show = true;
 				$insurance_ID = '';
@@ -92,11 +95,11 @@ $debug=FALSE;
 			// REACTIVATE deleted insurance
 			if (isset($_GET['reactivatebutton']) )
 			{
+				care2x_require_csrf_token(); // Stage 5: GET state changer (no UI form submits this)
+				$sql_add=", deleted_hist=".$insurance_tz->ConcatFieldString("deleted_hist", "reactivated on ".date('Y-m-d H:i:s')." by ".($_SESSION['sess_user_name'] ?? '')." \n");
+				$coreObj->sql="UPDATE care_tz_insurances_admin SET deleted=0".$sql_add." WHERE insurance_ID=?";
 
-				$sql_add=", deleted_hist=".$insurance_tz->ConcatFieldString("deleted_hist", "reactivated on ".date('Y-m-d H:i:s')." by ".$_SESSION['sess_user_name']." \n");
-				$coreObj->sql="UPDATE care_tz_insurances_admin SET deleted=0".$sql_add." WHERE insurance_ID=$reactivate";
-
-				$db->execute($coreObj->sql);
+				$db->Execute($coreObj->sql,array($reactivate ?? ''));
 
 				$show = true;
 				$insurance_ID = '';
@@ -118,17 +121,17 @@ $debug=FALSE;
 
 				if ($nr != -1)
 				{
-				$coreObj->sql="SELECT * FROM care_tz_insurances_admin WHERE insurance_ID=$nr";
+				$coreObj->sql="SELECT * FROM care_tz_insurances_admin WHERE insurance_ID=?";
 
 
-				$ergebnis = $db->Execute($coreObj->sql);
-				$row = $ergebnis ? $ergebnis->FetchRow() : array();
-				$arrayTemp = array("name"=> $row['name'], "insurance_ID"=>$nr, "deleted"=>$row['deleted'], "id_insurer"=>$row['insurer'], "max_pay"=>$row['max_pay'],
-									"contact_person"=>$row['contact_person'], "po_box"=>$row['po_box'], "city"=>$row['city'], "phone"=>$row['phone'], "email"=>$row['email'] );
+				$ergebnis = $db->Execute($coreObj->sql,array($nr));
+				$row = $ergebnis ? ($ergebnis->FetchRow() ?: array()) : array();
+				$arrayTemp = array("name"=> $row['name'] ?? '', "insurance_ID"=>$nr, "deleted"=>$row['deleted'] ?? '', "id_insurer"=>$row['insurer'] ?? '', "max_pay"=>$row['max_pay'] ?? '',
+									"contact_person"=>$row['contact_person'] ?? '', "po_box"=>$row['po_box'] ?? '', "city"=>$row['city'] ?? '', "phone"=>$row['phone'] ?? '', "email"=>$row['email'] ?? '' );
 
 				array_push($name_insurer_array_all, $arrayTemp);
 
-				if ($row['deleted'] == 1)
+				if ($row['deleted'] ?? '' == 1)
 					array_push($name_insurer_array_del, $arrayTemp);
 				else
 					array_push($name_insurer_array_act, $arrayTemp);
@@ -139,6 +142,7 @@ $debug=FALSE;
 			// SAVE-Option
 			if (isset($_GET['save']))
 			{
+				care2x_require_csrf_token(); // Stage 5: GET state changer (no UI form submits this)
 				$show = false;
      			$name = trim($name);
 
@@ -161,7 +165,7 @@ $debug=FALSE;
 
 					$values_old =array();
 					foreach($variables as $val)
-						array_push($values_old, $_GET[$val.'_old']);
+						array_push($values_old, $_GET[$val.'_old'] ?? '');
 
 					$sql_arr = array();
 
@@ -174,7 +178,7 @@ $debug=FALSE;
 							$bezeichner = $variables[$i].'_hist';
 							if ($values_old[$i] == '')
 								$values_old[$i] = '-';
-							$wert = $bezeichner.'='.$insurance_tz->ConcatFieldString($bezeichner, "Update from ".$values_old[$i]." to ".$values_act[$i]." / ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." \n").", ";
+							$wert = $bezeichner.'='.$insurance_tz->ConcatFieldString($bezeichner, "Update from ".$values_old[$i]." to ".$values_act[$i]." / ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." \n").", ";
 						}
 						else $wert = ' ';
 
@@ -189,8 +193,8 @@ $debug=FALSE;
 					else{
 
 						//$coreObj->sql="UPDATE care_tz_insurances_admin SET name=\"$name\",".$sql_1.$sql_2.$sql_3.$sql_4.$sql_5.$sql_6.$sql_7.$sql_8." insurer=$id_insurer, max_pay=$max_pay, contact_person=\"$contact_person\", po_box=\"$po_box\", city=\"$city\", phone=\"$phone\", email=\"$email\" WHERE insurance_ID=$insurance_ID";
-						$coreObj->sql="UPDATE care_tz_insurances_admin SET name=\"$name\",".$addition." insurer=$id_insurer, max_pay=$max_pay, contact_person=\"$contact_person\", po_box=\"$po_box\", city=\"$city\", phone=\"$phone\", email=\"$email\" WHERE insurance_ID=$insurance_ID";
-						$db->execute($coreObj->sql);
+						$coreObj->sql="UPDATE care_tz_insurances_admin SET name=?,".$addition." insurer=?, max_pay=?, contact_person=?, po_box=?, city=?, phone=?, email=? WHERE insurance_ID=?";
+						$db->Execute($coreObj->sql,array($name,$id_insurer,$max_pay,$contact_person,$po_box,$city,$phone,$email,$insurance_ID));
 					}
 				}
 
@@ -212,7 +216,7 @@ $debug=FALSE;
 							foreach($name_insurer_array_all as $row)
 							{
 
-								if ($row['name'] == $name)
+								if ($row['name'] ?? '' == $name)
 								{
 									$insuranceExists = true;
 									$show = false;
@@ -246,11 +250,11 @@ $debug=FALSE;
 
 						}
 
-						$coreObj->sql="INSERT INTO care_tz_insurances_admin SET insurer=$id_insurer, creation=".$insurance_tz->ConcatFieldString("creation", "Creation ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." \n").", " .
-								"      name='$name', max_pay=$max_pay, max_pay_hist='$max_pay_hist', id_insurer_hist='$id_insurer_hist', name_hist='$name \n', deleted_hist='-\n'," .
-								"      contact_person='$contact_person', po_box='$po_box', city='$city', phone='$phone', email='$email'," .
-								"      contact_person_hist='$contact_person_hist', po_box_hist='$po_box_hist', city_hist='$city_hist', phone_hist='$phone_hist', email_hist='$email_hist', deleted=0";
-						$db->execute($coreObj->sql);
+						$coreObj->sql="INSERT INTO care_tz_insurances_admin SET insurer=?, creation=".$insurance_tz->ConcatFieldString("creation", "Creation ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." \n").", " .
+							"name=?, max_pay=?, max_pay_hist=?, id_insurer_hist=?, name_hist=?, deleted_hist='-\n'," .
+							"contact_person=?, po_box=?, city=?, phone=?, email=?," .
+							"contact_person_hist=?, po_box_hist=?, city_hist=?, phone_hist=?, email_hist=?, deleted=0";
+						$db->Execute($coreObj->sql,array($id_insurer,$name,$max_pay,$max_pay_hist,$id_insurer_hist,$name." \n",$contact_person,$po_box,$city,$phone,$email,$contact_person_hist,$po_box_hist,$city_hist,$phone_hist,$email_hist));
 						$show = true;
 
 					}

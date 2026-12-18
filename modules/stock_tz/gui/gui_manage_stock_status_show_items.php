@@ -14,7 +14,7 @@
 function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
-	urlholder="../../main/help-router.php?sid=<?php echo $sid."&lang=".$lang;?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
+	urlholder="../../main/help-router.php?sid=<?php echo care2x_h($sid ?? '')."&lang=".care2x_h($lang ?? 'en');?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
 	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
 	window.helpwin.moveTo(0,0);
 }
@@ -48,13 +48,8 @@ A:visited:hover {color: #cc0033;}
 
 <script language="JavaScript">
 function toggle_tr(myelem,show,id) {
- if(show){
-   document.getElementById(myelem).style.display = '';
-   if(show)
-   calc_article(id);
- }else{
-   document.getElementById(myelem).style.display = 'none';
- }
+ var row=document.getElementById(myelem);
+ if(row) row.style.display = show ? '' : 'none';
 }
 function calc_article(id)
 {
@@ -155,7 +150,7 @@ function calc_article(id)
 			
 			
 		$color_change=FALSE;
-	    while (list($x,$row) = each($stockitems))
+	    foreach((array)$stockitems as $row)
 	    {
 	      if ($color_change) {
 	        $BGCOLOR='bgcolor="#ffffdd"';
@@ -164,27 +159,27 @@ function calc_article(id)
 	        $BGCOLOR='bgcolor="#ffffaa"';
 	        $color_change=TRUE;
 	      }
-	      if(empty($row['Drugamount'])) $row['Drugamount'] = 0;
-	      if ($row['Drugamount'] <= $row['Minimumlevel'])
-			   $color="red";
-		  elseif ($row['Drugamount'] <= $row['Reorderlevel'])
-			   $color="orange";
-		  elseif ($row['Drugamount'] >$row['Reorderlevel'])
-			   $color="green";
-		  if(empty($row['Minimumlevel']) || empty($row['Reorderlevel'])) $color="grey";
+	      $drugamount=(int)($row['Drugamount'] ?? 0);
+	      $color="grey";
+	      if(!empty($row['Minimumlevel']) && !empty($row['Reorderlevel']))
+	      {
+	        if ($drugamount <= (int)$row['Minimumlevel']) $color="red";
+	        elseif ($drugamount <= (int)$row['Reorderlevel']) $color="orange";
+	        else $color="green";
+	      }
 	      echo '
 					  		<tr '.$BGCOLOR.'>
 					  			<td>
-					  				<div align="center">'.$row['item_id'].'</div>
+					  				<div align="center">'.care2x_h($row['item_id'] ?? '').'</div>
 					  			</td>
 					  			<td>
-					  				<div align="left">'.$row['item_description'].'</div>
+					  				<div align="left">'.care2x_h($row['item_description'] ?? '').'</div>
 					  			</td>
 					  			<td>
-					  				<div align="center"><font color="'.$color.'">'.$row['Drugamount'].' Pcs.</font></div>
+					  				<div align="center"><font color="'.$color.'">'.$drugamount.' Pcs.</font></div>
 					  			</td>
 					  				<td>
-					  				<div align="center"><a href="stock_inventory_details.php?item_id='.$row['item_id'].'">&gt;&gt;</a></div>
+					  				<div align="center"><a href="stock_inventory_details.php?item_id='.care2x_h(rawurlencode((string)($row['item_id'] ?? ''))).'">&gt;&gt;</a></div>
 					  			</td>
 					  		</tr>
 ';
@@ -206,16 +201,15 @@ function calc_article(id)
 					  	function TriggerAllItems(trigger)
 					  	{
 						<?php
-						reset($dummyarray);
-						while(list($x,$v) = each($dummyarray))
+						foreach((array)$dummyarray as $v)
 						{
+							if(!isset($v['ID'])) continue;
 							echo "
-							if(document.forms[0].elements['trigger_".$v['ID']."'])
+							if(document.forms[0].elements['trigger_".(int)$v['ID']."'] && document.forms[0].elements['trigger_".(int)$v['ID']."'][trigger])
 							{
-								document.forms[0].elements['trigger_".$v['ID']."'][trigger].checked = true;
+								document.forms[0].elements['trigger_".(int)$v['ID']."'][trigger].checked = true;
 							}
 							";
-							
 						}
 						?>
 					  	}

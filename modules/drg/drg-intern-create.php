@@ -161,7 +161,7 @@ if($saveok){
 	# Load the template
 	$tp=$tp_obj->load('drg/tp_drg_group_create.htm');
 }
-eval("echo $tp;");
+care2x_echo_template($tp,get_defined_vars());
 ?>
 
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">

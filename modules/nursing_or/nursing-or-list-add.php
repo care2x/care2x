@@ -19,6 +19,9 @@ if(($_SESSION['sess_user_origin'] ?? '')=='personell_admin'){
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 require_once($root_path.'include/care_api_classes/class_personell.php');
+# Stage 5: save/update/delete arrive via GET links; require CSRF token
+# (delete also covered by central destructive-GET check).
+if(in_array($mode ?? '',array('save','update','delete'),true)) care2x_require_csrf_token();
 $pers_obj = new Personell();
 $pers_obj->useAssignmentTable();
 $data=array();
@@ -41,23 +44,23 @@ switch($mode){
 					$data['create_id']=($_SESSION['sess_user_name'] ?? '');
 					$data['create_time']=date('YmdHis');
 					$pers_obj->setDataArray($data);
-					if(!$pers_obj->insertDataFromInternalArray())  echo "$obj->sql<br>$LDDbNoSave";
+					if(!$pers_obj->insertDataFromInternalArray())  echo $LDDbNoSave;
 					break;
 	case 'update':
 					$data['history']=$pers_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n");
-					$pers_obj->setDataArray($data);
-					$data['modfiy_id']=($_SESSION['sess_user_name'] ?? '');
+					$data['modify_id']=($_SESSION['sess_user_name'] ?? '');
 					$data['modify_time']=date('YmdHis');
-					if(!$pers_obj->updateDataFromInternalArray($item_nr))  echo "$obj->sql<br>$LDDbNoUpdate";
+					$pers_obj->setDataArray($data);
+					if(!$pers_obj->updateDataFromInternalArray($item_nr))  echo $LDDbNoUpdate;
 					break;
 	case 'delete':
 					$data['status']='deleted';
 					$data['date_end']=date('Y-m-d');
 					$data['history']=$pers_obj->ConcatHistory("Deleted: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n");
-					$data['modfiy_id']=($_SESSION['sess_user_name'] ?? '');
+					$data['modify_id']=($_SESSION['sess_user_name'] ?? '');
 					$data['modify_time']=date('YmdHis');
 					$pers_obj->setDataArray($data);
-					if(!$pers_obj->updateDataFromInternalArray($item_nr))  echo "$obj->sql<br>$LDDbNoUpdate";
+					if(!$pers_obj->updateDataFromInternalArray($item_nr))  echo $LDDbNoUpdate;
 }
 header("location:nursing-or-dienst-personalliste.php".URL_REDIRECT_APPEND."&saved=1&retpath=$retpath&ipath=$ipath&dept_nr=$dept_nr&nr=$nr");
 exit;

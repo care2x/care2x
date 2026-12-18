@@ -120,26 +120,21 @@ function configNew(&$bn,&$bv,&$f,$i,&$uid)
   else if ($bn == 'ns') { $bn='netscape';}
   else if ($bn == 'ie') { $bn='msie';}
 
-  $uid=uniqid('');
+  # ck_config user id: a long-lived bearer identifier for the
+  # stored user configuration, so use a CSPRNG value (32 hex
+  # chars; care_config_user.user_id is varchar(100)).
+  $uid=bin2hex(random_bytes(16));
   $f='CFG'.$uid.microtime().'.cfg';
 
    # Return previous error reporting
    error_reporting($old_err_rep);
 }
 
-/**
-* Create simple session id (sid), save a encrpyted  sid to a cookie with a dynamic name
-* consisting of concatenating "ck_sid" and the sid itself.
-* For more information about the encryption class, see the proper docs of the pear's "hcemd5.php" class.
-*/
-//$sid=uniqid('');
+# The session id is the only sid. Stage 6 removed the legacy
+# HCEMD5-encrypted ck_sid<sid> chain cookie that used to be minted
+# here: nothing decoded it, and access is decided by the
+# authenticated server-side session (Stage 3).
 $sid=session_id();
-$ck_sid_buffer='ck_sid'.$sid;
-
-include('include/core/inc_init_crypt.php'); // initialize crypt
-$ciphersid=$enc_hcemd5->encodeMimeSelfRand($sid);
-setcookie($ck_sid_buffer,$ciphersid);
-$_COOKIE[$ck_sid_buffer]=$ciphersid;
 
 
 #

@@ -1770,7 +1770,7 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
     $this->result = $db->Execute($this->sql);
     $sum=0;
     if($this->row and $this->row = $this->result->FetchRow()) {
-    	if ($this->row[invoice_flag]==1) {
+    	if ($this->row['invoice_flag']==1) {
     		$this->return_value=TRUE;
     	} else {
     		$this->return_value=FALSE;

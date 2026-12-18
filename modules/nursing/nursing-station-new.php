@@ -33,6 +33,9 @@ define('LANG_FILE','nursing.php');
 $local_user='nursing_user';
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('create'));
 /* Load the ward object */
 require_once($root_path.'include/care_api_classes/class_ward.php');
 $ward = new Ward();
@@ -64,13 +67,13 @@ if($mode){
                         if($dbtype=='mysqli'){
                             // $ward_nr=$db->Insert_ID();
                             $ward_nr=$ward->getWardNrFromID($ward_id);
-                            echo $ward_nr;
+                            echo care2x_h($ward_nr);
                         }else{
                             $ward_nr=$ward->postgre_Insert_ID($dbtable,'nr',$db->Insert_ID());
                         }
                         header("location:nursing-station-new-createbeds.php?sid=$sid&lang=$lang&ward_nr=$ward_nr");
                         exit;
-                    }else{echo "$LDDbNoSave<br>SQL: ".htmlspecialchars($ward->sql ?? '')."<br>Error: ".htmlspecialchars($ward->last_error ?? '');}
+                    }else{echo $LDDbNoSave;}
                 }else{ $ward_exists=true;}
                 break;
 		}// end of switch
@@ -144,7 +147,7 @@ $smarty->append('JavaScript',$sTemp);
 # Assign prompt elements
 if($rows){
 	$smarty->assign('sMascotImg','<img '.createMascot($root_path,'mascot1_r.gif','0','bottom').' align="absmiddle">');
-	$smarty->assign('sStationExists',str_replace("~station~",strtoupper($station),$LDStationExists));
+	$smarty->assign('sStationExists',str_replace("~station~",care2x_h(strtoupper($station)),$LDStationExists));
 } else {
 	$smarty->assign('sMascotImg','');
 	$smarty->assign('sStationExists','');
@@ -179,7 +182,7 @@ $sTemp = '<select name="dept_nr">
 if($depts&&is_array($depts)){
 	foreach($depts as $i=>$v){
 		$sTemp = $sTemp.'
-		<option value="'.$v['nr'].'"';
+		<option value="'.care2x_h($v['nr']).'"';
 		if($v['nr']==$dept_nr) $sTemp = $sTemp.' selected';
 		$sTemp = $sTemp.'>';
 		if(isset(${$v['LD_var']}) && ${$v['LD_var']}) $sTemp = $sTemp.${$v['LD_var']};
@@ -193,10 +196,10 @@ $sTemp = $sTemp.'
 $smarty->assign('sDeptSelectBox',$sTemp);
 
 $smarty->assign('sCancel','<a href="'.($breakfile ?? 'nursing-station-manage.php'.URL_APPEND).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'</a>');
-$smarty->assign('sSaveButton','<input type="hidden" name="sid" value="'.$sid.'">
+$smarty->assign('sSaveButton','<input type="hidden" name="sid" value="'.care2x_h($sid).'">
 <input type="hidden" name="mode" value="create">
-<input type="hidden" name="edit" value="'.$edit.'">
-<input type="hidden" name="lang" value="'.$lang.'">
+<input type="hidden" name="edit" value="'.care2x_h($edit).'">
+<input type="hidden" name="lang" value="'.care2x_h($lang).'">
 '.createCssSubmitButton($LDCreateStation));
 
 $smarty->assign('sMainBlockIncludeFile','nursing/ward_create_form.tpl');

@@ -49,7 +49,7 @@ function createTR($input_name, $ld_text, $input_val, $colspan = 2, $input_size =
 <tr>
 	<td background="<?php echo createBgSkin($root_path,'tableHeaderbg3.gif'); ?>">&nbsp;<FONT SIZE=-1  FACE="Arial,verdana,sans serif"><?php echo $ld_text ?>:
 	</td>
-	<td colspan=<?php echo $colspan; ?> bgcolor="#eeeeee"><input name="<?php echo $input_name; ?>" type="text" size="<?php echo $input_size; ?>" value="<?php if(isset($input_val)) echo $input_val; ?>">
+	<td colspan=<?php echo $colspan; ?> bgcolor="#eeeeee"><input name="<?php echo $input_name; ?>" type="text" size="<?php echo $input_size; ?>" value="<?php if(isset($input_val)) echo care2x_h($input_val); ?>">
 	</td>
 </tr>
 
@@ -133,7 +133,7 @@ if(!empty($rows)){
 	$img_female=createComIcon($root_path,'spf.gif','0');
 
 	$bgimg='tableHeaderbg3.gif';
-	$tbg= 'background="'.$root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg.'"';
+	$tbg= 'background=\"'.care2x_h($root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg).'\"';
 
 ?>
 
@@ -196,10 +196,10 @@ if(!empty($rows)){
 		<tr ';
 		if($toggle){ echo "bgcolor=#efefef"; $toggle=0;} else {echo "bgcolor=#ffffff"; $toggle=1;}
 
-		$buf='aufnahme_daten_zeigen.php'.URL_APPEND.'&origin=archive&encounter_nr='.$result['encounter_nr'].'&target=archiv';
+		$buf='aufnahme_daten_zeigen.php'.URL_APPEND.'&origin=archive&encounter_nr='.(int)$result['encounter_nr'].'&target=archiv';
 
 		echo '>
-			<td>&nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">';
+			<td>&nbsp;<a href="'.care2x_h($buf).'" title="'.$LDClk2Show.'">';
 
 		switch($result['sex']){
 			case 'f': echo '<img '.$img_female.'>'; break;
@@ -208,14 +208,14 @@ if(!empty($rows)){
 		}
 
 		echo '</a></td>
-			<td>&nbsp; <a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_last'].'</a></td>
-			<td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_first'].'</a></td>
-			<td>&nbsp; &nbsp;'.@formatDate2Local($result['date_birth'],$date_format).'</td>';
+			<td>&nbsp; <a href="'.care2x_h($buf).'" title="'.$LDClk2Show.'">'.care2x_h($result['name_last']).'</a></td>
+			<td>&nbsp; &nbsp;<a href="'.care2x_h($buf).'" title="'.$LDClk2Show.'">'.care2x_h($result['name_first']).'</a></td>
+			<td>&nbsp; &nbsp;'.care2x_h(@formatDate2Local($result['date_birth'],$date_format)).'</td>';
 
 		echo '
-			<td align=right>&nbsp; &nbsp;'.$result['addr_zip'].'</td>
-			<td align=right>&nbsp; &nbsp;'.$result['encounter_nr'].'</td>
-			<td align=right>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.@formatDate2Local($result['encounter_date'],$date_format).'</a></td>
+			<td align=right>&nbsp; &nbsp;'.care2x_h($result['addr_zip']).'</td>
+			<td align=right>&nbsp; &nbsp;'.(int)($result['encounter_nr']).'</td>
+			<td align=right>&nbsp; &nbsp;<a href="'.care2x_h($buf).'" title="'.$LDClk2Show.'">'.care2x_h(@formatDate2Local($result['encounter_date'],$date_format)).'</a></td>
 		</tr>
 		<tr bgcolor=#0000ff>
 			<td colspan=8 height=1><img src="'.$root_path.'gui/img/common/default/pixel.gif" border=0 width=1 height=1></td>
@@ -346,10 +346,10 @@ if(!empty($rows)){
 		# Create  encounter classes radiobuttons
 		while($result=$encounter_classes->FetchRow()) {
 ?>
-			<input name="encounter_class_nr" type="radio"  value="<?php echo $result['class_nr']; ?>"  <?php if($encounter_class_nr==$result['class_nr']) echo 'checked'; ?>>
+			<input name="encounter_class_nr" type="radio"  value="<?php echo (int)($result['class_nr']); ?>"  <?php if($encounter_class_nr==$result['class_nr']) echo 'checked'; ?>>
 <?php
 			$LD=$result['LD_var'];
-			if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo $result['name'];
+			if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo care2x_h($result['name']);
 			echo '&nbsp;';
 		}
 ?>
@@ -369,9 +369,9 @@ if(!empty($rows)){
 		if(!empty($ward_info) && $ward_info->RecordCount()){
 			while($station=$ward_info->FetchRow()){
 				echo '
-				<option value="'.$station['nr'].'" ';
+				<option value="'.(int)($station['nr']).'" ';
 				if(isset($current_ward_nr)&&($current_ward_nr==$station['nr'])) echo 'selected';
-				echo '>'.$station['name'].'</option>';
+				echo '>'.care2x_h($station['name']).'</option>';
 			}
 		}
 ?>
@@ -397,10 +397,10 @@ if(!empty($rows)){
 	if($insurance_classes){
 		while($result=$insurance_classes->FetchRow()) {
 ?>
-			<input name="insurance_class_nr" type="radio"  value="<?php echo $result['class_nr']; ?>" >
+			<input name="insurance_class_nr" type="radio"  value="<?php echo (int)($result['class_nr']); ?>" >
 <?php
 			$LD=$result['LD_var'];
-			if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo $result['name'];
+			if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo care2x_h($result['name']);
 			echo '&nbsp;';
 		}
 	}
@@ -427,8 +427,8 @@ if(!empty($rows)){
 
 		while($buffer=$care_service->FetchRow()){
 			echo '
-				<option value="'.$buffer['class_nr'].'">';
-			if(empty(${$buffer['LD_var']})) echo $buffer['name']; else echo ${$buffer['LD_var']};
+				<option value="'.(int)($buffer['class_nr']).'">';
+			if(empty(${$buffer['LD_var']})) echo care2x_h($buffer['name']); else echo ${$buffer['LD_var']};
 			echo '</option>';
 		}
 ?>
@@ -452,8 +452,8 @@ if(!empty($rows)){
 		# Generate the service classes
 		while($buffer=$room_service->FetchRow()){
 			echo '
-				<option value="'.$buffer['class_nr'].'">';
-			if(empty(${$buffer['LD_var']})) echo $buffer['name']; else echo ${$buffer['LD_var']};
+				<option value="'.(int)($buffer['class_nr']).'">';
+			if(empty(${$buffer['LD_var']})) echo care2x_h($buffer['name']); else echo ${$buffer['LD_var']};
 			echo '</option>';
 		}
 ?>
@@ -477,8 +477,8 @@ if(!empty($rows)){
 		# Generate the service classes
 		while($buffer=$att_dr_service->FetchRow()){
 			echo '
-				<option value="'.$buffer['class_nr'].'">';
-			if(empty(${$buffer['LD_var']})) echo $buffer['name']; else echo ${$buffer['LD_var']};
+				<option value="'.(int)($buffer['class_nr']).'">';
+			if(empty(${$buffer['LD_var']})) echo care2x_h($buffer['name']); else echo ${$buffer['LD_var']};
 			echo '</option>';
 
 		}

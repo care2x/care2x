@@ -52,7 +52,7 @@ if($result){
 			else $TP_menu_item.=$menu['name'];
 		$TP_menu_item.='</A>';
 		// Modified the following line
-		if ($mv->isAllowed($menu['name'])||$menu['name']=='Login'||$menu['name']=='Home')	eval("echo $tp;");
+		if ($mv->isAllowed($menu['name'])||$menu['name']=='Login'||$menu['name']=='Home')	care2x_echo_template($tp,get_defined_vars());
 	}
 	echo $gui;
 

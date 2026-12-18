@@ -182,10 +182,10 @@ require_once($root_path.'include/core/inc_photo_filename_resolve.php');
  require_once($root_path.'include/core/inc_default_smarty_values.php');
 
 $smarty->assign('error',FALSE);
-$smarty->assign('sWindowTitle',$LDPatientData.' ('.$encounter_nr.')');
+$smarty->assign('sWindowTitle',$LDPatientData.' ('.(int)($encounter_nr).')');
 
 # Title in the toolbar
- $smarty->assign('sToolbarTitle',$LDPatientData.' ('.$encounter_nr.')');
+ $smarty->assign('sToolbarTitle',$LDPatientData.' ('.(int)($encounter_nr).')');
 
  # href for help button
  $smarty->assign('pbHelp',"javascript:gethelp('admission_how2new.php')");
@@ -196,7 +196,7 @@ $smarty->assign('sWindowTitle',$LDPatientData.' ('.$encounter_nr.')');
  $smarty->assign('title',$LDPatientData.' ('.$encounter_nr.')');
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('admission_show.php','$from')");
+ $smarty->assign('pbHelp',"javascript:gethelp('admission_show.php',".care2x_h(json_encode((string)($from ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).")");
 
  # Hide the return button
  $smarty->assign('pbBack',FALSE);
@@ -218,6 +218,14 @@ ob_end_clean();
 
 $smarty->append('JavaScript',$sTemp);
 
+if(($_GET['sem'] ?? '')==='isadmitted'){
+	/* Diagnostic (ids only, no names): why Admit landed here. */
+	$subtitle='Already admitted: pid='.(int)($_GET['diag_pid'] ?? $pid ?? 0)
+		.' open_encounter='.(int)$encounter_nr
+		.' class='.(int)($encounter_class_nr ?? 0)
+		.' appt_nr='.(int)($_GET['diag_appt_nr'] ?? 0)
+		.' appt_done='.(int)($_GET['diag_appt_done'] ?? 0);
+}
 # Load tabs
 $parent_admit = TRUE;
 //$target='entry';
@@ -234,26 +242,26 @@ if($is_discharged){
 }
 
 $smarty->assign('LDCaseNr',$LDCaseNr);
-$smarty->assign('encounter_nr',$encounter_nr);
+$smarty->assign('encounter_nr',(int)($encounter_nr));
 
 # Create the encounter barcode image
 
 if(file_exists($root_path.'cache/barcodes/en_'.$encounter_nr.'.png')) {
 	$smarty->assign('sHiddenBarcode',"");
-	$smarty->assign('sEncBarcode','<img src="'.$root_path.'cache/barcodes/en_'.$encounter_nr.'.png" border=0 width=180 height=35>');
+	$smarty->assign('sEncBarcode','<img src="'.$root_path.'cache/barcodes/en_'.(int)($encounter_nr).'.png" border=0 width=180 height=35>');
 }else{
-	$smarty->assign('sHiddenBarcode',"<img src='".$root_path."classes/barcode/image.php?code=".$encounter_nr."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>");
-	$smarty->assign('sEncBarcode',"<img src='".$root_path."classes/barcode/image.php?code=".$encounter_nr."&style=68&type=I25&width=180&height=40&xres=2&font=5' border=0>");
+	$smarty->assign('sHiddenBarcode',"<img src='".$root_path."classes/barcode/image.php?code=".(int)($encounter_nr)."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>");
+	$smarty->assign('sEncBarcode',"<img src='".$root_path."classes/barcode/image.php?code=".(int)($encounter_nr)."&style=68&type=I25&width=180&height=40&xres=2&font=5' border=0>");
 }
 $smarty->assign('img_source',"<img $img_source>");
 
 $smarty->assign('LDAdmitDate',$LDAdmitDate);
 
-$smarty->assign('sAdmitDate', @formatDate2Local($encounter_date,$date_format));
+$smarty->assign('sAdmitDate', care2x_h(@formatDate2Local($encounter_date,$date_format)));
 
 $smarty->assign('LDAdmitTime',$LDAdmitTime);
 
-$smarty->assign('sAdmitTime',@formatDate2Local($encounter_date,$date_format,1,1));
+$smarty->assign('sAdmitTime',care2x_h(@formatDate2Local($encounter_date,$date_format,1,1)));
 
 $smarty->assign('LDTitle',$LDTitle);
 $smarty->assign('title',$title);
@@ -266,7 +274,7 @@ $smarty->assign('name_first',$name_first);
 
 if($death_date && $death_date != DBF_NODATE){
 	$smarty->assign('sCrossImg','<img '.createComIcon($root_path,'blackcross_sm.gif','0').'>');
-	$smarty->assign('sDeathDate',@formatDate2Local($death_date,$date_format));
+	$smarty->assign('sDeathDate',care2x_h(@formatDate2Local($death_date,$date_format)));
 } else {
 	$smarty->assign('sCrossImg','');
 	$smarty->assign('sDeathDate','');
@@ -301,10 +309,10 @@ if($death_date && $death_date != DBF_NODATE){
 		$smarty->assign('LDNameMid','');
 		$smarty->assign('name_middle','');
 	}
-	$smarty->assign('sRowSpan',"rowspan=\"$iRowSpan\"");
+	$smarty->assign('sRowSpan',"rowspan=\"".care2x_h($iRowSpan)."\"");
 
 $smarty->assign('LDBday',$LDBday);
-$smarty->assign('sBdayDate',@formatDate2Local($date_birth,$date_format));
+$smarty->assign('sBdayDate',care2x_h(@formatDate2Local($date_birth,$date_format)));
 $smarty->assign('sFileBrowserInput','');
 $smarty->assign('LDSex',$LDSex);
 if($sex=='m') $smarty->assign('sSexType',$LDMale);
@@ -354,24 +362,24 @@ if (isset(${$encounter_class['LD_var']}) && !empty(${$encounter_class['LD_var']}
 	$eclass=${$encounter_class['LD_var']};
 	//$fcolor='red';
 }else{
-	$eclass= $encounter_class['name'];
+	$eclass= care2x_h($encounter_class['name']);
 }
 
 if($encounter_class_nr==1){
 	$fcolor='black';
 }else{
 	$fcolor='red';
-	$eclass='<b>'.strtoupper($eclass).'</b>';
+	$eclass='<b>'.strtoupper((string)$eclass).'</b>';
 }
 
-$smarty->assign('sAdmitClassInput',"<font color=$fcolor>$eclass</font>");
+$smarty->assign('sAdmitClassInput',"<font color=".care2x_h($fcolor).">$eclass</font>");
 
 if($encounter_class_nr==1){
 
 	$smarty->assign('LDDepartment',"");
 	$smarty->assign('LDWard',$LDWard);
 
-	$smarty->assign('sWardInput','<a href="'.$root_path.'modules/nursing/'.strtr('nursing-station-pass.php'.URL_APPEND.'&rt=pflege&edit=1&station='.$current_ward_name.'&location_id='.$current_ward_name.'&ward_nr='.$current_ward_nr,' ',' ').'">'.$current_ward_name.'</a>');
+	$smarty->assign('sWardInput','<a href="'.$root_path.'modules/nursing/'.strtr('nursing-station-pass.php'.URL_APPEND.'&rt=pflege&edit=1&station='.rawurlencode((string)$current_ward_name).'&location_id='.rawurlencode((string)$current_ward_name).'&ward_nr='.(int)($current_ward_nr),' ',' ').'">'.care2x_h($current_ward_name).'</a>');
 
 }elseif($encounter_class_nr==2){
 
@@ -379,33 +387,33 @@ if($encounter_class_nr==1){
 	$smarty->assign('LDWard',"");
 
 	$dept_label=(!empty($current_dept_LDvar) && isset(${$current_dept_LDvar})) ? ${$current_dept_LDvar} : ($current_dept_name ?? '');
-	$smarty->assign('sWardInput','<a href="'.$root_path.'modules/ambulatory/'.strtr('amb_clinic_patients_pass.php'.URL_APPEND.'&rt=pflege&edit=1&dept='.$dept_label.'&location_id='.$dept_label.'&dept_nr='.$current_dept_nr,' ',' ').'">'.$current_dept_name.'</a>');
+	$smarty->assign('sWardInput','<a href="'.$root_path.'modules/ambulatory/'.strtr('amb_clinic_patients_pass.php'.URL_APPEND.'&rt=pflege&edit=1&dept='.rawurlencode((string)$dept_label).'&location_id='.rawurlencode((string)$dept_label).'&dept_nr='.(int)($current_dept_nr),' ',' ').'">'.care2x_h($current_dept_name).'</a>');
 
 }
 
 $smarty->assign('LDDiagnosis',$LDDiagnosis);
-$smarty->assign('referrer_diagnosis',$referrer_diagnosis);
+$smarty->assign('referrer_diagnosis',care2x_h($referrer_diagnosis));
 $smarty->assign('LDRecBy',$LDRecBy);
-$smarty->assign('referrer_dr',$referrer_dr);
+$smarty->assign('referrer_dr',care2x_h($referrer_dr));
 $smarty->assign('LDTherapy',$LDTherapy);
-$smarty->assign('referrer_recom_therapy',$referrer_recom_therapy);
+$smarty->assign('referrer_recom_therapy',care2x_h($referrer_recom_therapy));
 $smarty->assign('LDSpecials',$LDSpecials);
-$smarty->assign('referrer_notes',$referrer_notes);
+$smarty->assign('referrer_notes',care2x_h($referrer_notes));
 
 $smarty->assign('LDBillType',$LDBillType);
 
 if (is_array($insurance_class) && !empty($insurance_class['LD_var']) && isset(${$insurance_class['LD_var']}) && !empty(${$insurance_class['LD_var']})) $smarty->assign('sBillTypeInput',${$insurance_class['LD_var']});
-    else $smarty->assign('sBillTypeInput',is_array($insurance_class) ? ($insurance_class['name'] ?? '') : '');
+    else $smarty->assign('sBillTypeInput',is_array($insurance_class) ? (care2x_h($insurance_class['name'] ?? '')) : '');
 
 $smarty->assign('LDInsuranceNr',$LDInsuranceNr);
 if(isset($insurance_nr) && $insurance_nr) {
-	$smarty->assign('insurance_nr',$insurance_nr);
+	$smarty->assign('insurance_nr',care2x_h($insurance_nr));
 } else {
 	$smarty->assign('insurance_nr','');
 }
 
 $smarty->assign('LDInsuranceCo',$LDInsuranceCo);
-$smarty->assign('insurance_firm_name',$insurance_firm_name);
+$smarty->assign('insurance_firm_name',care2x_h($insurance_firm_name));
 
 $smarty->assign('LDFrom',$LDFrom);
 $smarty->assign('LDTo',$LDTo);
@@ -415,15 +423,15 @@ if(!isset($GLOBAL_CONFIG['patient_service_care_hide']) && $sc_care_class_nr){
 
 	while($buffer=$care_service->FetchRow()){
 		if($sc_care_class_nr==$buffer['class_nr']){
-			if(empty(${$buffer['LD_var']})) $smarty->assign('sCareServiceInput',$buffer['name']);
+			if(empty(${$buffer['LD_var']})) $smarty->assign('sCareServiceInput',care2x_h($buffer['name']));
 				else $smarty->assign('sCareServiceInput',${$buffer['LD_var']});
 			break;
 		}
 	}
 
 	if($sc_care_start && $sc_care_start != DBF_NODATE){
-		$smarty->assign('sCSFromInput',' [ '.@formatDate2Local($sc_care_start,$date_format).' ] ');
-		$smarty->assign('sCSToInput',' [ '.@formatDate2Local($sc_care_end,$date_format).' ]');
+		$smarty->assign('sCSFromInput',' [ '.care2x_h(@formatDate2Local($sc_care_start,$date_format)).' ] ');
+		$smarty->assign('sCSToInput',' [ '.care2x_h(@formatDate2Local($sc_care_end,$date_format)).' ]');
 	}
 } else {
 	$smarty->assign('LDCareServiceClass','');
@@ -435,14 +443,14 @@ if(!isset($GLOBAL_CONFIG['patient_service_room_hide']) && $sc_room_class_nr){
 
 	while($buffer=$room_service->FetchRow()){
 		if($sc_room_class_nr==$buffer['class_nr']){
-			if(empty(${$buffer['LD_var']})) $smarty->assign('sCareRoomInput',$buffer['name']);
+			if(empty(${$buffer['LD_var']})) $smarty->assign('sCareRoomInput',care2x_h($buffer['name']));
 				else $smarty->assign('sCareRoomInput',${$buffer['LD_var']});
 				break;
 		}
 	}
 	if($sc_room_start && $sc_room_start != DBF_NODATE){
-		$smarty->assign('sRSFromInput',' [ '.@formatDate2Local($sc_room_start,$date_format).' ] ');
-		$smarty->assign('sRSToInput',' [ '.@formatDate2Local($sc_room_end,$date_format).' ]');
+		$smarty->assign('sRSFromInput',' [ '.care2x_h(@formatDate2Local($sc_room_start,$date_format)).' ] ');
+		$smarty->assign('sRSToInput',' [ '.care2x_h(@formatDate2Local($sc_room_end,$date_format)).' ]');
 	}
 } else {
 	$smarty->assign('LDRoomServiceClass','');
@@ -453,14 +461,14 @@ if(!isset($GLOBAL_CONFIG['patient_service_att_dr_hide']) && $sc_att_dr_class_nr)
 
 	while($buffer=$att_dr_service->FetchRow()){
 		if($sc_att_dr_class_nr==$buffer['class_nr']){
-			if(empty(${$buffer['LD_var']})) $smarty->assign('sCareDrInput',$buffer['name']);
+			if(empty(${$buffer['LD_var']})) $smarty->assign('sCareDrInput',care2x_h($buffer['name']));
 				else $smarty->assign('sCareDrInput',${$buffer['LD_var']});
 			break;
 		}
 	}
 	if($sc_att_dr_start && $sc_att_dr_start != DBF_NODATE){
-		$smarty->assign('sDSFromInput',' [ '.@formatDate2Local($sc_att_dr_start,$date_format).' ] ');
-		$smarty->assign('sDSToInput',' [ '.@formatDate2Local($sc_att_dr_end,$date_format).' ]');
+		$smarty->assign('sDSFromInput',' [ '.care2x_h(@formatDate2Local($sc_att_dr_start,$date_format)).' ] ');
+		$smarty->assign('sDSToInput',' [ '.care2x_h(@formatDate2Local($sc_att_dr_end,$date_format)).' ]');
 	}
 } else {
 	$smarty->assign('LDAttDrServiceClass','');
@@ -471,7 +479,7 @@ if(isset($GLOBAL_CONFIG['show_billable_items']) && $encounter_class_nr == 2){
 	$smarty->assign('LDAdmitBillItem',$LDAdmitBillItem);
 	if($att_bill_item = $eComBill_obj->checkBillExist($encounter_nr)) {
 		$bufferBill=$att_bill_item->FetchRow();
-		$smarty->assign('sAdmitBillItem',$bufferBill['bill_item_code']);
+		$smarty->assign('sAdmitBillItem',care2x_h($bufferBill['bill_item_code']));
 	} else {
 		$smarty->assign('sAdmitBillItem',"----");
 	}
@@ -501,7 +509,7 @@ if(isset($GLOBAL_CONFIG['show_doctors_list']) && $encounter_class_nr == 2){
 
 $smarty->assign('LDAdmitBy',$LDAdmitBy);
 if (empty($encoder)) $encoder = ($_COOKIE[$local_user.$sid] ?? '');
-$smarty->assign('encoder',$encoder);
+$smarty->assign('encoder',care2x_h($encoder));
 $smarty->assign('pbRefresh','');
 $smarty->assign('pbSave','');
 $smarty->assign('pbRegData','');

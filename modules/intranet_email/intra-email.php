@@ -71,7 +71,9 @@ if(in_array($mode,$modetypes))
 		{
 			case 'sendmail';
 			{
-						$uid=uniqid('');
+						# Mail uid (care_mail_private.uid, varchar(255)):
+						# CSPRNG hex instead of time-based uniqid.
+						$uid=bin2hex(random_bytes(16));
 						$sdate=date('YmdHis');
 						$sql="INSERT INTO $dbtable
 						(	recipient,

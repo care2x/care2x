@@ -31,13 +31,16 @@ if($type&&$medicine&&$dosage&&$application_type_nr&&$application_by){
 		case 'update': 
 								//$_POST['date']=@formatDate2STD($_POST['date'],$date_format);
 								//$imm_obj->setDataArray($_POST);
-								$imm_obj->setWhereCond("nr=$imm_nr");
+								# Stage 5 fatal-bug fix: Immunization/Core has setWhereCondition(),
+								# not setWhereCond() (that alias exists only on Diagnostics);
+								# the update path previously died with an undefined-method error.
+								$imm_obj->setWhereCondition('nr=?',array($imm_nr));
 								if($imm_obj->updateDataFromInternalArray($dept_nr)) 
 									{
 										header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&pid=".($_SESSION['sess_pid'] ?? ''));
 										exit;
 									}
-									else echo "$sql<br>$LDDbNoUpdate";
+									else echo "<br>$LDDbNoUpdate";
 								break;
 					
 	}// end of switch

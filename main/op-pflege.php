@@ -1,4 +1,9 @@
 <?php
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path, 'op_room'); // Stage 3 guard
+?><?php
 //reset cookie;
 setcookie('currentuser',"");
 ?>
@@ -40,7 +45,7 @@ setcookie('currentuser',"");
 <td valign=top bgcolor=#cde1ec colspan=2><p><br>
 <ul>
 <FONT    SIZE=-1  FACE="Arial">
-<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-pflege-dienst-schnellsicht.php">Schnellübersicht über die gegenwärtige diensthabende OP Pfleger</a><br>
+<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-pflege-dienst-schnellsicht.php">Schnellbersicht ber die gegenwrtige diensthabende OP Pfleger</a><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-pflege-logbuch-pass.php">OP Logbuch</a><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="#" ONCLICK="bdienstwin()">Bereitschaftsdienst - Zeiterfassung</a><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="#">Dienstplan</a><br>
@@ -59,7 +64,7 @@ setcookie('currentuser',"");
 <tr>
 <td bgcolor=silver valign="top" height="70" colspan="2">
 <FONT    SIZE=1  FACE="Arial">
-Copyright © 2000 by Elpidio Latorilla<p>
+Copyright  2000 by Elpidio Latorilla<p>
 All programs and scripts are not to be copied nor modified without permission from Elpidio Latorilla.<br>
 If you want to use the scripts or some of the scripts used here for your own purposes
 please contact Elpidio Latorilla at <a href=mailto:elpidio@care2x.org, >elpidio@care2x.org, </a>.

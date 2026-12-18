@@ -2,7 +2,7 @@
 
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
-$task=$task??''; $orderby=$orderby??''; $todo=$todo??''; $search_mode=$search_mode??''; $keyword=$keyword??''; $show=$show??''; $item_no=(isset($item_no)&&is_array($item_no))?$item_no:array(); $order_no=(isset($order_no)&&is_array($order_no))?$order_no:array(); $suppliers=(isset($suppliers)&&is_array($suppliers))?$suppliers:array(); $search_results=$search_results??null; $transfers=(isset($transfers)&&is_array($transfers))?$transfers:array(); $stockitems=(isset($stockitems)&&is_array($stockitems))?$stockitems:array(); $dummyarray=(isset($dummyarray)&&is_array($dummyarray))?$dummyarray:array();
+$mode=$mode??''; $stock_error=''; $stock_message=''; $task=$task??''; $orderby=(isset($orderby)&&is_scalar($orderby))?(string)$orderby:''; $todo=$todo??''; $search_mode=$search_mode??''; $keyword=(isset($keyword)&&is_scalar($keyword))?(string)$keyword:''; $show=$show??''; $item_no=(isset($item_no)&&is_array($item_no))?array_values(array_filter($item_no,'is_scalar')):array(); $order_no=(isset($order_no)&&is_array($order_no))?array_values(array_filter($order_no,'is_scalar')):array(); $suppliers=(isset($suppliers)&&is_array($suppliers))?$suppliers:array(); $search_results=$search_results??null; $transfers=(isset($transfers)&&is_array($transfers))?$transfers:array(); $stockitems=(isset($stockitems)&&is_array($stockitems))?$stockitems:array(); $dummyarray=(isset($dummyarray)&&is_array($dummyarray))?$dummyarray:array();
 $lang_tables[]='pharmacy.php';
 $local_user='aufnahme_user';
 require($root_path.'include/core/inc_front_chain_lang.php');
@@ -25,32 +25,63 @@ if ($debug) echo $show."<br>";
 if ($debug) echo $search_mode."<br>";
 
 
-if($todo=="proceed")
+$stock_obj = new Stock_tz();
+if(strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET')==='POST'
+   && (($_POST['todo'] ?? '')==="proceed"))
 {
-	while(list($x,$v)=each($_POST))
+	// Amounts are validated here, at entry: a non-numeric or huge
+	// amount must never reach the transfer-creation loop in step 4
+	// (1 <= "abc" stays true in PHP 8 and looped forever upstream).
+	$items=array();
+	$seen_ids=array();
+	foreach($_POST as $x=>$v)
 	{
-		if(strstr($x,'amount_'))
-			$_SESSION['items'][substr($x,7)] = $v;
+		if(strpos($x,'amount_')===0)
+		{
+			$item_id=(int)substr($x,7);
+			$amount=is_scalar($v)?(int)$v:0;
+			if($item_id>0) $seen_ids[]=$item_id;
+			if($item_id>0 && $amount>$stock_obj->max_transfer_amount)
+				$stock_error.='Item '.$item_id.': amount '.$amount.' exceeds the maximum of '.$stock_obj->max_transfer_amount.' per purchase and was skipped. ';
+			elseif($item_id>0 && $amount>0)
+				$items[$item_id]=$amount;
+			elseif($item_id>0)
+				$stock_error.='Item '.$item_id.': amount "'.(is_scalar($v)?$v:'').'" is not a positive number and was skipped. ';
+		}
 	}
-	header("location: purchase_items_step4.php");
+	$_SESSION['items']=$items;
+	if(!isset($_SESSION['orders']) || !is_array($_SESSION['orders']))
+		$_SESSION['orders']=array();
+	foreach($_POST as $x=>$v)
+	{
+		if(strpos($x,'ordered_')===0)
+			$_SESSION['orders'][(string)substr($x,8)]=1;
+	}
+	$order_no=array_keys($_SESSION['orders']);
+	if($stock_error==='')
+	{
+		header("location: purchase_items_step4.php");
+		exit;
+	}
+	// With a skipped amount, stay here and show why; the valid
+	// amounts are already in the session for step 4.
+	$item_no=$seen_ids;
 }
 else
 {
+	$_SESSION['items']=array();
+	$_SESSION['orders']=array();
 	if(is_array($item_no))
 	{
-		while(list($x,$v) = each($item_no))
-	 		$_SESSION['items'][$v] = 1;
-	 	reset($item_no);	
+		foreach($item_no as $v)
+			if((int)$v>0) $_SESSION['items'][(int)$v] = 1;
 	}
 	if(is_array($order_no))
 	{
-		while(list($x,$v) = each($order_no))
-	 		$_SESSION['orders'][$v] = 1;
-	 	reset($order_no);	
-	}	
+		foreach($order_no as $v)
+			$_SESSION['orders'][(string)$v] = 1;
+	}
 }
-$stock_obj = new Stock_tz();
-
 $debug = FALSE;
 ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
   		

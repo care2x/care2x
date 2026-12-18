@@ -14,7 +14,7 @@
 function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
-	urlholder="../../main/help-router.php?sid=<?php echo $sid."&lang=".$lang;?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
+	urlholder="../../main/help-router.php?sid=<?php echo care2x_h($sid ?? '')."&lang=".care2x_h($lang ?? 'en');?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
 	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
 	window.helpwin.moveTo(0,0);
 }
@@ -48,13 +48,8 @@ A:visited:hover {color: #cc0033;}
 
 <script language="JavaScript">
 function toggle_tr(myelem,show,id) {
- if(show){
-   document.getElementById(myelem).style.display = '';
-   if(show)
-   calc_article(id);
- }else{
-   document.getElementById(myelem).style.display = 'none';
- }
+ var row=document.getElementById(myelem);
+ if(row) row.style.display = show ? '' : 'none';
 }
 function calc_article(id)
 {
@@ -94,6 +89,7 @@ function calc_article(id)
  
 </HEAD>
 <BODY bgcolor="#ffffff" link="#000066" alink="#cc0000" vlink="#000066" onload="setBallon('BallonTip');" >
+<?php if(!empty($stock_error)) echo '<p align="center"><font color="red"><b>'.care2x_h($stock_error).'</b></font></p>'; if(!empty($stock_message)) echo '<p align="center"><font color="green"><b>'.care2x_h($stock_message).'</b></font></p>'; ?>
 
 <table width=100% border=0 cellspacing=0 height=100%>
   <tr valign=top  class="titlebar" > 
@@ -152,8 +148,8 @@ function calc_article(id)
 			$transfers = $stock_obj->get_pending_transfers();
 			
 		$color_change=FALSE;
-		if(is_array($transfers))
-	    while (list($x,$row) = each($transfers))
+		if(!empty($transfers))
+	    foreach($transfers as $row)
 	    {
 	      if ($color_change) {
 	        $BGCOLOR='bgcolor="#ffffdd"';
@@ -170,23 +166,23 @@ function calc_article(id)
 					  	<table border="0" cellpadding="2" cellspacing="2" width="700">
 					  		<tr bgcolor="#ffffaa">
 					  			<td width="100">
-					  				<div align="center">'.date("d.m.y H:i:s", $row['Timestamp_started']).'</div>
+					  				<div align="center">'.care2x_h(date("d.m.y H:i:s", (int)($row['Timestamp_started'] ?? 0))).'</div>
 					  			</td>
 					  			<td width="100">
-					  				<div align="center"><input type="text" name="newdrugid_'.$row['ID'].'" size="5" value="'.$row['Drugsandservices_id'].'"></div>
+					  				<div align="center"><input type="text" name="newdrugid_'.(int)$row['ID'].'" size="5" value="'.care2x_h($row['Drugsandservices_id'] ?? '').'"></div>
 					  			</td>
 					  			<td width="250">
-					  				<div align="center">'.$stock_obj->get_description($row['Drugsandservices_id']).'</div>
+					  				<div align="center">'.care2x_h($stock_obj->get_description($row['Drugsandservices_id'] ?? '')).'</div>
 					  			</td>
 					  			<td width="100">
-					  				<div align="center"><input type="text" name="amount_'.$row['ID'].'" size="5" value="'.$row['Amount'].'"> Pcs.</div>
+					  				<div align="center"><input type="text" name="amount_'.(int)$row['ID'].'" size="5" value="'.care2x_h($row['Amount'] ?? '').'"> Pcs.</div>
 					  			</td>
 					  			<td>
 					  				<div align="right">
 					  				<table border="0" cellpadding="0" width="130">
 					  					<tr>
-					  						<td width="60"><input type="radio" checked value="update" name="trigger_'.$row['ID'].'" onClick="javascript:toggle_tr(\'tr_'.$row['ID'].'\',true,\''.$row['ID'].'\');"><img align=absmiddle src="../../gui/img/common/default/check2.gif" border=0 alt="Receive this item now!" style="filter:alpha(opacity=70)"></td>
-					  						<td width="60" align="right"><input type="radio" value="delete" name="trigger_'.$row['ID'].'" onClick="javascript:toggle_tr(\'tr_'.$row['ID'].'\',false,\''.$row['ID'].'\');"><img align=absmiddle src="../../gui/img/common/default/delete2.gif" border=0 alt="Delete this item now!" style="filter:alpha(opacity=70)"></td>
+					  						<td width="60"><input type="radio" checked value="update" name="trigger_'.(int)$row['ID'].'" onClick="javascript:toggle_tr(\'tr_'.(int)$row['ID'].'\',true,\''.(int)$row['ID'].'\');"><img align=absmiddle src="../../gui/img/common/default/check2.gif" border=0 alt="Receive this item now!" style="filter:alpha(opacity=70)"></td>
+					  						<td width="60" align="right"><input type="radio" value="delete" name="trigger_'.(int)$row['ID'].'" onClick="javascript:toggle_tr(\'tr_'.(int)$row['ID'].'\',false,\''.(int)$row['ID'].'\');"><img align=absmiddle src="../../gui/img/common/default/delete2.gif" border=0 alt="Delete this item now!" style="filter:alpha(opacity=70)"></td>
 					  					</tr>
 					  				</table>
 					  				
@@ -225,16 +221,14 @@ else
 					  	function TriggerAllItems(trigger)
 					  	{
 						<?php
-						reset($transfers);
-						while(list($x,$v) = each($transfers))
+						foreach((array)$transfers as $v)
 						{
 							echo "
-							if(document.forms[0].elements['trigger_".$v['ID']."'])
+							if(document.forms[0].elements['trigger_".(int)$v['ID']."'] && document.forms[0].elements['trigger_".(int)$v['ID']."'][trigger])
 							{
-								document.forms[0].elements['trigger_".$v['ID']."'][trigger].checked = true;
+								document.forms[0].elements['trigger_".(int)$v['ID']."'][trigger].checked = true;
 							}
 							";
-							
 						}
 						?>
 					  	}
@@ -247,7 +241,7 @@ else
 						</td>
 						<td align="right">
 							<input type="button" value="Update" onClick="javascript:TriggerAllItems(0);">
-							<input type="button" value="Delete" onClick="javascript:TriggerAllItems(2);">
+							<input type="button" value="Delete" onClick="javascript:TriggerAllItems(1);">
 						</td>
 					</tr>
 					<tr>

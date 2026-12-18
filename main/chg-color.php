@@ -20,7 +20,7 @@ define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 //create unique id
-$r=uniqid("");
+$r=bin2hex(random_bytes(8)); // cache-buster uid
 $breakfile='javascript:window.close()';
 
 ?>

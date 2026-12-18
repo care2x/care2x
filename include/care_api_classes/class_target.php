@@ -149,7 +149,7 @@ class Target extends Core {
 	* @return boolean
 	*/
 	function _Exists($enr,$type_nr){
-		if($this->_RecordExists("encounter_nr=$enr")){
+		if($this->_RecordExists("encounter_nr=?",array($enr))){
 			return true;
 		}else{return false;}
 	}
@@ -162,8 +162,8 @@ class Target extends Core {
 	function getAllTypesSort($sort=''){
 	    global $db;
 
-		if(empty($sort)) $sort=" ORDER BY nr";
-			else $sort=" ORDER BY $sort";
+		if(!in_array($sort,array('nr','type','name','LD_var'),true)) $sort='nr';
+		$sort=" ORDER BY $sort";
 	    if ($this->result=$db->Execute("SELECT nr,type,name,LD_var AS \"LD_var\" FROM $this->tb_types  $sort")) {
 		    if ($this->result->RecordCount()) {
 		        return $this->result->GetArray();
@@ -200,7 +200,7 @@ class Target extends Core {
 	function getType($nr=1){
 	    global $db;
 
-	    if ($this->res['gt']=$db->Execute("SELECT nr,type,name,LD_var AS \"LD_var\" FROM $this->tb_types WHERE nr=$nr")) {
+	    if ($this->res['gt']=$db->Execute("SELECT nr,type,name,LD_var AS \"LD_var\" FROM $this->tb_types WHERE nr=?",array($nr))) {
 		    if ($this->res['gt']->RecordCount()) {
 		        return $this->res['gt']->FetchRow();
 			} else {
@@ -219,11 +219,25 @@ class Target extends Core {
 	* @param string Sort directive in complete syntax e.g. "ORDER BY date DESC"
 	* @return mixed adodb record object or boolean
 	*/
-	function _getNotes($cond,$order='ORDER BY create_time DESC'){
+	function _getNotes($cond,$order='ORDER BY create_time DESC',$params=null){
 	    global $db;
-		$this->sql="SELECT * FROM $this->tb_notes WHERE $cond $order";
-		//echo $this->sql;
-	    if ($this->result=$db->Execute($this->sql)) {
+		if(!preg_match('/^ORDER BY [a-z0-9_, ]+(ASC|DESC)?$/i',(string)$order)) $order='';
+		# $cond code-side only: column comparisons / NOT IN literal list.
+		$cond_t=trim((string)$cond);
+		$one='[a-z_][a-z0-9_]*\s*(=|<>|!=|<|>|<=|>=)\s*(\?|-?[0-9]+|\'[a-z0-9_ \-]*\')';
+		$notin='[a-z_][a-z0-9_]*\s+NOT IN\s*\(\s*\'[a-z0-9_]+\'(\s*,\s*\'[a-z0-9_]+\')*\s*\)';
+		if(!preg_match('/^('.$one.'|'.$notin.')(\s+(AND|OR)\s+('.$one.'|'.$notin.'))*$/i',$cond_t)) return false;
+		$cond=$cond_t;
+		# Alias installed staff_* author columns to the personell_*
+		# names display pages read (see Core::_legacyColumnAliases).
+		$cols=$this->_tableColumns();
+		$alias='';
+		if(is_array($cols)&&isset($cols['staff_name'])&&!isset($cols['personell_name']))
+			$alias.=', staff_name AS personell_name';
+		if(is_array($cols)&&isset($cols['staff_nr'])&&!isset($cols['personell_nr']))
+			$alias.=', staff_nr AS personell_nr';
+		$this->sql="SELECT *$alias FROM $this->tb_notes WHERE $cond $order";
+	    if ($this->result=$db->Execute($this->sql,$params)) {
 		    if ($this->result->RecordCount()) {
 		        //return true;
 		        return $this->result;
@@ -302,7 +316,7 @@ class Target extends Core {
 	* @return mixed adodb record object or boolean
 	*/
 	function getEncounterNotes($nr){
-		return $this->_getNotes("nr=$nr AND status NOT IN ($this->dead_stat)",'');
+		return $this->_getNotes("nr=? AND status NOT IN ($this->dead_stat)",'',array($nr));
 	}
 
 	function saveDailyWardNotes(&$data){
@@ -481,7 +495,7 @@ class Target extends Core {
 	}
 
 	function getDailyWardNotes($enr){
-		if($this->_getNotes("encounter_nr=$enr","")){
+		if($this->_getNotes("encounter_nr=?","",array($enr))){
 			return $this->result;
 		}else{
 			return false;

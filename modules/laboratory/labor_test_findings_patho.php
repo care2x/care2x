@@ -33,6 +33,11 @@ $dept_nr = 8 ; // 8 = department nr. of pathology
 
 //$db_request_table=$subtarget;
 $db_request_table = 'patho' ;
+# Table-suffix identifier allowlist (Stage 5 laboratory): $subtarget
+# arrives from the request and is used in a table name below.
+if(!in_array(($subtarget ?? ''),array('chemlabor','baclabor','blood','generic','patho','radio'),true)) $subtarget='patho';
+care2x_require_post_for_modes(($mode ?? ''),array('save','update'));
+if(($mode ?? '')==='done') care2x_require_csrf_token();
 
 //$db->debug=1;
 
@@ -66,14 +71,14 @@ if (isset ( $pn ) && $pn) {
 
 		$result = &$enc_obj->encounter ;
 
-		$sql = "SELECT * FROM care_test_request_" . $subtarget . " WHERE batch_nr='$batch_nr'" ;
-		if ($ergebnis = $db->Execute ( $sql )) {
+		$sql = "SELECT * FROM care_test_request_" . $subtarget . " WHERE batch_nr=?" ;
+		if ($ergebnis = $db->Execute ( $sql, array($batch_nr) )) {
 			if ($editable_rows = $ergebnis->RecordCount ()) {
 				$stored_request = $ergebnis->FetchRow () ;
 				$edit_form = 1 ;
 			}
 		} else {
-			echo "<p>$sql<p>$LDDbNoRead" ;
+			echo "<p>$LDDbNoRead" ;
 		}
 	}
 }
@@ -84,33 +89,24 @@ if (! isset ( $mode ) && $batch_nr && $pn)
 switch ( $mode) {
 	case 'save' :
 		{
+			# Values bound raw (no encode-on-save); output escaping at display.
 			$sql = "INSERT INTO care_test_findings_" . $db_request_table . "
-			          (
-					   batch_nr, encounter_nr, dept_nr,
-					   material, macro,
-					   micro, findings, diagnosis,
-					   doctor_id, findings_date, findings_time,
-					   status, history,
-					   create_id, create_time)
-					   VALUES
-					   (
-					   '" . $batch_nr . "','" . $pn . "','" . $dept_nr . "',
-					   '" . addslashes ( htmlspecialchars ( $material ) ) . "','" . addslashes ( htmlspecialchars ( $macro ) ) . "',
-					   '" . addslashes ( htmlspecialchars ( $micro ) ) . "','" . addslashes ( htmlspecialchars ( $findings ) ) . "','" . addslashes ( htmlspecialchars ( $diagnosis ) ) . "',
-					   '" . addslashes ( $doctor_id ) . "', '" . formatDate2STD ( $findings_date, $date_format ) . "', '" . date ( 'H:i:s' ) . "',
-					   'initial', 'Create: " . date ( 'Y-m-d H:i:s' ) . " = " . $_SESSION [ 'sess_user_name' ] . "\n',
-						'" . $_SESSION [ 'sess_user_name' ] . "',
-						'" . date ( 'YmdHis' ) . "'
-					   )" ;
+			          (batch_nr, encounter_nr, dept_nr, material, macro,
+				   micro, findings, diagnosis, doctor_id, findings_date, findings_time,
+				   status, history, create_id, create_time)
+				   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+			$sql_params = array($batch_nr,$pn,$dept_nr,$material,$macro,$micro,$findings,$diagnosis,
+				$doctor_id,formatDate2STD($findings_date,$date_format),date('H:i:s'),'initial',
+				"Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n",
+				($_SESSION['sess_user_name'] ?? ''),date('YmdHis'));
 
-			if ($ergebnis = $enc_obj->Transact ( $sql )) {
+			if ($ergebnis = $enc_obj->Transact ( $sql, $sql_params )) {
 
 				signalNewDiagnosticsReportEvent ( $findings_date ) ;
-				//echo $sql;
 				header ( "location:$thisfile" . URL_REDIRECT_APPEND . "&edit=$edit&saved=insert&mode=edit&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&subtarget=$subtarget&noresize=$noresize&batch_nr=$batch_nr&entry_date=$entry_date" ) ;
 				exit () ;
 			} else {
-				echo "<p>$sql<p>$LDDbNoSave" ;
+				echo "<p>$LDDbNoSave" ;
 				$mode = "" ;
 			}
 			break ; // end of case 'save'
@@ -119,25 +115,23 @@ switch ( $mode) {
 	case 'update' :
 		{
 			$sql = "UPDATE care_test_findings_" . $db_request_table . " SET
-					   material='" . addslashes ( htmlspecialchars ( $material ) ) . "', macro='" . addslashes ( htmlspecialchars ( $macro ) ) . "',
-					   micro='" . addslashes ( htmlspecialchars ( $micro ) ) . "', findings='" . addslashes ( htmlspecialchars ( $findings ) ) . "',
-					   diagnosis='" . addslashes ( htmlspecialchars ( $diagnosis ) ) . "',
-					   doctor_id='" . addslashes ( $doctor_id ) . "', findings_date='" . formatDate2STD ( $findings_date, $date_format ) . "',
-					   findings_time='" . date ( 'H:i:s' ) . "',
-					   history=" . $enc_obj->ConcatHistory ( "Update: " . date ( 'Y-m-d H:i:s' ) . " = " . $_SESSION [ 'sess_user_name' ] . "\n" ) . ",
-					   modify_id = '" . $_SESSION [ 'sess_user_name' ] . "',
-					   modify_time='" . date ( 'YmdHis' ) . "'
-					   WHERE batch_nr = '" . $batch_nr . "'" ;
+					   material=?, macro=?, micro=?, findings=?, diagnosis=?,
+					   doctor_id=?, findings_date=?, findings_time=?,
+					   history=CONCAT(history,?), modify_id=?, modify_time=?
+					   WHERE batch_nr=?";
+			$sql_params = array($material,$macro,$micro,$findings,$diagnosis,$doctor_id,
+				formatDate2STD($findings_date,$date_format),date('H:i:s'),
+				"Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n",
+				($_SESSION['sess_user_name'] ?? ''),date('YmdHis'),$batch_nr);
 
-			if ($ergebnis = $enc_obj->Transact ( $sql )) {
+			if ($ergebnis = $enc_obj->Transact ( $sql, $sql_params )) {
 				signalNewDiagnosticsReportEvent ( $findings_date ) ;
-				//echo $sql;
-
+				
 
 				header ( "location:$thisfile?sid=$sid&lang=$lang&edit=$edit&saved=insert&mode=edit&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&subtarget=$subtarget&noresize=$noresize&batch_nr=$batch_nr&entry_date=$entry_date" ) ;
 				exit () ;
 			} else {
-				echo "<p>$sql<p>$LDDbNoSave" ;
+				echo "<p>$LDDbNoSave" ;
 				$mode = "" ;
 			}
 			break ; // end of case 'save'
@@ -145,21 +139,18 @@ switch ( $mode) {
 
 	case 'done' :
 		{
-			$sqlbuffer = " SET status='done',
-						   history=" . $enc_obj->ConcatHistory ( "Done: " . date ( 'Y-m-d H:i:s' ) . " = " . $_SESSION [ 'sess_user_name' ] . "\n" ) . ",
-						   modify_id = '" . $_SESSION [ 'sess_user_name' ] . "',
-						   modify_time='" . date ( 'YmdHis' ) . "'
-						   WHERE batch_nr = '" . $batch_nr . "'" ;
+			$sqlbuffer = " SET status='done', history=CONCAT(history,?), modify_id=?, modify_time=? WHERE batch_nr=?";
+			$sql_params = array("Done: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n",
+				($_SESSION['sess_user_name'] ?? ''),date('YmdHis'),$batch_nr);
 
 			# Update the findings record first
 
 
-			if ($ergebnis = $enc_obj->Transact ( "UPDATE care_test_findings_" . $db_request_table . $sqlbuffer )) {
-				//echo $sql;
-
+			if ($ergebnis = $enc_obj->Transact ( "UPDATE care_test_findings_" . $db_request_table . $sqlbuffer, $sql_params )) {
+				
 				# Then update the request record
 
-				if ($ergebnis = $enc_obj->Transact ( "UPDATE care_test_request_" . $db_request_table . $sqlbuffer )) {
+				if ($ergebnis = $enc_obj->Transact ( "UPDATE care_test_request_" . $db_request_table . $sqlbuffer, $sql_params )) {
 					// Load the visual signalling functions
 					include_once ($root_path . 'include/core/inc_visual_signalling_fx.php') ;
 					// Set the visual signal
@@ -168,11 +159,11 @@ switch ( $mode) {
 					header ( "location:$thisfile?sid=$sid&lang=$lang&edit=$edit&saved=insert&mode=edit&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&subtarget=$subtarget&noresize=$noresize&batch_nr=$batch_nr&entry_date=$entry_date" ) ;
 					exit () ;
 				} else {
-					echo "<p>$sql<p>$LDDbNoSave" ;
+					echo "<p>$LDDbNoSave" ;
 					$mode = "save" ;
 				}
 			} else {
-				echo "<p>$sql<p>$LDDbNoSave" ;
+				echo "<p>$LDDbNoSave" ;
 				$mode = "save" ;
 			}
 			break ; // end of case 'save'
@@ -181,12 +172,16 @@ switch ( $mode) {
 		*/
 	case 'edit' :
 		{
-			$sql = "SELECT * FROM care_test_findings_" . $db_request_table . " WHERE batch_nr='$batch_nr'" ;
+			$sql = "SELECT * FROM care_test_findings_" . $db_request_table . " WHERE batch_nr=?" ;
 
-			if ($ergebnis = $db->Execute ( $sql )) {
+			if ($ergebnis = $db->Execute ( $sql, array($batch_nr) )) {
 				if ($editable_rows = $ergebnis->RecordCount ()) {
 
 					$stored_findings = $ergebnis->FetchRow () ;
+					# Legacy rows were htmlspecialchars-encoded on save; decode
+					# once so display escaping shows them correctly.
+					foreach(array('material','macro','micro','findings','diagnosis') as $fld)
+						if(isset($stored_findings[$fld])) $stored_findings[$fld]=htmlspecialchars_decode((string)$stored_findings[$fld],ENT_QUOTES);
 
 					if ($stored_findings [ 'status' ] == "done")
 						$edit = 0 ; /* Inhibit editing of the findings */
@@ -212,7 +207,7 @@ if ($edit)
 	$returnfile .= '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&tracker=' . $tracker ;
 
 # Prepare title
-$sTitle = $LDDiagnosticTest . " (" . $batch_nr . ")" ;
+$sTitle = $LDDiagnosticTest . " (" . care2x_h($batch_nr) . ")" ;
 
 # Start Smarty templating here
 /**
@@ -338,19 +333,19 @@ function chkForm(d){
 function printOut()
 {
 	urlholder="labor_test_findings_printpop.php?sid=<?php
-	echo $sid ?>&lang=<?php
-	echo $lang ?>&user_origin=<?php
-	echo $user_origin ?>&subtarget=<?php
-	echo $subtarget ?>&batch_nr=<?php
-	echo $batch_nr ?>&pn=<?php
-	echo $pn ?>&entry_date=<?php
+	echo rawurlencode((string)($sid)) ?>&lang=<?php
+	echo rawurlencode((string)($lang)) ?>&user_origin=<?php
+	echo rawurlencode((string)($user_origin)) ?>&subtarget=<?php
+	echo rawurlencode((string)($subtarget)) ?>&batch_nr=<?php
+	echo rawurlencode((string)($batch_nr)) ?>&pn=<?php
+	echo rawurlencode((string)($pn)) ?>&entry_date=<?php
 	$entry_date = $entry_date ?? '';
-	echo $entry_date ?>";
+	echo rawurlencode((string)($entry_date)) ?>";
 	findings_printout<?php
-	echo $sid ?>=window.open(urlholder,"findings_printout<?php
-	echo $sid ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	echo care2x_h($sid) ?>=window.open(urlholder,"findings_printout<?php
+	echo care2x_h($sid) ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
     findings_printout<?php
-				echo $sid ?>.print();
+				echo care2x_h($sid) ?>.print();
 }
 
 <?php
@@ -389,14 +384,14 @@ echo '<a href="javascript:printOut()">'.createCssButton(care2xLangLabel($root_pa
 if (isset ( $stored_findings [ 'status' ] ) && $stored_findings [ 'status' ] != 'done') {
 
 	echo '
-         <a href="' . $thisfile . '?sid=' . $sid . '&lang=' . $lang . '&edit=' . $edit . '&mode=done&target=' . $target . '&subtarget=' . $subtarget . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&user_origin=' . $user_origin . '&entry_date=' . $entry_date . '">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))).'</a>' ;
+         <a href="' . $thisfile . '?sid=' . care2x_h(rawurlencode((string)($sid))) . '&lang=' . care2x_h(rawurlencode((string)($lang))) . '&edit=' . care2x_h(rawurlencode((string)($edit))) . '&mode=done&care2x_csrf_token='.care2x_csrf_token().'&target=' . care2x_h(rawurlencode((string)($target))) . '&subtarget=' . care2x_h(rawurlencode((string)($subtarget))) . '&batch_nr=' . care2x_h(rawurlencode((string)($batch_nr))) . '&pn=' . care2x_h(rawurlencode((string)($pn))) . '&user_origin=' . care2x_h(rawurlencode((string)($user_origin))) . '&entry_date=' . care2x_h(rawurlencode((string)($entry_date))) . '">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))).'</a>' ;
 }
 
 if ($edit) {
 
 	include ($root_path . 'modules/laboratory/includes/inc_test_request_hiddenvars.php') ;
 
-	echo '<input type="hidden" name="entry_date" value="' . $entry_date . '">
+	echo '<input type="hidden" name="entry_date" value="' . care2x_h($entry_date) . '">
 	</form>' ;
 }
 

@@ -19,8 +19,8 @@ $Encounter->loadEncounterData($patientno);
 
 $presdatetime=date("Y-m-d H:i:s");
 
-$breakfile='patient_payment.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
-$returnfile='patient_payment.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
+$breakfile='patient_payment.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
+$returnfile='patient_payment.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
 
 # Start Smarty templating here
  /**
@@ -67,17 +67,17 @@ ob_end_clean();
 
 $smarty->append('JavaScript',$sTemp);
 
-$smarty->assign('FormTitle',$LDPaymentPreview . ' - ' . $full_en);
+$smarty->assign('FormTitle',$LDPaymentPreview . ' - ' . care2x_h($full_en ?? ''));
 
 $smarty->assign('sFormTag','<form name="confirmpayment" method="POST">');
 
 $smarty->assign('LDGeneralInfo',$LDGeneralInfo);
 $smarty->assign('LDPatientName',$LDPatientName);
-$smarty->assign('LDPatientNameData',($Encounter->encounter['title'] ?? '') . ' - ' . ($Encounter->encounter['name_first'] ?? '').' '.($Encounter->encounter['name_last'] ?? ''));
+$smarty->assign('LDPatientNameData',care2x_h($Encounter->encounter['title'] ?? '') . ' - ' . care2x_h($Encounter->encounter['name_first'] ?? '').' '.care2x_h($Encounter->encounter['name_last'] ?? ''));
 $smarty->assign('LDReceiptNumber',$LDReceiptNumber);
 $smarty->assign('LDReceiptNumberData',$receipt_no);
 $smarty->assign('LDPatientAddress',$LDPatientAddress);
-$smarty->assign('LDPatientAddressData',($Encounter->encounter['addr_str'] ?? '').' '.($Encounter->encounter['addr_str_nr'] ?? '').'<br>'.($Encounter->encounter['addr_zip'] ?? '').' '.($Encounter->encounter['addr_citytown_nr'] ?? ''));
+$smarty->assign('LDPatientAddressData',care2x_h($Encounter->encounter['addr_str'] ?? '').' '.care2x_h($Encounter->encounter['addr_str_nr'] ?? '').'<br>'.care2x_h($Encounter->encounter['addr_zip'] ?? '').' '.care2x_h($Encounter->encounter['addr_citytown_nr'] ?? ''));
 
 $smarty->assign('LDPaymentDate', $LDBillDate);
 
@@ -111,44 +111,44 @@ $smarty->assign('LDShowPayment', TRUE);
 
 $smarty->assign('pbSubmit',createCssPlainButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue'),array('onclick'=>'submitform()')));
 
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
+$smarty->assign('pbCancel','<a href="'.care2x_h($breakfile).'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
-if(strstr(getenv('QUERY_STRING'),"mode1")!="") {
+if(strstr((string)getenv('QUERY_STRING'),"mode1")!="") {
 	$smarty->assign('LDSelecttheModeofCurrentPayment', $LDModeofPayment);
 	$smarty->assign('PaymentCash', TRUE);
 	$smarty->assign('LDCash', $LDCash);
-	$smarty->assign('cashAmount', $amtcash);
-} else if(strstr(getenv('QUERY_STRING'),"mode2")!="") {
+	$smarty->assign('cashAmount', $amtcash ?? '');
+} else if(strstr((string)getenv('QUERY_STRING'),"mode2")!="") {
 
 	$smarty->assign('PaymentCreditCard', TRUE);
 	$smarty->assign('LDSelecttheModeofCurrentPayment', $LDModeofPayment);
 	$smarty->assign('LDCreditCard', $LDCreditCard);
 	$smarty->assign('LDCardNumber', $LDCardNumber);
-	$smarty->assign('LDCardNumberData', $cdno);
+	$smarty->assign('LDCardNumberData', $cdno ?? '');
 	$smarty->assign('LDAmount', $LDAmount);
-	$smarty->assign('LDAmountData', $amtcc);
-	$smarty->assign('cdno', $cdno);
-	$smarty->assign('amtcc', $amtcc);
-} else if(strstr(getenv('QUERY_STRING'),"mode3")!="") {
+	$smarty->assign('LDAmountData', $amtcc ?? '');
+	$smarty->assign('cdno', $cdno ?? '');
+	$smarty->assign('amtcc', $amtcc ?? '');
+} else if(strstr((string)getenv('QUERY_STRING'),"mode3")!="") {
 	$smarty->assign('PaymentCheck', TRUE);
 	$smarty->assign('LDSelecttheModeofCurrentPayment', $LDModeofPayment);
 	$smarty->assign('LDCheck', $LDCheck);
 	$smarty->assign('LDCheckNumber', $LDCheckNumber);
-	$smarty->assign('LDCheckNumberData', $chkno);
+	$smarty->assign('LDCheckNumberData', $chkno ?? '');
 	$smarty->assign('checkAmount', $LDAmount);
-	$smarty->assign('checkAmountData', $amtcheque);
-	$smarty->assign('chkno', $chkno);
-	$smarty->assign('amtcheque', $amtcheque);
+	$smarty->assign('checkAmountData', $amtcheque ?? '');
+	$smarty->assign('chkno', $chkno ?? '');
+	$smarty->assign('amtcheque', $amtcheque ?? '');
 }
 
 
 $patientno = $patientno ?? '';
-$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'. $patientno .'">
+$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'.care2x_h($patientno).'">
 								<input type="hidden" name="hidden" value="C6#C7#C8#">
-								<input type="hidden" name="receipt_no" value="'. $receipt_no .'">
-								<input type="hidden" name="lang" value="'. $lang .'">
-								<input type="hidden" name="sid" value="'. $sid .'">
-								<input type="hidden" name="full_en" value="'. $full_en .'">');
+								<input type="hidden" name="receipt_no" value="'.care2x_h($receipt_no).'">
+								<input type="hidden" name="lang" value="'.care2x_h($lang).'">
+								<input type="hidden" name="sid" value="'.care2x_h($sid).'">
+								<input type="hidden" name="full_en" value="'.care2x_h($full_en).'">');
 
 /**
 * show Template

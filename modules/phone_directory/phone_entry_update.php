@@ -16,7 +16,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 # Load the Comm class and create comm (phone) object
 require_once($root_path.'include/care_api_classes/class_comm.php');
-$phone =  Comm;
+$phone = new Comm;
 
 //$db->debug=true;
 $error=1;
@@ -39,7 +39,7 @@ if ($mode=='save'){
                 $_POST['history'] = $phone->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
                 $_POST['title'] = ($_POST['anrede'] ?? '');
 
-                $phone->setWhereCondition("item_nr='$itemname'");
+                $phone->setWhereCondition('item_nr=?',array($itemname));
                 $phone->setDataArray($_POST);
 
  				if($phone->updateDataFromInternalArray($itemname))

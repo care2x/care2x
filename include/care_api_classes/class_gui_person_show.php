@@ -271,11 +271,11 @@ class GuiPersonShow {
         $this->smarty->assign('pretext','');
         $this->smarty->assign('LDPhoto',$LDPhoto);
 
-		if(file_exists($root_path.'cache/barcodes/pn_'.$pid.'.png')){
+		if(file_exists($root_path.'cache/barcodes/pn_'.(int)$pid.'.png')){
 			$this->smarty->assign('sBarcodeImg','<img src="'.$root_path.'cache/barcodes/pn_'.$pid.'.png" border=0 width=180 height=35>');
 		}else{
-			$this->smarty->assign('sBarcodeImg',"<img src='".$root_path."classes/barcode/image.php?code=".$pid."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=pn' border=0 width=0 height=0>");
-			$this->smarty->assign('sBarcodeImg',"<img src='".$root_path."classes/barcode/image.php?code=".$pid."&style=68&type=I25&width=180&height=50&xres=2&font=5' border=0 width=180  height=35>");
+			$this->smarty->assign('sBarcodeImg',"<img src='".$root_path."classes/barcode/image.php?code=".(int)$pid."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=pn' border=0 width=0 height=0>");
+			$this->smarty->assign('sBarcodeImg',"<img src='".$root_path."classes/barcode/image.php?code=".(int)$pid."&style=68&type=I25&width=180&height=50&xres=2&font=5' border=0 width=180  height=35>");
 		}
 
 		$this->smarty->assign('sRegFormJavaScript','');
@@ -285,7 +285,7 @@ class GuiPersonShow {
 		//gjergji
 		if ($photo_filename=='' || $photo_filename=='nopic' || !file_exists($root_path.$photo_path.'/'.$photo_filename)){
 			$pfile = (isset($pfile)) ? $pfile : '';
-			$this->smarty->assign('sFileBrowserInput','<input name="photo_filename" type="file" size="15"   onChange="showpic(this)" value="'.$pfile.'">');
+			$this->smarty->assign('sFileBrowserInput','<input name="photo_filename" type="file" size="15"   onChange="showpic(this)" value="'.care2x_h($pfile).'">');
 		}
 		//end : gjergji
 
@@ -293,52 +293,52 @@ class GuiPersonShow {
 		$iRowSpanCount = 5;
 		$this->smarty->assign('bSetAsForm',TRUE);
 		$this->smarty->assign('LDRegDate',$LDRegDate);
-		$this->smarty->assign('sRegDate',@formatDate2Local($date_reg,$date_format).'<input name="date_reg" type="hidden" value="'.$date_reg.'"');
+		$this->smarty->assign('sRegDate',care2x_h(@formatDate2Local($date_reg,$date_format)).'<input name="date_reg" type="hidden" value="'.care2x_h($date_reg).'"');
 
 		//$iRowSpanCount++;
 		$this->smarty->assign('LDRegTime',$LDRegTime);
-		$this->smarty->assign('sRegTime',convertTimeToLocal(@formatDate2Local($date_reg,$date_format,0,1)));
+		$this->smarty->assign('sRegTime',care2x_h(convertTimeToLocal(@formatDate2Local($date_reg,$date_format,0,1))));
 
 		if (!$GLOBAL_CONFIG['person_title_hide']){
-			$this->smarty->assign('sPersonTitle',$this->createTR( $LDTitle, $title));
+			$this->smarty->assign('sPersonTitle',$this->createTR( $LDTitle, care2x_h($title)));
 			$iRowSpanCount++;
 		}
 
-		$this->smarty->assign('sNameLast',$this->createTR($LDLastName,$name_last,1,TRUE));
+		$this->smarty->assign('sNameLast',$this->createTR($LDLastName,care2x_h($name_last),1,TRUE));
 		//$iRowSpanCount++;
 
 		# If person is dead show a black cross
 		if($death_date&&$death_date!=$dbf_nodate) $sCross = '&nbsp;<img '.createComIcon($root_path,'blackcross_sm.gif','0','',TRUE).'>';
 			else $sCross ='';
 
-		$this->smarty->assign('sNameFirst',$this->createTR($LDFirstName,$name_first.$sCross,1,TRUE));
+		$this->smarty->assign('sNameFirst',$this->createTR($LDFirstName,care2x_h($name_first).$sCross,1,TRUE));
 
 		if (!$GLOBAL_CONFIG['person_name_2_hide']){
-			$this->smarty->assign('sName2',$this->createTR($LDName2,$name_2));
+			$this->smarty->assign('sName2',$this->createTR($LDName2,care2x_h($name_2)));
 			$iRowSpanCount++;
 		} else {
 			$this->smarty->assign('sName2','');
 		}
 		if (!$GLOBAL_CONFIG['person_name_3_hide']&&$name_3){
-			$this->smarty->assign('sName3',$this->createTR($LDName3,$name_3));
+			$this->smarty->assign('sName3',$this->createTR($LDName3,care2x_h($name_3)));
 			$iRowSpanCount++;
 		}else {
 			$this->smarty->assign('sName3','');
 		}
 		if (!$GLOBAL_CONFIG['person_name_middle_hide']&&$name_middle){
-			$this->smarty->assign('sNameMiddle',$this->createTR($LDNameMid,$name_middle));
+			$this->smarty->assign('sNameMiddle',$this->createTR($LDNameMid,care2x_h($name_middle)));
 			$iRowSpanCount++;
 		} else {
 			$this->smarty->assign('sNameMiddle','');
 		}
 		if (!$GLOBAL_CONFIG['person_name_maiden_hide']&&$name_maiden){
-			$this->smarty->assign('sNameMaiden',$this->createTR($LDNameMaiden,$name_maiden));
+			$this->smarty->assign('sNameMaiden',$this->createTR($LDNameMaiden,care2x_h($name_maiden)));
 			$iRowSpanCount++;
 		} else {
 			$this->smarty->assign('sNameMaiden','');
 		}
 		if (!$GLOBAL_CONFIG['person_name_others_hide']&&$name_others){
-			$this->smarty->assign('sNameOthers',$this->createTR($LDNameOthers,$name_others));
+			$this->smarty->assign('sNameOthers',$this->createTR($LDNameOthers,care2x_h($name_others)));
 			$iRowSpanCount++;
 		} else {
 			$this->smarty->assign('sNameOthers','');
@@ -350,12 +350,12 @@ class GuiPersonShow {
 
 		if($death_date&&$death_date!=$dbf_nodate){
 			$this->smarty->assign('sCrossImg',$sCross);
-			$this->smarty->assign('sDeathDate','<font color="#000000">'.@formatDate2Local($death_date,$date_format).'</font>');
+			$this->smarty->assign('sDeathDate','<font color="#000000">'.care2x_h(@formatDate2Local($death_date,$date_format)).'</font>');
 		} else {
 			$this->smarty->assign('sCrossImg','');
 			$this->smarty->assign('sDeathDate','');
 		}
-		$this->smarty->assign('sBdayInput','<div class="vi_data">'.@formatDate2Local($date_birth,$date_format).'</div>');
+		$this->smarty->assign('sBdayInput','<div class="vi_data">'.care2x_h(@formatDate2Local($date_birth,$date_format)).'</div>');
 
 		$this->smarty->assign('LDSex', "$LDSex:");
 		$this->smarty->assign('sSexM', '');
@@ -436,17 +436,17 @@ class GuiPersonShow {
 
 		$this->smarty->assign('LDStreet',"$LDStreet:");
 
-		$this->smarty->assign('sStreetInput',$addr_str);
+		$this->smarty->assign('sStreetInput',care2x_h($addr_str));
 
 		$this->smarty->assign('LDStreetNr',"$LDStreetNr:");
 
-		$this->smarty->assign('sStreetNrInput',$addr_str_nr);
+		$this->smarty->assign('sStreetNrInput',care2x_h($addr_str_nr));
 
 		$this->smarty->assign('LDTownCity',"$LDTownCity:");
-		$this->smarty->assign('sTownCityInput',$addr_citytown_name);
+		$this->smarty->assign('sTownCityInput',care2x_h($addr_citytown_name));
 
 		$this->smarty->assign('LDZipCode',"$LDZipCode :");
-		$this->smarty->assign('sZipCodeInput',$addr_zip);
+		$this->smarty->assign('sZipCodeInput',care2x_h($addr_zip));
 		$this->smarty->assign('LDSeveralInsurances','');
 
 		if (!$GLOBAL_CONFIG['person_insurance_hide']) {
@@ -454,78 +454,78 @@ class GuiPersonShow {
 
 				$this->smarty->assign('bShowInsurance',TRUE);
 
-				$this->smarty->assign('sInsuranceNr',$this->createTR($LDInsuranceNr,$insurance_nr,2));
+				$this->smarty->assign('sInsuranceNr',$this->createTR($LDInsuranceNr,care2x_h($insurance_nr),2));
 
 				if (isset($insurance_class_info)) {
 					$buffer=$insurance_class_info['LD_var'];
 					// check if buffer exists, then take the variable name as value and show it
 					if(isset(${$buffer})&&!empty(${$buffer})) $this->smarty->append('sInsClasses',${$buffer});
-    					else $this->smarty->append('sInsClasses',$insurance_class_info['name']);
+    					else $this->smarty->append('sInsClasses',care2x_h($insurance_class_info['name']));
 				}
 
 				$this->smarty->assign('LDInsuranceCo',$LDInsuranceCo);
-				$this->smarty->assign('sInsCoNameInput',$insurance_firm_name);
+				$this->smarty->assign('sInsCoNameInput',care2x_h($insurance_firm_name));
 
-				$this->createTR($LDInsuranceCo.' 1',$insurance_firm_name,2);
+				$this->createTR($LDInsuranceCo.' 1',care2x_h($insurance_firm_name),2);
 			} else {
 				$this->smarty->assign('bNoInsurance',TRUE);
 				$this->smarty->assign('bShowInsurance',False);
 			}
 		}
 		if (!$GLOBAL_CONFIG['person_phone_1_nr_hide']&&$phone_1_nr){
-			$this->smarty->assign('sPhone1',$this->createTR($LDPhone.' 1',$phone_1_nr,2));
+			$this->smarty->assign('sPhone1',$this->createTR($LDPhone.' 1',care2x_h($phone_1_nr),2));
 		} else {
 			$this->smarty->assign('sPhone1','');
 		}
 		if (!$GLOBAL_CONFIG['person_phone_2_nr_hide']&&$phone_2_nr){
-			$this->smarty->assign('sPhone2',$this->createTR($LDPhone.' 2',$phone_2_nr,2));
+			$this->smarty->assign('sPhone2',$this->createTR($LDPhone.' 2',care2x_h($phone_2_nr),2));
 		} else {
 			$this->smarty->assign('sPhone2','');
 		}
 		if (!$GLOBAL_CONFIG['person_cellphone_1_nr_hide']&&$cellphone_1_nr){
-			$this->smarty->assign('sCellPhone1',$this->createTR($LDCellPhone.' 1',$cellphone_1_nr,2));
+			$this->smarty->assign('sCellPhone1',$this->createTR($LDCellPhone.' 1',care2x_h($cellphone_1_nr),2));
 		} else {
 			$this->smarty->assign('sCellPhone1','');
 		}
 		if (!$GLOBAL_CONFIG['person_cellphone_2_nr_hide']&&$cellphone_2_nr){
-			$this->smarty->assign('sCellPhone2',$this->createTR($LDCellPhone.' 2',$cellphone_2_nr,2));
+			$this->smarty->assign('sCellPhone2',$this->createTR($LDCellPhone.' 2',care2x_h($cellphone_2_nr),2));
 		} else {
 			$this->smarty->assign('sCellPhone2','');
 		}
 		if (!$GLOBAL_CONFIG['person_fax_hide']&&$fax){
-			$this->smarty->assign('sFax',$this->createTR($LDFax,$fax,2));
+			$this->smarty->assign('sFax',$this->createTR($LDFax,care2x_h($fax),2));
 		} else {
 			$this->smarty->assign('sFax','');
 		}
 		if (!$GLOBAL_CONFIG['person_email_hide']&&$email){
-			$this->smarty->assign('sEmail',$this->createTR($LDEmail,"<a href=\"mailto:$email\">$email</a>",2));
+			$this->smarty->assign('sEmail',$this->createTR($LDEmail,"<a href=\"mailto:".care2x_h($email)."\">".care2x_h($email)."</a>",2));
 		} else {
 			$this->smarty->assign('sEmail','');
 		}
 
 		if (!$GLOBAL_CONFIG['person_citizenship_hide']&&$citizenship){
-			$this->smarty->assign('sCitizenship',$this->createTR($LDCitizenship,$citizenship,2));
+			$this->smarty->assign('sCitizenship',$this->createTR($LDCitizenship,care2x_h($citizenship),2));
 		} else {
 			$this->smarty->assign('sCitizenship','');
 		}
 		if (!$GLOBAL_CONFIG['person_sss_nr_hide']&&$sss_nr){
-			$this->smarty->assign('sSSSNr',$this->createTR($LDSSSNr,$sss_nr,2));
+			$this->smarty->assign('sSSSNr',$this->createTR($LDSSSNr,care2x_h($sss_nr),2));
 		} else {
 			$this->smarty->assign('sSSSNr','');
 		}
 		if (!$GLOBAL_CONFIG['person_nat_id_nr_hide']&&$nat_id_nr){
-			$this->smarty->assign('sNatIdNr',$this->createTR($LDNatIdNr,$nat_id_nr,2));
+			$this->smarty->assign('sNatIdNr',$this->createTR($LDNatIdNr,care2x_h($nat_id_nr),2));
 		} else {
 			$this->smarty->assign('sNatIdNr','');
 		}
 		if (!$GLOBAL_CONFIG['person_religion_hide']&&$religion){
-			$this->smarty->assign('sReligion',$this->createTR($LDReligion,$religion,2));
+			$this->smarty->assign('sReligion',$this->createTR($LDReligion,care2x_h($religion),2));
 		} else {
 			$this->smarty->assign('sReligion','');
 		}
 		if (!$GLOBAL_CONFIG['person_ethnic_orig_hide']&&$ethnic_orig){
 			$this->smarty->assign('LDEthnicOrig',$LDEthnicOrigin);
-			$this->smarty->assign('sEthnicOrigInput',$ethnic_orig_txt);
+			$this->smarty->assign('sEthnicOrigInput',care2x_h($ethnic_orig_txt));
 		} else {
 			$this->smarty->assign('LDEthnicOrig','');
 			$this->smarty->assign('sEthnicOrigInput','');
@@ -545,7 +545,7 @@ class GuiPersonShow {
 				if(is_array($other_hosp_list) && $iHospCount){
 
 					foreach( $other_hosp_list as $k=>$v ){
-						$sOtherNrBuffer.="<b>".$kb_other_his_array[$k].":</b> ".$v."<br />\n";
+						$sOtherNrBuffer.="<b>".care2x_h($kb_other_his_array[$k] ?? '').":</b> ".care2x_h($v)."<br />\n";
 					}
 				}
 				$this->smarty->assign('sOtherNr',$sOtherNrBuffer);
@@ -555,7 +555,7 @@ class GuiPersonShow {
 		$this->smarty->assign('LDRegBy',$LDRegBy);
 		if(empty($modify_id)) $buffer=$create_id; else $buffer=$modify_id;
 
-		$this->smarty->assign('sRegByInput',$buffer);
+		$this->smarty->assign('sRegByInput',care2x_h($buffer));
 
 		}else{
 			$this->smarty->assign('pretext','Invalid PID number or the data is not available from the databank! Please report this to <a  href=\'mailto:info@care2x.org\'>info@care2x.org</a>. Thank you.');

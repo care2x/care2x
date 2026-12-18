@@ -38,7 +38,7 @@ $yr=date('Y');
 <?php html_rtl($lang); ?>
 <HEAD>
 <?php echo setCharSet(); ?>
-<TITLE><?php echo $title ?></TITLE>
+<TITLE><?php echo care2x_h($title) ?></TITLE>
 
 <script language="javascript">
 <!--
@@ -46,7 +46,7 @@ $yr=date('Y');
 
  function parentrefresh(d)
 {
-	window.opener.location.replace("nursing-station-patientdaten-kurve.php?sid=<?php echo $sid ?>&lang=<?php echo $lang ?>&edit=<?php echo $edit ?>&station=<?php echo $station ?>&pn=<?php echo $pn."&tag=\"+d.day.value+\"&kmonat=\"+d.month.value+\"&jahr=\"+d.year.value+\"&tagname=$tagname&dayback=$dayback\")"; ?>;
+	window.opener.location.replace("nursing-station-patientdaten-kurve.php?sid=<?php echo care2x_h($sid) ?>&lang=<?php echo care2x_h($lang) ?>&edit=<?php echo care2x_h($edit) ?>&station=<?php echo care2x_h($station) ?>&pn=<?php echo care2x_h($pn)."&tag=\"+d.day.value+\"&kmonat=\"+d.month.value+\"&jahr=\"+d.year.value+\"&tagname=".care2x_h(rawurlencode((string)($tagname)))."&dayback=".care2x_h(rawurlencode((string)($dayback)))."\")"; ?>;
 	window.close();
 	return false;
 }
@@ -66,7 +66,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 <font face=verdana,arial size=3 color=maroon>
 
 <?php
-	echo "$LDShowCurveDate <br><b>$title</b>";
+	echo "$LDShowCurveDate <br><b>".care2x_h($title)."</b>";
 ?>
 
 </font>
@@ -100,7 +100,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 			echo '
         		<option value="'.$i.'" ';
 		 	if($mo==$i) echo "selected";
-		 	echo '> '.$monat[$i-1].'</option>';
+		 	echo '> '.care2x_h($monat[$i-1]).'</option>';
 		 }
 	?>
 

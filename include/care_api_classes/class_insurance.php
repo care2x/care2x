@@ -135,7 +135,8 @@ class Insurance extends Core {
 
 	    global $db;
 
-        if ($this->res['gicio']=$db->Execute("SELECT $items  FROM $this->tb_class WHERE status='active'")) {
+        $cols=$this->_validItemList($items); if($cols===FALSE) return FALSE;
+        if ($this->res['gicio']=$db->Execute("SELECT $cols FROM $this->tb_class WHERE status='active'")) {
             if ($this->res['gicio']->RecordCount()) {
                 return $this->res['gicio'];
             } else {return FALSE;}
@@ -152,7 +153,8 @@ class Insurance extends Core {
 
 	    global $db;
 
-        if ($this->result=$db->Execute("SELECT $items  FROM $this->tb_class")) {
+        $cols=$this->_validItemList($items); if($cols===FALSE) return FALSE;
+        if ($this->result=$db->Execute("SELECT $cols FROM $this->tb_class")) {
             if ($this->result->RecordCount()) {
 		return $this->result->GetArray();
 		 //$this->row=NULL;
@@ -171,7 +173,7 @@ class Insurance extends Core {
 	function Firm_exists($firm_id='') {
 	    global $db;
 	    if(!$this->_internResolveFirmID($firm_id)) return FALSE;
-	    if($this->result=$db->Execute("SELECT firm_id FROM $this->tb_insurance WHERE firm_id='$this->firm_id'")) {
+	    if($this->result=$db->Execute("SELECT firm_id FROM $this->tb_insurance WHERE firm_id=?",array((string)$this->firm_id))) {
 	        if($this->result->RecordCount()) {
 			    return TRUE;
 		    } else { return FALSE; }
@@ -195,10 +197,10 @@ class Insurance extends Core {
         global $db;
 
 	    if(!$this->_internResolveFirmID($firm_id)) return FALSE;
-	    if($this->result=$db->Execute("SELECT use_frequency FROM $this->tb_insurance WHERE firm_id=$this->firm_id")) {
+	    if($this->result=$db->Execute("SELECT use_frequency FROM $this->tb_insurance WHERE firm_id=?",array((string)$this->firm_id))) {
 	        if($this->result->RecordCount()) {
 		        $this->row=$this->result->FetchRow();
-			    return $this->row['use_frequency'];
+			    return is_array($this->row) ? ($this->row['use_frequency'] ?? FALSE) : FALSE;
 		    } else { return FALSE; }
 	   } else { return FALSE; }
     }
@@ -211,16 +213,11 @@ class Insurance extends Core {
 	* @return boolean
 	*/
 	function updateUseFrequency($firm_id='',$step=1) {
-
+		global $db;
 		if(!$this->_internResolveFirmID($firm_id)) return FALSE;
-		# Get last usage frequency value
-		//$this->buffer=getUseFrequency($this->firm_id);
-		//$this->sql="UPDATE $this->tb_insurance SET use_frequency=".($this->buffer+$step)." WHERE firm_id=$this->firm_id";
-		$this->sql="UPDATE $this->tb_insurance SET use_frequency=(use_frequency + 1) WHERE firm_id=$this->firm_id";
-		if($this->result=$this->Transact($this->sql)) {
-			if($this->result->Affected_Rows()) {
-				return TRUE;
-			} else { return FALSE; }
+		$this->sql="UPDATE $this->tb_insurance SET use_frequency=(use_frequency + ?) WHERE firm_id=?";
+		if($this->Transact($this->sql,array((int)$step,(string)$this->firm_id))) {
+			return $db->Affected_Rows() ? TRUE : FALSE;
 		} else { return FALSE; }
    }
 	/**
@@ -233,11 +230,11 @@ class Insurance extends Core {
        global $db;
 	   if(!$this->_internResolveFirmID($firm_id)) return FALSE;
 
-	   $this->sql="SELECT name FROM $this->tb_insurance WHERE firm_id='$this->firm_id'";
-	    if($this->result=$db->Execute($this->sql)) {
+	   $this->sql="SELECT name FROM $this->tb_insurance WHERE firm_id=?";
+	    if($this->result=$db->Execute($this->sql,array((string)$this->firm_id))) {
 	        if($this->result->RecordCount()) {
 		        $this->row=$this->result->FetchRow();
-			    return $this->row['name'];
+			    return is_array($this->row) ? ($this->row['name'] ?? FALSE) : FALSE;
 		    } else { return FALSE; }
 	   } else { return FALSE; }
    }
@@ -254,8 +251,8 @@ class Insurance extends Core {
    function getFirmInfo($firm_id) {
        global $db;
 	   if(!$this->_internResolveFirmID($firm_id)) return FALSE;
-	   $this->sql="SELECT * FROM $this->tb_insurance WHERE firm_id='$this->firm_id'";
-	    if($this->result=$db->Execute($this->sql)) {
+	   $this->sql="SELECT * FROM $this->tb_insurance WHERE firm_id=?";
+	    if($this->result=$db->Execute($this->sql,array((string)$this->firm_id))) {
 	        if($this->result->RecordCount()) {
 		        return $this->result;
 		    } else { return FALSE; }
@@ -300,7 +297,7 @@ class Insurance extends Core {
 		if(isset($this->data_array['firm_id'])) unset($this->data_array['firm_id']);
 		if(isset($this->data_array['create_id'])) unset($this->data_array['create_id']);
 		# Set the where condition
-		$this->where="firm_id='$nr'";
+		$this->setWhereCondition('firm_id=?',array($nr));
 		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['modify_time']=date('YmdHis');
@@ -319,6 +316,7 @@ class Insurance extends Core {
 	*/
 	function getAllActiveFirmsInfo($sortby='name'){
 		global $db;
+		if(!in_array($sortby,array('name','firm_id','use_frequency','status'),true)) $sortby='name';
 		if($sortby=='use_frequency') $sortby.=' DESC';
 		$this->sql="SELECT * FROM $this->tb_insurance WHERE status NOT IN ($this->dead_stat) ORDER BY $sortby";
 	    if($this->result=$db->Execute($this->sql)) {
@@ -342,8 +340,10 @@ class Insurance extends Core {
 	*/
 	function getLimitActiveFirmsInfo($len=30,$so=0,$sortby='name',$sortdir='ASC'){
 		global $db;
+		if(!in_array($sortby,array('name','firm_id','use_frequency','status'),true)) $sortby='name';
+		$sortdir=(strtoupper((string)$sortdir)==='DESC')?'DESC':'ASC';
 		$this->sql="SELECT * FROM $this->tb_insurance WHERE status NOT IN ($this->dead_stat) ORDER BY $sortby $sortdir";
-	    if($this->res['glafi']=$db->SelectLimit($this->sql,$len,$so)) {
+	    if($this->res['glafi']=$db->SelectLimit($this->sql,(int)$len,(int)$so)) {
 	        if($this->rec_count=$this->res['glafi']->RecordCount()) {
 		        return $this->res['glafi'];
 		    } else { return FALSE; }
@@ -379,31 +379,16 @@ class Insurance extends Core {
    	function searchActiveFirm($key){
 		global $db, $sql_LIKE;
 		if(empty($key)) return FALSE;
-		if(is_numeric($key)) $sortby=" ORDER BY firm_id";
-			else $sortby=" ORDER BY name";
-		$select="SELECT firm_id,name,phone_main,fax_main,addr_email  FROM $this->tb_insurance ";
-		$append=" AND status NOT IN ($this->dead_stat) $sortby";
-		$this->sql="$select WHERE ( firm_id $sql_LIKE '$key%' OR name $sql_LIKE '$key%' OR addr_email $sql_LIKE '$key%' ) $append";
-		if($this->result=$db->Execute($this->sql)){
-			if($this->result->RecordCount()){
-				return $this->result;
-		    }else{
-				$this->sql="$select WHERE ( firm_id $sql_LIKE '%$key' OR name $sql_LIKE '%$key' OR addr_email $sql_LIKE '%$key' ) $append";
-				if($this->result=$db->Execute($this->sql)){
-					if($this->result->RecordCount()){
-						return $this->result;
-					}else{
-						$this->sql="$select WHERE ( firm_id $sql_LIKE '%$key%' OR name $sql_LIKE '%$key%' OR addr_email $sql_LIKE '%$key%' ) $append";
-						if($this->result=$db->Execute($this->sql)){
-							if($this->result->RecordCount()){
-								return $this->result;
-							}else{return FALSE;}
-						}else{return FALSE;}
-					}
-				}else{return FALSE;}
-			}
-	   } else { return FALSE; }
-   	}
+		$sortby=is_numeric($key) ? " ORDER BY firm_id" : " ORDER BY name";
+		$esc=addcslashes((string)$key,'%_\\');
+		foreach(array($esc.'%','%'.$esc,'%'.$esc.'%') as $like){
+			$this->sql="SELECT firm_id,name,phone_main,fax_main,addr_email FROM $this->tb_insurance WHERE (firm_id $sql_LIKE ? OR name $sql_LIKE ? OR addr_email $sql_LIKE ?) AND status NOT IN ($this->dead_stat) $sortby";
+			if($this->result=$db->Execute($this->sql,array($like,$like,$like))){
+				if($this->result->RecordCount()) return $this->result;
+			}else return FALSE;
+		}
+		return FALSE;
+  	}
 	/**
 	* Searches similar to <var>searchActiveFirm()</var> but returns limited number of rows.
 	*
@@ -419,30 +404,17 @@ class Insurance extends Core {
    	function searchLimitActiveFirm($key,$len=30,$so=0,$oitem='name',$odir='ASC'){
 		global $db, $sql_LIKE;
 		if(empty($key)) return FALSE;
-		$sortby=" ORDER BY $oitem $odir";
-		$select="SELECT firm_id,name,phone_main,fax_main,addr_email  FROM $this->tb_insurance ";
-		$append=" AND status NOT IN ($this->dead_stat) $sortby";
-		$this->sql="$select WHERE ( firm_id $sql_LIKE '$key%' OR name $sql_LIKE '$key%' OR addr_email $sql_LIKE '$key%' ) $append";
-		if($this->res['saf']=$db->SelectLimit($this->sql,$len,$so)){
-			if($this->rec_count=$this->res['saf']->RecordCount()){
-				return $this->res['saf'];
-		    }else{
-				$this->sql="$select WHERE ( firm_id $sql_LIKE '%$key' OR name $sql_LIKE '%$key' OR addr_email $sql_LIKE '%$key' ) $append";
-				if($this->res['saf']=$db->SelectLimit($this->sql,$len,$so)){
-					if($this->rec_count=$this->res['saf']->RecordCount()){
-						return $this->res['saf'];
-					}else{
-						$this->sql="$select WHERE ( firm_id $sql_LIKE '%$key%' OR name $sql_LIKE '%$key%' OR addr_email $sql_LIKE '%$key%' ) $append";
-						if($this->res['saf']=$db->SelectLimit($this->sql,$len,$so)){
-							if($this->rec_count=$this->res['saf']->RecordCount()){
-								return $this->res['saf'];
-							}else{return FALSE;}
-						}else{return FALSE;}
-					}
-				}else{return FALSE;}
-			}
-	   } else { return FALSE; }
-   	}
+		if(!in_array($oitem,array('firm_id','name','phone_main','fax_main','addr_email'),true)) $oitem='name';
+		$odir=(strtoupper((string)$odir)==='DESC')?'DESC':'ASC';
+		$esc=addcslashes((string)$key,'%_\\');
+		foreach(array($esc.'%','%'.$esc,'%'.$esc.'%') as $like){
+			$this->sql="SELECT firm_id,name,phone_main,fax_main,addr_email FROM $this->tb_insurance WHERE (firm_id $sql_LIKE ? OR name $sql_LIKE ? OR addr_email $sql_LIKE ?) AND status NOT IN ($this->dead_stat) ORDER BY $oitem $odir";
+			if($this->res['saf']=$db->SelectLimit($this->sql,(int)$len,(int)$so,array($like,$like,$like))){
+				if($this->rec_count=$this->res['saf']->RecordCount()) return $this->res['saf'];
+			}else return FALSE;
+		}
+		return FALSE;
+  	}
 	/**
 	* Searches similar to searchActiveFirm() but returns the resulting number of rows.
 	*
@@ -453,29 +425,15 @@ class Insurance extends Core {
    	function searchCountActiveFirm($key){
 		global $db, $sql_LIKE;
 		if(empty($key)) return FALSE;
-		$select="SELECT firm_id FROM $this->tb_insurance ";
-		$append=" AND status NOT IN ($this->dead_stat)";
-		$this->sql="$select WHERE ( firm_id $sql_LIKE '$key%' OR name $sql_LIKE '$key%' OR addr_email $sql_LIKE '$key%' ) $append";
-		if($this->res['scaf']=$db->Execute($this->sql)){
-			if($this->rec_count=$this->res['scaf']->RecordCount()){
-				return $this->rec_count;
-			}else{
-				$this->sql="$select WHERE ( firm_id $sql_LIKE '%$key' OR name $sql_LIKE '%$key' OR addr_email $sql_LIKE '%$key' ) $append";
-				if($this->res['scaf']=$db->Execute($this->sql)){
-					if($this->rec_count=$this->res['scaf']->RecordCount()){
-						return $this->rec_count;
-					}else{
-						$this->sql="$select WHERE ( firm_id $sql_LIKE '%$key%' OR name $sql_LIKE '%$key%' OR addr_email $sql_LIKE '%$key%' ) $append";
-						if($this->res['scaf']=$db->Execute($this->sql)){
-							if($this->rec_count=$this->res['scaf']->RecordCount()){
-								return $this->rec_count;
-							}else{return 0;}
-						}else{return 0;}
-					}
-				}else{return 0;}
-			}
-		}else{return 0;}
-   	}
+		$esc=addcslashes((string)$key,'%_\\');
+		foreach(array($esc.'%','%'.$esc,'%'.$esc.'%') as $like){
+			$this->sql="SELECT firm_id FROM $this->tb_insurance WHERE (firm_id $sql_LIKE ? OR name $sql_LIKE ? OR addr_email $sql_LIKE ?) AND status NOT IN ($this->dead_stat)";
+			if($this->res['scaf']=$db->Execute($this->sql,array($like,$like,$like))){
+				if($this->rec_count=$this->res['scaf']->RecordCount()) return $this->rec_count;
+			}else return 0;
+		}
+		return 0;
+  	}
 
 }
 
@@ -536,16 +494,15 @@ class PersonInsurance extends Insurance {
 	* @return boolean
 	*/
     function updateDataFromArray(&$array,$item_nr='', $isnum = true) {
-		$x='';
-		$v='';
-		$sql='';
-		if(!is_array($array)||empty($item_nr)||!is_numeric($item_nr)) return FALSE;
-		foreach($array as $x=>$v) {
-		    $sql.="$x='$v',";
-		}
-		$sql=substr_replace($sql,'',(strlen($sql))-1);
-        $this->sql="UPDATE $this->tb_person_insurance SET $sql WHERE item_nr=$item_nr";
-		return $this->Transact();
+		if(!is_array($array)||empty($array)||empty($item_nr)||!is_numeric($item_nr)) return FALSE;
+		$table=$this->_quotedTable($this->tb_person_insurance);
+		if($table===FALSE) return FALSE;
+		$params=array();
+		$elems=$this->_buildSetList($array,$params);
+		if($elems===FALSE) return FALSE;
+		$params[]=(preg_match('/^-?[0-9]+$/',(string)$item_nr))?(int)$item_nr:(string)$item_nr;
+        $this->sql="UPDATE $table SET $elems WHERE `item_nr`=?";
+		return $this->Transact('',$params);
 	}
 	/**
 	*  Inserts data from an array into a database table.
@@ -555,20 +512,23 @@ class PersonInsurance extends Insurance {
 	* @return boolean
 	*/
     function insertDataFromArray(&$array) {
-		$x='';
-		$v='';
-		$index='';
-		$values='';
-		if(!is_array($array)) return FALSE;
+		if(!is_array($array)||empty($array)) return FALSE;
+		$table=$this->_quotedTable($this->tb_person_insurance);
+		if($table===FALSE) return FALSE;
+		$cols=array();
+		$frags=array();
+		$params=array();
 		foreach($array as $x=>$v) {
-		    $index.="$x,";
-		    $values.="'$v',";
+			$col=$this->_quotedIdentifier(is_string($x)?$x:(string)$x);
+			if($col===FALSE) continue;
+			$frag=$this->_valueFragment($x,$v,$params,FALSE);
+			if($frag===FALSE) continue;
+			$cols[]=$col;
+			$frags[]=$frag;
 		}
-		    $index=substr_replace($index,'',(strlen($index))-1);
-		    $values=substr_replace($values,'',(strlen($values))-1);
-
-        	$this->sql="INSERT INTO $this->tb_person_insurance ($index) VALUES ($values)";
-		return $this->Transact();
+		if(empty($cols)) return FALSE;
+        $this->sql="INSERT INTO $table (".implode(',',$cols).") VALUES (".implode(',',$frags).")";
+		return $this->Transact('',$params);
 	}
 	/**
 	* Gets person's insurance data based on his PID number.
@@ -598,11 +558,11 @@ class PersonInsurance extends Insurance {
     					   class_nr AS insurance_class_nr
     					   FROM $this->tb_person_insurance
 						  WHERE
-						          pid='$this->pid' AND (is_void=0 OR is_void='')
+						          pid=? AND (is_void=0 OR is_void='')
 						  ORDER BY
 						          modify_time DESC";
 
-        if($this->result=$db->Execute($this->sql)) {
+        if($this->result=$db->Execute($this->sql,array((int)$this->pid))) {
             if($this->result->RecordCount()) {
                 return $this->result;
             } else { return FALSE;}
@@ -622,7 +582,7 @@ class PersonInsurance extends Insurance {
     function getInsuranceClassInfo($class_nr) {
         global $db;
 
-        if($this->result=$db->Execute("SELECT class_nr,class_id,name,LD_var AS  \"LD_var\", description,status,history FROM $this->tb_class WHERE class_nr=$class_nr")) {
+        if($this->result=$db->Execute("SELECT class_nr,class_id,name,LD_var AS  \"LD_var\", description,status,history FROM $this->tb_class WHERE class_nr=?",array((int)$class_nr))) {
             if($this->result->RecordCount()) {
 				 $this->row= $this->result->FetchRow();
 				 return $this->row;

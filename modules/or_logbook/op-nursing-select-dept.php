@@ -44,7 +44,7 @@ if(isset($cfg['thispc_room_nr'])&&!empty($cfg['thispc_room_nr']) && $dept_obj->i
 	$or_ok=true;
 }
 if($dept_ok&&$or_ok){
-	header("Location:$targetfile".URL_REDIRECT_APPEND."&dept_nr=".$cfg['thispc_dept_nr']."&saal=".$cfg['thispc_room_nr']."&retpath=".$retpath);
+	header("Location:".care2x_safe_redirect($targetfile.URL_REDIRECT_APPEND."&dept_nr=".rawurlencode((string)$cfg['thispc_dept_nr'])."&saal=".rawurlencode((string)$cfg['thispc_room_nr'])."&retpath=".rawurlencode((string)$retpath),'op-pflege-logbuch-javastart.php'.URL_REDIRECT_APPEND));
 	exit;
 }
 

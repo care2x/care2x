@@ -26,7 +26,8 @@ if(!isset($GCONFIG)) $GCONFIG=array();
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $gc=new GlobalConfig($GCONFIG);
 
-if(isset($mode)&&($mode=='save')&&!empty($max_items)){
+care2x_require_post_for_modes($mode ?? '',array('save')); // Stage 5: POST-only save (form is method=post; CSRF enforced centrally)
+if(isset($mode)&&($mode=='save')&&!empty($_POST['max_items'])){
 
 	$gc->saveConfigItem('theme_control_buttons',($_POST['theme_control_buttons'] ?? ''));
 	header('location:'.$thisfile.URL_REDIRECT_APPEND.'&mode=0');
@@ -58,7 +59,7 @@ if(isset($mode)&&($mode=='save')&&!empty($max_items)){
  # Window bar title
  $smarty->assign('sWindowTitle',$LDTheme);
 
- if($rows) {
+ if(!empty($rows)) {
  	$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/check_menu_item_same_item.js"></script>');
 }
 
@@ -88,12 +89,12 @@ ob_start();
 	<td bgcolor="#e9e9e9" >
 	<select name="theme_control_buttons">';
 
-	$tlist=explode(',',$GCONFIG['theme_control_theme_list']);
+	$tlist=array_filter(explode(',',(string)($GCONFIG['theme_control_theme_list'] ?? '')));
 	foreach($tlist as $v){
-		echo '<option value="'.$v.'"';
-		if($GCONFIG['theme_control_buttons']==$v) echo ' selected';
+		echo '<option value="'.care2x_h($v).'"';
+		if(($GCONFIG['theme_control_buttons'] ?? '')==$v) echo ' selected';
 		echo '>
-		'.$v.'
+		'.care2x_h($v).'
 		</option>';
 	}
 	echo '</select>
@@ -119,24 +120,24 @@ foreach($tlist as $v){
 ?>
   <tr  bgcolor="#e9e9e9" >
     <td><FONT  color="#000099"><b></b></td>
-    <td><b><?php echo $v; ?></b></td>
-   <td><img src="<?php echo $root_path; ?>gui/img/control/<?php echo $v; ?>/<?php echo $lang; ?>/<?php echo $lang; ?>_back2.gif" border=0>
-   			<img src="<?php echo $root_path; ?>gui/img/control/<?php echo $v; ?>/<?php echo $lang; ?>/<?php echo $lang; ?>_hilfe-r.gif" border=0>
-   			<img src="<?php echo $root_path; ?>gui/img/control/<?php echo $v; ?>/<?php echo $lang; ?>/<?php echo $lang; ?>_cancel.gif" border=0></td>
+    <td><b><?php echo care2x_h($v); ?></b></td>
+   <td><img src="<?php echo $root_path; ?>gui/img/control/<?php echo care2x_h(rawurlencode((string)$v)); ?>/<?php echo care2x_h(rawurlencode((string)$lang)); ?>/<?php echo care2x_h(rawurlencode((string)$lang)); ?>_back2.gif" border=0>
+   			<img src="<?php echo $root_path; ?>gui/img/control/<?php echo care2x_h(rawurlencode((string)$v)); ?>/<?php echo care2x_h(rawurlencode((string)$lang)); ?>/<?php echo care2x_h(rawurlencode((string)$lang)); ?>_hilfe-r.gif" border=0>
+   			<img src="<?php echo $root_path; ?>gui/img/control/<?php echo care2x_h(rawurlencode((string)$v)); ?>/<?php echo care2x_h(rawurlencode((string)$lang)); ?>/<?php echo care2x_h(rawurlencode((string)$lang)); ?>_cancel.gif" border=0></td>
   </tr>
 <?php
 }
 ?>
 </table>
 <?php
-if($not_trans_id){
+if(!empty($not_trans_id)){
 ?>
-<input type="hidden" name="sid" value="<?php echo $sid; ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
 <?php
 }
 ?>
 <input type="hidden" name="max_items" value="1">
-<input type="hidden" name="lang" value="<?php echo $lang; ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
 <input type="hidden" name="mode" value="save">
 </form>
 

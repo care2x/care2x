@@ -17,23 +17,23 @@ $local_user='aufnahme_user';
 require($root_path.'include/core/inc_front_chain_lang.php');
 
 $debug = FALSE;
+$stock_error='';
+$stock_message='';
 
-  	if (!empty($_POST['evaluate'])) {
-
-  		//$arr_stock[][];
-
-  		$i=0;
-  		echo move_uploaded_file($_FILES['import_file']['tmp_name'], "./newfile.txt");
-		$handle = fopen("./newfile.txt", "r");
-		while (!feof($handle)) {
-		    $buffer = fgets($handle, 4096);
-			$arr_stock[$i]=$buffer;
-			$i++;
-		}
-		fclose($handle);
-
-
-  	}
+// The MEMS import was never finished upstream: it read the upload
+// and discarded it. Keep the page honest about that instead of
+// echoing "1" as if something had been imported, and guard the
+// upload so a missing file is a message, not a feof(false) fatal.
+if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET')==='POST' && !empty($_POST['evaluate'])) {
+	if (!isset($_FILES['import_file']) || !is_array($_FILES['import_file'])
+	    || (($_FILES['import_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK)
+	    || empty($_FILES['import_file']['tmp_name'])
+	    || !is_uploaded_file($_FILES['import_file']['tmp_name'])) {
+		$stock_error='No file was uploaded (or the upload failed). Nothing was imported.';
+	} else {
+		$stock_error='Import is not implemented yet: the file was received but nothing was imported or saved.';
+	}
+}
 
 
 

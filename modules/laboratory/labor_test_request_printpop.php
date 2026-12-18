@@ -105,16 +105,21 @@ $read_form=1; /* Set form to read */
 $edit=0; /* Set script mode to no edit*/
 
 //$formtitle=$abtname[$subtarget];
+# Table-suffix identifier allowlists (Stage 5 laboratory).
+if(!in_array(($target ?? ''),array('chemlabor','baclabor','blood','generic','patho','radio'),true)) $target='chemlabor';
+if(!in_array(($subtarget ?? ''),array('chemlabor','baclabor','blood','generic','patho','radio'),true)) $subtarget='chemlabor';
 if ($target=='generic' || $target=='blood') {
     $db_request_table = $target;
-	$sql_2="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr='".$batch_nr."'";
+	$sql_2="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr=?";
 	$formfile=$target;
-} else {
+} elseif($subtarget=='chemlabor' || $subtarget=='baclabor') {
     $sql_2  = "SELECT * FROM care_test_request_".$subtarget." ";
 	$sql_2 .= "INNER JOIN care_test_request_".$target_sub." ON ";
 	$sql_2 .= "( care_test_request_".$subtarget.".batch_nr = care_test_request_".$target_sub.".batch_nr) ";
-	$sql_2 .= "WHERE care_test_request_".$target_sub.".batch_nr='".$batch_nr."'";
-	//$sql_2="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr='".$batch_nr."'";
+	$sql_2 .= "WHERE care_test_request_".$target_sub.".batch_nr=?";
+	$formfile=$subtarget;
+} else {
+    $sql_2="SELECT * FROM care_test_request_".$subtarget." WHERE batch_nr=?";
 	$formfile=$subtarget;
 }
 
@@ -151,7 +156,7 @@ if(isset($pn) && $pn) {
 
 
 				if($enc_obj->is_loaded) {
-		                if($ergebnis=$db->Execute($sql_2)){
+		                if($ergebnis=$db->Execute($sql_2,array($batch_nr))){
 				            if($editable_rows=$ergebnis->RecordCount()){
 					           while ( !$ergebnis->EOF ) {
 								   if(isset($ergebnis->fields['paramater_name'])) {
@@ -171,7 +176,7 @@ if(isset($pn) && $pn) {
 								}
 				            }
 			             } else {
-						     echo "<p>$sql<p>$LDDbNoRead";
+						     echo "<p>$LDDbNoRead";
 						  }
 				}
 
@@ -188,7 +193,7 @@ if($dept_obj->preloadDept($stored_request['testing_dept'])){
 <?php html_rtl($lang); ?>
 <HEAD>
 <?php echo setCharSet(); ?>
- <TITLE><?php echo "$LDDiagnosticTest $station" ?></TITLE>
+ <TITLE><?php echo "$LDDiagnosticTest ".care2x_h($station) ?></TITLE>
 <?php
 require($root_path.'include/core/inc_js_gethelp.php');
 require($root_path.'include/core/inc_css_a_hilitebu.php');
@@ -236,7 +241,7 @@ if($show_print_button) echo '<a href="javascript:window.print()">'.createCssButt
 /* Load the form for printing out */
 if($subtarget=='chemlabor' || $subtarget=='baclabor'){
 
-    echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.$sid.'&lang='.$lang.'&fen='.$full_en.'&en='.$pn.'&batch_nr='.$batch_nr.'&child_img=1&subtarget='.$subtarget.'" >';
+    echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'&batch_nr='.care2x_h(rawurlencode((string)($batch_nr))).'&child_img=1&subtarget='.care2x_h(rawurlencode((string)($subtarget))).'" >';
 
 } elseif($subtarget=='patho'){
 

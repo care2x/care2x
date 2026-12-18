@@ -50,26 +50,23 @@ if ($debug) {
 }
 
 if (empty($back_path))
-  $RETURN_PATH= $root_path."modules/pharmacy_tz/pharmacy_tz.php?ntid=false&lang=$lang";
+  $RETURN_PATH= $root_path."modules/pharmacy_tz/pharmacy_tz.php?ntid=false&lang=".rawurlencode((string)($lang ?? ''));
 else {
+  $RETURN_PATH= $root_path."modules/pharmacy_tz/pharmacy_tz.php?ntid=false&lang=".rawurlencode((string)($lang ?? ''));
   if ($back_path=="billing")
-    $RETURN_PATH= $root_path."modules/billing_tz/billing_tz.php";
+    $RETURN_PATH= $root_path."modules/pharmacy_tz/billing_tz.php";
   if ($back_path=="laboratory")
     $RETURN_PATH= $root_path."modules/laboratory/labor.php";
 }
 
-if ($mode=="done" && isset($pn) && isset($prescription_date)) {
-	
+if (($mode ?? '')=="done" && isset($pn) && isset($prescription_date)) {
+  care2x_require_csrf_token(); // Stage 5: GET state changer
   // Update the datbase: Set this prescription as "done"
-  $sql = "UPDATE
-                care_encounter_prescription
-          SET status = 'done',taken='1',issuer='".$_SESSION['sess_user_name']."'
-          WHERE encounter_nr = ".$pn."
-                AND prescribe_date = '".$prescription_date."'";
+  $sql = "UPDATE care_encounter_prescription SET status = 'done',taken='1',issuer=? WHERE encounter_nr = ? AND prescribe_date = ?";
   ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-  $db -> Execute ($sql);
+  $db -> Execute ($sql,array($_SESSION['sess_user_name'] ?? '',$pn,$prescription_date));
   if(!empty($discharge)){
-  	header ( 'Location: ../ambulatory/amb_clinic_discharge.php'.URL_REDIRECT_APPEND.'&pn='.(!empty($encounter)?$encounter:$pn).'&pyear='.date("Y").'&pmonth='.date("n").'&pday='.date('j').'&tb='.str_replace("#","",$cfg['top_bgcolor']).'&tt='.str_replace("#","",$cfg['top_txtcolor']).'&bb='.str_replace("#","",$cfg['body_bgcolor']).'&d='.$cfg['dhtml'].'&station='.$station.'&backpath='.urlencode('../pharmacy_tz/pharmacy_tz_pending_prescriptions.php').'&dept_nr='.$dept_nr);
+  	header ( 'Location: ../ambulatory/amb_clinic_discharge.php'.URL_REDIRECT_APPEND.'&pn='.rawurlencode((string)(!empty($encounter)?$encounter:$pn)).'&pyear='.date("Y").'&pmonth='.date("n").'&pday='.date('j').'&tb='.rawurlencode(str_replace("#","",$cfg['top_bgcolor'] ?? '')).'&tt='.rawurlencode(str_replace("#","",$cfg['top_txtcolor'] ?? '')).'&bb='.rawurlencode(str_replace("#","",$cfg['body_bgcolor'] ?? '')).'&d='.rawurlencode((string)($cfg['dhtml'] ?? '')).'&station='.rawurlencode((string)($station ?? '')).'&backpath='.urlencode('../pharmacy_tz/pharmacy_tz_pending_prescriptions.php').'&dept_nr='.rawurlencode((string)($dept_nr ?? '')));
   	exit;
   }
 
@@ -135,7 +132,7 @@ if ($mode=="done" && isset($pn) && isset($prescription_date)) {
   		    $NO_PENDING_PRESCRIPTIONS = TRUE;
   	  }
 		}else{
-			echo "<p>$sql<p>$LDDbNoRead";
+			echo "<p>".care2x_h($LDDbNoRead ?? 'Database read error');
 			exit;
 		}
 		$mode="show";

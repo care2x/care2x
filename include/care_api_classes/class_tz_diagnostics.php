@@ -42,6 +42,8 @@ class Diagnostics extends Encounter {
   var $tbl_diagnosis_type = "type";
   var $tbl_diagnosis_doctor_name = "doctor_name";
   var $counter;
+  var $tbl_icd10="care_icd10_en";
+  function _h($v){ return function_exists('care2x_h') ? care2x_h($v) : htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8'); }
 
   // The description field as an array, splitted off to an array of each word:
   //var $arr_tbl_col_content=array();
@@ -58,30 +60,19 @@ class Diagnostics extends Encounter {
   //------------------------------------------------------------------------------
   function get_array_search_results($keyword){
     global $db;
-    $debug=FALSE;
-    ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-
-    if($keyword=="*")
-    {
+    if($keyword==="*"){
+      $this->sql="SELECT `".$this->tbl_col_code."` as code, `".$this->tbl_col_content."` as content FROM ".$this->tbl." WHERE 1";
+      return $db->Execute($this->sql);
+    }
+    $esc=addcslashes((string)$keyword,'%_\\');
     $this->sql="SELECT `".$this->tbl_col_code."` as code, `".$this->tbl_col_content."` as content FROM ".$this->tbl."
-                WHERE 1";
-  	}
-  	else
-  	{
-    $this->sql="SELECT `".$this->tbl_col_code."` as code, `".$this->tbl_col_content."` as content FROM ".$this->tbl."
-                WHERE
-                      `".$this->tbl_col_content."` like '".$keyword."'
-                      OR
-                      `".$this->tbl_col_content."` like '%".$keyword."'
-                      OR
-                      `".$this->tbl_col_content."` like '".$keyword."%'
-                      OR
-                      `".$this->tbl_col_content."` like '%".$keyword."%'
-                      OR `diagnosis_code` like '%".$keyword."%'
+                WHERE `".$this->tbl_col_content."` LIKE ?
+                   OR `".$this->tbl_col_content."` LIKE ?
+                   OR `".$this->tbl_col_content."` LIKE ?
+                   OR `".$this->tbl_col_content."` LIKE ?
+                   OR `diagnosis_code` LIKE ?
                 ORDER BY `".$this->tbl_col_content."`";
-		}
-    return $db->Execute($this->sql);
-
+    return $db->Execute($this->sql,array($esc,'%'.$esc,$esc.'%','%'.$esc.'%','%'.$esc.'%'));
   }
 
 
@@ -105,14 +96,16 @@ class Diagnostics extends Encounter {
     if (strlen($keyword)<3)
       return -1;
 
-    // Create the temporary table:
+    // Create the temporary table (drop first: second search in
+    // one request must not reuse stale results):
+    if(!$this->_validIdentifier($this->tbl_temp)) return FALSE;
+    $db->Execute("DROP TEMPORARY TABLE IF EXISTS ".$this->tbl_temp);
     $this->sql="CREATE TEMPORARY TABLE ".$this->tbl_temp." (
                 `code` VARCHAR( 10 ) ,
                 `nice` INT UNSIGNED,
                 `content` VARCHAR(255) ,
                 INDEX ( `code` )
-                ) TYPE = HEAP ";
-    // Get at first a list of all item_numbers
+                ) ENGINE = MEMORY ";
     $db->Execute($this->sql);
 
     if ($debug)
@@ -121,6 +114,7 @@ class Diagnostics extends Encounter {
     else
         $this->sql="SELECT `".$this->tbl_col_code."`, `".$this->tbl_col_content."` FROM ".$this->tbl;
     $this->rs_tbl=$db->Execute($this->sql);
+    if(!$this->rs_tbl) return FALSE;
 
     if ($debug) echo "class_tz_diagnostics::get_array_select_results -> TMP-table is created<br>";
 
@@ -142,9 +136,8 @@ class Diagnostics extends Encounter {
       reset($this->arr_tbl_col_content);
       $nice_factor=0;
 
-      while (list($keyword_index,$keyword_value) = each ($this->arr_keywords)) {
-        reset($this->arr_tbl_col_content);
-        while (list($content_index,$content_value) = each ( $this->arr_tbl_col_content )) {
+      foreach($this->arr_keywords as $keyword_index=>$keyword_value) {
+        foreach($this->arr_tbl_col_content as $content_index=>$content_value) {
           // if this word has more than three letters, then cover it into our search algorithm:
           if (strlen($content_value)>3 && strlen($keyword_value)>3 ) {
             if ($debug) echo "compare:".$keyword_value."<->".$content_value.":";
@@ -198,7 +191,7 @@ class Diagnostics extends Encounter {
         */
         for ($i=0; $i < count($this->arr_nice_factor); $i++)
           $this->nice_factor = $this->nice_factor + $this->arr_nice_factor[$i];
-        $this->nice_factor = $this->nice_factor / count($this->arr_nice_factor)  ;
+        $this->nice_factor = count($this->arr_nice_factor) ? $this->nice_factor / count($this->arr_nice_factor) : 0;
       } else {
         $this->nice_factor=1000;
       }
@@ -206,9 +199,8 @@ class Diagnostics extends Encounter {
       if ($debug) echo "=".$this->nice_factor."<br>";
 
       if ($this->nice_factor) {
-        $this->sql="INSERT INTO ".$this->tbl_temp." (`code`,`nice`, `content`) VALUES ('".$this->row_elem[$this->tbl_col_code]."',".round($this->nice_factor,0).",'".$this->row_elem[$this->tbl_col_content]."')";
-        if ($debug) echo $this->sql."<br>";
-        $db->Execute($this->sql);
+        $this->sql="INSERT INTO ".$this->tbl_temp." (`code`,`nice`, `content`) VALUES (?,?,?)";
+        $db->Execute($this->sql,array((string)($this->row_elem[$this->tbl_col_code] ?? ''),(int)round($this->nice_factor,0),(string)($this->row_elem[$this->tbl_col_content] ?? '')));
         $this->EXACT_MATCH=FALSE; // Reset the exact match flag
       }
       $this->arr_nice_factor=array();
@@ -229,9 +221,10 @@ class Diagnostics extends Encounter {
 		$debug=FALSE;
 		($debug) ? $db->debug=TRUE : $db->debug=FALSE;
 
-		$this->sql="SELECT ICD_10_code, case_nr FROM ".$this->tbl_diagnosis." WHERE pid='".$pid."'";
-		$d_rs = $db->Execute($this->sql);
-		while ($d_row=$d_rs->FetchRow()) {
+		$this->sql="SELECT ICD_10_code, case_nr FROM ".$this->tbl_diagnosis." WHERE pid=?";
+		$d_rs = $db->Execute($this->sql,array((int)$pid));
+		$returnarray=array();
+		while ($d_rs && $d_row=$d_rs->FetchRow()) {
 		 $returnarray[$d_row['ICD_10_code']]= $d_row['case_nr'];
 		}
 		return $returnarray;
@@ -242,9 +235,10 @@ class Diagnostics extends Encounter {
 		$debug=FALSE;
 		($debug) ? $db->debug=TRUE : $db->debug=FALSE;
 
-		$this->sql="SELECT ICD_10_code, case_nr FROM ".$this->tbl_diagnosis." WHERE pid='".$pid."' ORDER BY Timestamp DESC";
-		$d_rs = $db->Execute($this->sql);
-		while ($d_row=$d_rs->FetchRow()) {
+		$this->sql="SELECT ICD_10_code, case_nr FROM ".$this->tbl_diagnosis." WHERE pid=? ORDER BY Timestamp DESC";
+		$d_rs = $db->Execute($this->sql,array((int)$pid));
+		$returnarray=array();
+		while ($d_rs && $d_row=$d_rs->FetchRow()) {
 		 $returnarray[$d_row['case_nr']]= $d_row['ICD_10_code'];
 		}
 		return $returnarray;
@@ -257,12 +251,12 @@ class Diagnostics extends Encounter {
 
     while ($row=$rs->FetchRow()) {
       if ($debug) echo $row['diagnosis_code'];
-      $this->sql="SELECT diagnosis_code, description FROM ".$this->tbl_icd10." WHERE diagnosis_code='".$row['diagnosis_code']."'";
-      $d_rs = $db->Execute($this->sql);
+      $this->sql="SELECT diagnosis_code, description FROM ".$this->tbl_icd10." WHERE diagnosis_code=?";
+      $d_rs = $db->Execute($this->sql,array((string)($row['diagnosis_code'] ?? '')));
       //return $d_rs;
 
-      while ($d_row=$d_rs->FetchRow()) {
-       echo $d_row['description']."<br>";
+      while ($d_rs && $d_row=$d_rs->FetchRow()) {
+       echo $this->_h($d_row['description'] ?? '')."<br>";
       }
 
     }
@@ -276,12 +270,12 @@ class Diagnostics extends Encounter {
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
 
       if ($debug) echo $code;
-      $this->sql="SELECT diagnosis_code, description FROM ".$this->tbl." WHERE diagnosis_code='".$code."'";
-      $d_rs = $db->Execute($this->sql);
+      $this->sql="SELECT diagnosis_code, description FROM ".$this->tbl." WHERE diagnosis_code=?";
+      $d_rs = $db->Execute($this->sql,array((string)$code));
       //return $d_rs;
       //echo $this->sql;
-      if ($d_row=$d_rs->FetchRow()) {
-       return $d_row['description'];
+      if ($d_rs && $d_row=$d_rs->FetchRow()) {
+       return $d_row['description'] ?? false;
       }
       return false;
   }
@@ -301,8 +295,8 @@ class Diagnostics extends Encounter {
     $debug=FALSE;
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
 
-    $this->sql = "SELECT $this->tbl_groups_id,$this->tbl_groups_description FROM $this->tbl_groups WHERE $this->tbl_groups_id = '$id'";
-    $this->rs = $db->Execute($this->sql);
+    $this->sql = "SELECT $this->tbl_groups_id,$this->tbl_groups_description FROM $this->tbl_groups WHERE $this->tbl_groups_id = ?";
+    $this->rs = $db->Execute($this->sql,array((int)$id));
     return $this->rs;
   }
   //------------------------------------------------------------------------------
@@ -313,9 +307,8 @@ class Diagnostics extends Encounter {
     if ($debug) echo "calling: GetDiagnosisGroupItems<br>";
     if (empty($grupID))
       return FALSE;
-    $this->sql = "SELECT $this->tbl_groups_code FROM $this->tbl_groups WHERE $this->tbl_groups_parent = '".$grupID."' ORDER BY $this->tbl_groups_description ASC";
-    echo $this->sql;
-    $this->rs = $db->Execute($this->sql);
+    $this->sql = "SELECT $this->tbl_groups_code FROM $this->tbl_groups WHERE $this->tbl_groups_parent = ? ORDER BY $this->tbl_groups_description ASC";
+    $this->rs = $db->Execute($this->sql,array((int)$grupID));
     if($this->rs!=-1) {
       //echo $this->rs[0];
     }
@@ -329,16 +322,16 @@ class Diagnostics extends Encounter {
 
     if (empty($group_description))
       return FALSE;
-		$this->sql = "SELECT $this->tbl_groups_description FROM $this->tbl_groups WHERE $this->tbl_groups_description LIKE '$group_description'";
-    $this->rs = $db->Execute($this->sql);
-    if($this->rs->RecordCount()<=0)
+		$this->sql = "SELECT $this->tbl_groups_description FROM $this->tbl_groups WHERE $this->tbl_groups_description LIKE ?";
+    $this->rs = $db->Execute($this->sql,array(addcslashes((string)$group_description,'%_\\')));
+    if(!$this->rs || $this->rs->RecordCount()<=0)
     {
 	    $this->sql = "REPLACE INTO $this->tbl_groups (
 	                      $this->tbl_groups_parent,
 	                      $this->tbl_groups_description,
 	                      $this->tbl_groups_code
-	                  ) VALUES ( '-1','".strtoupper($group_description)."',NULL )";
-	    $this->rs = $db->Execute($this->sql);
+	                  ) VALUES ( '-1',?,NULL )";
+	    $this->rs = $db->Execute($this->sql,array(strtoupper((string)$group_description)));
 	    $this->new_parent = $db->Insert_ID();
   	}
     return $this->new_parent;
@@ -346,37 +339,32 @@ class Diagnostics extends Encounter {
   //------------------------------------------------------------------------------
   function AddDiagnosisCodeToGroup($parent, $code) {
     global $db;
-    $debug=FALSE;
-    ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
     $this->sql = "INSERT INTO $this->tbl_groups (
-                      '$this->tbl_groups_id',
-                      '$this->tbl_groups_parent',
-                      '$this->tbl_groups_description',
-                      '$this->tbl_groups_code'
-                  ) VALUES ( '',NULL,$parent,$code )";
-    $this->rs = $db->Execute($this-sql);
-    if ($db->Insert_ID())
-      return TRUE;
-    else
-      return FALSE;
+                      $this->tbl_groups_parent,
+                      $this->tbl_groups_description,
+                      $this->tbl_groups_code
+                  ) VALUES ( ?,?,? )";
+    $desc=$this->get_icd10_description_from_code($code);
+    $this->rs = $db->Execute($this->sql,array((int)$parent,$desc===false?'':(string)$desc,(string)$code));
+    return $this->rs ? TRUE : FALSE;
   }
   //------------------------------------------------------------------------------
   function AddDiagnosisListToGroup($parent, $items) {
     global $db;
     $debug=false;
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-    $this->sql = "DELETE FROM $this->tbl_groups WHERE parent=$parent";
-    $this->rs = $db->Execute($this->sql);
+    $this->sql = "DELETE FROM $this->tbl_groups WHERE parent=?";
+    $this->rs = $db->Execute($this->sql,array((int)$parent));
 
-    while(list($x,$v) = each($items))
+    foreach((array)$items as $x=>$v)
     {
 	    $this->sql = "INSERT INTO $this->tbl_groups (
-	                      $this->tbl_groups_id,
 	                      $this->tbl_groups_parent,
 	                      $this->tbl_groups_description,
 	                      $this->tbl_groups_code
-	                  ) VALUES ( '',$parent,'".$this->get_icd10_description_from_code($v)."','$v' )";
-			$this->rs = $db->Execute($this->sql);
+	                  ) VALUES ( ?,?,? )";
+			$desc=$this->get_icd10_description_from_code($v);
+			$this->rs = $db->Execute($this->sql,array((int)$parent,$desc===false?'':(string)$desc,(string)$v));
     }
 
     return $parent;
@@ -389,11 +377,11 @@ class Diagnostics extends Encounter {
     if (empty($parent))
       return FALSE;
     // delete all childs of this parent
-    $this->sql = "DELETE FROM $this->tbl_groups WHERE ID = $parent";
-    $db->Execute($this->sql);
+    $this->sql = "DELETE FROM $this->tbl_groups WHERE ID = ?";
+    $db->Execute($this->sql,array((int)$parent));
     if ($db->Affected_Rows()) {
-      $this->sql = "DELETE FROM $this->tbl_groups WHERE parent = $parent";
-      $db->Execute($this->sql);
+      $this->sql = "DELETE FROM $this->tbl_groups WHERE parent = ?";
+      $db->Execute($this->sql,array((int)$parent));
     }
     return TRUE;
   }
@@ -401,22 +389,16 @@ class Diagnostics extends Encounter {
 
   function get_parent_diagnosis_casenr($encounter_nr, $ICD10_code) {
     global $db;
-    $debug=FALSE;
-    ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-
-    if (empty($encounter_nr) || empty($ICD10_code))
-      return FALSE;
-
+    if (empty($encounter_nr) || empty($ICD10_code)) return FALSE;
     $this->sql="SELECT `$this->tbl_diagnosis_casenr` AS parent_casenr FROM `$this->tbl_diagnosis`
-                    WHERE     `$this->tbl_diagnosis_ICD_10_code` = $ICD10_code
-                            AND
-                              `$this->tbl_diagnosis_encounter_nr` = $encounter_nr";
-
-    $this->rs = $db->Execute($this->sql);
-    if ($db->RecordCount())
-      return $this->rs['parent_casenr'];
-    else
-      return FALSE;
+                    WHERE `$this->tbl_diagnosis_ICD_10_code` = ?
+                      AND `$this->tbl_diagnosis_encounter_nr` = ?";
+    $this->rs = $db->Execute($this->sql,array((string)$ICD10_code,(int)$encounter_nr));
+    if ($this->rs && $this->rs->RecordCount()){
+      $row=$this->rs->FetchRow();
+      return is_array($row) ? ($row['parent_casenr'] ?? FALSE) : FALSE;
+    }
+    return FALSE;
   }
 
   //------------------------------------------------------------------------------
@@ -429,20 +411,22 @@ class Diagnostics extends Encounter {
 	  echo "internal error at class_tz_diagnostics.php::EnterNewCase(dataarray)";
       return FALSE;
     }
-    while(list($x,$v) = each($dataarray))
+    $return=FALSE;
+    foreach($dataarray as $x=>$v)
     {
     	if(strstr($x,"diagnosistype"))
     	{
     		$form_id = substr(strrchr($x,"_"),1);
-    		if($dataarray['diagnosistype_'.$form_id]=="revisit")
-    			$return = $this->insert_diagnosis_as_revisit($dataarray['parentcase_'.$form_id], $dataarray['pid'], $dataarray['encounter'], $dataarray['icd_'.$form_id], $dataarray['icddesc_'.$form_id], $dataarray['comment_'.$form_id], $dataarray['diagnosistype_'.$form_id], $dataarray['doctor_'.$form_id]);
+    		if(($dataarray['diagnosistype_'.$form_id] ?? '')=="revisit")
+    			$return = $this->insert_diagnosis_as_revisit(($dataarray['parentcase_'.$form_id] ?? ''), ($dataarray['pid'] ?? ''), ($dataarray['encounter'] ?? ''), ($dataarray['icd_'.$form_id] ?? ''), ($dataarray['icddesc_'.$form_id] ?? ''), ($dataarray['comment_'.$form_id] ?? ''), ($dataarray['diagnosistype_'.$form_id] ?? ''), ($dataarray['doctor_'.$form_id] ?? ''));
     		else
-    			$return = $this->insert_diagnosis_as_new($dataarray['pid'], $dataarray['encounter'], $dataarray['icd_'.$form_id], $dataarray['icddesc_'.$form_id], $dataarray['comment_'.$form_id], $dataarray['diagnosistype_'.$form_id], $dataarray['doctor_'.$form_id]);
+    			$return = $this->insert_diagnosis_as_new(($dataarray['pid'] ?? ''), ($dataarray['encounter'] ?? ''), ($dataarray['icd_'.$form_id] ?? ''), ($dataarray['icddesc_'.$form_id] ?? ''), ($dataarray['comment_'.$form_id] ?? ''), ($dataarray['diagnosistype_'.$form_id] ?? ''), ($dataarray['doctor_'.$form_id] ?? ''));
 
     	}
-    	if($return)
-    		header("location: icd10_history.php".URL_APPEND);
   	}
+    if($return && !headers_sent())
+      header("location: icd10_history.php".(defined('URL_APPEND')?URL_APPEND:''));
+    return $return;
   }
   //------------------------------------------------------------------------------
   function GetCase($id) {
@@ -456,9 +440,9 @@ class Diagnostics extends Encounter {
     $debug=FALSE;
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
 
-    $this->sql="SELECT * FROM ".$this->tbl_diagnosis." WHERE case_nr='".$id."'";
-    $d_rs = $db->Execute($this->sql);
-    if($d_row=$d_rs->FetchRow()) {
+    $this->sql="SELECT * FROM ".$this->tbl_diagnosis." WHERE case_nr=?";
+    $d_rs = $db->Execute($this->sql,array((int)$id));
+    if($d_rs && $d_row=$d_rs->FetchRow()) {
      return $d_row;
     }
   }
@@ -475,7 +459,6 @@ class Diagnostics extends Encounter {
     $this->timestamp = time();
 
     $this->sql = "INSERT INTO `$this->tbl_diagnosis` (
-                      `$this->tbl_diagnosis_casenr` ,
                       `$this->tbl_diagnosis_parent_casenr` ,
                       `$this->tbl_diagnosis_PID` ,
                       `$this->tbl_diagnosis_encounter_nr` ,
@@ -485,19 +468,8 @@ class Diagnostics extends Encounter {
                       `$this->tbl_diagnosis_type`,
                       `$this->tbl_diagnosis_comment`,
 					  `$this->tbl_diagnosis_doctor_name`
-                  ) VALUES (
-                      '',
-                      '-1',
-                      '$pid',
-                      '$encounter_nr',
-                      '$this->timestamp',
-                      '$ICD10_code',
-                      '$ICD10_description',
-                      '$type',
-                      '$comment',
-					   '$doctor'
-                  );";
-    $db->Execute($this->sql);
+                  ) VALUES (?,?,?,?,?,?,?,?,?)";
+    $db->Execute($this->sql,array(-1,(int)$pid,(int)$encounter_nr,$this->timestamp,(string)$ICD10_code,(string)$ICD10_description,(string)$type,(string)$comment,(string)$doctor));
     if ($db->Affected_Rows())
       return TRUE;
     else
@@ -517,7 +489,6 @@ class Diagnostics extends Encounter {
 
     $this->timestamp = time();
     $this->sql = "INSERT INTO `$this->tbl_diagnosis` (
-                      `$this->tbl_diagnosis_casenr` ,
                       `$this->tbl_diagnosis_parent_casenr` ,
                       `$this->tbl_diagnosis_PID` ,
                       `$this->tbl_diagnosis_encounter_nr` ,
@@ -527,19 +498,8 @@ class Diagnostics extends Encounter {
                       `$this->tbl_diagnosis_type`,
                       `$this->tbl_diagnosis_comment`,
 					  `$this->tbl_diagnosis_doctor_name`
-                  ) VALUES (
-                      '',
-                      '$parent_case_nr',
-                      '$pid',
-                      '$encounter_nr',
-                      '$this->timestamp',
-                      '$ICD10_code',
-                      '$ICD10_description',
-                      '$type',
-                      '$comment',
-					  '$doctor'
-                  );";
-    $db->Execute($this->sql);
+                  ) VALUES (?,?,?,?,?,?,?,?,?)";
+    $db->Execute($this->sql,array((int)$parent_case_nr,(int)$pid,(int)$encounter_nr,$this->timestamp,(string)$ICD10_code,(string)$ICD10_description,(string)$type,(string)$comment,(string)$doctor));
     if ($db->Affected_Rows())
       return TRUE;
     else
@@ -552,10 +512,11 @@ class Diagnostics extends Encounter {
 
   //------------------------------------------------------------------------------
   function Display_Quicklist_Elements($selected) {
+    $counter=0;
     $this->rs = $this->GetDiagnosisGroups();
-    while ($this->row_elem = $this->rs->FetchRow()) {
+    while ($this->rs && $this->row_elem = $this->rs->FetchRow()) {
     	if($this->row_elem[0] == $selected) $checked = 'selected'; else $checked= '';
-      	echo "<option value=\"".$this->row_elem[0]."\" ".$checked.">".$this->row_elem[1]."</option>\n";
+      	echo "<option value=\"".$this->_h($this->row_elem[0] ?? '')."\" ".$checked.">".$this->_h($this->row_elem[1] ?? '')."</option>\n";
       	$counter++;
     }
     if(!$counter) echo '<option value="-1">Empty!</opion>';
@@ -569,9 +530,10 @@ class Diagnostics extends Encounter {
       echo '<option value="-1">'.$LDNothingFoundSelectQuicklist.'</opion>';
       return false;
     }
+    $counter=0;
     $this->rs = $this->GetDiagnosisGroupItems($id);
-    while ($this->row_elem = $this->rs->FetchRow()) {
-      echo "<option value=\"".$this->row_elem[0]."\">".$this->get_icd10_description_from_code($this->row_elem[0])." (".$this->row_elem[0].")</option>\n";
+    while ($this->rs && $this->row_elem = $this->rs->FetchRow()) {
+      echo "<option value=\"".$this->_h($this->row_elem[0] ?? '')."\">".$this->_h($this->get_icd10_description_from_code($this->row_elem[0] ?? ''))." (".$this->_h($this->row_elem[0] ?? '').")</option>\n";
       $counter++;
     }
     if(!$counter) echo '<option value="-1">'.$LDNothingFoundTryFuzzySearch.'</opion>';
@@ -581,8 +543,9 @@ class Diagnostics extends Encounter {
   function Display_Selected_Elements($array){ echo "Hallo Welt";
     if (empty($array))
       return FALSE;
-    while (list($x,$v) = each($array)) {
-      echo "<option value=\"".$v."\">".$this->get_icd10_description_from_code($v)." (".$v.")</option>\n";
+    $counter=0;
+    foreach((array)$array as $x=>$v) {
+      echo "<option value=\"".$this->_h($v)."\">".$this->_h($this->get_icd10_description_from_code($v))." (".$this->_h($v).")</option>\n";
       $counter++;
     }
     if(!$counter) echo '<option value="-1">Empty!</opion>';
@@ -595,9 +558,10 @@ class Diagnostics extends Encounter {
     	$this->rs = $this->get_array_search_results($keyword);
     else
     	$this->rs = $this->get_array_fuzzysearch_results($keyword);
-    if($this->rs!=-1)
+    $counter=0;
+    if($this->rs && $this->rs!=-1)
 	    while ($this->row_elem = $this->rs->FetchRow()) {
-	      echo "<option value=\"".$this->row_elem['code']."\">".$this->row_elem['content']." (".$this->row_elem['code'].")</option>\n";
+	      echo "<option value=\"".$this->_h($this->row_elem['code'] ?? '')."\">".$this->_h($this->row_elem['content'] ?? '')." (".$this->_h($this->row_elem['code'] ?? '').")</option>\n";
 	      $counter++;
 	    }
     if(!$counter) echo '<option value="-1">'.$LDNothingFoundTryFuzzySearch.'</opion>';
@@ -609,7 +573,7 @@ class Diagnostics extends Encounter {
     if($this->rs!=-1)
     {
 	    if ($this->row_elem = $this->rs->FetchRow())
-	      echo "Items from Quicklist ".strtoupper($this->row_elem[$this->tbl_groups_description]).":";
+	      echo "Items from Quicklist ".$this->_h(strtoupper((string)($this->row_elem[$this->tbl_groups_description] ?? ''))).":";
 	  }
 	  else echo $LDQuicklistItems;
   }
@@ -635,14 +599,15 @@ class Diagnostics extends Encounter {
             <td width="10%"><div align="center">'.$LDComment.'</div></td>
    			<td width="10%"><div align="center">Doctor Name</div></td>
           </tr>';
-    while(list($x,$v) = each($itemlist))
+    $idcounter=0;
+    foreach((array)$itemlist as $x=>$v)
     {
     	$idcounter++;
-    	if($this->icd_old_array[$v])
+    	if(!empty($this->icd_old_array[$v]))
     	{
     		$case_arr = $this->GetCase($this->icd_old_array[$v]);
-    		$oldcase_code = '<br><font color="#FF0000">'.$LDSameDiagnose.' '.date("Y-m-d - H:i:s",$case_arr['timestamp']).'</font> - <a href="javascript:openpopup(\'icd10_showdetails.php\',\'show_details\',\'id\',\''.$this->icd_old_array[$v].'\');">'.$LDVIEW.'</a>
-    		<input type="hidden" name="parentcase_'.$idcounter.'" value="'.$this->icd_old_array[$v].'">';
+    		$oldcase_code = '<br><font color="#FF0000">'.$LDSameDiagnose.' '.date("Y-m-d - H:i:s",(int)($case_arr['timestamp'] ?? 0)).'</font> - <a href="javascript:openpopup(\'icd10_showdetails.php\',\'show_details\',\'id\',\''.$this->icd_old_array[$v].'\');">'.$LDVIEW.'</a>
+    		<input type="hidden" name="parentcase_'.$idcounter.'" value="'.$this->_h($this->icd_old_array[$v]).'">';
     		$revisit="checked";
     		$new="";
     	}
@@ -654,7 +619,7 @@ class Diagnostics extends Encounter {
     	}
     		echo '
 					<tr bgcolor="#CAD3EC">
-            <td>'.$this->get_icd10_description_from_code($v).$oldcase_code.'</td>
+            <td>'.$this->_h($this->get_icd10_description_from_code($v)).$oldcase_code.'</td>
             <td><div align="center">
               <input name="diagnosistype_'.$idcounter.'" type="radio" value="new patient">
             </div></td>
@@ -663,12 +628,12 @@ class Diagnostics extends Encounter {
             </div></td>
             <td><div align="center">
               <input type="radio" name="diagnosistype_'.$idcounter.'" value="revisit" '.$revisit.'>
-              <input type="hidden" name="icd_'.$idcounter.'" value="'.$v.'">
-              <input type="hidden" name="icddesc_'.$idcounter.'" value="'.$this->get_icd10_description_from_code($v).'">
+              <input type="hidden" name="icd_'.$idcounter.'" value="'.$this->_h($v).'">
+              <input type="hidden" name="icddesc_'.$idcounter.'" value="'.$this->_h($this->get_icd10_description_from_code($v)).'">
             </div></td>
             <td valign="bottom"><input type="text" name="comment_'.$idcounter.'" value="" size="25" maxlength="255"></td>
 
-			<td valign="bottom"><input type="text" name="doctor_'.$idcounter.'" value="'.$userName.'" size="25" maxlength="255"></td>
+			<td valign="bottom"><input type="text" name="doctor_'.$idcounter.'" value="'.$this->_h($userName ?? '').'" size="25" maxlength="255"></td>
 
           </tr>';
   	}
@@ -677,8 +642,8 @@ class Diagnostics extends Encounter {
 
             <td width="40%"><input type="reset" value="'.$LDResetFields.'"></td>
             <td width="10%"><div align="center">'.$LDNewPatient.'</div><input type="hidden" name="todo" value="submit"></td>
-            <td width="10%"><div align="center">'.$LDNewCase.'</div><input type="hidden" name="encounter" value="'.$encounter.'"></td>
-            <td width="10%"><div align="center">'.$LDRevisit.'</div><input type="hidden" name="pid" value="'.$pid.'"></td>
+            <td width="10%"><div align="center">'.$LDNewCase.'</div><input type="hidden" name="encounter" value="'.$this->_h($encounter).'"></td>
+            <td width="10%"><div align="center">'.$LDRevisit.'</div><input type="hidden" name="pid" value="'.$this->_h($pid).'"></td>
             <td width="30%" align="right"></td>
 			<td width="30%" align="right"><input type="submit" value="'.$LDSubmitDiagnose.'"></td>
           </tr>
@@ -701,17 +666,18 @@ class Diagnostics extends Encounter {
             <td width="30%"><div align="center">'.$LDComment.'</div></td>
 			<td width="30%"><div align="center">Doctor Name</div></td>
           </tr>';
-    while(list($x,$v) = each($this->icd_old_array))
+    $idcounter=0;
+    foreach((array)$this->icd_old_array as $x=>$v)
     {
     	$idcounter++;
   		$case_arr = $this->GetCase($x);
   		$case_old = "";
 
-  		if($case_arr['parent_case_nr']!=-1 && $case_arr['parent_case_nr'] && $case_arr['type']=="revisit" )
+  		if(is_array($case_arr) && ($case_arr['parent_case_nr'] ?? -1)!=-1 && !empty($case_arr['parent_case_nr']) && ($case_arr['type'] ?? '')=="revisit" )
   		{
 
   			$case_old = $this->GetCase($case_arr['parent_case_nr']);
-				$oldcase_code = '<br><font color="#FF0000">'.$LDRevisitOfCase.' '.$case_arr['parent_case_nr'].' '.$LDfrom.' '.date("Y-m-d",$case_old['timestamp']).'</font> - <a href="javascript:openpopup(\'icd10_showdetails.php\',\'show_details\',\'id\',\''.$case_arr['parent_case_nr'].'\');">'.$LDSHOW.'</a>';
+				$oldcase_code = '<br><font color="#FF0000">'.$LDRevisitOfCase.' '.$case_arr['parent_case_nr'].' '.$LDfrom.' '.date("Y-m-d",(int)($case_old['timestamp'] ?? 0)).'</font> - <a href="javascript:openpopup(\'icd10_showdetails.php\',\'show_details\',\'id\',\''.$case_arr['parent_case_nr'].'\');">'.$LDSHOW.'</a>';
   		}
   		else
   			$oldcase_code = "";
@@ -720,20 +686,20 @@ class Diagnostics extends Encounter {
 			echo '
 					<tr bgcolor="#CAD3EC">
             <td><div align="center">
-              '.date("Y-m-d - H:i:s",$case_arr['timestamp']).'
+              '.date("Y-m-d - H:i:s",(int)($case_arr['timestamp'] ?? 0)).'
             </div></td>
-            <td><div align="center">'.$case_arr['case_nr'].'</div></td>
-            <td>'.$case_arr['ICD_10_description'].$oldcase_code.'</td>
+            <td><div align="center">'.$this->_h($case_arr['case_nr'] ?? '').'</div></td>
+            <td>'.$this->_h($case_arr['ICD_10_description'] ?? '').$oldcase_code.'</td>
             <td><div align="center">
-              '.$case_arr['type'].'
+              '.$this->_h($case_arr['type'] ?? '').'
             </div></td>
             <td>';
 
-            if(!$case_arr['comment']) echo $LDNoComment;
-            else echo $case_arr['comment'];
+            if(empty($case_arr['comment'])) echo $LDNoComment;
+            else echo $this->_h($case_arr['comment']);
 
             echo '</td>
-			 <td><div align="center">'.$case_arr['doctor_name'].'</div></td>
+			 <td><div align="center">'.$this->_h($case_arr['doctor_name'] ?? '').'</div></td>
 
           </tr>';
   	}

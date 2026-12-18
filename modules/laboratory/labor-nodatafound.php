@@ -30,8 +30,8 @@ if(isset($from) && $from=='input'){
 <table border=0>
   <tr>
     <td valign="top"><img <?php echo createMascot($root_path,'mascot1_r.gif','0','bottom') ?> align="left"></td>
-    <td><font face=verdana,arial size=5 color=maroon><?php echo "$LDNoLabReport <br>".ucfirst($ln).", ".ucfirst($fn)." ".$bd ?>.<br> (<?php echo "$LDCaseNr $encounter_nr" ?>)
-			<p><br><a href="<?php echo $backfile ?>">
+    <td><font face=verdana,arial size=5 color=maroon><?php echo "$LDNoLabReport <br>".care2x_h(ucfirst($ln)).", ".care2x_h(ucfirst($fn))." ".care2x_h($bd) ?>.<br> (<?php echo "$LDCaseNr ".care2x_h($encounter_nr) ?>)
+			<p><br><a href="<?php echo care2x_h($backfile) ?>">
 			<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 	</td>
   </tr>

@@ -48,7 +48,7 @@ require($root_path.'include/core/inc_passcheck_head.php');
 ?>
 
 <BODY  onLoad="document.passwindow.userid.focus();" bgcolor=<?php echo $cfg['body_bgcolor'] ?? ''; ?>
-<?php if (empty($cfg['dhtml'])){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<?php if (empty($cfg['dhtml'])){ echo ' link='.care2x_h($cfg['idx_txtcolor'] ?? '').' alink='.care2x_h($cfg['body_alink'] ?? '').' vlink='.care2x_h($cfg['idx_txtcolor'] ?? ''); } ?>>
 
 <FONT    SIZE=-1  FACE="Arial">
 
@@ -58,12 +58,12 @@ if(!empty($cfg['dhtml']))
 {
 
 $buf=$LDOutpatientClinic ?? 'Outpatient Clinic'; 
-if(!empty($dept)) $buf.=' <nobr>:: '.$dept.'</nobr>';
+if(!empty($dept)) $buf.=' <nobr>:: '.care2x_h($dept).'</nobr>';
 echo '
 <script language=javascript>
 <!--
  if (window.screen.width) 
- { if((window.screen.width)>1000) document.write(\'<img '.createComIcon($root_path,'xplaster.gif','0','top').'><FONT  COLOR="'.$cfg['top_txtcolor'].'"  SIZE=6  FACE="verdana"> <b>'.$buf.'</b></font>\');}
+ { if((window.screen.width)>1000) document.write(\'<img '.createComIcon($root_path,'xplaster.gif','0','top').'><FONT  COLOR="'.care2x_h($cfg['top_txtcolor'] ?? '').'"  SIZE=6  FACE="verdana"> <b>'.$buf.'</b></font>\');}
  //-->
  </script>';
  }

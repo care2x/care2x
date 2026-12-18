@@ -49,31 +49,26 @@ if(isset($mode)&&($mode=='save')){
 		// save the uploaded picture
 		// if a pic file is uploaded move it to the right dir
 		if(is_uploaded_file($_FILES['bild']['tmp_name']) && $_FILES['bild']['size']){
-			$picext=substr($_FILES['bild']['name'],strrpos($_FILES['bild']['name'],'.')+1);
-			# Check if the file format is allowed
-			if(stristr($picext,'gif')||stristr($picext,'jpg')||stristr($picext,'png'))
+			$picext=strtolower(substr($_FILES['bild']['name'],strrpos($_FILES['bild']['name'],'.')+1));
+			# Check if the file format is allowed (exact extension match,
+			# plus a content type check for the usual image types)
+			$pic_mime_map=array('gif'=>'image/gif','jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png');
+			$pic_ok=isset($pic_mime_map[$picext]);
+			if($pic_ok && function_exists('finfo_open')){
+				$finfo=finfo_open(FILEINFO_MIME_TYPE);
+				if($finfo){
+					$pic_ok=(finfo_file($finfo,$_FILES['bild']['tmp_name'])===$pic_mime_map[$picext]);
+					finfo_close($finfo);
+				}
+			}
+			if($pic_ok)
 			{
-			    $n=0;
-			    $picfilename=$_FILES['bild']['name'];
-			    list($f,$x)=explode('.',$picfilename);
-			    $idx=substr($picfilename,strpos($picfilename,'[')+1);
-			    if($idx)
-				{
-				    $cf=substr($picfilename,0,strpos($picfilename,'['));
-					$lx=substr($idx,0,strpos($idx,']'));
-					$n=$lx;
-				}			
-			   while(file_exists($imgpath.$picfilename))
-			   {
-				   $n++;
-				   if($lx) $picfilename=$cf."[$n]".".".$x;
-					else $picfilename=$f."[$n]".".".$x;
-			    }
-				
-				# Prepend the order nr to the filename
-				$picfilename=$bestellnum.'_'.$picfilename;
+				# Server-generated name, keeping the order number as a
+				# prefix. The name is stored in the database (picfile).
+				$pic_prefix=preg_replace('/[^A-Za-z0-9._-]/','_',trim($bestellnum));
+				$picfilename=$pic_prefix.'_'.bin2hex(random_bytes(8)).'.'.$picext;
 				# Now save the image to the hard drive
-			  	copy($_FILES['bild']['tmp_name'],$imgpath.$picfilename);
+				move_uploaded_file($_FILES['bild']['tmp_name'],$imgpath.$picfilename);
 		    }
 			else
 			{

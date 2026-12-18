@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'admit'); // Stage 3 guard
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -75,7 +76,9 @@ if(empty($mode)){
 					# to simplify sorting of the filenames according to order of upload
 					$prep=1000+$icount;
 
-					$picfilename=$prep.'_'.$_FILES[$picfile]['name'];
+					# Server-generated name; the order prefix keeps the
+					# directory listing in upload order.
+					$picfilename=$prep.'_'.bin2hex(random_bytes(8)).'.dcm';
 
 		      		//echo $_FILES[$picfile]['name'].' <img '.createComIcon($root_path,'fwd.gif','0','absmiddle').'> ';
 					# Echo for debugging

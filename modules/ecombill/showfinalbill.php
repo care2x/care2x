@@ -38,22 +38,22 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'include/core/inc_date_format_functions.php');
 
 $patientno = $patientno ?? '';
-$patqry="SELECT e.*,p.* FROM care_encounter AS e, care_person AS p WHERE e.encounter_nr=$patientno AND e.pid=p.pid";
+$patqry="SELECT e.*,p.* FROM care_encounter AS e, care_person AS p WHERE e.encounter_nr=? AND e.pid=p.pid";
 
-$resultpatqry=$db->Execute($patqry);
-if(is_object($resultpatqry)) $patient=$resultpatqry->FetchRow();
+$resultpatqry=$db->Execute($patqry,array($patientno));
+if(is_object($resultpatqry)) $patient=$resultpatqry->FetchRow() ?: array();
 else $patient=array();
 
-$finalqry="SELECT bill_amount,bill_outstanding FROM care_billing_bill WHERE bill_encounter_nr=$patientno ORDER BY bill_bill_no";
-$resultfinalqry=$db->Execute($finalqry);
+$finalqry="SELECT bill_amount,bill_outstanding FROM care_billing_bill WHERE bill_encounter_nr=? ORDER BY bill_bill_no";
+$resultfinalqry=$db->Execute($finalqry,array($patientno));
 if(is_object($resultfinalqry)) $cntbill=$resultfinalqry->RecordCount();
 
-$finshowqry="SELECT final_date,final_total_bill_amount,final_discount,final_total_receipt_amount,final_amount_due,final_amount_recieved FROM care_billing_final WHERE final_encounter_nr='$patientno'";
-$finshowresult=$db->Execute($finshowqry);
-if(is_object($finshowresult)) $final=$finshowresult->FetchRow();
+$finshowqry="SELECT final_date,final_total_bill_amount,final_discount,final_total_receipt_amount,final_amount_due,final_amount_recieved FROM care_billing_final WHERE final_encounter_nr=?";
+$finshowresult=$db->Execute($finshowqry,array($patientno));
+if(is_object($finshowresult)) $final=$finshowresult->FetchRow() ?: array();
 
 
-$breakfile='patient_bill_links.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
+$breakfile='patient_bill_links.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
 
 ?>
 <?php html_rtl($lang); ?>
@@ -76,35 +76,35 @@ $breakfile='patient_bill_links.php'.URL_APPEND.'&patientno='.$patientno.'&full_e
 					<td width="348" height="155" valign="top" bordercolor="#FFFFFF"> <b><?php echo $LDGeneralInfo; ?>:</b>
 						<table border="0" width="721%" height="155" cellpadding="0">
 							<tr>
-								<td width="100%" height="19"><?php echo $LDPatientName; ?>: <?php echo ($patient['title'] ?? '').' '.($patient['name_first'] ?? '').' '.($patient['name_last'] ?? '');?></td>
+								<td width="100%" height="19"><?php echo $LDPatientName; ?>: <?php echo care2x_h($patient['title'] ?? '').' '.care2x_h($patient['name_first'] ?? '').' '.care2x_h($patient['name_last'] ?? '');?></td>
 							</tr>
 							<tr>
-								<td valign=top width="20%"> <?php echo $LDPatientAddress; ?>: <?php echo ($patient['addr_str'] ?? '').($patient['addr_str_nr'] ?? '').'<br>'.($patient['addr_zip'] ?? '').($patient['addr_citytown_nr'] ?? '');?></td>
+								<td valign=top width="20%"> <?php echo $LDPatientAddress; ?>: <?php echo care2x_h($patient['addr_str'] ?? '').care2x_h($patient['addr_str_nr'] ?? '').'<br>'.care2x_h($patient['addr_zip'] ?? '').care2x_h($patient['addr_citytown_nr'] ?? '');?></td>
 							</tr>
 							<tr>
-								<td width="100%" height="25"><?php echo $LDPatientType; ?>: <?php echo ($patient['encounter_class_nr'] ?? '');?></td>
+								<td width="100%" height="25"><?php echo $LDPatientType; ?>: <?php echo care2x_h($patient['encounter_class_nr'] ?? '');?></td>
 							</tr>
 							<tr>
-								<td width="100%" height="25"><?php echo $LDDateofBirth; ?>: <?php echo formatDate2Local(($patient['date_birth'] ?? ''),$date_format);?></td>
+								<td width="100%" height="25"><?php echo $LDDateofBirth; ?>: <?php echo care2x_h(formatDate2Local(($patient['date_birth'] ?? ''),$date_format));?></td>
 							</tr>
 							<tr>
-								<td width="100%" height="19"><?php echo $LDSex; ?> : <?php echo ($patient['sex'] ?? '');?></td>
+								<td width="100%" height="19"><?php echo $LDSex; ?> : <?php echo care2x_h($patient['sex'] ?? '');?></td>
 							</tr>
 							<tr>
-								<td width="100%" height="12"><?php echo $LDPatientNumber; ?>:<?php echo $full_en;?></td>
+								<td width="100%" height="12"><?php echo $LDPatientNumber; ?>:<?php echo care2x_h($full_en ?? '');?></td>
 							</tr>
 						</table>
 					</td>
 					<td width="287" height="155" valign="top" bordercolor="#FFFFFF"> &nbsp;
 						<table border="0" width="100%" height="150">
 							<tr>
-								<td width="100%" height="19"><?php echo $LDBillNo; ?>:<?php echo $finalbillno; ?></td>
+								<td width="100%" height="19"><?php echo $LDBillNo; ?>:<?php echo care2x_h($finalbillno); ?></td>
 							</tr>
 							<tr>
-								<td width="100%" height="19"><?php echo $LDBillDate; ?>:<?php echo formatDate2Local(($final['final_date'] ?? ''),$date_format); ?></td>
+								<td width="100%" height="19"><?php echo $LDBillDate; ?>:<?php echo care2x_h(formatDate2Local(($final['final_date'] ?? ''),$date_format)); ?></td>
 							</tr>
 							<tr>
-								<td width="100%" height="19"><?php echo $LDDateofAdmission; ?>: <?php echo formatDate2Local(($patient['encounter_date'] ?? ''),$date_format);?></td>
+								<td width="100%" height="19"><?php echo $LDDateofAdmission; ?>: <?php echo care2x_h(formatDate2Local(($patient['encounter_date'] ?? ''),$date_format));?></td>
 							</tr>
 							<tr>
 								<td width="100%" height="19"></td>
@@ -131,11 +131,11 @@ $breakfile='patient_bill_links.php'.URL_APPEND.'&patientno='.$patientno.'&full_e
 						<table border="0" width="107%" height="127">
 							<tr>
 								<td width="75%" valign="middle" align="left" height="18"><?php echo $LDTotal; ?></td>
-								<td width="28%" valign="middle" align="right" height="18"><?php echo ($final['final_total_bill_amount'] ?? ''); ?></td>
+								<td width="28%" valign="middle" align="right" height="18"><?php echo care2x_h($final['final_total_bill_amount'] ?? ''); ?></td>
 							</tr>
 							<tr>
 								<td width="75%" valign="middle" align="left" height="19" bordercolor="#FFFFFF"><?php echo $LDDiscountonTotalAmount; ?></td>
-								<td width="28%" valign="middle" align="right" height="19"> <?php echo ($final['final_discount'] ?? ''); ?> </td>
+								<td width="28%" valign="middle" align="right" height="19"> <?php echo care2x_h($final['final_discount'] ?? ''); ?> </td>
 							</tr>
 							<?php
 					            $discamt=($final['final_discount'] ?? 0);
@@ -145,36 +145,36 @@ $breakfile='patient_bill_links.php'.URL_APPEND.'&patientno='.$patientno.'&full_e
 				            ?>
 							<tr>
 								<td width="75%" valign="middle" align="left" height="18"><?php echo $LDAmountAfterDiscount; ?></td>
-								<td width="28%" valign="middle" align="right" height="18"><?php echo $discamt; ?></td>
+								<td width="28%" valign="middle" align="right" height="18"><?php echo care2x_h($discamt); ?></td>
 							</tr>
 							<tr>
 								<td width="75%" valign="middle" align="left" height="19"><?php echo $LDAmountPreviouslyReceived; ?></td>
-								<td width="28%" valign="middle" align="right" height="19"><?php echo ($final['final_total_receipt_amount'] ?? ''); ?></td>
+								<td width="28%" valign="middle" align="right" height="19"><?php echo care2x_h($final['final_total_receipt_amount'] ?? ''); ?></td>
 							</tr>
 							<tr>
 								<td width="75%" valign="middle" align="left" height="19"><?php echo $LDAmountDue; ?></td>
-								<td width="28%" valign="middle" align="right" height="19"><?php echo ($final['final_amount_due'] ?? ''); ?></td>
+								<td width="28%" valign="middle" align="right" height="19"><?php echo care2x_h($final['final_amount_due'] ?? ''); ?></td>
 							</tr>
 							<tr>
 								<td width="75%" valign="middle" align="left" height="19" bordercolor="#FFFFFF"><?php echo $LDCurrentPaidAmount;?></td>
-								<td width="28%" valign="middle" align="right" height="19"> <?php echo ($final['final_amount_recieved'] ?? ''); ?> </td>
+								<td width="28%" valign="middle" align="right" height="19"> <?php echo care2x_h($final['final_amount_recieved'] ?? ''); ?> </td>
 								<input type="hidden" name="cleared" value="cleared">
 							</tr>
 						</table>
 					</td>
 				</tr>
 			</table>
-			<input type="hidden" name="patientno" value=<?php echo $patientno; ?>>
-			<input type="hidden" name="totalbill" value=<?php echo $totalbill; ?>>
-			<input type="hidden" name="discount" value=<?php echo $discount; ?>>
-			<input type="hidden" name="paidamt" value=<?php echo $paidamt; ?>>
-			<input type="hidden" name="amtdue" value=<?php echo $amtdue; ?>>
-			<input type="hidden" name="final_bill_no" value=<?php echo $final_bill_no; ?>>
+			<input type="hidden" name="patientno" value="<?php echo care2x_h($patientno); ?>">
+			<input type="hidden" name="totalbill" value="<?php echo care2x_h($totalbill); ?>">
+			<input type="hidden" name="discount" value="<?php echo care2x_h($discount); ?>">
+			<input type="hidden" name="paidamt" value="<?php echo care2x_h($paidamt); ?>">
+			<input type="hidden" name="amtdue" value="<?php echo care2x_h($amtdue); ?>">
+			<input type="hidden" name="final_bill_no" value="<?php echo care2x_h($final_bill_no); ?>">
 			<p>&nbsp;</p>
 			<a href="javascript:window.print();">
 				<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),''); ?>
 			</a>
-			<a href="<?php echo $breakfile ?>">
+			<a href="<?php echo care2x_h($breakfile) ?>">
 				<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>
 			</a>
 		</center>

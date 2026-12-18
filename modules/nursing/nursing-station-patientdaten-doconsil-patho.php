@@ -41,6 +41,9 @@ else
 }
 
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save','update'));
 
 $thisfile='nursing-station-patientdaten-doconsil-patho.php';
 
@@ -101,21 +104,22 @@ $enc_obj=new Encounter;
 										   status, history, create_id, create_time)
 										   VALUES
 										   (
-										   '".$batch_nr."','".$pn."','".$dept_nr."', '".$quick_cut."',
-										   '".$qc_phone."', '".$quick_diagnosis."', '".$qd_phone."', '".$material_type."',
-										   '".addslashes(htmlspecialchars($material_desc))."', '".addslashes(htmlspecialchars($localization))."', '".addslashes(htmlspecialchars($clinical_note))."', '".addslashes(htmlspecialchars($extra_note))."',
-										   '".addslashes(htmlspecialchars($repeat_note))."', '".addslashes($gyn_last_period)."', '".addslashes($gyn_period_type)."',
-										   '".addslashes($gyn_gravida)."', '".addslashes($gyn_menopause_since)."',
-										   '".addslashes($gyn_hysterectomy)."', '".addslashes($gyn_contraceptive)."',
-										   '".addslashes($gyn_iud)."', '".addslashes($gyn_hormone_therapy)."',
-										   '".addslashes($doctor_sign)."', '".formatDate2STD($op_date,$date_format)."', '".date('Y-m-d H:i:s')."',
-										   '".$status."',
-										   'Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n',
-										   '".($_SESSION['sess_user_name'] ?? '')."', '".date('YmdHis')."'
+										   ?,?,?, ?,
+										   ?, ?, ?, ?,
+										   ?, ?, ?, ?,
+										   ?, ?, ?,
+										   ?, ?,
+										   ?, ?,
+										   ?, ?,
+										   ?, ?, ?,
+										   ?,
+										   ?,
+										   ?, ?
 										   )";
+							$sql_params=array($batch_nr,$pn,$dept_nr,$quick_cut,$qc_phone,$quick_diagnosis,$qd_phone,$material_type,$material_desc,$localization,$clinical_note,$extra_note,$repeat_note,$gyn_last_period,$gyn_period_type,$gyn_gravida,$gyn_menopause_since,$gyn_hysterectomy,$gyn_contraceptive,$gyn_iud,$gyn_hormone_therapy,$doctor_sign,formatDate2STD($op_date,$date_format),date('Y-m-d H:i:s'),$status,"Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n",($_SESSION['sess_user_name'] ?? ''),date('YmdHis'));
 
 
-							      if($ergebnis=$enc_obj->Transact($sql))
+							      if($ergebnis=$enc_obj->Transact($sql,$sql_params))
        							  {
 									//echo $sql;
 								  	// Load the visual signalling functions
@@ -128,7 +132,7 @@ $enc_obj=new Encounter;
 								  }
 								  else
 								  {
-								     echo "<p>$sql<p>$LDDbNoSave";
+								     echo "<p>"."<p>$LDDbNoSave";
 									 $mode="";
 								  }
 
@@ -137,34 +141,35 @@ $enc_obj=new Encounter;
 		     case 'update':
 
 							      $sql="UPDATE care_test_request_".$db_request_table." SET
-								          dept_nr = '".$dept_nr."',
-										  quick_cut = '".$quick_cut."',
-										  qc_phone = '".$qc_phone."',
-										  quick_diagnosis = '".$quick_diagnosis."',
-										  qd_phone = '".$qd_phone."',
-										  material_type = '".$material_type."',
-										  material_desc = '".htmlspecialchars($material_desc)."',
-										  localization = '".htmlspecialchars($localization)."',
-										  clinical_note = '".htmlspecialchars($clinical_note)."',
-										  extra_note = '".htmlspecialchars($extra_note)."',
-										  repeat_note = '".htmlspecialchars($repeat_note)."',
-										  gyn_last_period = '".htmlspecialchars($gyn_last_period)."',
-										  gyn_period_type = '".htmlspecialchars($gyn_period_type)."',
-										  gyn_gravida = '".htmlspecialchars($gyn_gravida)."',
-										  gyn_menopause_since = '".htmlspecialchars($gyn_menopause_since)."',
-										  gyn_hysterectomy = '".htmlspecialchars($gyn_hysterectomy)."',
-										  gyn_contraceptive = '".htmlspecialchars($gyn_contraceptive)."',
-										  gyn_iud = '".htmlspecialchars($gyn_iud)."',
-										  gyn_hormone_therapy = '".htmlspecialchars($gyn_hormone_therapy)."',
-										  doctor_sign = '".htmlspecialchars($doctor_sign)."',
-										  op_date = '".formatDate2STD($op_date,$date_format)."',
-										  status = '".$status."',
-										  history = ".$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
-										  modify_id = '".($_SESSION['sess_user_name'] ?? '')."',
-										  modify_time='".date('YmdHis')."'
-										   WHERE batch_nr = '".$batch_nr."'";
+								          dept_nr = ?,
+										  quick_cut = ?,
+										  qc_phone = ?,
+										  quick_diagnosis = ?,
+										  qd_phone = ?,
+										  material_type = ?,
+										  material_desc = ?,
+										  localization = ?,
+										  clinical_note = ?,
+										  extra_note = ?,
+										  repeat_note = ?,
+										  gyn_last_period = ?,
+										  gyn_period_type = ?,
+										  gyn_gravida = ?,
+										  gyn_menopause_since = ?,
+										  gyn_hysterectomy = ?,
+										  gyn_contraceptive = ?,
+										  gyn_iud = ?,
+										  gyn_hormone_therapy = ?,
+										  doctor_sign = ?,
+										  op_date = ?,
+										  status = ?,
+										  history=CONCAT(history,?),
+										  modify_id = ?,
+										  modify_time=?
+										   WHERE batch_nr = ?";
+							$sql_params=array($dept_nr,$quick_cut,$qc_phone,$quick_diagnosis,$qd_phone,$material_type,$material_desc,$localization,$clinical_note,$extra_note,$repeat_note,$gyn_last_period,$gyn_period_type,$gyn_gravida,$gyn_menopause_since,$gyn_hysterectomy,$gyn_contraceptive,$gyn_iud,$gyn_hormone_therapy,$doctor_sign,formatDate2STD($op_date,$date_format),$status,"Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n",($_SESSION['sess_user_name'] ?? ''),date('YmdHis'),$batch_nr);
 
-							      if($ergebnis=$enc_obj->Transact($sql))
+							      if($ergebnis=$enc_obj->Transact($sql,$sql_params))
        							  {
 									//echo $sql;
 								  	// Load the visual signalling functions
@@ -177,7 +182,7 @@ $enc_obj=new Encounter;
 								  }
 								  else
 								   {
-								      echo "<p>$sql<p>$LDDbNoSave";
+								      echo "<p>"."<p>$LDDbNoSave";
 								      $mode="";
 								   }
 
@@ -192,8 +197,8 @@ $enc_obj=new Encounter;
 			*/
 			case 'edit':
 
-		                $sql="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr='".$batch_nr."' AND (status='pending' OR status='draft' OR status='')";
-		                if($ergebnis=$db->Execute($sql))
+		                $sql="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr=? AND (status='pending' OR status='draft' OR status='')";
+		                if($ergebnis=$db->Execute($sql,array($batch_nr)))
        		            {
 				            if($editable_rows=$ergebnis->RecordCount())
 					        {
@@ -227,7 +232,7 @@ $enc_obj=new Encounter;
 					            $batch_nr=_BATCH_NR_INIT_;
 					          }
 			             }
-			               else {echo "<p>$sql<p>$LDDbNoRead"; exit;}
+			               else {echo "<p>"."<p>$LDDbNoRead"; exit;}
 						 $mode="save";
 		   }
 
@@ -251,10 +256,10 @@ $enc_obj=new Encounter;
 
 # Title in toolbar
 
- $smarty->assign('sToolbarTitle',"$LDDiagnosticTest ::  $formtitle");
+ $smarty->assign('sToolbarTitle',"$LDDiagnosticTest ::  ".care2x_h($formtitle));
 
  if($user_origin=='lab' && $edit){
-	$smarty->assign('pbAux1',$thisfile."?sid=$sid&lang=$lang&station=$station&user_origin=$user_origin&status=$status&target=patho&noresize=$noresize");
+	$smarty->assign('pbAux1',$thisfile."?sid=".care2x_h(rawurlencode((string)($sid)))."&lang=".care2x_h(rawurlencode((string)($lang)))."&station=".care2x_h(rawurlencode((string)($station)))."&user_origin=".care2x_h(rawurlencode((string)($user_origin)))."&status=".care2x_h(rawurlencode((string)($status)))."&target=patho&noresize=".care2x_h(rawurlencode((string)($noresize))));
 	$smarty->assign('sAux1Button',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDStartNew','Start new'),$thisfile."?sid=$sid&lang=$lang&station=$station&user_origin=$user_origin&status=$status&target=patho&noresize=$noresize",array('class'=>'care2x-btn-titlebar')));
  }
 
@@ -265,7 +270,7 @@ $enc_obj=new Encounter;
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$LDDiagnosticTest ::  $formtitle");
+ $smarty->assign('sWindowTitle',"$LDDiagnosticTest ::  ".care2x_h($formtitle));
  $smarty->assign('Name',$station);
 
  # Space gif for the input blocks
@@ -329,9 +334,9 @@ function sendLater()
 
 function printOut()
 {
-	urlholder="<?php echo $root_path; ?>modules/laboratory/labor_test_request_printpop.php?sid=<?php echo $sid ?>&lang=<?php echo $lang ?>&user_origin=<?php echo $user_origin ?>&subtarget=<?php echo $target ?>&batch_nr=<?php echo $batch_nr ?>&pn=<?php echo $pn ?>";
-	testprintout<?php echo $sid ?>=window.open(urlholder,"testprintout<?php echo $sid ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
-    testprintout<?php echo $sid ?>.print();
+	urlholder="<?php echo $root_path; ?>modules/laboratory/labor_test_request_printpop.php?sid=<?php echo care2x_h($sid) ?>&lang=<?php echo care2x_h($lang) ?>&user_origin=<?php echo care2x_h($user_origin) ?>&subtarget=<?php echo care2x_h($target) ?>&batch_nr=<?php echo care2x_h($batch_nr) ?>&pn=<?php echo care2x_h($pn) ?>";
+	testprintout<?php echo care2x_h($sid) ?>=window.open(urlholder,"testprintout<?php echo care2x_h($sid) ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
+    testprintout<?php echo care2x_h($sid) ?>.print();
 }
 <?php require($root_path.'include/core/inc_checkdate_lang.php'); ?>
 //-->
@@ -390,7 +395,7 @@ if($edit){
 }
 
 if($edit){
-	$smarty->assign('barcode_label_single_large','<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php'.URL_REDIRECT_APPEND.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>');
+	$smarty->assign('barcode_label_single_large','<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php'.URL_REDIRECT_APPEND.'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>');
 }elseif($pn==""){
 	$smarty->assign('show_searchmask',TRUE);
 	# Collect buffer output
@@ -425,7 +430,7 @@ if($edit){
  $smarty->assign('input_qc_phone',$tpbuffer);
 
  $smarty->assign('batch_nr',$batch_nr);
- $smarty->assign('gifBatchBarcode',"<img src='".$root_path."classes/barcode/image.php?code=$batch_nr&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>");
+ $smarty->assign('gifBatchBarcode',"<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($batch_nr)))."&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>");
 
  $tpbuffer='<input type="checkbox" name="quick_diagnosis" value="1"';
  if($mode=="edit" && $stored_request['quick_diagnosis']) $tpbuffer.=' checked';

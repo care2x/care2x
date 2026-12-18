@@ -17,6 +17,9 @@ $lang_tables=array('actions.php');
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
 if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
 $thisfile=basename(__FILE__);
@@ -120,7 +123,7 @@ if($dblink_ok)
 
 		} else {
 						$saved=false;
-					echo "<p>$report_obj->sql$LDDbNoSave";
+					echo "<p>"."$LDDbNoSave";
 		}
 
 
@@ -141,7 +144,7 @@ if($dblink_ok)
 }
 
 else{
-	echo "$LDDbNoLink<br>$sql<br>";
+	echo "$LDDbNoLink<br>"."<br>";
 }
 
 
@@ -156,19 +159,19 @@ else{
  $smarty = new smarty_care('nursing');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle',"$IO_title $station");
+ $smarty->assign('sToolbarTitle',care2x_h($IO_title)." ".care2x_h($station));
 
  # hide return button
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','','$station','$IO_title')");
+ $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($IO_title,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$IO_title $station");
+ $smarty->assign('sWindowTitle',care2x_h($IO_title)." ".care2x_h($station));
 
  # Body Onload JS
  $sOnLoadJs ='onLoad="if (window.focus) window.focus();';
@@ -221,7 +224,7 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo ($_COOKIE[$local_user.$sid] ?? '').'"' ?>;
+	urlholder="nursing-station.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&route=validroute&patient=" + patientID + "&user=<?php echo (care2x_h($_COOKIE[$local_user.$sid] ?? '')).'"' ?>;
 	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
 	}
 function sethilite(d){
@@ -262,14 +265,14 @@ ob_start();
 		'.nl2br($result[address]).'<p>
 		'.$station.'&nbsp;'.$result[kasse].' '.$result[kassename].'</div>';*/
 
-echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.$sid.'&lang='.$lang.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>';
+echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>';
 ?>
 </td>
 <td colspan=6 bgcolor="#99ccff"><div class=fva2_ml10>
 
 <?php
 
-echo '<font size="7">'.$IO_title.' <p><font size=2>';
+echo '<font size="7">'.care2x_h($IO_title).' <p><font size=2>';
 
 ?>
 </div></td></tr>
@@ -360,7 +363,7 @@ $res=Database::query("SELECT * FROM care_encounter_custom_inout WHERE encounter_
 
 $rows=0;
 
-while ($iod=mysql_fetch_assoc($res)) {
+while ($iod=$res->fetch()) {
 
 	$rows++;
 
@@ -372,22 +375,22 @@ while ($iod=mysql_fetch_assoc($res)) {
 		?>
 
 	<tr bgcolor="#99ccff">
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_indatetime_date"><?php echo date("d/m/Y",strtotime($iod['indatetime']))?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_indatetime_time"><?php echo date("H:i",strtotime($iod['indatetime']))?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_pint"><?php echo $iod['pint']?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_solution"><?php echo $iod['solution']?></div></td>
-		<td align=right><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_solutionamount"><?php echo $iod['solutionamount']?></div></td>
-		<td align=right><div class=fva2_ml3><?php echo $soltotal?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_initial"><?php echo $iod['initial']?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_oralfluid"><?php echo $iod['oralfluid']?></div></td>
-		<td align=right><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_oralfluidamount"><?php echo $iod['oralfluidamount']?></div></td>
-		<td align=right><div class=fva2_ml3><?php echo $oraltotal?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_urinetime"><?php echo date("H:i",strtotime($iod['urinetime']))?></div></td>
-		<td align=right><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_urineamount"><?php echo $iod['urineamount']?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_rta"><?php echo $iod['rta']?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_drain"><?php echo $iod['drain']?></div></td>
-		<td align=right><div class=fva2_ml3><?php echo $urinetotal?></div></td>
-		<td><div class=fva2_ml3><a href='#' OnClick=Edit('<?php echo $iod['nr']?>')><span style='background-color:#FFFF00'><?php echo $LDEDIT ?></span></a></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_indatetime_date"><?php echo date("d/m/Y",strtotime($iod['indatetime']))?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_indatetime_time"><?php echo date("H:i",strtotime($iod['indatetime']))?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_pint"><?php echo care2x_h($iod['pint'])?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_solution"><?php echo care2x_h($iod['solution'])?></div></td>
+		<td align=right><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_solutionamount"><?php echo care2x_h($iod['solutionamount'])?></div></td>
+		<td align=right><div class=fva2_ml3><?php echo care2x_h($soltotal)?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_initial"><?php echo care2x_h($iod['initial'])?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_oralfluid"><?php echo care2x_h($iod['oralfluid'])?></div></td>
+		<td align=right><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_oralfluidamount"><?php echo care2x_h($iod['oralfluidamount'])?></div></td>
+		<td align=right><div class=fva2_ml3><?php echo care2x_h($oraltotal)?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_urinetime"><?php echo date("H:i",strtotime($iod['urinetime']))?></div></td>
+		<td align=right><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_urineamount"><?php echo care2x_h($iod['urineamount'])?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_rta"><?php echo care2x_h($iod['rta'])?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_drain"><?php echo care2x_h($iod['drain'])?></div></td>
+		<td align=right><div class=fva2_ml3><?php echo care2x_h($urinetotal)?></div></td>
+		<td><div class=fva2_ml3><a href='#' OnClick=Edit('<?php echo care2x_h($iod['nr'])?>')><span style='background-color:#FFFF00'><?php echo $LDEDIT ?></span></a></div></td>
 	</tr>
 
 		<?php
@@ -447,43 +450,43 @@ if($edit) {
          </td>
 
 		<td valign="top"><?php echo $LDClockTime ?>:<br>
-		<input type=text size=4 maxlength=5 name="indatetime_time" id="indatetime_time"  value="<?php echo date('H:i'); ?>" onKeyUp=setTime(this,'<?php echo $lang ?>') onFocus=this.select()><br>
+		<input type=text size=4 maxlength=5 name="indatetime_time" id="indatetime_time"  value="<?php echo date('H:i'); ?>" onKeyUp=setTime(this,'<?php echo care2x_h($lang) ?>') onFocus=this.select()><br>
 		</td>
 
 		<td valign="top"><?php echo $LDNoofPint ?>:<br>
-		<input type=text size=5 maxlength=6 name="pint"  id="pint" value="<?php if (!($saved)) echo ($_POST['pint'] ?? '')?>">
+		<input type=text size=5 maxlength=6 name="pint"  id="pint" value="<?php if (!($saved)) echo care2x_h($_POST['pint'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDSolution ?>:<br>
-		<input type=text size=10 maxlength=32 name="solution"  id="solution" value="<?php if (!($saved)) echo ($_POST['solution'] ?? '')?>">
+		<input type=text size=10 maxlength=32 name="solution"  id="solution" value="<?php if (!($saved)) echo care2x_h($_POST['solution'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDAmount ?>:<br>
-		<input type=text size=5 maxlength=6 name="solutionamount"  id="solutionamount" value="<?php if (!($saved)) echo ($_POST['solutionamount'] ?? '')?>">
+		<input type=text size=5 maxlength=6 name="solutionamount"  id="solutionamount" value="<?php if (!($saved)) echo care2x_h($_POST['solutionamount'] ?? '')?>">
 		</td>
 			<td></td>
 		<td valign="top"><?php echo $LDInitial ?>:<br>
-		<input type=text size=5 maxlength=6 name="initial"  id="initial" value="<?php if (!($saved)) echo ($_POST['initial'] ?? '')?>">
+		<input type=text size=5 maxlength=6 name="initial"  id="initial" value="<?php if (!($saved)) echo care2x_h($_POST['initial'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDOralFluid ?>:<br>
-		<input type=text size=10 maxlength=32 name="oralfluid"  id="oralfluid" value="<?php if (!($saved)) echo ($_POST['oralfluid'] ?? '')?>">
+		<input type=text size=10 maxlength=32 name="oralfluid"  id="oralfluid" value="<?php if (!($saved)) echo care2x_h($_POST['oralfluid'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDAmount ?>:<br>
-		<input type=text size=5 maxlength=6 name="oralfluidamount"  id="oralfluidamount" value="<?php if (!($saved)) echo ($_POST['oralfluidamount'] ?? '')?>">
+		<input type=text size=5 maxlength=6 name="oralfluidamount"  id="oralfluidamount" value="<?php if (!($saved)) echo care2x_h($_POST['oralfluidamount'] ?? '')?>">
 		</td>
 			<td></td>
 		<td valign="top"><?php echo $LDTime ?>:<br>
-		<input type=text size=5 maxlength=5 name="urinetime"  id="urinetime" value="<?php if (!($saved)) echo ($_POST['urinetime'] ?? '')?>">
+		<input type=text size=5 maxlength=5 name="urinetime"  id="urinetime" value="<?php if (!($saved)) echo care2x_h($_POST['urinetime'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDAmount ?>:<br>
-		<input type=text size=5 maxlength=6 name="urineamount"  id="urineamount" value="<?php if (!($saved)) echo ($_POST['urineamount'] ?? '')?>">
+		<input type=text size=5 maxlength=6 name="urineamount"  id="urineamount" value="<?php if (!($saved)) echo care2x_h($_POST['urineamount'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDRTA ?>:<br>
-		<input type=text size=5 maxlength=6 name="rta"  id="rta" value="<?php if (!($saved)) echo ($_POST['rta'] ?? '')?>">
+		<input type=text size=5 maxlength=6 name="rta"  id="rta" value="<?php if (!($saved)) echo care2x_h($_POST['rta'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDDrain ?>:<br>
-		<input type=text size=5 maxlength=6 name="drain"  id="drain" value="<?php if (!($saved)) echo ($_POST['drain'] ?? '')?>">
+		<input type=text size=5 maxlength=6 name="drain"  id="drain" value="<?php if (!($saved)) echo care2x_h($_POST['drain'] ?? '')?>">
 		</td><td colspan=2 align=center><a <?php
 
-			echo 'href=\'nursing-station-patientdaten-custom-inout.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'\'';
+			echo 'href=\'nursing-station-patientdaten-custom-inout.php'.URL_REDIRECT_APPEND.'&station='.care2x_h(rawurlencode((string)($station))).'&pn='.care2x_h(rawurlencode((string)($pn))).'&edit='.care2x_h(rawurlencode((string)($edit))).'\'';
 
 			?>> <span style="background-color:#FFFF00"> <?php echo $LDCLEAR ?> </span> </a></td>
 		</tr>
@@ -509,11 +512,11 @@ if($edit) {
 </tr>
 </table>
 
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="station" value="<?php echo $station ?>">
-<input type="hidden" name="pn" value="<?php echo $pn ?>">
-<input type="hidden" name="edit" value="<?php echo $edit ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+<input type="hidden" name="edit" value="<?php echo care2x_h($edit) ?>">
 <input type="hidden" name="mode" value="save">
 </form>
 

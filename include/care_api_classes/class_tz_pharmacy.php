@@ -50,14 +50,13 @@ class Product extends Core {
   								'UID'
   );
   var $result;
-  var $elem; var $row_elem; var $arr_keywords; var $arr_levenshtein; var $arr_nice_factor; var $arr_tbl_col_content; var $avg_levensthein; var $EXACT_MATCH; var $nice_factor; var $rs_tbl; var $where; var $coretable;
+  var $elem; var $row_elem; var $arr_keywords; var $arr_levenshtein; var $arr_nice_factor; var $arr_tbl_col_content; var $avg_levensthein; var $EXACT_MATCH; var $nice_factor; var $nice; var $counter; var $rs_tbl; var $where; var $coretable;
   var $rs;
   var $rs_fuzziness;
 
 
   // Constructor
-  function Product() {
-    return TRUE;
+  function __construct() {
   }
 
   //------------------------------------------------------------------------------
@@ -87,9 +86,9 @@ class Product extends Core {
     * Returns TRUE if this item number still exists in the database
     */
     global $db;
-    $this->sql = "SELECT * FROM ".$this->tbl_product_items." WHERE item_number = '".$item_number."'";
-    $this->result = $db->Execute($this->sql);
-    return ($this->result->RecordCount()) ? TRUE : FALSE;
+    $this->sql = "SELECT * FROM ".$this->tbl_product_items." WHERE item_number = ?";
+    $this->result = $db->Execute($this->sql,array($item_number));
+    return ($this->result && $this->result->RecordCount()) ? TRUE : FALSE;
   }
 
   //------------------------------------------------------------------------------
@@ -99,9 +98,9 @@ class Product extends Core {
     * Returns TRUE if this item number still exists in the database
     */
     global $db;
-    $this->sql = "SELECT * FROM ".$this->tbl_product_items." WHERE item_id = '".$item_id."'";
-    $this->result = $db->Execute($this->sql);
-    return ($this->result->RecordCount()) ? TRUE : FALSE;
+    $this->sql = "SELECT * FROM ".$this->tbl_product_items." WHERE item_id = ?";
+    $this->result = $db->Execute($this->sql,array($item_id));
+    return ($this->result && $this->result->RecordCount()) ? TRUE : FALSE;
   }
 
   //------------------------------------------------------------------------------
@@ -110,68 +109,18 @@ class Product extends Core {
 
   // Private update class:
   function _updatePharmacyDataFromArray(&$array,$item_nr='',$isnum=TRUE) {
-  	global $dbtype;
-  	$x='';
-  	$v='';
-  	$elems='';
-
-  	if($dbtype=='postgres7'||$dbtype=='postgres') $concatfx='||';
-  		else $concatfx='concat';
-
   	if(empty($array)) return FALSE;
-
-  	if ($isnum)
-  	  if(empty($item_nr)||($isnum&&!is_numeric($item_nr))) return FALSE;
-  	else
-  	  if(empty($item_nr)) return FALSE;
-
-  	while(list($x,$v)=each($array)) {
-
-  	if(stristr($v,$concatfx)||stristr($v,'null')) $elems.="$x= $v,";
-  	    else $elems.="$x='$v',";
-  	}
-  	# Bug fix. Reset array.
-  	reset($array);
-  	//echo strlen($elems)." leng<br>";
-  	$elems=substr_replace($elems,'',(strlen($elems))-1);
-  	$this->where="item_id='$item_nr'";
-        $this->sql="UPDATE $this->coretable SET $elems WHERE $this->where";
-  	# Bug fix. Reset the condition variable to prevent affecting subsequent update calls.
-  	//$this->where='';
-  	return $this->Transact();
+  	if(empty($item_nr)||($isnum&&!is_numeric($item_nr))) return FALSE;
+  	$this->setWhereCondition('item_id=?',array($item_nr));
+  	return $this->updateDataFromArray($array,$item_nr,$isnum);
   }
 
   // Private update class:
   function _updatePricingDataFromArray(&$array,$field_nr='',$isnum=TRUE) {
-  	global $dbtype;
-  	$x='';
-  	$v='';
-  	$elems='';
-  	if($dbtype=='postgres7'||$dbtype=='postgres') $concatfx='||';
-  		else $concatfx='concat';
-
   	if(empty($array)) return FALSE;
-
-  	if ($isnum)
-  	  if(empty($field_nr)||($isnum&&!is_numeric($field_nr))) return FALSE;
-  	else
-  	  if(empty($field_nr)) return FALSE;
-
-  	while(list($x,$v)=each($array)) {
-
-  	if(stristr($v,$concatfx)||stristr($v,'null')) $elems.="$x= $v,";
-  	    else $elems.="$x='$v',";
-  	}
-  	# Bug fix. Reset array.
-  	reset($array);
-  	//echo strlen($elems)." leng<br>";
-  	$elems=substr_replace($elems,'',(strlen($elems))-1);
-  	$this->where="Fieldname='$field_nr'";
-        $this->sql="UPDATE $this->coretable SET $elems WHERE $this->where";
-  	# Bug fix. Reset the condition variable to prevent affecting subsequent update calls.
-  	//$this->where='';
-  	//echo $this->sql.'<br>';
-  	return $this->Transact();
+  	if(empty($field_nr)||($isnum&&!is_numeric($field_nr))) return FALSE;
+  	$this->setWhereCondition('Fieldname=?',array($field_nr));
+  	return $this->updateDataFromArray($array,$field_nr,$isnum);
   }
 
   // Public update class:
@@ -198,9 +147,10 @@ class Product extends Core {
     if(empty($item_id)) {
         return FALSE;
     } else {
-      $this->where="item_number='$item_id'";
-      $this->sql="DELETE FROM $this->coretable WHERE $this->where";
-      return $this->Transact();
+      $table=$this->_quotedTable($this->coretable);
+      if($table===FALSE) return FALSE;
+      $this->sql="DELETE FROM $table WHERE `item_number`=?";
+      return $this->Transact('',array($item_id));
     }
     return FALSE;
   }
@@ -216,57 +166,43 @@ class Product extends Core {
 
 	if ($debug) echo "get_array_search_results($keyword, $result_filter)";
 
+	$filter_params=array();
 	if (empty($result_filter) || $result_filter=='all')
-    		$SQL_FILTER=" 1=1 ";
-	else
-    		$SQL_FILTER=" (purchasing_class='".$result_filter."') ";
+   		$SQL_FILTER=" 1=1 ";
+	else {
+   		$SQL_FILTER=" (purchasing_class=?) ";
+   		$filter_params=array($result_filter);
+	}
 
 
     if ($debug) echo "class_tz_diagnostics::get_array_select_results starts here<br>";
     if($keyword=="*") {
 	    $this->sql="SELECT `item_id`, `partcode`, 100 as plausibility, `item_description`,`not_in_use` FROM ".$this->tbl_product_items." WHERE ".$SQL_FILTER;
-	    return $db->Execute($this->sql);
+	    return $db->Execute($this->sql,$filter_params);
 
   	} else {
-	  	$this->sql="SELECT `item_id`, `partcode`, `item_description`,`not_in_use` FROM ".$this->tbl_product_items." WHERE `purchasing_class`='".$keyword."'";
-		$res=$db->execute($this->sql);
+	  	$this->sql="SELECT `item_id`, `partcode`, `item_description`,`not_in_use` FROM ".$this->tbl_product_items." WHERE `purchasing_class`=?";
+		$res=$db->Execute($this->sql,array($keyword));
 
 	#print $this->sql.'<hr />';
 
-/*
-  	else if($category=="category")
-  	{
-  	$this->sql="SELECT `item_id`, `item_description`, `not_in_use` FROM ".$this->tbl_product_items." WHERE `purchasing_class`='".$keyword."'";
-	$res=$db->execute($this->sql);
-	}
-  	else
-  	{
-    // Just after 3 letters, try to find a keyword:
-    if (strlen($keyword)<=3)
-      return $this->get_all_items($result_filter);
-
-	// Is there an exact hit for all words?
-	$this->sql="SELECT `item_id`, `partcode`,`item_description` FROM ".$this->tbl_product_items." WHERE `item_description`='".$keyword."' AND ".$SQL_FILTER;
-	$res=$db->execute($this->sql);
-	if ($res->RecordCount()>0) {
-		if ($debug) echo "Exact hit!";
-		return $res;
-	}
-*/
 
 
     // Exact / substring hit first (fuzzy matcher below ignores words <=3 chars,
     // so short names and codes like '123' would never be found):
-    $kw_esc = str_replace(array('\\','%','_'), array('\\\\','\\%','\\_'), $keyword);
-    $this->sql="SELECT `item_id`, `partcode`, 1000 as plausibility, `item_description`,`not_in_use` FROM ".$this->tbl_product_items." WHERE (`item_description` LIKE '%".$kw_esc."%' OR `partcode` LIKE '%".$kw_esc."%' OR `item_number` LIKE '%".$kw_esc."%' OR `item_id`='".$kw_esc."') AND ".$SQL_FILTER;
-    $res=$db->Execute($this->sql);
+    $kw_like = '%'.care2x_like_escape($keyword).'%';
+    $this->sql="SELECT `item_id`, `partcode`, 1000 as plausibility, `item_description`,`not_in_use` FROM ".$this->tbl_product_items." WHERE (`item_description` LIKE ? OR `partcode` LIKE ? OR `item_number` LIKE ? OR `item_id`=?) AND ".$SQL_FILTER;
+    $res=$db->Execute($this->sql,array_merge(array($kw_like,$kw_like,$kw_like,$keyword),$filter_params));
     if ($res && $res->RecordCount()>0) return $res;
     // Retry without category filter (product may sit in another purchasing_class):
-    $this->sql="SELECT `item_id`, `partcode`, 1000 as plausibility, `item_description`,`not_in_use` FROM ".$this->tbl_product_items." WHERE (`item_description` LIKE '%".$kw_esc."%' OR `partcode` LIKE '%".$kw_esc."%' OR `item_number` LIKE '%".$kw_esc."%' OR `item_id`='".$kw_esc."')";
-    $res=$db->Execute($this->sql);
+    $this->sql="SELECT `item_id`, `partcode`, 1000 as plausibility, `item_description`,`not_in_use` FROM ".$this->tbl_product_items." WHERE (`item_description` LIKE ? OR `partcode` LIKE ? OR `item_number` LIKE ? OR `item_id`=?)";
+    $res=$db->Execute($this->sql,array($kw_like,$kw_like,$kw_like,$keyword));
     if ($res && $res->RecordCount()>0) return $res;
 
-    // Create the temporary table:
+    // Create the temporary table (drop first: a second search
+    // in one request must not reuse stale results, audit #15):
+    if(!$this->_validIdentifier($this->tbl_temp)) return FALSE;
+    $db->Execute("DROP TEMPORARY TABLE IF EXISTS ".$this->tbl_temp);
     $this->sql="CREATE TEMPORARY TABLE ".$this->tbl_temp." (
                 `item_id` VARCHAR( 20 ) ,
                 `plausibility` INT UNSIGNED,
@@ -279,7 +215,7 @@ class Product extends Core {
 
     $this->arr_nice_factor = array();
     $this->sql="SELECT `item_id`, `item_description`, `not_in_use` FROM ".$this->tbl_product_items." WHERE ".$SQL_FILTER;
-    $this->rs_tbl=$db->Execute($this->sql);
+    $this->rs_tbl=$db->Execute($this->sql,$filter_params);
 
     if ($debug) echo "class_tz_diagnostics::get_array_select_results -> TMP-table is created<br>";
 
@@ -289,7 +225,7 @@ class Product extends Core {
 
     $this->EXACT_MATCH=FALSE;
 
-    while ($this->row_elem = $this->rs_tbl->FetchRow()) {
+    while ($this->rs_tbl && $this->row_elem = $this->rs_tbl->FetchRow()) {
       if ($debug) echo "class_tz_diagnostics::get_array_select_results -> reading to the description >>".$this->row_elem[$this->tbl_col_content]."<<<br>";
       if ($debug) echo $this->row_elem['item_description'];
       $this->arr_tbl_col_content = explode (" ", $this->row_elem['item_description']);
@@ -301,9 +237,9 @@ class Product extends Core {
       reset($this->arr_tbl_col_content);
       $nice_factor=0;
 
-      while (list($keyword_index,$keyword_value) = each ($this->arr_keywords)) {
+      foreach ($this->arr_keywords as $keyword_index=>$keyword_value) {
         reset($this->arr_tbl_col_content);
-        while (list($content_index,$content_value) = each ( $this->arr_tbl_col_content )) {
+        foreach ($this->arr_tbl_col_content as $content_index=>$content_value) {
           // if this word has more than three letters, then cover it into our search algorithm:
           if (strlen($content_value)>3 && strlen($keyword_value)>3 ) {
             if ($debug) echo "compare:".$keyword_value."<->".$content_value.":";
@@ -373,12 +309,10 @@ class Product extends Core {
       if ($debug) echo "=".$this->nice_factor."<br>";
 
       if ($this->nice_factor) {
-        if ($debug)
-        	$this->sql="INSERT INTO ".$this->tbl_temp." (`item_id`,`plausibility`, `item_description`, `not_in_use`) VALUES ('".$this->row_elem['item_id']."',".round($this->nice_factor,0).",'".$this->row_elem['item_description']." (nice=".$this->nice_factor.")',,'".($this->row_elem['not_in_use'] ?? '')."')";
-        else
-        	$this->sql="INSERT INTO ".$this->tbl_temp." (`item_id`,`plausibility`, `item_description`, `not_in_use`) VALUES ('".$this->row_elem['item_id']."',".round($this->nice_factor,0).",'".$this->row_elem['item_description']."','".($this->row_elem['not_in_use'] ?? '')."')";
+        $tmp_description = $this->row_elem['item_description'].($debug ? " (nice=".$this->nice_factor.")" : "");
+        $this->sql="INSERT INTO ".$this->tbl_temp." (`item_id`,`plausibility`, `item_description`, `not_in_use`) VALUES (?,?,?,?)";
         if ($debug) echo $this->sql."<br>";
-        $db->Execute($this->sql);
+        $db->Execute($this->sql,array($this->row_elem['item_id'],round($this->nice_factor,0),$tmp_description,($this->row_elem['not_in_use'] ?? '')));
         $this->EXACT_MATCH=FALSE; // Reset the exact match flag
       }
       $this->arr_nice_factor=array();
@@ -446,8 +380,8 @@ function get_all_items_in_category($keyword){
     }*/
 
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-    $this->sql="SELECT `item_id`, 'n/a' AS `plausibility`,  `item_description` FROM care_tz_drugsandservices WHERE purchasing_class like'%$keyword%' ORDER BY  item_description ";
-    return $db->Execute($this->sql);
+    $this->sql="SELECT `item_id`, 'n/a' AS `plausibility`,  `item_description` FROM care_tz_drugsandservices WHERE purchasing_class LIKE ? ORDER BY  item_description ";
+    return $db->Execute($this->sql,array('%'.care2x_like_escape($keyword).'%'));
   }
 
 
@@ -462,22 +396,22 @@ function get_all_items_in_category($keyword){
   function get_description($item_id) {
     global $db;
     $db->debug=false;
-    $this->sql="SELECT item_description FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT item_description FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
 
   function get_itemnumber($item_id) {
     global $db;
-    $this->sql="SELECT item_number FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT item_number FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
@@ -485,72 +419,72 @@ function get_all_items_in_category($keyword){
 
   function get_item_peadric($item_id) {
     global $db;
-    $this->sql="SELECT is_pediatric FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT is_pediatric FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
   function get_item_adult($item_id){
     global $db;
-    $this->sql="SELECT is_adult FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT is_adult FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
 
   function get_item_other($item_id){
     global $db;
-    $this->sql="SELECT is_other FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT is_other FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
 
   function get_item_consumable($item_id){
     global $db;
-    $this->sql="SELECT is_consumable FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT is_consumable FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
 
   function get_selians_item_description($item_id){
     global $db;
-    $this->sql="SELECT item_description FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT item_description FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
   function get_items_full_description($item_id){
     global $db;
-    $this->sql="SELECT item_full_description FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT item_full_description FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
   function get_item_classification($item_id){
     global $db;
-    $this->sql="SELECT purchasing_class FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT purchasing_class FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
       if ($this->elem[0]=="drug_list")
         return "drug";
@@ -580,40 +514,40 @@ function get_all_items_in_category($keyword){
         return "surgical op";
 
 
-      //return $this->elem[0];
+      //return $this->elem[0] ?? '';
     }
     return "N/A";
   }
 
   function get_item_subclass($item_id){
     global $db;
-    $this->sql="SELECT sub_class FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT sub_class FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
 
   function get_partcode($item_id) {
     global $db;
-    $this->sql="SELECT partcode FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT partcode FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
 
   function get_selians_item_price($item_id){
     global $db;
-    $this->sql="SELECT unit_price FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT unit_price FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
@@ -628,14 +562,15 @@ function get_all_items_in_category($keyword){
   	 * Robert Meggle :: meggle@merotech.de (July 2007)
   	 */
   	global $db;
-  	if (($NUMBER <0 || $NUMBER >6) || empty($item_id))
+  	if (!is_numeric($NUMBER) || empty($item_id))
   		return FALSE;
     $field = array ('unit_price','unit_price_1','unit_price_2', 'unit_price_3', 'unit_price_4', 'unit_price_5', 'unit_price_6');
-    $this->sql="SELECT ".$field[$NUMBER]." FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    if (!isset($field[(int)$NUMBER])) return FALSE;
+    $this->sql="SELECT ".$field[(int)$NUMBER]." FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
-      return $this->elem[0];
+      return $this->elem[0] ?? '';
     }
     return "N/A";
   }
@@ -644,9 +579,9 @@ function get_all_items_in_category($keyword){
     global $db;
     $return_string=""; // local variable of this method declared here
 
-    $this->sql="SELECT unit_price, unit_price_1, unit_price_2, unit_price_3, unit_price_4, unit_price_5, unit_price_6 FROM care_tz_drugsandservices WHERE item_id='".$item_id."'";
-    $this->rs = $db->Execute($this->sql);
-    if ($this->rs->RecordCount()) {
+    $this->sql="SELECT unit_price, unit_price_1, unit_price_2, unit_price_3, unit_price_4, unit_price_5, unit_price_6 FROM care_tz_drugsandservices WHERE item_id=?";
+    $this->rs = $db->Execute($this->sql,array($item_id));
+    if ($this->rs && $this->rs->RecordCount()) {
       $this->elem = array_values($this->rs->FetchRow() ?: array());
       $return_string=number_format((double)$this->elem[0],0,'.',',');
       if (

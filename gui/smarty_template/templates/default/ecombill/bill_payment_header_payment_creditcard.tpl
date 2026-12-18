@@ -5,8 +5,8 @@
 	<tr bgColor="#eeeeee">
 		<td align="left">
 			{{$LDCreditCard}} 		
-			<input type="hidden" name="cdno" value="{{$cdno}}">
-			<input type="hidden" name="amtcc" value="{{$amtcc}}">
+			<input type="hidden" name="cdno" value="{{$cdno|h}}">
+			<input type="hidden" name="amtcc" value="{{$amtcc|h}}">
 		<td align="right">
 			{{$LDCardNumber}}
 		</td>
@@ -16,10 +16,10 @@
 	</tr>
 	<tr>
 		<td colspan="2" align="right">
-			{{$LDCardNumberData}}
+			{{$LDCardNumberData|h}}
 		</td>
 		<td align="right">
-			{{$LDAmountData}}
+			{{$LDAmountData|h}}
 		</td>
 	</tr>
 </table>

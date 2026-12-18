@@ -7,7 +7,7 @@
 require_once($root_path.'include/care_api_classes/class_tz_insurance.php');
 $coreObj = new Core;
 
-if (!$status)
+if (empty($status))
 	$condition = "where deleted != 1";
 else
 	$condition = "where deleted = 1";
@@ -25,15 +25,15 @@ while($result && $row=$result->FetchRow())
     	else
     		$bg="#ffffaa";
 
-    if ($ward_nr == $row['nr'])
+    if (($ward_nr ?? '') == ($row['nr'] ?? ''))
     {
     	$marker = '#006400';
     }
     else $marker = '#000000';
 
-   	echo "<tr bgcolor=$bg ><td>";
-	echo "<a href=\"".$root_path."modules/pharmacy_tz/pharmacy_tz_show_prescr.php".URL_APPEND."&nr=".$row['nr']."\">";
-	echo '<font color='.$marker.'>'.$row['name'].'</font></a>';
+   	echo "<tr bgcolor=\"".care2x_h($bg)."\" ><td>";
+	echo "<a href=\"".care2x_h($root_path."modules/pharmacy_tz/pharmacy_tz_show_prescr.php".URL_APPEND."&nr=".rawurlencode((string)($row['nr'] ?? '')))."\">";
+	echo '<font color="'.care2x_h($marker).'">'.care2x_h($row['name'] ?? '').'</font></a>';
 	echo "</td></tr>";
 }
 ?>

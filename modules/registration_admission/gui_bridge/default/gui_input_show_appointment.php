@@ -2,23 +2,23 @@
 <!-- Script Begin
 function chkForm(d) {
 	if(d.date.value==''){
-		alert("<?php echo $LDPlsEnterDate; ?>");
+		alert(<?php echo json_encode($LDPlsEnterDate ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		d.date.focus();
 		return false;
 	}
 	/*
 	else if(d.to_dept_nr.value==''){
-		alert("<?php echo $LDPlsSelectDept; ?>");
+		alert(<?php echo json_encode($LDPlsSelectDept ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		d.to_dept_nr.focus();
 		return false;
 	}
 	*/
 	else if(d.to_staff_name.value==''){
-		alert("<?php echo $LDPlsEnterDoctor; ?>");
+		alert(<?php echo json_encode($LDPlsEnterDoctor ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		d.to_staff_name.focus();
 		return false;
 	}else if(d.purpose.value==''){
-		alert("<?php echo $LDPlsEnterPurpose; ?>");
+		alert(<?php echo json_encode($LDPlsEnterPurpose ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		d.purpose.focus();
 		return false;
 	}else{
@@ -53,7 +53,7 @@ if($bPastDateError) echo '<font class="warnprompt">'.$LDInvalidDate.' '.$LDNoPas
    </tr>
    <tr bgcolor="#f6f6f6">
      <td></font><FONT SIZE=-1  FACE="Arial" color="#000066"><?php echo $LDTime; ?></td>
-     <td><input type="text" name="time" size=10 maxlength=10 value="<?php if(!empty($time)) echo convertTimeToLocal($time); ?>"></td>
+     <td><input type="text" name="time" size=10 maxlength=10 value="<?php if(!empty($time)) echo care2x_h(convertTimeToLocal($time)); ?>"></td>
    </tr>
    <tr bgcolor="#f6f6f6">
      <td><font color="red"><b>*</b><FONT SIZE=-1  FACE="Arial" color="#000066"><?php echo $LDDepartment; ?></td>
@@ -66,11 +66,11 @@ if($bPastDateError) echo '<font class="warnprompt">'.$LDInvalidDate.' '.$LDNoPas
 		}
 		foreach($deptarray as $x=>$v){
 			echo '
-				<option value="'.$v['nr'].'" ';
+				<option value="'.(int)($v['nr']).'" ';
 			if($v['nr']==$to_dept_nr) echo 'selected';
 			echo ' >';
 			if(!empty(${$v['LD_var']})) echo ${$v['LD_var']};
-				else  echo $v['name_formal'];
+				else  echo care2x_h($v['name_formal']);
 			echo '</option>';
 		}
 		if (!isset($urgency)) {
@@ -95,12 +95,12 @@ if($bPastDateError) echo '<font class="warnprompt">'.$LDInvalidDate.' '.$LDNoPas
 
    <tr bgcolor="#f6f6f6">
      <td><font color="red"><b>*</b><FONT SIZE=-1  FACE="Arial" color="#000066"><?php echo "$LDPhysician/$LDClinician"; ?></td>
-     <td><input type="text" name="to_personell_name" size=50 maxlength=60  value="<?php if(isset($to_staff_name)) echo $to_personell_name; ?>"></td>
+     <td><input type="text" name="to_personell_name" size=50 maxlength=60  value="<?php if(isset($to_staff_name)) echo care2x_h($to_personell_name); ?>"></td>
    </tr>
 
    <tr bgcolor="#f6f6f6">
      <td><font color="red"><b>*</b><FONT SIZE=-1  FACE="Arial" color="#000066"><?php echo $LDPurpose; ?></td>
-     <td><textarea name="purpose" cols=40 rows=6 wrap="physical"><?php if(isset($purpose)) echo $purpose; ?></textarea>
+     <td><textarea name="purpose" cols=40 rows=6 wrap="physical"><?php if(isset($purpose)) echo care2x_h($purpose); ?></textarea>
          </td>
    </tr>
    <tr bgcolor="#f6f6f6">
@@ -133,10 +133,10 @@ if($bPastDateError) echo '<font class="warnprompt">'.$LDInvalidDate.' '.$LDNoPas
 if(is_object($encounter_classes)){
     while($result=$encounter_classes->FetchRow()) {
 ?>
-		<input name="encounter_class_nr" type="radio"  value="<?php echo $result['class_nr']; ?>" <?php if(isset($encounter_class_nr)&&$encounter_class_nr==$result['class_nr']) echo 'checked'; ?>>
+		<input name="encounter_class_nr" type="radio"  value="<?php echo (int)($result['class_nr']); ?>" <?php if(isset($encounter_class_nr)&&$encounter_class_nr==$result['class_nr']) echo 'checked'; ?>>
 <?php
         $LD=$result['LD_var'];
-        if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo $result['name'];
+        if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo care2x_h($result['name']);
         echo '&nbsp;';
 	}
 }
@@ -145,18 +145,18 @@ if(is_object($encounter_classes)){
    </tr>
 
  </table>
-<input type="hidden" name="encounter_nr" value="<?php echo ($_SESSION['sess_en'] ?? ''); ?>">
-<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">
+<input type="hidden" name="encounter_nr" value="<?php echo ((int)($_SESSION['sess_en'] ?? '')); ?>">
+<input type="hidden" name="pid" value="<?php echo ((int)($_SESSION['sess_pid'] ?? '')); ?>">
 <?php
 if($mode=='select'){
 ?>
-<input type="hidden" name="nr" value="<?php echo $nr; ?>">
+<input type="hidden" name="nr" value="<?php echo (int)($nr); ?>">
 <?php
 }
 ?>
 
 <input type="hidden" name="mode" value="<?php if($mode=='select') echo 'update'; else echo 'create';?>">
-<input type="hidden" name="target" value="<?php echo $target; ?>">
+<input type="hidden" name="target" value="<?php echo care2x_h($target); ?>">
 <?php echo createCssSubmitButton($LDSave,'','',array('title'=>$LDSaveData)); ?>
 
 </form>

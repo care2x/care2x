@@ -55,22 +55,24 @@ $dbtable='care_ward';
 				FROM $dbtable
 				WHERE is_temp_closed IN ('',0)
 							AND status NOT IN ('hide','delete','void','inactive')
-							AND date_create<='$s_date' ";
+							AND date_create<=? ";
+    $sql_params=array($s_date);
     //gjergji - show only info on my departement
-	if(isset($_SESSION['department_nr']) && !empty($_SESSION['department_nr']) ) {
-		$sql.=" AND ( ";
-		$tmp = '';
-		foreach(($_SESSION['department_nr'] ?? '') as $val) {
-			$tmp .= "dept_nr = " . (int)$val . " OR ";
-		}
-		$sql .= substr($tmp,0,-4);
-		$sql .= " ) ";
-    }
+    # Stage 5: normalize scalar/array session dept list and bind
+    # it; only add the condition when non-empty (a scalar value
+    # previously produced a broken "AND ( )").
+	$dept_list=array();
+	foreach((array)($_SESSION['department_nr'] ?? array()) as $val){
+		if((int)$val>0) $dept_list[]=(int)$val;
+	}
+	if(!empty($dept_list)){
+		$sql.=" AND dept_nr IN (".implode(',',array_fill(0,count($dept_list),'?')).")";
+		$sql_params=array_merge($sql_params,$dept_list);
+	}
 		$sql .=	" ORDER BY nr";
-		//echo $sql.'<p>';
-	if($wards=$db->Execute($sql)){
+	if($wards=$db->Execute($sql,$sql_params)){
 		$rows=$wards->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
 
 	# Get the rooms� info
@@ -78,29 +80,32 @@ $dbtable='care_ward';
 			FROM $dbtable AS w LEFT JOIN care_room AS r   ON r.ward_nr=w.nr
 			WHERE w.is_temp_closed IN ('',0)
 				AND w.status NOT IN ('hide','delete','void','inactive')
-				AND w.date_create<='$s_date'
+				AND w.date_create<=?
 			GROUP BY w.nr
 			ORDER BY w.nr";
-		//echo $sql.'<p>';
-	if($rooms=$db->Execute($sql)){
+	if($rooms=$db->Execute($sql,array($s_date))){
 		$roomcount=$rooms->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
 	# Get the today�s occupancy
   $sql="SELECT  COUNT(l.location_nr) AS maxoccbed, w.nr AS ward_nr
           FROM $dbtable AS w
      LEFT JOIN care_encounter_location AS l ON l.group_nr=w.nr AND l.type_nr=5 ";
-  if($is_today)
-   $sql.=" AND '$s_date'>=l.date_from AND l.date_to = '$dbf_nodate'";
-  else
-   $sql.=" AND '$s_date'>= l.date_from AND '$s_date' <='".date('Y-m-d')."' AND ('$s_date'<=l.date_to OR l.date_to = '$dbf_nodate')";
-
-  $sql.=" WHERE  w.is_temp_closed IN('',0) AND w.status NOT IN ('hide','delete','void','inactive')   AND w.date_create<='$s_date' ";
+  $sql_params=array();
+  if($is_today){
+   $sql.=" AND ?>=l.date_from AND l.date_to = ?";
+   $sql_params=array($s_date,$dbf_nodate);
+  }else{
+   $sql.=" AND ?>= l.date_from AND ? <='".date('Y-m-d')."' AND (?<=l.date_to OR l.date_to = ?)";
+   $sql_params=array($s_date,$s_date,$s_date,$dbf_nodate);
+  }
+  $sql.=" WHERE  w.is_temp_closed IN('',0) AND w.status NOT IN ('hide','delete','void','inactive')   AND w.date_create<=? ";
+  $sql_params[]=$s_date;
   $sql.="	GROUP BY w.nr ORDER BY w.nr";
-	if($occbed=$db->Execute($sql)){
+	if($occbed=$db->Execute($sql,$sql_params)){
 	 	//echo $sql;
 		$bedcount=$occbed->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
    /**
  * LOAD Smarty
@@ -165,7 +170,6 @@ $dbtable='care_ward';
   $randommaxbett=0;
   $frei=0;
 
-  // srand(time());
 
   $sWardrows = "";
 

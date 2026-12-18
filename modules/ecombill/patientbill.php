@@ -56,7 +56,7 @@ if(is_object($payqueryresult))	$payexists = $payqueryresult->RecordCount();
  $smarty2 = new smarty_care('common', FALSE);
 # Toolbar title
 
- $smarty->assign('sToolbarTitle',$LDBilling . ' - ' . $LDPatientNumber . ' : ' . $full_en);
+ $smarty->assign('sToolbarTitle',$LDBilling . ' - ' . $LDPatientNumber . ' : ' . care2x_h($full_en ?? ''));
 
  # href for the return button
  $smarty->assign('pbBack',$returnfile);
@@ -118,12 +118,12 @@ $smarty->append('JavaScript',$sTemp);
 
 $smarty->assign('sFormTag','<form name="patientfrm"  method="POST" action="" >');
 
-$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'. $patient_no .'">
-	<input type="hidden" name="lang" value="'. $lang .'">
-	<input type="hidden" name="sid" value="'. $sid .'">
-	<input type="hidden" name="full_en" value="'. $full_en .'">');
+$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'.care2x_h($patient_no).'">
+	<input type="hidden" name="lang" value="'.care2x_h($lang).'">
+	<input type="hidden" name="sid" value="'.care2x_h($sid).'">
+	<input type="hidden" name="full_en" value="'.care2x_h($full_en).'">');
 
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
+$smarty->assign('pbCancel','<a href="'.care2x_h($breakfile).'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
 
 
  # Prepare the submenu icons

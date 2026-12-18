@@ -1,4 +1,9 @@
 <?php
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path, 'op_room'); // Stage 3 guard
+?><?php
 
 $rt = $rt ?? '';
 if ($rt!="optimeinput") {header("Location: invalid-access-warning.php"); exit;};

@@ -14,7 +14,7 @@
 function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
-	urlholder="../../main/help-router.php?sid=<?php echo $sid."&lang=".$lang;?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
+	urlholder="../../main/help-router.php?sid=<?php echo care2x_h($sid ?? '')."&lang=".care2x_h($lang ?? 'en');?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
 	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
 	window.helpwin.moveTo(0,0);
 }
@@ -48,13 +48,8 @@ A:visited:hover {color: #cc0033;}
 
 <script language="JavaScript">
 function toggle_tr(myelem,show,id) {
- if(show){
-   document.getElementById(myelem).style.display = '';
-   if(show)
-   calc_article(id);
- }else{
-   document.getElementById(myelem).style.display = 'none';
- }
+ var row=document.getElementById(myelem);
+ if(row) row.style.display = show ? '' : 'none';
 }
 function calc_article(id)
 {
@@ -94,6 +89,7 @@ function calc_article(id)
  
 </HEAD>
 <BODY bgcolor="#ffffff" link="#000066" alink="#cc0000" vlink="#000066" onload="setBallon('BallonTip');" >
+<?php if(!empty($stock_error)) echo '<p align="center"><font color="red"><b>'.care2x_h($stock_error).'</b></font></p>'; if(!empty($stock_message)) echo '<p align="center"><font color="green"><b>'.care2x_h($stock_message).'</b></font></p>'; ?>
 
 <table width=100% border=0 cellspacing=0 height=100%>
   <tr valign=top  class="titlebar" > 
@@ -135,10 +131,10 @@ function calc_article(id)
 					  		</tr>
 					  		<tr bgcolor="#ffffdd">
 					  			<td width="100">
-					  				<div align="left"><b><?php echo 'Druglist-ID: '.($_GET['item_id'] ?? ''); ?></b></div>
+					  				<div align="left"><b><?php echo 'Druglist-ID: '.(int)($item_id ?? 0); ?></b></div>
 					  			</td>
 					  			<td width="475" colspan="3">
-					  				<div align="left"><b><?php echo 'Description: '.($stockitems[0]['item_description'] ?? ''); ?></b></div>
+					  				<div align="left"><b><?php echo 'Description: '.care2x_h($stockitems[0]['item_description'] ?? ''); ?></b></div>
 					  			</td>
 					  		</tr>
 					  		<tr bgcolor="#ffff88">
@@ -159,7 +155,7 @@ function calc_article(id)
 			
 			
 		$color_change=FALSE;
-	    while (list($x,$row) = each($stockitems))
+	    foreach((array)$stockitems as $row)
 	    {
 	      if ($color_change) {
 	        $BGCOLOR='bgcolor="#ffffdd"';
@@ -168,28 +164,28 @@ function calc_article(id)
 	        $BGCOLOR='bgcolor="#ffffaa"';
 	        $color_change=TRUE;
 	      }
-	      if(empty($row['Drugamount'])) $row['Drugamount'] = 0;
-	      if ($row['Drugamount'] <= $row['Minimumlevel'])
-			   $color="red";
-		  elseif ($row['Drugamount'] <= $row['Reorderlevel'])
-			   $color="orange";
-		  elseif ($row['Drugamount'] >$row['Reorderlevel'])
-			   $color="green";
-		  if(empty($row['Minimumlevel']) || empty($row['Reorderlevel'])) $color="grey";
+	      $row_amount=(int)($row['Amount'] ?? 0);
+	      $color="grey";
+	      if(!empty($row['Minimumlevel']) && !empty($row['Reorderlevel']))
+	      {
+	        if ($row_amount <= (int)$row['Minimumlevel']) $color="red";
+	        elseif ($row_amount <= (int)$row['Reorderlevel']) $color="orange";
+	        else $color="green";
+	      }
 	      echo '
 					  		<tr '.$BGCOLOR.'>
 					  			<td>
-					  				<div align="center">'.$row['ID'].'</div>
+					  				<div align="center">'.(int)($row['ID'] ?? 0).'</div>
 					  			</td>
 					  			<td>
-					  				<div align="center">'.date("d.m.Y - h:m",$row['Timestamp']).'</div>
+					  				<div align="center">'.date("d.m.Y - H:i",(int)($row['Timestamp'] ?? 0)).'</div>
 					  			</td>
 					  			<td>';
-								if($row['Timestamp_changed']>0) $changetime=$row['Timestamp_change']; else $changetime=$row['Timestamp']; echo '
-					  				<div align="center">'.date("d.m.Y - h:m",$changetime).'</div>
+								$changetime=!empty($row['Timestamp_change']) ? (int)$row['Timestamp_change'] : (int)($row['Timestamp'] ?? 0); echo '
+					  				<div align="center">'.date("d.m.Y - H:i",$changetime).'</div>
 					  			</td>
 					  			<td>
-					  				<div align="center"><input type="text" value="'.$row['Amount'].'" name="amount_'.$row['item_id'].'" size="5"></div>
+					  				<div align="center"><input type="text" value="'.care2x_h($row['Amount'] ?? '').'" name="amount_'.(int)($row['ID'] ?? 0).'" size="5"></div>
 					  			</td>
 					  		</tr>
 ';
@@ -206,7 +202,8 @@ function calc_article(id)
               <tr>
 					  <td bgcolor=#ffffdd width="80" colspan="4">
 
-					  <input type="hidden" value="pending" name="task">
+					  <input type="hidden" value="update_amounts" name="task">
+					  <input type="hidden" value="<?php echo (int)($item_id ?? 0); ?>" name="item_id">
 					  </td>
 					  <td bgcolor=#ffffdd colspan="4" align="right"></td>
 
@@ -219,16 +216,15 @@ function calc_article(id)
 					  	function TriggerAllItems(trigger)
 					  	{
 						<?php
-						reset($dummyarray);
-						while(list($x,$v) = each($dummyarray))
+						foreach((array)$dummyarray as $v)
 						{
+							if(!isset($v['ID'])) continue;
 							echo "
-							if(document.forms[0].elements['trigger_".$v['ID']."'])
+							if(document.forms[0].elements['trigger_".(int)$v['ID']."'] && document.forms[0].elements['trigger_".(int)$v['ID']."'][trigger])
 							{
-								document.forms[0].elements['trigger_".$v['ID']."'][trigger].checked = true;
+								document.forms[0].elements['trigger_".(int)$v['ID']."'][trigger].checked = true;
 							}
 							";
-							
 						}
 						?>
 					  	}

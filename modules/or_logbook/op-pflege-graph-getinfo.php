@@ -2,12 +2,9 @@
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
-/*if(!$lang)
-	if(!$ck_language) include("../chklang.php");
-		else $lang=$ck_language;
-if (!$sid||($sid!=${$ck_sid_buffer})||!$ck_op_pflegelogbuch_user||!$winid||!$patnum) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
-require("../language/".$lang."/lang_".$lang."_or.php");
-*/
+# Stage 6: the legacy sid-vs-ck_sid-cookie check that used to
+# sit here (commented out) is deleted; the front-chain
+# include below requires an authenticated session.
 define('LANG_FILE','or.php');
 $local_user='ck_op_pflegelogbuch_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');

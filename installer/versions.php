@@ -8,9 +8,8 @@ $timezoneList = TimeZoneHelper();
 $uri = UriHelper();
 $transferProtocol = ConnectionTypeHelper();
 
-# seed the random generator
-srand ((double) microtime() * 1000000);
-$rmax=getrandmax();
+# Legacy key defaults and the installer rename suffix below use
+# the CSPRNG (random_bytes/random_int), never rand()/srand().
 
 $versions = new VersionSet();
 
@@ -31,10 +30,10 @@ $version->collectOption('transfer_protocol', 'Transfer Protocol',array('http','h
 $version->collectText('care2x_address', 'Care2x Host', $uri);
 $version->addSeparator('TimeZone Information');
 $version->collectOption('timezone', 'TimeZone', $timezoneList, $timezoneList, '');
-$version->addSeparator('Encryption Keys');
-$version->collectText('1st_key', '1st Key', (rand(1,$rmax).rand(1,$rmax))*rand(1,$rmax));
-$version->collectText('2nd_key', '2nd Key', (rand(1,$rmax).rand(1,$rmax))*rand(1,$rmax));
-$version->collectText('3rd_key', '3rd Key', (rand(1,$rmax).rand(1,$rmax))*rand(1,$rmax));
+$version->addSeparator('Encryption Keys (legacy, unused since Stage 6)');
+$version->collectText('1st_key', '1st Key', bin2hex(random_bytes(24)));
+$version->collectText('2nd_key', '2nd Key', bin2hex(random_bytes(24)));
+$version->collectText('3rd_key', '3rd Key', bin2hex(random_bytes(24)));
 $version->addSeparator('');
 
 $version->addTest('PHPVersionOver', array('5.3.0'));
@@ -105,19 +104,15 @@ $version->addAction('CSVOptions', 'Install Optional DB Tables', array(
         dirname(__FILE__).'/db/icd10',
         dirname(__FILE__).'/db/ops301')));
 
+$version->addFinalAction('CreateLock', 'Lock the Installer', array(
+    'message' => "Installer locked"
+    ));
+
 $version->addFinalAction('RenameFile', 'Rename Critical Installation Files', array(
     'message' => "Critical installation files renamed",
     'files' => array(
-        APP_PATH.'/installer/install.php' => APP_PATH.'/installer/install_'.rand(1,$rmax).'.php')
+        APP_PATH.'/installer/install.php' => APP_PATH.'/installer/install_'.random_int(1,2147483647).'.php')
 
     ));
-    /*
-$version->addFinalAction('RenameFile', 'Rename Critical Installation Files', array(
-    'message' => "Critical installation files renamed",
-    'files' => array(
-        APP_PATH.'/installer/install.php' => APP_PATH.'/installer/install_'.rand(1,$rmax).'.php'),
-        APP_PATH.'/create_admin.php' => APP_PATH.'/create_admin_'.rand(1,$rmax).'.php',
-    ));
-*/
 $versions->add($version);
 ?>

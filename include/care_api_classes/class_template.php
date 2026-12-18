@@ -111,8 +111,9 @@ class Template{
 	* @return  array
 	*/
 	function _getTemplates(){
-		$handle=opendir($this->tp_path.'.');  // Modify this path if you have placed the language tables somewhere else
 		$this->tp_dirs=array();
+		$handle=@opendir($this->tp_path.'.');
+		if(!$handle) return;
 		while (false!==($tp = readdir($handle))) {
    			if ($tp != '.' && $tp != '..') {
 				if(is_dir($this->tp_path.$tp)){
@@ -120,6 +121,7 @@ class Template{
 				}
 			}
 		}
+		closedir($handle);
 		@asort($this->tp_dirs,SORT_STRING);
 	}
 	/**
@@ -130,12 +132,22 @@ class Template{
 	*/
 	function load($tp_fn){
 		if(!empty($tp_fn)){
-			$tpsrc=$this->tp_path.$this->tp_theme.'/';
+			# Template names may carry a module subdir
+			# (e.g. 'registration_admission/tp_show_notes_details.htm');
+			# basename() here broke every subdir template (blank
+			# popups/pages). Allow a safe relative subpath only:
+			# plain segments, no '..', no absolute/backslash paths.
+			$tp_fn=str_replace('\\','/',(string)$tp_fn);
+			if($tp_fn==='' || $tp_fn[0]==='/'
+				|| !preg_match('#^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$#',$tp_fn)
+				|| in_array('..',explode('/',$tp_fn),true)) return false;
+			$theme=basename((string)$this->tp_theme);
+			$tpsrc=$this->tp_path.$theme.'/';
 			if(file_exists($tpsrc.$tp_fn)) $this->filename=$tpsrc.$tp_fn;
 				else $this->filename=$this->tp_root.$this->default_path.$this->default_theme.'/'.$tp_fn;
-			$fn=fopen($this->filename,'r');
-			$this->template=fread($fn,filesize($this->filename));
-			fclose($fn);
+			if(!is_file($this->filename)) return false;
+			$this->template=file_get_contents($this->filename);
+			if($this->template===FALSE) return false;
 			$this->template=$this->neutralize($this->template);
 			return '"'.$this->template.'"';
 		}else{return false;}
@@ -150,9 +162,9 @@ class Template{
 		$this->_getTemplates();
 		$str='';
 		foreach($this->tp_dirs as $x=>$v){
-			$str.= '<option value="'.$x.'"';
-			if($curr_theme==$x) $str.='selected';
-			$str.= '> '.$v.'</option>\n';
+			$str.= '<option value="'.htmlspecialchars((string)$x,ENT_QUOTES,'UTF-8').'"';
+			if($curr_theme==$x) $str.=' selected';
+			$str.= '> '.htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8').'</option>\n';
 		}
 		return $str;
 	}
@@ -167,9 +179,9 @@ class Template{
 		$this->_getTemplates();
 		$str='';
 		foreach($this->tp_dirs as $x=>$v){
-			$str.= '<input type="radio" name="'.$name.'" value="'.$x.'"';
-			if($curr_theme==$x) $str.='checked';
-			$str.= '> '.$v;
+			$str.= '<input type="radio" name="'.htmlspecialchars((string)$name,ENT_QUOTES,'UTF-8').'" value="'.htmlspecialchars((string)$x,ENT_QUOTES,'UTF-8').'"';
+			if($curr_theme==$x) $str.=' checked';
+			$str.= '> '.htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
 		}
 		return $str;
 	}

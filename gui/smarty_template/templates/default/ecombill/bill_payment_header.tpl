@@ -8,46 +8,46 @@
 		<td valign=top width="20%" align="right">{{$LDPatientNameData}}</td>
 		<td valign=top width="20%">&nbsp;</td>
 		<td valign=top width="10%">{{$LDReceiptNumber}}</td>
-		<td valign=top width="30%" align="right"><strong>{{$LDReceiptNumberData}}</strong></td>
+		<td valign=top width="30%" align="right"><strong>{{$LDReceiptNumberData|h}}</strong></td>
 	</tr>
 	<tr>
 		<td valign=top width="20%">{{$LDPatientAddress}}</td>
 		<td valign=top width="20%" align="right">{{$LDPatientAddressData}}</td>
 		<td valign=top width="20%">&nbsp;</td>
 		<td valign=top width="10%">{{$LDPaymentDate}}</td>
-		<td valign=top width="30%" align="right"><strong>{{$LDPaymentDateData}}</strong></td>
+		<td valign=top width="30%" align="right"><strong>{{$LDPaymentDateData|h}}</strong></td>
 	</tr>
 	<tr bgColor="#eeeeee">
 		<td valign=top width="20%">{{$LDPatientType}}</td>
-		<td valign=top width="20%" align="right">{{$LDPatientTypeData}}</td>
+		<td valign=top width="20%" align="right">{{$LDPatientTypeData|h}}</td>
 		<td valign=top width="20%">&nbsp;</td>
 		<td valign=top width="10%">&nbsp;</td>
 		<td valign=top width="30%">&nbsp;</td>
 	</tr>
 	<tr>
 		<td valign=top width="20%">{{$LDDateofBirth}}</td>
-		<td valign=top width="20%" align="right">{{$LDDateofBirthData}}</td>
+		<td valign=top width="20%" align="right">{{$LDDateofBirthData|h}}</td>
 		<td valign=top width="20%">&nbsp;</td>
 		<td valign=top width="10%">&nbsp;</td>
 		<td valign=top width="30%">&nbsp;</td>
 	</tr>
 	<tr bgColor="#eeeeee">
 		<td valign=top width="20%">{{$LDSex}}</td>
-		<td valign=top width="20%" align="right">{{$LDSexData}}</td>
+		<td valign=top width="20%" align="right">{{$LDSexData|h}}</td>
 		<td valign=top width="20%">&nbsp;</td>
 		<td valign=top width="10%">&nbsp;</td>
 		<td valign=top width="30%">&nbsp;</td>
 	</tr>
 	<tr>
 		<td valign=top width="20%">{{$LDPatientNumber}}</td>
-		<td valign=top width="20%" align="right">{{$LDPatientNumberData}}</td>
+		<td valign=top width="20%" align="right">{{$LDPatientNumberData|h}}</td>
 		<td valign=top width="20%">&nbsp;</td>
 		<td valign=top width="10%">&nbsp;</td>
 		<td valign=top width="30%">&nbsp;</td>
 	</tr>
 	<tr bgColor="#eeeeee">
 		<td valign=top width="20%">{{$LDDateofAdmission}}</td>
-		<td valign=top width="20%" align="right">{{$LDDateofAdmissionData}}</td>
+		<td valign=top width="20%" align="right">{{$LDDateofAdmissionData|h}}</td>
 		<td valign=top width="20%">&nbsp;</td>
 		<td valign=top width="10%">&nbsp;</td>
 		<td valign=top width="30%">&nbsp;</td>
@@ -94,15 +94,15 @@
 				<tr><td colspan="5" bgcolor="#cccccc"></td></tr>
 				<tr>
 					<td colspan="4"><strong>{{$LDTotalBillAmount}}</strong></td>
-					<td><strong>{{$LDTotalBillAmountData}}</strong></td>				
+					<td><strong>{{$LDTotalBillAmountData|h}}</strong></td>				
 				</tr>
 				<tr>
 					<td colspan="4"><strong>{{$LDOutstandingAmount}}</strong></td>
-					<td><strong>{{$LDOutstandingAmountData}}</strong></td>				
+					<td><strong>{{$LDOutstandingAmountData|h}}</strong></td>				
 				</tr>
 				<tr>
 					<td colspan="4"><strong>{{$LDAmountDue}}</strong></td>
-					<td><strong>{{$LDAmountDueData}}</strong></td>				
+					<td><strong>{{$LDAmountDueData|h}}</strong></td>				
 				</tr>
 			</table>	
 		</td>
@@ -144,7 +144,7 @@
 			{{$LDTotal}}
 		</td>
 		<td colspan="2" align="right">
-			{{$totalbill}}
+			{{$totalbill|h}}
 		</td>
 	</tr>
 	<tr>
@@ -160,7 +160,7 @@
 			{{$LDAmountAfterDiscount}}
 		</td>
 		<td colspan="2" align="right">
-			{{$totpayment}}
+			{{$totpayment|h}}
 		</td>
 	</tr>
 {{/if}}
@@ -173,7 +173,7 @@
 			{{$LDTotal}}
 		</td>
 		<td colspan="2" align="right">
-			{{$totalbill}}
+			{{$totalbill|h}}
 		</td>
 	</tr>
 	<tr>
@@ -181,7 +181,7 @@
 			{{$LDDiscountonTotalAmount}}
 		</td>
 		<td colspan="2" align="right">
-			{{$discount}}
+			{{$discount|h}}
 		</td>
 	</tr>
 	<tr bgcolor="#eeeeee">
@@ -189,7 +189,7 @@
 			{{$LDAmountAfterDiscount}}
 		</td>
 		<td colspan="2" align="right">
-			{{$totpayment}}
+			{{$totpayment|h}}
 		</td>
 	</tr>
 	<tr>
@@ -197,7 +197,7 @@
 			{{$LDAmountPreviouslyReceived}}
 		</td>
 		<td colspan="2" align="right">
-			{{$paidamt}}
+			{{$paidamt|h}}
 		</td>
 	</tr>
 	<tr bgcolor="#eeeeee">
@@ -205,7 +205,7 @@
 			{{$LDAmountDue}}
 		</td>
 		<td colspan="2" align="right">
-			{{$amtdue}}
+			{{$amtdue|h}}
 		</td>
 	</tr>
 	<tr>

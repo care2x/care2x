@@ -29,10 +29,15 @@ if(!isset($userid)) $userid='';
 
 if(!isset($_SESSION['sess_login_userid'])) $_SESSION['sess_login_userid'] = "";
 if(!isset($_SESSION['sess_login_username'])) $_SESSION['sess_login_username'] = "";
-if(!isset($_SESSION['sess_login_pw'])) $_SESSION['sess_login_pw'] = "";
+if(!isset($_SESSION['sess_login_authenticated'])) $_SESSION['sess_login_authenticated'] = "";
 
 if ((($pass=='check')&&($keyword!=''))&&($userid!=''))
 {
+	# Progressive delay after repeated failures for this login id + IP
+	# (delay only, never a lockout; see inc_auth_hardening.php)
+	$throttle_delay=care2x_login_throttle_delay($logs,$userid,($_SERVER['REMOTE_ADDR'] ?? ($REMOTE_ADDR ?? '')));
+	if($throttle_delay>0) sleep($throttle_delay);
+
 	include_once($root_path.'include/care_api_classes/class_access.php');
 	$user = new  Access($userid,$keyword);
 
@@ -40,23 +45,51 @@ if ((($pass=='check')&&($keyword!=''))&&($userid!=''))
 	{
 		if($user->isNotLocked())
 		{
-			$_SESSION['sess_login_userid']=$user->LoginName();
-			$_SESSION['sess_login_username']=$user->Name();
-			//gjergji - modified to let each user access it's own ward
-			$_SESSION['department_nr']=$user->PermittedDepartment();
-			# Init the crypt object, encrypt the password, and store in cookie
-    			$enc_login = new Crypt_HCEMD5($key_login,makeRand());
+			# Establish the server-side session auth state (Stage
+			# 3): marker, login id, name, permission tokens, dept
+			# and auth/activity timestamps. The password itself is
+			# never kept in the session. Permission/dept are read
+			# fresh with a bound parameter; the Access object does
+			# not load dept_nr. (department_nr is set from the
+			# stored dept list when the user has one - the ward
+			# filtering the old PermittedDepartment() call intended.)
+			$care2x_user_row=array(
+				'name'=>$user->Name(),
+				'login_id'=>$user->LoginName(),
+				'permission'=>$user->PermissionAreas(),
+				'dept_nr'=>'',
+			);
+			if(isset($db) && is_object($db)){
+				$care2x_res=$db->Execute(
+					'SELECT name, login_id, permission, dept_nr FROM care_users WHERE login_id=?',
+					array($user->LoginName()));
+				if($care2x_res && ($care2x_row=$care2x_res->FetchRow())){
+					$care2x_user_row=$care2x_row;
+				}
+			}
+			care2x_establish_session_auth($care2x_user_row);
 
-			$cipherpw=$enc_login->encodeMimeSelfRand($keyword);
-
-			$_SESSION['sess_login_pw']=$cipherpw;
-
-			# Set the login flag
-			setcookie('ck_login_logged'.$sid,'true',0,'/');
+			# Fresh session id now that the user is authenticated.
+			# The sid also rides in URLs and in cookie names, so
+			# issue the cookies below under the new sid and send
+			# the redirect with the new sid to keep them in step.
+			if(session_status()===PHP_SESSION_ACTIVE){
+				session_regenerate_id(true);
+				$sid=session_id();
+			}
+			# Rotate the CSRF token now that the user is authenticated.
+			if(function_exists('care2x_csrf_rotate')) care2x_csrf_rotate();
+			# Stage 6: the HCEMD5 ck_sid<sid> chain cookie is no
+			# longer minted; nothing decoded it and the session
+			# above is the credential. Set the login flag (menu
+			# display only), and keep the sid-named language
+			# cookie in step with the regenerated id.
+			care2x_set_cookie('ck_login_logged'.$sid,'true',0,'/');
+			if(isset($lang) && $lang) care2x_set_cookie('ck_lang'.$sid,$lang,0,'/');
 
 			$logs->writeline(date('Y-m-d').'/'.date('H:i'),$REMOTE_ADDR,'Main Login: OK',$user->LoginName(),$user->Name(),'','','',1);
 
-			header("Location: $fileforward");
+			header('Location: login-pc-config.php?sid='.$sid.'&lang='.$lang);
 			exit;
 
 		}else { $passtag=3;}

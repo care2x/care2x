@@ -37,7 +37,7 @@ $breakfile='apotheke.php'.URL_APPEND;
 // $smarty->assign('pbBack',$returnfile);
 
  # href for the help button
- $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDPharmacy $LDPharmaDb')");
+ $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php',".care2x_h(json_encode($LDPharmacy.' '.$LDPharmaDb,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for the close button
  $smarty->assign('breakfile',$breakfile);
@@ -61,19 +61,19 @@ $aSubMenuText=array($LDNewProductTxt,
 
 # Prepare the submenu item links indexed by their template tags
 
-$aSubMenuItem=array('LDNewProductTxt' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-eingabe.php'. URL_APPEND."&userck=$userck".'&cat=pharma">'.$LDNewProduct.'</a>',
-										'LDSearchDb' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-such.php'. URL_APPEND."&userck=$userck".'&cat=pharma">'.$LDSearch.'</a>',
-										'LDPharmaDbTxt' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-manage.php'. URL_APPEND."&userck=$userck".'&cat=pharma"><nobr>'.$LDManage.'</nobr></a>'
+$aSubMenuItem=array('LDNewProductTxt' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-eingabe.php'. URL_APPEND."&userck=".rawurlencode((string)($userck ?? '')).'&cat=pharma">'.$LDNewProduct.'</a>',
+										'LDSearchDb' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-such.php'. URL_APPEND."&userck=".rawurlencode((string)($userck ?? '')).'&cat=pharma">'.$LDSearch.'</a>',
+										'LDPharmaDbTxt' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-manage.php'. URL_APPEND."&userck=".rawurlencode((string)($userck ?? '')).'&cat=pharma"><nobr>'.$LDManage.'</nobr></a>'
 										);
 
 # Create the submenu rows
 
 $iRunner = 0;
 
-while(list($x,$v)=each($aSubMenuItem)){
+foreach($aSubMenuItem as $x=>$v){
 	$sTemp='';
 	ob_start();
-		if($cfg['icons'] != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');
+		if(($cfg['icons'] ?? '') != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');
 		$smarty2->assign('sSubMenuItem',$v);
 		$smarty2->assign('sSubMenuText',$aSubMenuText[$iRunner]);
 		$smarty2->display('common/submenu_row.tpl');

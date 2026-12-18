@@ -27,7 +27,7 @@ $default_breakfile='newscolumns.php'.URL_APPEND;
 
 # Filter probable errors in navigation
 if(!isset($_SESSION['sess_file_editor']) || empty($_SESSION['sess_file_editor'])) $fileforward=$default_forward.URL_REDIRECT_APPEND;
-   else $fileforward=($_SESSION['sess_file_editor'] ?? '').URL_REDIRECT_APPEND;
+   else $fileforward=care2x_safe_redirect(($_SESSION['sess_file_editor'] ?? '').URL_REDIRECT_APPEND,$default_forward.URL_REDIRECT_APPEND); # Stage 6: session/DB-derived forward
 
 if(!isset($_SESSION['sess_file_break']) || empty($_SESSION['sess_file_break'])) $breakfile=$default_breakfile.URL_APPEND;
    else $breakfile=$root_path.($_SESSION['sess_file_break'] ?? '').URL_APPEND;

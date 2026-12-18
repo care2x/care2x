@@ -19,10 +19,12 @@ require_once($root_path.'include/care_api_classes/class_personell.php');
 $pers_obj=new Personell;
 $nr = $nr ?? '';
 $person=$pers_obj->getPersonellInfo($nr);
+if(!is_array($person)) $person=array();
 
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
-$dept=$dept_obj->getPhoneInfo($dept_nr);
+$dept=$dept_obj->getPhoneInfo((int)($dept_nr ?? 0));
+if(!is_array($dept)) $dept=array();
 
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
@@ -30,7 +32,7 @@ $glob_obj->getConfig('person_%');
 /* Check whether config foto path exists, else use default path */
 $default_photo_path='uploads/photos/registration';
 $photo_filename=($person['photo_filename'] ?? '');
-$photo_path = (is_dir($root_path.$GLOBAL_CONFIG['person_photo_path'])) ? $GLOBAL_CONFIG['person_photo_path'] : $default_photo_path;
+$photo_path = (!empty($GLOBAL_CONFIG['person_photo_path']) && is_dir($root_path.$GLOBAL_CONFIG['person_photo_path'])) ? $GLOBAL_CONFIG['person_photo_path'] : $default_photo_path;
 require_once($root_path.'include/core/inc_photo_filename_resolve.php');
 ?>
 <?php html_rtl($lang); ?>
@@ -58,7 +60,7 @@ div.box { border: double; border-width: thin; width: 100%; border-color: black; 
 <font face=verdana,arial size=5 color=maroon>
 <b>
 <?php
-echo ucfirst(($person['name_last'] ?? '')).', '.ucfirst(($person['name_first'] ?? ''));
+echo care2x_h(ucfirst((string)($person['name_last'] ?? ''))).', '.care2x_h(ucfirst((string)($person['name_first'] ?? '')));
 ?>
 </b>
 <img <?php echo $img_source; ?> align="right">
@@ -71,8 +73,8 @@ echo ucfirst(($person['name_last'] ?? '')).', '.ucfirst(($person['name_first'] ?
 </td>
 </tr>
 <tr>
-<td><UL><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo ($person['funk1'] ?? ''); ?><br>
-<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo ($person['inphone1'] ?? ''); ?><br></font></ul>
+<td><UL><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo care2x_h($person['funk1'] ?? ''); ?><br>
+<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo care2x_h($person['inphone1'] ?? ''); ?><br></font></ul>
 </td>
 </tr>
 <tr>
@@ -80,9 +82,9 @@ echo ucfirst(($person['name_last'] ?? '')).', '.ucfirst(($person['name_first'] ?
 </td>
 </tr>
 <tr>
-<td><UL><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo ($dept['funk1'] ?? ''); ?>
+<td><UL><font face=verdana,arial size=2 ><b><?php echo $LDBeeper ?>:</b><font color=red> <?php echo care2x_h($dept['funk1'] ?? ''); ?>
 <br>
-<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo ($dept['inphone1'] ?? ''); ?><br></font></ul>
+<font color=navy><b><?php echo $LDPhone ?>:</b> <?php echo care2x_h($dept['inphone1'] ?? ''); ?><br></font></ul>
 </td>
 </tr>
 
@@ -95,7 +97,7 @@ echo ucfirst(($person['name_last'] ?? '')).', '.ucfirst(($person['name_first'] ?
 
 
 <tr>
-<td><font face=verdana,arial size=2 ><?php echo ($pinfo["info"] ?? ''); ?></font>
+<td><font face=verdana,arial size=2 ><?php echo care2x_h($pinfo["info"] ?? ''); ?></font>
 </td>
 </tr>
  -->

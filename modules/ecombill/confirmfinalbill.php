@@ -30,8 +30,8 @@ $amtdue=$amtwithdisc-$paidamt;
 if($discount=="") $discount=0;
 $presdate=date("Y-m-d");
 
-$breakfile='final_bill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
-$returnfile='final_bill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
+$breakfile='final_bill.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
+$returnfile='final_bill.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
 
 # Start Smarty templating here
  /**
@@ -78,18 +78,18 @@ ob_end_clean();
 
 $smarty->append('JavaScript',$sTemp);
 
-$smarty->assign('FormTitle',$LDFinalBillPreview . ' - ' . $full_en);
+$smarty->assign('FormTitle',$LDFinalBillPreview . ' - ' . care2x_h($full_en ?? ''));
 
 $smarty->assign('sFormTag','<form name="confirmfrmfinal" method="POST" action="postfinalbill.php">');
 
 $smarty->assign('LDGeneralInfo',$LDGeneralInfo);
 $smarty->assign('LDPatientName',$LDPatientName);
-$smarty->assign('LDPatientNameData',($Encounter->encounter['title'] ?? '') . ' - ' . ($Encounter->encounter['name_first'] ?? '').' '.($Encounter->encounter['name_last'] ?? ''));
+$smarty->assign('LDPatientNameData',care2x_h($Encounter->encounter['title'] ?? '') . ' - ' . care2x_h($Encounter->encounter['name_first'] ?? '').' '.care2x_h($Encounter->encounter['name_last'] ?? ''));
 $smarty->assign('LDReceiptNumber',$LDBillNo);
 
 $smarty->assign('LDReceiptNumberData',$final_bill_no);
 $smarty->assign('LDPatientAddress',$LDPatientAddress);
-$smarty->assign('LDPatientAddressData',($Encounter->encounter['addr_str'] ?? '').' '.($Encounter->encounter['addr_str_nr'] ?? '').'<br>'.($Encounter->encounter['addr_zip'] ?? '').' '.($Encounter->encounter['addr_citytown_nr'] ?? ''));
+$smarty->assign('LDPatientAddressData',care2x_h($Encounter->encounter['addr_str'] ?? '').' '.care2x_h($Encounter->encounter['addr_str_nr'] ?? '').'<br>'.care2x_h($Encounter->encounter['addr_zip'] ?? '').' '.care2x_h($Encounter->encounter['addr_citytown_nr'] ?? ''));
 $smarty->assign('LDPaymentDate', $LDBillDate);
 $smarty->assign('LDPaymentDateData', formatDate2Local($presdate,$date_format));
 $smarty->assign('LDPatientType', $LDPatientType );
@@ -121,17 +121,17 @@ $smarty->assign('amtdue', $amtdue);
 $smarty->assign('LDCurrentPaidAmount', $LDCurrentPaidAmount);
 
 $smarty->assign('pbSubmit',createCssPlainButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),array('onclick'=>'submitform()')));
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
+$smarty->assign('pbCancel','<a href="'.care2x_h($breakfile).'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 $patientno = $patientno ?? '';
-$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'. $patientno .'">
-							      <input type="hidden" name="totalbill" value="'. $totalbill .'">
-							      <input type="hidden" name="discount" value="'.$discount .'">
-							      <input type="hidden" name="paidamt" value="'. $paidamt .'">
-							      <input type="hidden" name="amtdue" value="'.$amtdue .'">
-							      <input type="hidden" name="final_bill_no" value="'. $final_bill_no .'">
-							      <input type="hidden" name="lang" value="'. $lang .'">
-							      <input type="hidden" name="sid" value="'. $sid .'">');
+$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'.care2x_h($patientno).'">
+							      <input type="hidden" name="totalbill" value="'.care2x_h($totalbill).'">
+							      <input type="hidden" name="discount" value="'.care2x_h($discount).'">
+							      <input type="hidden" name="paidamt" value="'.care2x_h($paidamt).'">
+							      <input type="hidden" name="amtdue" value="'.care2x_h($amtdue).'">
+							      <input type="hidden" name="final_bill_no" value="'.care2x_h($final_bill_no).'">
+							      <input type="hidden" name="lang" value="'.care2x_h($lang).'">
+							      <input type="hidden" name="sid" value="'.care2x_h($sid).'">');
 
 /**
 * show Template

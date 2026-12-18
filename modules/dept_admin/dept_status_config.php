@@ -36,7 +36,7 @@ if($mode){
 									$_POST['modify_time']=date('YmdHis');
 									$dept_obj->setTable('care_department');
 									$dept_obj->setDataArray($_POST);
-									$dept_obj->where=' nr='.$dept_nr;
+									$dept_obj->setWhereCondition('nr=?',array($dept_nr));
 									if($dept_obj->updateDataFromInternalArray($dept_nr)){
 										header("location:dept_status_config.php".URL_REDIRECT_APPEND."&edit=1&updateok=1&dept_nr=$dept_nr");
 										exit;

@@ -46,9 +46,9 @@ error_reporting($ErrorLevel);
  {
    $sWardInfo='';
   while($stations=$ward_info->FetchRow()) {
-   $sWardInfo = $sWardInfo.'<tr><td><a href="'.strtr('nursing-station-pass.php'.URL_APPEND.'&rt=pflege&edit=1&station='.$stations['ward_id'].'&location_id='.$stations['ward_id'].'&ward_nr='.$stations['nr'].'&dept_nr='.$stations['dept_nr'],' ',' ').'"><div class="wardname"><li>'.strtoupper($stations['ward_id']).'&nbsp;</div></a> ';
+   $sWardInfo = $sWardInfo.'<tr><td><a href="'.care2x_h(strtr('nursing-station-pass.php'.URL_APPEND.'&rt=pflege&edit=1&station='.$stations['ward_id'].'&location_id='.$stations['ward_id'].'&ward_nr='.$stations['nr'].'&dept_nr='.$stations['dept_nr'],' ',' ')).'"><div class="wardname"><li>'.care2x_h(strtoupper($stations['ward_id'])).'&nbsp;</div></a> ';
    $sWardInfo = $sWardInfo."\n";
-   $sWardInfo = $sWardInfo.'</td><td>'.$stations['name'].'</td></tr>';
+   $sWardInfo = $sWardInfo.'</td><td>'.care2x_h($stations['name']).'</td></tr>';
   }
   $sWardInfo = $sWardInfo.'<tr><td colspan="3" <img '.createComIcon($root_path,'redpfeil.gif','0','absmiddle').'> <a href="nursing-station-manage-pass.php'.URL_APPEND.'">'.$LDClk2CreateAnotherWard.'</a></td></tr>';
  } else {
@@ -102,7 +102,7 @@ foreach($aSubMenuItem as $x => $v){
 	ob_start();
 		$smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');
 		$smarty2->assign('sSubMenuItem',$v);
-		$smarty2->assign('sSubMenuText',$aSubMenuText[$iRunner]);
+		$smarty2->assign('sSubMenuText',care2x_h($aSubMenuText[$iRunner]));
 		$smarty2->display('common/submenu_row.tpl');
  		$sTemp = ob_get_contents();
  	ob_end_clean();

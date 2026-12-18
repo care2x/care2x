@@ -106,7 +106,10 @@ $pdf->ezTable($data,'','',array('xPos'=>'left','xOrientation'=>'right','showLine
 $y=$pdf->ezText("\n".$medocs['aux_notes']."\n",$report_textsize);
 
 # Check if patient got medical advice
-if(stristr($medocs['short_notes'],'got_medical_advice')) $advice=$LDYes;
+# The entry form stores 'marre_keshille_mjekesore' (Albanian for
+# "received medical advice"); older records/templates used
+# 'got_medical_advice'. Accept both, or Yes always prints as No.
+if(stristr($medocs['short_notes'],'marre_keshille_mjekesore')||stristr($medocs['short_notes'],'got_medical_advice')) $advice=$LDYes;
 	else $advice=$LDNo;
 $data=NULL;
 # Print the add insurance info

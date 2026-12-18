@@ -15,10 +15,13 @@ require_once($root_path.'include/care_api_classes/class_notes.php');
 */
 class Medocs extends Notes {
 	/**
-	* Table name for feeding types
+	* Table name for medocs documents (encounter notes,
+	* type_nr 12 = diagnosis, 13 = therapy). Stage 5: this
+	* wrongly named care_type_feeding, so any inherited
+	* Core write through a Medocs object hit that table.
 	* @var string
 	*/
-	var $tb_medocs='care_type_feeding';
+	var $tb_medocs='care_encounter_notes';
 	/**
 	* Table name for person registration data
 	* @var string
@@ -30,8 +33,10 @@ class Medocs extends Notes {
 	* @param int Encounter number
 	*/
 	function __construct($nr=0){
+		# Stage 5: run the Notes constructor so coretable and
+		# ref_array are the notes table/fields, not unset/wrong.
+		parent::__construct();
 		if($nr) $this->enc_nr=$nr;
-		$this->coretable=$this->tb_medocs;
 	}
 	/**
 	* Gets all medocs documents based on the given key number.
@@ -56,16 +61,17 @@ class Medocs extends Notes {
 		global $db;
 		# type nr 12 = diagnosis text notes
 		if($nr_type=='_ENC'){
-			$this->sql="SELECT n.nr,n.encounter_nr,n.date,n.time,n.notes,e.is_discharged  FROM   $this->tb_notes, $this->tb_enc AS e
-				WHERE n.encounter_nr=".$nr." AND n.encounter_nr=e.encounter_nr AND n.type_nr=12 AND n.status NOT IN ($this->dead_stat)
+			$this->sql="SELECT n.nr,n.encounter_nr,n.date,n.time,n.notes,e.is_discharged  FROM   $this->tb_notes AS n, $this->tb_enc AS e
+				WHERE n.encounter_nr=? AND n.encounter_nr=e.encounter_nr AND n.type_nr=12 AND n.status NOT IN ($this->dead_stat)
 				ORDER BY n.date DESC";
-		}elseif($nr_type='_REG'){
+		}elseif($nr_type=='_REG'){
 			$this->sql="SELECT  n.nr,n.encounter_nr,n.date,n.time,n.notes,e.is_discharged  FROM $this->tb_person AS p, $this->tb_notes AS n, $this->tb_enc AS e
-				WHERE p.pid=".$nr." AND e.pid=p.pid AND e.encounter_nr=n.encounter_nr AND n.type_nr=12 AND n.status NOT IN ($this->dead_stat)
+				WHERE p.pid=? AND e.pid=p.pid AND e.encounter_nr=n.encounter_nr AND n.type_nr=12 AND n.status NOT IN ($this->dead_stat)
 				ORDER BY n.date DESC";
+		}else{
+			return false;
 		}
-		//echo $this->sql;
-        if($this->res['_gmed']=$db->Execute($this->sql)) {
+        if($this->res['_gmed']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['_gmed']->RecordCount()) {
 				 return $this->res['_gmed'];
 			} else { return false; }
@@ -120,11 +126,13 @@ class Medocs extends Notes {
 						nd.time,
 						nd.staff_nr,
 						nd.staff_name,
+						nd.staff_nr AS personell_nr,
+						nd.staff_name AS personell_name,
 						nt.notes AS therapy
 		FROM $this->tb_notes AS nd LEFT JOIN $this->tb_notes AS nt ON nd.nr=nt.ref_notes_nr
-		WHERE   nd.nr=$nr";
+		WHERE   nd.nr=?";
 
-        if($this->res['gmd']=$db->Execute($this->sql)) {
+        if($this->res['gmd']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['gmd']->RecordCount()) {
 				 return $this->res['gmd']->FetchRow();
 			} else { return false; }

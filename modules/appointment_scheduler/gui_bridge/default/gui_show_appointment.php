@@ -11,18 +11,13 @@ function cancelAppointment(nr) {
 		}
 	}
 }
-function checkApptDate(d,e,n){
-	fg=false;
-	if(d=="<?php echo date('Y-m-d'); ?>"){
-		fg=true;
-	}else{
-		if (confirm("<?php echo $LDAppointNotToday.'\n'.$LDSureAdmitAppoint; ?>")){
-			fg=true;
-		}
-	}
-	if(fg){
-		window.location.href="<?php echo $root_path.'modules/registration_admission/aufnahme_start.php'.URL_REDIRECT_APPEND; ?>&pid=<?php echo ($_SESSION['sess_pid'] ?? '') ?>&origin=patreg_reg&encounter_class_nr="+e+"&appt_nr="+n;
-	}
+function checkApptDate(d){
+	/* Confirm only; the Admit form POSTs pid/encounter_class_nr/
+	   appt_nr (row values, never sess_pid). POST lets
+	   aufnahme_start.php complete the appointment when the
+	   patient already has an open encounter, CSRF-checked. */
+	if(d=="<?php echo date('Y-m-d'); ?>") return true;
+	return confirm("<?php echo $LDAppointNotToday.'\n'.$LDSureAdmitAppoint; ?>");
 }
 
 //  Script End -->
@@ -108,7 +103,13 @@ while($row=$result->FetchRow()){
 	?>
 	<?php echo createCssButton(care2xLangLabel($root_path,$lang,'specials','LDEdit','Edit'),$editorfile.URL_APPEND.'&pid='.$row['pid'].'&target=&mode=select&nr='.$row['nr']); ?> <br>
 <!-- 	<a href="<?php echo $root_path.'modules/registration_admission/aufnahme_start.php'.URL_APPEND; ?>&pid=<?php echo $row['pid'] ?>&origin=patreg_reg&encounter_class_nr=<?php echo $row['encounter_class_nr']; ?>&appt_nr=<?php echo $row['nr']; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit'),''); ?></a> <br>
- -->		<a href="javascript:checkApptDate('<?php echo $row['date'] ?>','<?php echo $row['encounter_class_nr'] ?>','<?php echo $row['nr'] ?>' )"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit'),''); ?></a> <br>
+ -->		<form method="post" action="<?php echo $root_path.'modules/registration_admission/aufnahme_start.php'.URL_APPEND; ?>" onsubmit="return checkApptDate('<?php echo $row['date'] ?>')" style="display:inline">
+		<input type="hidden" name="pid" value="<?php echo (int)$row['pid'] ?>">
+		<input type="hidden" name="origin" value="patreg_reg">
+		<input type="hidden" name="encounter_class_nr" value="<?php echo (int)$row['encounter_class_nr'] ?>">
+		<input type="hidden" name="appt_nr" value="<?php echo (int)$row['nr'] ?>">
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit')); ?>
+		</form> <br>
 
 	<?php
 			}

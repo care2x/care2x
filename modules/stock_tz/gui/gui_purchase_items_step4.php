@@ -11,10 +11,10 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 }
 //-->
 </script>
-<script language="javascript" src="../../js/check_stock_purchase_items_form.js"></script>
 </head>
 
 <body>
+<?php if(!empty($stock_error)) echo '<p align="center"><font color="red"><b>'.care2x_h($stock_error).'</b></font></p>'; if(!empty($stock_message)) echo '<p align="center"><font color="green"><b>'.care2x_h($stock_message).'</b></font></p>'; ?>
 <table width="100%" border="0">
  <tr valign=top>
   <td bgcolor="#99ccff" >
@@ -22,31 +22,35 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 	  <tr  class="titlebar" >
 	  	<td>&nbsp;&nbsp;<font color="#330066">Purchase Items - Final Summary
 </font></td>
-	  	<td align="right" width="213"><a href="<?php echo ($_SESSION['backpath_diag'] ?? 'stock_main_menu.php');?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><?php if(($_SESSION['ispopup'] ?? '')=="true")
+	  	<td align="right" width="213"><a href="<?php echo care2x_h($_SESSION['backpath_diag'] ?? 'stock_main_menu.php');?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><?php if(($_SESSION['ispopup'] ?? '')=="true")
 	  		$closelink='javascript:window.close();';
 	  	else
 	  		$closelink='../../main/startframe.php?ntid=false&lang='.(isset($lang)?$lang:'en');
-	  	?><a href="<?php echo $closelink; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+	  	?><a href="<?php echo care2x_h($closelink); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 	  	</td>
 	  </tr>
   </table>
     </td>
  </tr>
   <tr>
-    <td><form name="icd10" method="post" action="" onSubmit="javascript:submit_form(this,'purchase_items_step1.php','<?php echo $sid ?>','search'); return false;">
+    <td><form name="step4" method="post" action="purchase_items_step4.php"><input type="hidden" name="task" value="create_transfers">
 <table width="100%" border="0" bgcolor="#CAD3EC" cellpadding="1" cellspacing="1">
           <tr>
             <td width="100%" align="center"><table width="750" border="0">
                     <tr bgcolor="#ffffdd">
-                      <td valign="top"><b>Following items are now in transfer (incoming):</b></td>
+                      <td valign="top"><b><?php echo !empty($purchase_done) ? 'Following items are now in transfer (incoming):' : 'Following items will be put in transfer (incoming) when you confirm:'; ?></b></td>
 					</tr>
 					<tr>
 					  <td valign="top">
 					  	<table border="0" width="750" bgcolor="#ffffdd" cellpadding="1" cellspacing="2">
-					  <?php 
-					  while(list($x,$v) = each($tempitems))
-					  	echo '<tr bgcolor="#ffffaa"><td width="100">'.$x.'</td><td>'.$stock_obj->get_description($x).'</td><td width="90">'.$v.' Pcs.</td></tr>';
-					  $druglist_no = false; 
+					  <?php
+					  $summary_items = !empty($purchase_done) ? (array)($created_items ?? array()) : (array)$tempitems;
+					  if(empty($summary_items) && empty($skipped_items))
+					  	echo '<tr bgcolor="#ffffaa"><td colspan="3">Nothing pending. Go back to Purchase Items and select items first; nothing was saved here.</td></tr>';
+					  foreach($summary_items as $x=>$v)
+					  	echo '<tr bgcolor="#ffffaa"><td width="100">'.care2x_h($x).'</td><td>'.care2x_h($stock_obj->get_description($x)).'</td><td width="90">'.care2x_h($v).' Pcs.</td></tr>';
+					  foreach((array)($skipped_items ?? array()) as $x=>$v)
+					  	echo '<tr bgcolor="#ffcccc"><td width="100">'.care2x_h($x).'</td><td>'.care2x_h($stock_obj->get_description($x)).' <b>(skipped, not saved)</b></td><td width="90">'.care2x_h($v).' Pcs.</td></tr>';
 					  ?> 
 					  	</table>
 					  	</td>
@@ -57,10 +61,9 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 					<tr>
 					  <td valign="top">
 					  	<table border="0" width="750" bgcolor="#ffffdd" cellpadding="1" cellspacing="2">
-					  <?php 
-					  while(list($x,$v) = each($temporders))
-					  	echo '<tr bgcolor="#ffffaa"><td width="100">'.$x.'</td><td>'.$stock_obj->get_order_description($x).'</td></tr>';
-					  $druglist_no = false;
+					  <?php
+					  foreach((array)$temporders as $x=>$v)
+					  	echo '<tr bgcolor="#ffffaa"><td width="100">'.care2x_h($x).'</td><td>'.care2x_h($stock_obj->get_order_description($x)).'</td></tr>';
 					  ?> 
 					  	</table>
 					  	</td>
@@ -68,6 +71,7 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
                   </table>
                   
               <br>
+              <?php if(empty($purchase_done) && !empty($tempitems)) { ?><input type="submit" value="Confirm: save to transfer table"><br><br><?php } ?>
               <a href="stock_tz_pass.php">Back to menu</a> </td>
           </tr>
           <tr>
@@ -88,5 +92,5 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 </body>
 </html>
 <script language="javascript">
-document.icd10.keyword.focus();
+if(document.icd10 && document.icd10.keyword) document.icd10.keyword.focus();
 </script>

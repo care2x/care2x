@@ -87,7 +87,7 @@ class Ward extends Encounter {
 									'room_nr',
 									'ward_nr',
 									'dept_nr',
-									'nr_of_beds',
+									'nr_of_beds','closed_beds',
 									'info',
 									'status',
 									'history',
@@ -132,18 +132,26 @@ class Ward extends Encounter {
 	*/
 	function getAllWardsItemsObject(&$items, $dept_nr='0') {
 	    global $db;
+	    # Stage 5: $items is a column list (identifier, cannot be
+	    # bound) - keep only plain identifiers / *.
+	    $cols=array();
+	    foreach(explode(',',(string)$items) as $c){ $c=trim($c);
+	        if($c==='*'||preg_match('/^[a-z0-9_]+$/i',$c)) $cols[]=$c; }
+	    if(empty($cols)) $cols=array('nr');
+	    $items=implode(',',$cols);
 	    $this->sql="SELECT $items  FROM $this->tb_ward WHERE status NOT IN ($this->dead_stat)";
+	    $sql_params=array();
 	    //gjergji - show only info on my departement
-		if(isset($dept_nr) && !empty($dept_nr) ) {
-			$this->sql.=" AND ( ";
-			foreach ($dept_nr as $key=>$val) {
-				$tmp .= "dept_nr = " . $val . " OR ";
-			}
-			$this->sql .= substr($tmp,0,-4) ;
-			$this->sql .= " ) "	;
+	    # Stage 5: normalize scalar/array dept list, bind values,
+	    # and only add the condition when non-empty (previously a
+	    # scalar dept produced a broken "AND ( )").
+	    $dept_list=array();
+	    foreach((array)$dept_nr as $val){ if((int)$val>0) $dept_list[]=(int)$val; }
+	    if(!empty($dept_list)){
+	        $this->sql.=" AND dept_nr IN (".implode(',',array_fill(0,count($dept_list),'?')).")";
+	        $sql_params=$dept_list;
 	    }
-        //echo $this->sql;
-        if($this->res['gawio']=$db->Execute($this->sql)) {
+        if($this->res['gawio']=$db->Execute($this->sql,$sql_params)) {
             if($this->rec_count=$this->res['gawio']->RecordCount()) {
 				 return $this->res['gawio'];
 			} else { return false; }
@@ -182,6 +190,11 @@ class Ward extends Encounter {
 	*/
 	function getAllWardsItemsArray(&$items) {
 	    global $db;
+	    $cols=array();
+	    foreach(explode(',',(string)$items) as $c){ $c=trim($c);
+	        if($c==='*'||preg_match('/^[a-z0-9_]+$/i',$c)) $cols[]=$c; }
+	    if(empty($cols)) $cols=array('nr');
+	    $items=implode(',',$cols);
 	    $this->sql="SELECT $items  FROM $this->tb_ward WHERE  status NOT IN ('hidden','deleted','closed','inactive')";
         if($this->result=$db->Execute($this->sql)) {
             if($this->result->RecordCount()) {
@@ -204,8 +217,7 @@ class Ward extends Encounter {
         //echo $this->sql;
         if($this->result=$db->Execute($this->sql)) {
             if($this->result->RecordCount()) {
-				 while($this->buffer_array=$this->result->FetchRow());
-				 return $this->buffer_array;
+				 return $this->result->GetArray();
 			} else { return false; }
 		} else { return false; }
     }
@@ -218,10 +230,10 @@ class Ward extends Encounter {
 	function WardName($nr){
 	    global $db;
 		if(empty($nr)) return false;
-        if($this->result=$db->Execute("SELECT name FROM $this->tb_ward WHERE nr=$nr")) {
+        if($this->result=$db->Execute("SELECT name FROM $this->tb_ward WHERE nr=?",array($nr))) {
             if($this->result->RecordCount()){
 				 $this->row=$this->result->FetchRow();
-				 return $this->row['name'];
+				 return is_array($this->row) ? ($this->row['name'] ?? false) : false;
 			} else { return false; }
 		} else { return false; }
 	}
@@ -240,8 +252,8 @@ class Ward extends Encounter {
 		global $db;
 		if(!is_numeric($ward_nr)) return false;
 		$this->sql="SELECT w.*,d.name_formal AS dept_name FROM $this->tb_ward AS w LEFT JOIN $this->tb_dept AS d ON w.dept_nr=d.nr
-					WHERE w.nr=$ward_nr AND w.status NOT IN ('closed',$this->dead_stat)";
-        if($this->res['gwi']=$db->Execute($this->sql)) {
+					WHERE w.nr=? AND w.status NOT IN ('closed',$this->dead_stat)";
+        if($this->res['gwi']=$db->Execute($this->sql,array($ward_nr))) {
             if($this->rec_count=$this->res['gwi']->RecordCount()) {
 				 return $this->res['gwi']->FetchRow();
 			} else { return false; }
@@ -261,8 +273,8 @@ class Ward extends Encounter {
 	*/
 	function getRoomInfo($ward_nr,$s_nr,$e_nr){
 		global $db;
-		$this->sql="SELECT * FROM $this->tb_room WHERE type_nr=1 AND ward_nr=$ward_nr AND room_nr  >= '$s_nr' AND room_nr <= '$e_nr' AND  status NOT IN ($this->dead_stat) ORDER BY room_nr";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT * FROM $this->tb_room WHERE type_nr=1 AND ward_nr=? AND room_nr  >= ? AND room_nr <= ? AND  status NOT IN ($this->dead_stat) ORDER BY room_nr";
+		if($this->result=$db->Execute($this->sql,array($ward_nr,$s_nr,$e_nr))) {
             if($this->rec_count=$this->result->RecordCount()) {
 				 return $this->result;
 			} else {return false; }
@@ -271,8 +283,8 @@ class Ward extends Encounter {
 
 	function getWardNrFromID($ward_id) {
 		global $db;
-		$this->sql="SELECT nr FROM $this->tb_ward WHERE ward_id='$ward_id'";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT nr FROM $this->tb_ward WHERE ward_id=?";
+		if($this->result=$db->Execute($this->sql,array($ward_id))) {
             if($Row=$this->result->FetchRow()) {
 				 return $Row['nr'];
 			} else {return false; }
@@ -332,21 +344,21 @@ class Ward extends Encounter {
 									LEFT JOIN $this->tb_location AS b  ON 	(r.encounter_nr=b.encounter_nr
 																								AND r.group_nr=b.group_nr
 																								AND	b.type_nr=5
-																								AND b.status NOT IN ('$pstat','closed',$this->dead_stat)
-																								AND b.date_from<='$date'
-										 														AND ('$date'<=b.date_to OR b.date_to ='$dbf_nodate')
+																								AND b.status NOT IN (?,'closed',$this->dead_stat)
+																								AND b.date_from<=?
+										 														AND (?<=b.date_to OR b.date_to =?)
 																								)
 									LEFT JOIN $this->tb_enc AS e ON b.encounter_nr=e.encounter_nr
 									LEFT JOIN $this->tb_person AS p ON e.pid=p.pid
 									LEFT JOIN $this->tb_ic AS i ON e.insurance_class_nr=i.class_nr
 									LEFT JOIN $this->tb_notes AS n ON b.encounter_nr=n.encounter_nr AND n.type_nr=6
-							WHERE  r.group_nr=$ward_nr
+							WHERE  r.group_nr=?
 											AND	r.type_nr=4
-											AND r.status NOT IN ('$pstat','closed',$this->dead_stat)
-										 	AND ('$date'<=r.date_to OR r.date_to ='$dbf_nodate')
+											AND r.status NOT IN (?,'closed',$this->dead_stat)
+										 	AND (?<=r.date_to OR r.date_to =?)
 							/*GROUP BY r.location_nr*/
 							ORDER BY r.location_nr,b.location_nr";
-		if($this->result=$db->Execute($this->sql)){
+		if($this->result=$db->Execute($this->sql,array($pstat,$date,$date,$dbf_nodate,$ward_nr,$pstat,$date,$dbf_nodate))){
 			if($this->rec_count=$this->result->RecordCount()){
 				//echo $this->result->RecordCount();
 				//echo $this->sql.'  count';
@@ -355,7 +367,7 @@ class Ward extends Encounter {
 				//echo $this->sql.'no count';
 				return false;
 			}
-		}else{echo $this->sql.'no sql';return false;}
+		}else{return false;}
 	}
 	/**
 	* Returns ward occupants (inpatients) information on a given date.
@@ -397,9 +409,8 @@ class Ward extends Encounter {
 	* @return boolean
 	*/
 	function closeBed($ward_nr,$room_nr,$bed_nr){
-		$this->sql="UPDATE $this->tb_room SET closed_beds=".$this->ConcatFieldString("closed_beds","$bed_nr/")." WHERE type_nr=1 AND room_nr=$room_nr AND ward_nr=$ward_nr";
-		//if( $this->Transact($this->sql)) return true; else echo $this->sql;
-		return $this->Transact($this->sql);
+		$this->sql="UPDATE $this->tb_room SET closed_beds=CONCAT(closed_beds,?) WHERE type_nr=1 AND room_nr=? AND ward_nr=?";
+		return $this->Transact($this->sql,array($bed_nr.'/',$room_nr,$ward_nr));
 	}
 	/**
 	* Opens a bed.
@@ -413,18 +424,17 @@ class Ward extends Encounter {
 	function openBed($ward_nr,$room_nr,$bed_nr){
 		global $dbtype;
 		switch ($dbtype){
-			case 'mysql': $this->sql="UPDATE $this->tb_room SET closed_beds=".$this->ReplaceFieldString("closed_beds","$bed_nr/","")." WHERE type_nr=1 AND room_nr=$room_nr AND ward_nr=$ward_nr";
-				break;
 			case 'postgres':
 			case 'postgres7':
 				$room_obj=$this->getRoomInfo($ward_nr,$room_nr,$room_nr);
-				$room_info=$room_obj->FetchRow();
-				$closedbeds=str_replace("$bed_nr/","",$room_info['closed_beds']);
-				$this->sql="UPDATE $this->tb_room SET closed_beds='$closedbeds' WHERE type_nr=1 AND room_nr=$room_nr AND ward_nr=$ward_nr";
-				break;
+				$room_info=$room_obj ? $room_obj->FetchRow() : false;
+				$closedbeds=str_replace("$bed_nr/","",is_array($room_info) ? (string)($room_info['closed_beds'] ?? '') : '');
+				$this->sql="UPDATE $this->tb_room SET closed_beds=? WHERE type_nr=1 AND room_nr=? AND ward_nr=?";
+				return $this->Transact($this->sql,array($closedbeds,$room_nr,$ward_nr));
+			default:
+				$this->sql="UPDATE $this->tb_room SET closed_beds=REPLACE(closed_beds,?,'') WHERE type_nr=1 AND room_nr=? AND ward_nr=?";
+				return $this->Transact($this->sql,array($bed_nr.'/',$room_nr,$ward_nr));
 		}
-		//if( $this->Transact($this->sql)) return true; else echo $this->sql;
-		return $this->Transact($this->sql);
 	}
 	/**
 	* Saves ward new ward information.
@@ -463,8 +473,8 @@ class Ward extends Encounter {
 		if(isset($this->data_array['date_create'])) unset($this->data_array['date_create']);
 		if(isset($this->data_array['create_id'])) unset($this->data_array['create_id']);
 		// clear the where condition
-		$this->where='';
-		$this->data_array['history']="CONCAT(history,'Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n')";
+		$this->where=''; $this->where_params=array();
+		$this->data_array['history']=SqlExpr::concatSelf('history',"Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		return $this->updateDataFromInternalArray($nr);
 	}
@@ -476,8 +486,8 @@ class Ward extends Encounter {
 	*/
 	function IDExists($id){
 		global $db;
-		$this->sql="SELECT ward_id FROM $this->tb_ward WHERE ward_id='$id' AND status NOT IN ('closed','inactive','void','deleted','hidden')";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT ward_id FROM $this->tb_ward WHERE ward_id=? AND status NOT IN ('closed','inactive','void','deleted','hidden')";
+		if($this->result=$db->Execute($this->sql,array($id))){
 			if($this->result->RecordCount()){
 				return true;
 			}else{return false;}
@@ -493,11 +503,11 @@ class Ward extends Encounter {
 		global $db;
 		$this->sql="SELECT nr FROM $this->tb_location
 						WHERE type_nr=4
-							AND group_nr=$nr
+							AND group_nr=?
 							AND date_from NOT  IN  ('0000-00-00','')
 							AND date_to  IN  ('0000-00-00','')
 							AND status NOT IN ('closed','inactive','void','hidden','deleted')";
-		if($this->result=$db->Execute($this->sql)){
+		if($this->result=$db->Execute($this->sql,array($nr))){
 			if($this->result->RecordCount()){
 				return true;
 			}else{return false;}
@@ -516,14 +526,14 @@ class Ward extends Encounter {
 		global $_SESSION;
 		$this->_useWard();
 		// clear the where condition
-		$this->where='';
+		$this->where=''; $this->where_params=array();
 		$data['is_temp_closed']=$flag;
 		if($flag){
 			$action='Closed temporary';
 		}else{
 			$action='Reopened';
 		}
-		$data['history']="CONCAT(history,'$action: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n')";
+		$data['history']=SqlExpr::concatSelf('history',"$action: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 		$data['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array=$data;
 		return $this->updateDataFromInternalArray($nr);
@@ -556,10 +566,10 @@ class Ward extends Encounter {
 		global $_SESSION;
 		$this->_useWard();
 		// clear the where condition
-		$this->where='';
+		$this->where=''; $this->where_params=array();
 		$data['date_close']=date('Y-m-d');
 		$data['status']='inactive';
-		$data['history']="CONCAT(history,'Closed nonreversible: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n')";
+		$data['history']=SqlExpr::concatSelf('history',"Closed nonreversible: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 		$data['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array=$data;
 		return $this->updateDataFromInternalArray($nr);
@@ -606,9 +616,9 @@ class Ward extends Encounter {
 	function countCreatedRooms(){
 	    global $db, $dbf_nodate;
 		$this->sql="SELECT COUNT(r.room_nr) AS nr_rooms,w.nr  FROM $this->tb_room AS r, $this->tb_ward AS w
-							WHERE w.nr=r.ward_nr AND r.date_close='$dbf_nodate' AND r.status NOT IN ('closed','inactive','void','hidden','deleted')
+							WHERE w.nr=r.ward_nr AND r.date_close=? AND r.status NOT IN ('closed','inactive','void','hidden','deleted')
 							 GROUP BY w.nr";
-        if($result=$db->Execute($this->sql)) {
+        if($result=$db->Execute($this->sql,array($dbf_nodate))) {
             if($result->RecordCount()) {
 	    			 return $result;
 			} else { return false; }
@@ -630,9 +640,9 @@ class Ward extends Encounter {
 	function getRoomsData($ward_nr=0){
 	    global $db;
 	    if(!$ward_nr) return FALSE;
-		$this->sql="SELECT *  FROM $this->tb_room WHERE ward_nr='$ward_nr' AND status NOT IN ('closed','inactive','void','hidden','deleted')
+		$this->sql="SELECT *  FROM $this->tb_room WHERE ward_nr=? AND status NOT IN ('closed','inactive','void','hidden','deleted')
 							 ORDER BY room_nr";
-        if($this->result=$db->Execute($this->sql)) {
+        if($this->result=$db->Execute($this->sql,array($ward_nr))) {
             if($this->result->RecordCount()) {
 				 return $this->result;
 			} else { return false; }
@@ -667,11 +677,11 @@ class Ward extends Encounter {
 		if($ward_nr) $this->ward_nr=$ward_nr;
 			elseif(!$this->ward_nr) return false;
 		$this->sql="SELECT room_nr FROM $this->tb_room
-							WHERE ward_nr=$this->ward_nr
-								AND room_nr=$room_nr
-								AND date_close = '$dbf_nodate'
+							WHERE ward_nr=?
+								AND room_nr=?
+								AND date_close = ?
 								AND status NOT IN ($this->dead_stat)";
-        if($this->result=$db->Execute($this->sql)) {
+        if($this->result=$db->Execute($this->sql,array($this->ward_nr,$room_nr,$dbf_nodate))) {
             if($this->result->RecordCount()) {
 				 return true;
 			} else { return false; }
@@ -702,13 +712,12 @@ class Ward extends Encounter {
 		if($ward_nr) $this->ward_nr=$ward_nr;
 			elseif(!$this->ward_nr) return false;
 		$this->sql="SELECT * FROM $this->tb_room
-							WHERE ward_nr=$this->ward_nr";
-
-		if($room_nr) $this->sql.=" AND room_nr=$room_nr";
-
-		$this->sql.="  AND date_close = '$dbf_nodate' AND status NOT IN ($this->dead_stat)";
-
-        if($this->result=$db->Execute($this->sql)) {
+							WHERE ward_nr=?";
+		$sql_params=array($this->ward_nr);
+		if($room_nr){ $this->sql.=" AND room_nr=?"; $sql_params[]=$room_nr; }
+		$this->sql.="  AND date_close = ? AND status NOT IN ($this->dead_stat)";
+		$sql_params[]=$dbf_nodate;
+        if($this->result=$db->Execute($this->sql,$sql_params)) {
             if($this->result->RecordCount()) {
 				 return true;
 			} else { return false; }
@@ -754,12 +763,12 @@ class Ward extends Encounter {
 	*/
 	function countBeds($ward_nr){
 	    global $db;
-		$this->sql="SELECT SUM(nr_of_beds) AS nr FROM $this->tb_room WHERE ward_nr=$ward_nr AND
+		$this->sql="SELECT SUM(nr_of_beds) AS nr FROM $this->tb_room WHERE ward_nr=? AND
 		is_temp_closed IN ('',0) AND status NOT IN ($this->dead_stat)";
-        if($buf=$db->Execute($this->sql)) {
+        if($buf=$db->Execute($this->sql,array($ward_nr))) {
             if($buf->RecordCount()) {
 				$row=$buf->FetchRow();
-				 return $row['nr'];
+				 return is_array($row) ? ($row['nr'] ?? false) : false;
 			} else { return false; }
 		} else { return false; }
 	}
@@ -784,7 +793,8 @@ class Ward extends Encounter {
 	*/
 	function createWaitingInpatientList($ward_nr=0){
 		global $db;
-		if($ward_nr) $cond="AND current_ward_nr='$ward_nr'";
+		$sql_params=array();
+		if($ward_nr){ $cond="AND current_ward_nr=?"; $sql_params[]=$ward_nr; }
 			else $cond='';
 		//if(empty($key)) return false;
 		$this->sql="SELECT e.encounter_nr, e.encounter_class_nr, e.current_ward_nr, p.pid, p.name_last, p.name_first, p.date_birth, p.sex,w.ward_id
@@ -792,8 +802,7 @@ class Ward extends Encounter {
 					LEFT JOIN $this->tb_person AS p ON e.pid=p.pid
 					LEFT JOIN $this->tb_ward AS w ON e.current_ward_nr=w.nr
 				WHERE e.encounter_class_nr='1' AND  e.is_discharged IN ('',0) $cond AND  in_ward IN ('',0)";
-		//echo $sql;
-	    if ($this->res['_cwil']=$db->Execute($this->sql)){
+	    if ($this->res['_cwil']=$db->Execute($this->sql,$sql_params)){
 		   	if ($this->rec_count=$this->res['_cwil']->RecordCount()){
 				return $this->res['_cwil'];
 			}else{return false;}
@@ -826,11 +835,10 @@ class Ward extends Encounter {
 					LEFT JOIN $this->tb_ward AS w ON e.encounter_class_nr=1 AND e.current_ward_nr=w.nr
 					LEFT JOIN $this->tb_dept AS d ON (e.encounter_class_nr=1 AND e.current_ward_nr=w.nr AND w.dept_nr = d.nr)
 																	OR	(e.encounter_class_nr=2 AND e.current_dept_nr=d.nr)
-					LEFT JOIN $this->tb_location AS r ON r.encounter_nr=$enc_nr AND r.group_nr=w.nr AND r.type_nr=4 AND r.status<>'discharged'
-					LEFT JOIN $this->tb_location AS b ON b.encounter_nr=$enc_nr AND  b.group_nr=w.nr AND b.type_nr=5 AND b.status<>'discharged'
-					WHERE e.encounter_nr=$enc_nr AND e.status NOT IN ($this->dead_stat)";
-		//echo $sql;
-	    if ($this->res['eli']=$db->Execute($this->sql)){
+					LEFT JOIN $this->tb_location AS r ON r.encounter_nr=? AND r.group_nr=w.nr AND r.type_nr=4 AND r.status<>'discharged'
+					LEFT JOIN $this->tb_location AS b ON b.encounter_nr=? AND  b.group_nr=w.nr AND b.type_nr=5 AND b.status<>'discharged'
+					WHERE e.encounter_nr=? AND e.status NOT IN ($this->dead_stat)";
+	    if ($this->res['eli']=$db->Execute($this->sql,array($enc_nr,$enc_nr,$enc_nr))){
 		   	if ($this->rec_count=$this->res['eli']->RecordCount()){
 				return $this->res['eli']->FetchRow();
 			}else{return false;}

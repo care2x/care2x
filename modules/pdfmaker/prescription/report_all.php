@@ -7,6 +7,7 @@ $report_authorsize=10;
 
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 error_reporting($ErrorLevel);
 
 /**
@@ -231,6 +232,11 @@ if(!stristr((string)$filter,(string)$nr)){
 						break;
 				}
 			}
+			# companion: JSON (Stage 6) or legacy serialized scalar; a plain
+			# stored value (e.g. '0' or '123,456') passes through unchanged.
+			$companion_decoded=care2x_serial_decode($report['companion'] ?? null,null);
+			$companion_value=is_scalar($companion_decoded) ? (string)$companion_decoded : (is_string($report['companion'] ?? null) && $report['companion']!=='' ? $report['companion'] : '0');
+			if($companion_value==='') $companion_value='0';
 			$prescriptionData[] = array(
 				 'bestellnum' => $report['bestellnum'],
 				 'article' => $report['article'] ,
@@ -239,7 +245,7 @@ if(!stristr((string)$filter,(string)$nr)){
 				 'application_type_nr' => $app_type,
 				 'sub_speed' => $report['sub_speed'] ,
 				 'notes_sub' => $report['notes_sub'],
-				 'companion' => (is_string($report['companion'] ?? null) && preg_match('/^s:\d+:/',$report['companion']) ? (unserialize($report['companion'],array('allowed_classes'=>false)) ?: '0') : ($report['companion'] ?? '0')));
+				 'companion' => $companion_value);
 		}
 	}
 }

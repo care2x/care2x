@@ -1,11 +1,17 @@
 <?php
 $root_path = '../../../';
 require($root_path.'/include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'wards', array('mode'=>'403')); // Stage 3 guard (AJAX endpoint)
 global $db;
-extract($_POST);
+# Only dose/times are read as bare variables here (bestellnum is
+# read from $_POST below). Take them explicitly instead of
+# extract($_POST), which let POST overwrite $db and other
+# application variables (security Stage 2).
+if(isset($_POST['dose'])) $dose=$_POST['dose'];
+if(isset($_POST['times'])) $times=$_POST['times'];
 
-# clean input data
-$keyword=addslashes(trim(($_POST['bestellnum'] ?? '')));
+# Stage 5: bound as parameter below, no addslashes.
+$keyword=trim(($_POST['bestellnum'] ?? ''));
 //$db->debug=true;
 $dose = $dose ?? 0;
 $times = $times ?? 0;
@@ -19,13 +25,13 @@ $sql="SELECT care_pharma_products_main.bestellnum,
          INNER JOIN care_pharma_products_main_sub ON (
          care_pharma_products_main.bestellnum =
           care_pharma_products_main_sub.bestellnum)
-    WHERE care_pharma_products_main_sub.bestellnum = '$keyword'
+    WHERE care_pharma_products_main_sub.bestellnum = ?
     GROUP BY care_pharma_products_main.bestellnum";
 
-$pharmaStock=$db->Execute($sql);
+$pharmaStock=$db->Execute($sql,array($keyword));
 	
 if (!$pharmaStock) {
-	echo "<li>Could not successfully run query ($sql) from DB: " . mysql_error(). "</li>";
+	echo "<li>Could not successfully run query.</li>";
 	exit;
 }	
 $pharmaQuantity = 0;
@@ -39,14 +45,14 @@ $sql="SELECT sum(care_encounter_prescription_sub.quantity) AS presc,
           care_encounter_prescription_sub.article
     FROM care_encounter_prescription_sub
     WHERE care_encounter_prescription_sub.`status` = 'saved'
-    AND care_encounter_prescription_sub.bestellnum = '$keyword'
+    AND care_encounter_prescription_sub.bestellnum = ?
     GROUP BY care_encounter_prescription_sub.bestellnum,
       	care_encounter_prescription_sub.article";
 
-$requests=$db->Execute($sql);
+$requests=$db->Execute($sql,array($keyword));
 	
 if (!$requests) {
-	echo "<li>Could not successfully run query ($sql) from DB: " . mysql_error(). "</li>";
+	echo "<li>Could not successfully run query.</li>";
 }
 	
 $requestQuantity = 0;

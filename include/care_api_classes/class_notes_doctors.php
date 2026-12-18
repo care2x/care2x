@@ -37,7 +37,7 @@ class DoctorsNotes extends Notes {
 	* @return boolean
 	*/
 	function DirectiveExists($enr){
-		if($this->_RecordExists("type_nr=19 AND encounter_nr=$enr")){
+		if($this->_RecordExists("type_nr=19 AND encounter_nr=?",array($enr))){
 			return true;
 		}else{return false;}
 	}
@@ -48,7 +48,7 @@ class DoctorsNotes extends Notes {
 	* @return boolean
 	*/
 	function InquiryExists($enr){
-		if($this->_RecordExists("type_nr=18 AND encounter_nr=$enr")){
+		if($this->_RecordExists("type_nr=18 AND encounter_nr=?",array($enr))){
 			return true;
 		}else{return false;}
 	}
@@ -59,7 +59,7 @@ class DoctorsNotes extends Notes {
 	* @return mixed adodb record object or boolean
 	*/
 	function getDirectives($enr){
-		if($this->_getNotes(" type_nr=19 AND encounter_nr=$enr","ORDER BY date,time")){
+		if($this->_getNotes(" type_nr=19 AND encounter_nr=?","ORDER BY date,time",array($enr))){
 			return $this->result;
 		}else{
 			return false;
@@ -72,7 +72,7 @@ class DoctorsNotes extends Notes {
 	* @return mixed adodb record object or boolean
 	*/
 	function getInquiries($enr){
-		if($this->_getNotes(" type_nr=18 AND encounter_nr=$enr","ORDER BY date,time")){
+		if($this->_getNotes(" type_nr=18 AND encounter_nr=?","ORDER BY date,time",array($enr))){
 			return $this->result;
 		}else{
 			return false;
@@ -97,18 +97,19 @@ class DoctorsNotes extends Notes {
 	*/
 	function getDirectivesAndInquiries($enr){
 		global $db;
-		$this->sql="SELECT n.*,
+		$acols=$this->_authorColumns();
+		$this->sql="SELECT n.*, n.".$acols['name']." AS personell_name,
 						e.nr AS eff_nr,
 						e.notes AS eff_notes,
 						e.aux_notes AS eff_aux_notes,
 						e.date AS eff_date,
 						e.time AS eff_time,
-						e.personell_name AS eff_personell_name
-					FROM $this->tb_notes AS n LEFT JOIN $this->tb_notes AS e ON n.nr=e.ref_notes_nr AND e.encounter_nr=$enr
-					WHERE (n.type_nr=19 AND n.encounter_nr=$enr)
-						OR (n.type_nr=18 AND n.encounter_nr=$enr)
-					ORDER BY date,time";
-		if($this->result=$db->Execute($this->sql)){
+						e.".$acols['name']." AS eff_personell_name
+					FROM $this->tb_notes AS n LEFT JOIN $this->tb_notes AS e ON n.nr=e.ref_notes_nr AND e.encounter_nr=?
+					WHERE (n.type_nr=19 AND n.encounter_nr=?)
+						OR (n.type_nr=18 AND n.encounter_nr=?)
+					ORDER BY n.date,n.time";
+		if($this->result=$db->Execute($this->sql,array($enr,$enr,$enr))){
 			if($this->result->RecordCount()){
 				return $this->result;
 			}else{return false;}
@@ -128,12 +129,12 @@ class DoctorsNotes extends Notes {
 		if(empty($data)){
 			return false;
 		}else{
-			$this->data_array['encounter_nr']=$data['pn'];
-			$this->data_array['notes']=$data['berichtput'];
-			$this->data_array['date']=$data['dateput'];
-			$this->data_array['time']=$data['timeput'];
-			$this->data_array['personell_name']=$data['author'];
-			$this->data_array['aux_notes']=$data['warn'];
+			$this->data_array['encounter_nr']=($data['pn'] ?? '');
+			$this->data_array['notes']=($data['berichtput'] ?? '');
+			$this->data_array['date']=($data['dateput'] ?? '');
+			$this->data_array['time']=($data['timeput'] ?? '');
+			$this->data_array['personell_name']=($data['author'] ?? '');
+			$this->data_array['aux_notes']=($data['warn'] ?? '');
 		}
 		return $this->_insertNotesFromInternalArray(19);
 	}
@@ -157,13 +158,13 @@ class DoctorsNotes extends Notes {
 		if(empty($data)){
 			return false;
 		}else{
-			$this->data_array['encounter_nr']=$data['pn'];
-			$this->data_array['notes']=$data['berichtput2'];
-			$this->data_array['date']=$data['dateput2'];
-			$this->data_array['time']=$data['timeput'];
-			$this->data_array['personell_name']=$data['author2'];
-			$this->data_array['aux_notes']=$data['warn2'];
-			$this->data_array['ref_notes_nr']=$data['ref_notes_nr'];
+			$this->data_array['encounter_nr']=($data['pn'] ?? '');
+			$this->data_array['notes']=($data['berichtput2'] ?? '');
+			$this->data_array['date']=($data['dateput2'] ?? '');
+			$this->data_array['time']=($data['timeput'] ?? '');
+			$this->data_array['personell_name']=($data['author2'] ?? '');
+			$this->data_array['aux_notes']=($data['warn2'] ?? '');
+			$this->data_array['ref_notes_nr']=($data['ref_notes_nr'] ?? '');
 		}
 		return $this->_insertNotesFromInternalArray(18);
 	}
@@ -175,8 +176,8 @@ class DoctorsNotes extends Notes {
 	* @return mixed array or boolean
 	*/
 	function getDoctorsDirectivesDateRange($enr){
-		if($this->_getNotesDateRange($enr,0,"encounter_nr=$enr AND (type_nr=19 OR type_nr=18)")){
-			return $this->result->FetchRow();
+		if($this->_getNotesDateRange($enr,0,"encounter_nr=? AND (type_nr=19 OR type_nr=18)",array($enr))){
+			return is_object($this->result) ? $this->result->FetchRow() : false;
 		}else{return false;}
 	}
 }

@@ -27,6 +27,7 @@ $glob_obj->getConfig('kwamoja%');
 
 # Load the db routine
 
+care2x_require_post_for_modes($mode ?? '',array('save')); // Stage 5: POST-only save (form is method=post; CSRF enforced centrally)
 require($root_path.'modules/cafeteria/includes/inc_currency_set.php');
 
 # Start Smarty templating here
@@ -56,7 +57,7 @@ require($root_path.'modules/cafeteria/includes/inc_currency_set.php');
  $smarty->assign('sWindowTitle',$LDCurrencyAdmin);
  $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'currency.png','0').'>');
 
- if($rows) {
+ if(!empty($rows)) {
  	$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/check_currency_same_item.js"></script>');
 }
 

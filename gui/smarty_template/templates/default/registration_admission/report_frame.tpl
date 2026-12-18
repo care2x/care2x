@@ -4,7 +4,7 @@
 	<tr class="adm_item">
 		<td>{{$LDDate}}</td>
 		<td>{{$subtitle}}</td>
-		<td>{{ $LDDetails}}</td>
+		<td>{{$LDDetails}}</td>
 		<td>{{$LDBy}}</td>
 	{{if $parent_admit}}
 		<td>{{$LDEncounterNr}}</td>

@@ -52,6 +52,8 @@ $edit=0; /* Set script mode to no edit*/
 
 $formtitle=$LDPathology;
 
+# Table-suffix identifier allowlist (Stage 5 laboratory).
+if(!in_array(($subtarget ?? ''),array('chemlabor','baclabor','blood','generic','patho','radio'),true)) $subtarget='patho';
 $db_request_table=$subtarget;
 
 /* Here begins the real work */
@@ -62,30 +64,21 @@ if($dblink_ok) {
      require_once($root_path.'include/core/inc_date_format_functions.php');
 
 	 if(!isset($mode))   $mode='';
+	 care2x_require_post_for_modes($mode,array('update'));
 
 		  switch($mode) {
 		     case 'update':
-							      $sql="UPDATE care_test_request_".$db_request_table." SET
-                                          entry_date='".formatDate2STD($entry_date,$date_format)."',
-										  journal_nr='".$journal_nr."',
-										  blocks_nr='".$blocks_nr."',
-										  deep_cuts='".$deep_cuts."',
-										  special_dye='".$special_dye."',
-										  immune_histochem='".$immune_histochem."',
-										  hormone_receptors='".$hormone_receptors."',
-										  specials='".$specials."',
-										  modify_id = '".($_COOKIE[$local_user.$sid] ?? '')."'
-										   WHERE batch_nr = '".$batch_nr."'";
-							      if($ergebnis=$db->Execute($sql))
+							      $sql="UPDATE care_test_request_".$db_request_table." SET entry_date=?, journal_nr=?, blocks_nr=?, deep_cuts=?, special_dye=?, immune_histochem=?, hormone_receptors=?, specials=?, modify_id=? WHERE batch_nr=?";
+							$sql_params=array(formatDate2STD($entry_date,$date_format),$journal_nr,$blocks_nr,$deep_cuts,$special_dye,$immune_histochem,$hormone_receptors,$specials,($_COOKIE[$local_user.$sid] ?? ''),$batch_nr);
+							      if($ergebnis=$db->Execute($sql,$sql_params))
        							  {
-									//echo $sql;
-
+									
 									 header("location:".$thisfile.URL_REDIRECT_APPEND."&edit=$edit&saved=update&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&subtarget=$subtarget&batch_nr=$batch_nr&noresize=$noresize");
 									 exit;
 								  }
 								  else
 								   {
-								      echo "<p>$sql<p>$LDDbNoSave";
+								      echo "<p>$LDDbNoSave";
 								      $mode="";
 								   }
 								break; // end of case 'save'
@@ -98,7 +91,7 @@ if($dblink_ok) {
 		  {
 		                $sql="SELECT batch_nr,encounter_nr,send_date,dept_nr FROM care_test_request_".$subtarget."
 						         WHERE (status='pending' OR status='') ORDER BY  send_date DESC";
-		                if($requests=$db->Execute($sql))
+		                if($requests=$db->Execute($sql,array()))
        		            {
 
 				            $batchrows=$requests->RecordCount();
@@ -111,7 +104,7 @@ if($dblink_ok) {
 						       $batch_nr=$test_request['batch_nr'];
 							}
 			             }
-			               else {echo "<p>$sql<p>$LDDbNoRead"; exit;}
+			               else {echo "<p>$LDDbNoRead"; exit;}
 						 $mode='update';
 		   }
 
@@ -138,19 +131,19 @@ if($dblink_ok) {
 
 			$result=$enc_obj->encounter;
 
-			$sql="SELECT * FROM care_test_request_".$subtarget." WHERE batch_nr='".$batch_nr."'";
-			if($ergebnis=$db->Execute($sql)){
+			$sql="SELECT * FROM care_test_request_".$subtarget." WHERE batch_nr=?";
+			if($ergebnis=$db->Execute($sql,array($batch_nr))){
 				if($editable_rows=$ergebnis->RecordCount()){
 					$stored_request=$ergebnis->FetchRow();
 					$edit_form=1;
 				}
             }else{
-				echo "<p>$sql<p>$LDDbNoRead";
+				echo "<p>$LDDbNoRead";
 			}
 		}
 	}
 }else{
-	echo "$LDDbNoLink<br>$sql<br>";
+	echo "$LDDbNoLink<br>";
 }
 
 # Prepare title
@@ -265,9 +258,9 @@ function chkForm(d)
 
 function printOut()
 {
-	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_request_printpop.php?sid=<?php echo $sid ?>&lang=<?php echo $lang ?>&user_origin=<?php echo $user_origin ?>&subtarget=<?php echo $subtarget ?>&batch_nr=<?php echo $batch_nr ?>&pn=<?php echo $pn ?>";
-	testprintout<?php echo $sid ?>=window.open(urlholder,"testprintout<?php echo $sid ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
-    //testprintout<?php echo $sid ?>.print();
+	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_request_printpop.php?sid=<?php echo rawurlencode((string)($sid)) ?>&lang=<?php echo rawurlencode((string)($lang)) ?>&user_origin=<?php echo rawurlencode((string)($user_origin)) ?>&subtarget=<?php echo rawurlencode((string)($subtarget)) ?>&batch_nr=<?php echo rawurlencode((string)($batch_nr)) ?>&pn=<?php echo rawurlencode((string)($pn)) ?>";
+	testprintout<?php echo care2x_h($sid) ?>=window.open(urlholder,"testprintout<?php echo care2x_h($sid) ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
+    //testprintout<?php echo care2x_h($sid) ?>.print();
 }
 
 <?php require($root_path.'include/core/inc_checkdate_lang.php'); ?>
@@ -314,7 +307,7 @@ if($stored_request['entry_date'] && $stored_request['entry_date'] != DBF_NODATE)
 ?>
 
         <a
-			href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['entry_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
+			href="<?php echo 'labor_test_findings_'.care2x_h($subtarget).'.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&batch_nr='.care2x_h(rawurlencode((string)($batch_nr))).'&pn='.care2x_h(rawurlencode((string)($pn))).'&entry_date='.care2x_h(rawurlencode((string)($stored_request['entry_date']))).'&target='.care2x_h(rawurlencode((string)($target))).'&subtarget='.care2x_h(rawurlencode((string)($subtarget))).'&user_origin='.care2x_h(rawurlencode((string)($user_origin))).'&tracker='.care2x_h(rawurlencode((string)($tracker))); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
 <?php
 }
 
@@ -340,7 +333,7 @@ if($stored_request['entry_date'] && $stored_request['entry_date'] != DBF_NODATE)
 ?>
 
         <a
-			href="<?php echo 'labor_test_findings_'.$subtarget.'.php?sid='.$sid.'&lang='.$lang.'&batch_nr='.$batch_nr.'&pn='.$pn.'&entry_date='.$stored_request['entry_date'].'&target='.$target.'&subtarget='.$subtarget.'&user_origin='.$user_origin.'&tracker='.$tracker; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
+			href="<?php echo 'labor_test_findings_'.care2x_h($subtarget).'.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&batch_nr='.care2x_h(rawurlencode((string)($batch_nr))).'&pn='.care2x_h(rawurlencode((string)($pn))).'&entry_date='.care2x_h(rawurlencode((string)($stored_request['entry_date']))).'&target='.care2x_h(rawurlencode((string)($target))).'&subtarget='.care2x_h(rawurlencode((string)($subtarget))).'&user_origin='.care2x_h(rawurlencode((string)($user_origin))).'&tracker='.care2x_h(rawurlencode((string)($tracker))); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a>
 <?php
 }
 ?>

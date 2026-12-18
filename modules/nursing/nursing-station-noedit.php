@@ -1,6 +1,14 @@
-<?php if (($station=="")||($rt==NULL)||($rt!="pflege")||($sid==NULL)||($sid!=${$ck_sid_buffer}))
+<?php
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path, 'wards'); // Stage 3 guard
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('copylast'));
+?><?php // Stage 3: sid-cookie part removed, input checks kept
 $station = $station ?? '';
-{ header("location: invalid-access-warning.php?mode=close"); exit;}
+if (($station=="")||(($rt ?? NULL)==NULL)||($rt!="pflege")) { header("location: invalid-access-warning.php?mode=close"); exit;}
 
 /*
 $datum=date('d.m.Y');
@@ -68,7 +76,7 @@ else
 
 }
 //create unique id
-$r=uniqid("");
+$r=bin2hex(random_bytes(8)); // cache-buster uid
 
 // prevent client from caching
 header ("Expires: Mon, 26 Jul 1997 05:00:00 GMT");    // Date in the past
@@ -88,13 +96,13 @@ header ("Pragma: no-cache");                          // HTTP/1.0
   var urlholder;
 
 function getinfo(pid,pdata){
-	urlholder="nursing-station-patientdaten.php?sid=<?php echo $sid; ?>&patient=" + pdata + "&station=<?php echo $station; ?>";
+	urlholder="nursing-station-patientdaten.php?sid=<?php echo care2x_h($sid); ?>&patient=" + pdata + "&station=<?php echo care2x_h($station); ?>";
 	patientwin=window.open(urlholder,pid,"width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");
 	}
 
 function indata(room,bed)
 {
-	urlholder="nursing-station-bettbelegen.php?sid=<?php echo $sid; ?>&s=<?php echo $station; ?>&rm="+room+"&bd="+bed+"<?php echo "&py=".$pyear."&pm=".$pmonth."&pd=".$pday."&tb=".str_replace("#","",$cfg['top_bgcolor'])."&tt=".str_replace("#","",$cfg['top_txtcolor'])."&bb=".str_replace("#","",$cfg['body_bgcolor'])."&d=".$cfg['dhtml']; ?>";
+	urlholder="nursing-station-bettbelegen.php?sid=<?php echo care2x_h($sid); ?>&s=<?php echo care2x_h($station); ?>&rm="+room+"&bd="+bed+"<?php echo "&py=".care2x_h(rawurlencode((string)($pyear)))."&pm=".care2x_h(rawurlencode((string)($pmonth)))."&pd=".care2x_h(rawurlencode((string)($pday)))."&tb=".str_replace("#","",care2x_h($cfg['top_bgcolor']))."&tt=".str_replace("#","",care2x_h($cfg['top_txtcolor']))."&bb=".str_replace("#","",care2x_h($cfg['body_bgcolor']))."&d=".care2x_h(rawurlencode((string)($cfg['dhtml']))); ?>";
 	indatawin=window.open(urlholder,"bedroom","width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");
 }
 
@@ -102,7 +110,7 @@ function unlock(b,r)
 {
 <?php
 	echo '
-	urlholder="nursing-station.php?mode=newdata&patnum=unlock&rt=pflege&sid='.$sid.'&station='.$station.'&rm="+r+"&bd="+b+"&pyear='.$pyear.'&pmonth='.$pmonth.'&pday='.$pday.'";
+	urlholder="nursing-station.php?mode=newdata&care2x_csrf_token='.care2x_csrf_token().'&patnum=unlock&rt=pflege&sid='.care2x_h(rawurlencode((string)($sid))).'&station='.care2x_h(rawurlencode((string)($station))).'&rm="+r+"&bd="+b+"&pyear='.care2x_h(rawurlencode((string)($pyear))).'&pmonth='.care2x_h(rawurlencode((string)($pmonth))).'&pday='.care2x_h(rawurlencode((string)($pday))).'";
 	';
 ?>
 	if(confirm("Die Sperre des Bett "+b+" im Zimmer "+r+"  aufheben:"))
@@ -122,20 +130,20 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 
 </HEAD>
 
-<BODY bgcolor=<?php echo $cfg['body_bgcolor']; ?> onLoad="if (window.focus) window.focus()" topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
-<?php if (!$cfg['dhtml']){ echo 'link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<BODY bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?> onLoad="if (window.focus) window.focus()" topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
+<?php if (!$cfg['dhtml']){ echo 'link='.care2x_h($cfg['idx_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['idx_txtcolor']); } ?>>
 
 
 <table width=100% border=0 cellpadding="0" cellspacing=0>
 <tr>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" >
-<FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp;&nbsp; Pflegestation-Belegung <?php echo strtoupper($station).' ('.$pday.'.'.$pmonth.'.'.$pyear.')'; ?> </STRONG></FONT>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" >
+<FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']); ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp;&nbsp; Pflegestation-Belegung <?php echo care2x_h(strtoupper($station)).' ('.care2x_h($pday).'.'.care2x_h($pmonth).'.'.care2x_h($pyear).')'; ?> </STRONG></FONT>
 </td>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" height="10" align=right>
 <a href="#"><img src="../img/hilfe.gif" border=0  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
 <a href="#" onClick=window.close()><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>';?></a></td></tr>
 <tr valign=top >
-<td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
+<td bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?> valign=top colspan=2>
  <ul>
 <?php
 if($deffile)
@@ -173,7 +181,7 @@ for ($i=$statdata['startnumber'];$i<=$statdata['endnumber'];$i++)
 	{
 	$buf=explode(" ",$statdata[$j.$i]);
 
-	$buf2=str_replace(",","xcx",$statdata[$j.$i]);
+	$buf2=str_replace(",","xcx",care2x_h($statdata[$j.$i]));
 	$buf2=str_replace(".","xdx",$buf2);
 	$buf2=str_replace(" ","_",$buf2);
 	$buf2=str_replace("+","xpx",$buf2);
@@ -183,7 +191,7 @@ for ($i=$statdata['startnumber'];$i<=$statdata['endnumber'];$i++)
 
 	echo '<td align=center><font face="verdana,arial" size="1" >';
 	if($j=="a") echo ($i); else echo "&nbsp;";
-	echo '</td><td align=left><font face="verdana,arial" size="1" > '.strtoupper($j).' ';
+	echo '</td><td align=left><font face="verdana,arial" size="1" > '.care2x_h(strtoupper($j)).' ';
 	$helper=explode(" ",str_replace("-"," ",$buf[1]));
 	switch(strtolower($helper[0]))
 	{
@@ -196,8 +204,8 @@ for ($i=$statdata['startnumber'];$i<=$statdata['endnumber'];$i++)
 	}
 	echo "\r\n</td>";
 	echo '<td><font face="verdana,arial" size="2" ><a href="#" onClick=';
-	if($buf[0]!="!") echo 'getinfo(\''.$buf[0].'\',\''.$buf2.'\') title="Click f�r mehr Info">';
-	else echo 'unlock(\''.strtoupper($j).'\',\''.$i.'\') title="Click f�r Info bzw. zum Aufheben der Sperre.">'; //$j=bed   $i=room number
+	if($buf[0]!="!") echo 'getinfo(\''.$buf[0].'\','.care2x_h(json_encode($buf2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).') title="Click f�r mehr Info">';
+	else echo 'unlock('.care2x_h(json_encode(strtoupper($j),JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).',\''.$i.'\') title="Click f�r Info bzw. zum Aufheben der Sperre.">'; //$j=bed   $i=room number
 	echo str_replace("-"," ",$buf[1]).' <b>'.$buf[2].'</b> '.$buf[3].'</a>';
 	echo "\r\n";
 

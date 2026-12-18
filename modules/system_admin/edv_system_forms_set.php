@@ -28,21 +28,24 @@ if(!isset($GCONFIG)) $GCONFIG=array();
 include_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $gc=new GlobalConfig($GCONFIG);
 
-if(isset($mode)&&($mode=='save')&&!empty($max_items)){
+# Load the known keys first: on save, only these config items may
+# be written (a posted indexN cannot create arbitrary config rows).
+$gc->getConfig('person_%_hide');
+$gc->getConfig('patient_%_hide');
+$gc->getConfig('patient_%_show');
+$gc->getConfig('show_billable_items');
+$gc->getConfig('show_doctors_list');
 
-	for($i=1;$i<=$max_items;$i++){
-		if(empty($_POST["value$i"])) $_POST["value$i"]='0';
-		//echo $_POST["index$i"].'==>'.$_POST["value$i"].'<br>';
-		$gc->saveConfigItem(($_POST["index$i"] ?? ''),($_POST["value$i"] ?? ''));
+care2x_require_post_for_modes($mode ?? '',array('save')); // Stage 5: POST-only save (form is method=post; CSRF enforced centrally)
+if(isset($mode)&&($mode=='save')&&!empty($_POST['max_items'])){
+
+	for($i=1;$i<=(int)$_POST['max_items'];$i++){
+		$idx=(string)($_POST["index$i"] ?? '');
+		if(!array_key_exists($idx,$GCONFIG)) continue;
+		$gc->saveConfigItem($idx,empty($_POST["value$i"]) ? '0' : '1');
 	}
 	header('location:'.$thisfile.URL_REDIRECT_APPEND.'&mode=0');
 	exit;
-}else{
-	$gc->getConfig('person_%_hide');
-	$gc->getConfig('patient_%_hide');
-	$gc->getConfig('patient_%_show');
-	$gc->getConfig('show_billable_items');
-	$gc->getConfig('show_doctors_list');
 }
 
 # Start Smarty templating here
@@ -70,7 +73,7 @@ if(isset($mode)&&($mode=='save')&&!empty($max_items)){
  # Window bar title
  $smarty->assign('sWindowTitle',$LDDataEntryForms);
 
- if($rows) {
+ if(!empty($rows)) {
  	$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/check_menu_item_same_item.js"></script>');
 }
 
@@ -95,10 +98,10 @@ foreach($GCONFIG as $x => $v)
 {
   echo '<tr>
 	<td><img '.createComIcon($root_path,'post_discussion.gif','0').'></td>
-	<td><FONT  color="#0000cc"><b>'.strtr($x,'_',' ').'</b> </FONT></td>
+	<td><FONT  color="#0000cc"><b>'.care2x_h(strtr($x,'_',' ')).'</b> </FONT></td>
 	<td align="center"><input type="checkbox" name="value'.$i.'" value="1" ';
 	if($v) echo 'checked';
-	echo '><input type="hidden" name="index'.$i.'" value="'.$x.'">
+	echo '><input type="hidden" name="index'.$i.'" value="'.care2x_h($x).'">
        </td>
 	</tr>';
 
@@ -108,14 +111,14 @@ foreach($GCONFIG as $x => $v)
 </tbody>
 </table>
 <?php
-if($not_trans_id){
+if(!empty($not_trans_id)){
 ?>
-<input type="hidden" name="sid" value="<?php echo $sid; ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
 <?php
 }
 ?>
 <input type="hidden" name="max_items" value="<?php echo ($i-1); ?>">
-<input type="hidden" name="lang" value="<?php echo $lang; ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
 <input type="hidden" name="mode" value="save">
 <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 

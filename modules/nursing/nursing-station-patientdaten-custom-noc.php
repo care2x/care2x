@@ -1,7 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
-$vars = $vars ?? '';
+$vars = '';
 error_reporting($ErrorLevel);
 $custom_lang_file = $custom_lang_file ?? '';
 if (file_exists($custom_lang_file)) {include "./lang_en_custom.php";}
@@ -18,6 +18,9 @@ $lang_tables=array('actions.php');
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
 if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
 $thisfile=basename(__FILE__);
@@ -104,7 +107,7 @@ if($dblink_ok)
 
 		} else {
 			$saved=false;
-			echo "<p>$report_obj->sql$LDDbNoSave";
+			echo "<p>"."$LDDbNoSave";
 		}
 
 		if($saved){
@@ -113,22 +116,22 @@ if($dblink_ok)
 		}
 	}
 } else {
-	echo "$LDDbNoLink<br>$sql<br>";
+	echo "$LDDbNoLink<br>"."<br>";
 }
 
 
  require_once($root_path.'gui/smarty_template/smarty_care.class.php');
  $smarty = new smarty_care('nursing');
 
- $smarty->assign('sToolbarTitle',"$NOC_title $station");
+ $smarty->assign('sToolbarTitle',care2x_h($NOC_title)." ".care2x_h($station));
 
  $smarty->assign('pbBack',FALSE);
 
- $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','','$station','$NOC_title')");
+ $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($NOC_title,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  $smarty->assign('breakfile',$breakfile);
 
- $smarty->assign('sWindowTitle',"$NOC_title $station");
+ $smarty->assign('sWindowTitle',care2x_h($NOC_title)." ".care2x_h($station));
 
  $sOnLoadJs ='onLoad="if (window.focus) window.focus();';
 
@@ -207,7 +210,7 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo ($_COOKIE[$local_user.$sid] ?? '').'"' ?>;
+	urlholder="nursing-station.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&route=validroute&patient=" + patientID + "&user=<?php echo (care2x_h($_COOKIE[$local_user.$sid] ?? '')).'"' ?>;
 	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
 	}
 function sethilite(d){
@@ -240,13 +243,13 @@ ob_start();
     <tr  valign="top">
       <td colspan=4 bgcolor="#99ccff"  width="50%">
 <?php
-echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.$sid.'&lang='.$lang.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>';
+echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>';
 ?>
       </td>
       <td colspan=4 bgcolor="#99ccff"><div class=fva2_ml10>
           <?php
 
-echo '<font size="7">'.$NOC_title.' <p><font size=2>';
+echo '<font size="7">'.care2x_h($NOC_title).' <p><font size=2>';
 
 ?>
         </div></td>
@@ -279,53 +282,53 @@ echo '<font size="7">'.$NOC_title.' <p><font size=2>';
 		</script>
   <?php
 
-		$row_top = $row_top ?? '';
+		$row_top = '';
 		$row_top.="<tr bgcolor='#99ccff'><td></td><td><b>".$LDTimeScore."</b></td>";
-		$time_top = $time_top ?? '';
+		$time_top = '';
 		$time_top.="<tr bgcolor='#99ccff'><td></td><td></td>";
-		$row_verbal = $row_verbal ?? '';
+		$row_verbal = '';
 		$row_verbal.="<tr bgcolor='#00ccff'><td><b>".$LDVerbalResponse."</b></td><td></td>";
-		$row_verbal_5 = $row_verbal_5 ?? '';
+		$row_verbal_5 = '';
 		$row_verbal_5.="<tr bgcolor='#99ccff'><td>".$LDOriented."</td><td align=center>5</td>";
-		$row_verbal_4 = $row_verbal_4 ?? '';
+		$row_verbal_4 = '';
 		$row_verbal_4.="<tr bgcolor='#99ccff'><td>".$LDConfused."</td><td align=center>4</td>";
-		$row_verbal_3 = $row_verbal_3 ?? '';
+		$row_verbal_3 = '';
 		$row_verbal_3.="<tr bgcolor='#99ccff'><td>".$LDappropriatewords."</td><td align=center>3</td>";
-		$row_verbal_2 = $row_verbal_2 ?? '';
+		$row_verbal_2 = '';
 		$row_verbal_2.="<tr bgcolor='#99ccff'><td>".$LDcomprehensivesound."</td><td align=center>2</td>";
-		$row_verbal_1 = $row_verbal_1 ?? '';
+		$row_verbal_1 = '';
 		$row_verbal_1.="<tr bgcolor='#99ccff'><td>".$LDNone."</td><td align=center>1</td>";
-		$row_verbal_t = $row_verbal_t ?? '';
+		$row_verbal_t = '';
 		$row_verbal_t.="<tr bgcolor='#99ccff'><td><b>".$LDTotal."</b></td><td align=right><b><span id='verbal_total'></span></b></td>";
-		$row_moton = $row_moton ?? '';
+		$row_moton = '';
 		$row_moton.="<tr bgcolor='#00ccff'><td><b>".$LDMotonResponse."</b></td><td></td>";
-		$row_moton_6 = $row_moton_6 ?? '';
+		$row_moton_6 = '';
 		$row_moton_6.="<tr bgcolor='#99ccff'><td>".$LDObeycommand."</td><td align=center>6</td>";
-		$row_moton_5 = $row_moton_5 ?? '';
+		$row_moton_5 = '';
 		$row_moton_5.="<tr bgcolor='#99ccff'><td>".$LDLocalaisePain."</td><td align=center>5</td>";
-		$row_moton_4 = $row_moton_4 ?? '';
+		$row_moton_4 = '';
 		$row_moton_4.="<tr bgcolor='#99ccff'><td>".$LDWithdrawlPain."</td><td align=center>4</td>";
-		$row_moton_3 = $row_moton_3 ?? '';
+		$row_moton_3 = '';
 		$row_moton_3.="<tr bgcolor='#99ccff'><td>".$LDFlexionPain."</td><td align=center>3</td>";
-		$row_moton_2 = $row_moton_2 ?? '';
+		$row_moton_2 = '';
 		$row_moton_2.="<tr bgcolor='#99ccff'><td>".$LDExtensionPain."</td><td align=center>2</td>";
-		$row_moton_1 = $row_moton_1 ?? '';
+		$row_moton_1 = '';
 		$row_moton_1.="<tr bgcolor='#99ccff'><td>".$LDNone."</td><td align=center>1</td>";
-		$row_moton_t = $row_moton_t ?? '';
+		$row_moton_t = '';
 		$row_moton_t.="<tr bgcolor='#99ccff'><td><b>".$LDTotal."</b></td><td align=right><b><span id='moton_total'></span></b></td>";
-		$row_eyes = $row_eyes ?? '';
+		$row_eyes = '';
 		$row_eyes.="<tr bgcolor='#22ccff'><td><b>".$LDEyesopening."</b></td><td></td>";
-		$row_eyes_4 = $row_eyes_4 ?? '';
+		$row_eyes_4 = '';
 		$row_eyes_4.="<tr bgcolor='#99ccff'><td>".$LDTospontaneous."</td><td align=center>4</td>";
-		$row_eyes_3 = $row_eyes_3 ?? '';
+		$row_eyes_3 = '';
 		$row_eyes_3.="<tr bgcolor='#99ccff'><td>".$LDTovoice."</td><td align=center>3</td>";
-		$row_eyes_2 = $row_eyes_2 ?? '';
+		$row_eyes_2 = '';
 		$row_eyes_2.="<tr bgcolor='#99ccff'><td>".$LDTopain."</td><td align=center>2</td>";
-		$row_eyes_1 = $row_eyes_1 ?? '';
+		$row_eyes_1 = '';
 		$row_eyes_1.="<tr bgcolor='#99ccff'><td>".$LDNone."</td><td align=center>1</td>";
-		$row_eyes_t = $row_eyes_t ?? '';
+		$row_eyes_t = '';
 		$row_eyes_t.="<tr bgcolor='#99ccff'><td><b>".$LDTotal."</b></td><td align=right><b><span id='eyes_total'></span></b></td>";
-		$row_eyes_st = $row_eyes_st ?? '';
+		$row_eyes_st = '';
 		$row_eyes_st.="<tr bgcolor='#99ccff'><td><b><u>".$LDScoreTotal."</u></b></td><td align=right><b><span id='score_total'></span></b></td>";
 
 
@@ -333,12 +336,12 @@ $res=Database::query("SELECT * FROM care_encounter_custom_noc WHERE encounter_nr
 
 $rows=0;
 
-while ($iod=mysql_fetch_assoc($res)) {
+while ($iod=$res->fetch()) {
 	$cols++;
-		$row_top.="<td align=center><a href='#' OnClick=Edit('".$iod['nr']."')><span style='background-color:#FFFF00'>".$LDEDIT."</span></a></td>";
+		$row_top.="<td align=center><a href='#' OnClick=Edit(".care2x_h(json_encode($iod['nr'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")><span style='background-color:#FFFF00'>".$LDEDIT."</span></a></td>";
 		$time_top.="<td>";
-		$time_top.="<span id='id_".$iod['nr']."_indatetime_date'>".date("d/m/Y",strtotime($iod['indatetime']))."</span><br><br>";
-		$time_top.="<span id='id_".$iod['nr']."_indatetime_time'>".date("H:i",strtotime($iod['indatetime']))."</span>";
+		$time_top.="<span id='id_".care2x_h($iod['nr'])."_indatetime_date'>".date("d/m/Y",strtotime($iod['indatetime']))."</span><br><br>";
+		$time_top.="<span id='id_".care2x_h($iod['nr'])."_indatetime_time'>".date("H:i",strtotime($iod['indatetime']))."</span>";
 		$time_top.="</td>";
 		$row_verbal.="<td></td>";
 		$row_verbal_5.="<td align=center>".(($iod['verbal'] == 5) ? 'Yes' : '')."</td>";
@@ -346,7 +349,7 @@ while ($iod=mysql_fetch_assoc($res)) {
 		$row_verbal_3.="<td align=center>".(($iod['verbal'] == 3) ? 'Yes' : '')."</td>";
 		$row_verbal_2.="<td align=center>".(($iod['verbal'] == 2) ? 'Yes' : '')."</td>";
 		$row_verbal_1.="<td align=center>".(($iod['verbal'] == 1) ? 'Yes' : '')."</td>";
-		$row_verbal_t.="<td align=right><b>".$iod['verbal']."</b></td>";
+		$row_verbal_t.="<td align=right><b>".care2x_h($iod['verbal'])."</b></td>";
 		$row_moton.="<td></td>";
 		$row_moton_6.="<td align=center>".(($iod['moton'] == 6) ? 'Yes' : '')."</td>";
 		$row_moton_5.="<td align=center>".(($iod['moton'] == 5) ? 'Yes' : '')."</td>";
@@ -354,24 +357,24 @@ while ($iod=mysql_fetch_assoc($res)) {
 		$row_moton_3.="<td align=center>".(($iod['moton'] == 3) ? 'Yes' : '')."</td>";
 		$row_moton_2.="<td align=center>".(($iod['moton'] == 2) ? 'Yes' : '')."</td>";
 		$row_moton_1.="<td align=center>".(($iod['moton'] == 1) ? 'Yes' : '')."</td>";
-		$row_moton_t.="<td align=right><b>".$iod['moton']."</b></td>";
+		$row_moton_t.="<td align=right><b>".care2x_h($iod['moton'])."</b></td>";
 		$row_eyes.="<td></td>";
 		$row_eyes_4.="<td align=center>".(($iod['eyes'] == 4) ? 'Yes' : '')."</td>";
 		$row_eyes_3.="<td align=center>".(($iod['eyes'] == 3) ? 'Yes' : '')."</td>";
 		$row_eyes_2.="<td align=center>".(($iod['eyes'] == 2) ? 'Yes' : '')."</td>";
 		$row_eyes_1.="<td align=center>".(($iod['eyes'] == 1) ? 'Yes' : '')."</td>";
-		$row_eyes_t.="<td align=right><b>".$iod['eyes']."</b></td>";
+		$row_eyes_t.="<td align=right><b>".care2x_h($iod['eyes'])."</b></td>";
 		$row_eyes_st.="<td align=right><b>".($iod['verbal']+$iod['moton']+$iod['eyes'])."/15</b></td>";
-		$vars.="<input type=hidden id='id_".$iod['nr']."_verbal' value='".$iod['verbal']."'>";
-		$vars.="<input type=hidden id='id_".$iod['nr']."_moton' value='".$iod['moton']."'>";
-		$vars.="<input type=hidden id='id_".$iod['nr']."_eyes' value='".$iod['eyes']."'>";
+		$vars.="<input type=hidden id='id_".care2x_h($iod['nr'])."_verbal' value='".care2x_h($iod['verbal'])."'>";
+		$vars.="<input type=hidden id='id_".care2x_h($iod['nr'])."_moton' value='".care2x_h($iod['moton'])."'>";
+		$vars.="<input type=hidden id='id_".care2x_h($iod['nr'])."_eyes' value='".care2x_h($iod['eyes'])."'>";
 
 }
 
 
 if($edit) {
 
-		$row_top.="<td align=center><a href='nursing-station-patientdaten-custom-noc.php".URL_REDIRECT_APPEND."&station=".$station."&pn=".$pn."&edit=".$edit."'>";
+		$row_top.="<td align=center><a href='nursing-station-patientdaten-custom-noc.php".URL_REDIRECT_APPEND."&station=".care2x_h(rawurlencode((string)($station)))."&pn=".care2x_h(rawurlencode((string)($pn)))."&edit=".care2x_h(rawurlencode((string)($edit)))."'>";
 		$row_top.="<span style='background-color:#FFFF00'> ".$LDCLEAR." </span> </a></td>";
 		$time_top.="<td>";
 		$time_top.=$LDDate.":<br><table><tr><td>";
@@ -384,7 +387,7 @@ if($edit) {
 		$time_top.="$dfbuffer";
 		$time_top.="</font></td></tr></table>".
 		$LDClockTime.":<br>";
-		$time_top.="<input type=text size=4 maxlength=5 name=indatetime_time id=indatetime_time  value='".date('H:i')."' onKeyUp=setTime(this,'".$lang."') onFocus=this.select()><br></td>";
+		$time_top.="<input type=text size=4 maxlength=5 name=indatetime_time id=indatetime_time  value='".date('H:i')."' onKeyUp=setTime(this,'".care2x_h($lang)."') onFocus=this.select()><br></td>";
 		$row_verbal.="<td></td>";
 		$row_verbal_5.="<td align=center><input type=radio name=verbal id='verbal' value=5></td>";
 		$row_verbal_4.="<td align=center><input type=radio name=verbal id='verbal'  value=4></td>";
@@ -411,6 +414,7 @@ if($edit) {
 ?>
   <table>
     <?php
+		# Row buffers are intentional HTML; DB/request values inside were escaped individually above.
 		echo $row_top."</tr>";
 		echo $time_top."</tr>";
 		echo $row_verbal."</tr>";
@@ -448,11 +452,11 @@ if($edit) {
       <td></td>
     </tr>
   </table>
-  <input type="hidden" name="sid" value="<?php echo $sid ?>">
-  <input type="hidden" name="lang" value="<?php echo $lang ?>">
-  <input type="hidden" name="station" value="<?php echo $station ?>">
-  <input type="hidden" name="pn" value="<?php echo $pn ?>">
-  <input type="hidden" name="edit" value="<?php echo $edit ?>">
+  <input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+  <input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+  <input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+  <input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+  <input type="hidden" name="edit" value="<?php echo care2x_h($edit) ?>">
   <input type="hidden" name="mode" value="save">
 </form>
 <?php

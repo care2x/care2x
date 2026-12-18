@@ -68,11 +68,19 @@ if(!empty($mode)&&!$inputerror){
 	$is_img=false;
 	# If a pic file is uploaded move it to the right dir
 	if(is_uploaded_file($_FILES['img']['tmp_name']) && $_FILES['img']['size']){
-		$picext=substr($_FILES['img']['name'],strrpos($_FILES['img']['name'],'.')+1);
-		if(stristr('jpg,gif,png',$picext)){
+		$picext=strtolower(substr($_FILES['img']['name'],strrpos($_FILES['img']['name'],'.')+1));
+		# Exact extension match, plus a content type check.
+		$logo_mime_map=array('jpg'=>'image/jpeg','gif'=>'image/gif','png'=>'image/png');
+		if(isset($logo_mime_map[$picext])){
 			$is_img=true;
-			# Forcibly convert file extension to lower case.
-			$_POST['logo_mime_type']=strtolower($picext);
+			if(function_exists('finfo_open')){
+				$finfo=finfo_open(FILEINFO_MIME_TYPE);
+				if($finfo){
+					$is_img=(finfo_file($finfo,$_FILES['img']['tmp_name'])===$logo_mime_map[$picext]);
+					finfo_close($finfo);
+				}
+			}
+			if($is_img) $_POST['logo_mime_type']=$picext;
 		}
 	}
 
@@ -109,7 +117,7 @@ if(!empty($mode)&&!$inputerror){
 				# Save the uploaded image
 				if($is_img){
 				    $picfilename='dept_'.$dept_nr.'.'.$picext;
-			       copy($_FILES['img']['tmp_name'],$root_path.$dept_logos_path.$picfilename);
+			       move_uploaded_file($_FILES['img']['tmp_name'],$root_path.$dept_logos_path.$picfilename);
 				}
 				header("location:dept_info.php".URL_REDIRECT_APPEND."&edit=1&mode=newdata&dept_nr=$dept_nr");
 				exit;
@@ -125,7 +133,7 @@ if(!empty($mode)&&!$inputerror){
 			$_POST['modify_time']=date('YmdHis');
 			$dept_obj->setTable('care_department');
 			$dept_obj->setDataArray($_POST);
-			$dept_obj->where=' nr='.$dept_nr;
+			$dept_obj->setWhereCondition('nr=?',array($dept_nr));
 			if($dept_obj->updateDataFromInternalArray($dept_nr)){
 
 				# Update phone data
@@ -133,7 +141,7 @@ if(!empty($mode)&&!$inputerror){
 					$_POST['name']=($_POST['name_formal'] ?? '');
 					$_POST['vorname']=($_POST['id'] ?? '');
 					$comm->setDataArray($_POST);
-					$comm->setWhereCondition("dept_nr=$dept_nr");
+					$comm->setWhereCondition('dept_nr=?',array($dept_nr));
 					@$comm->updateDataFromInternalArray($dept_nr);
 				}else{
 					if(($_POST['inphone1'] ?? '')
@@ -155,7 +163,7 @@ if(!empty($mode)&&!$inputerror){
 				# Save uploaded image
 				if($is_img){
 				    $picfilename='dept_'.$dept_nr.'.'.$picext;
-			        copy($_FILES['img']['tmp_name'],$root_path.$dept_logos_path.$picfilename);
+			        move_uploaded_file($_FILES['img']['tmp_name'],$root_path.$dept_logos_path.$picfilename);
 				}
 				header("location:dept_info.php".URL_REDIRECT_APPEND."&edit=1&mode=newdata&dept_nr=$dept_nr");
 				exit;

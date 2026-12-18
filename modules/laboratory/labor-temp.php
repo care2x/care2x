@@ -1,12 +1,18 @@
-<?php if(!$lang)
-$lang = $lang ?? '';
+<?php
+# Stage 6: this orphan page had no bootstrap at all and gated on
+# $sid vs the (never-defined here) ck_sid cookie variable, so it
+# always redirected. It now bootstraps like the other laboratory
+# pages and requires an authenticated session.
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_login($root_path);
+if(!$lang){
 	$ck_language = $ck_language ?? '';
-	if(!$ck_language) include("../chklang.php");
+	if(!$ck_language) include($root_path."chklang.php");
 		else $lang=$ck_language;
-$sid = $sid ?? '';
-if (!$sid||($sid!=${$ck_sid_buffer})) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
-
-require("../language/".$lang."/lang_".$lang."_lab.php");
+}
+require($root_path."language/".$lang."/lang_".$lang."_lab.php");
 require_once($root_path.'include/core/inc_config_color.php');
 
 $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
@@ -325,7 +331,7 @@ style=" VISIBILITY: hidden; POSITION: absolute;  ">
             </A><BR>
 			<A onmouseover=clearTimeout(timer)
             onmouseout="timer=setTimeout('hsm()',500)"
-            href="op-pflege-dienstplan-pass.php?sid=<?php echo ${$ck_sid_buffer}.'&pmonth='.date('m'); ?>&retpath=menu"><?php echo "$LDCreate/$LDUpdate" ?>
+            href="op-pflege-dienstplan-pass.php?sid=<?php echo $sid.'&pmonth='.date('m'); ?>&retpath=menu"><?php echo "$LDCreate/$LDUpdate" ?>
             </A><BR>
 			<A onmouseover=clearTimeout(timer)
             onmouseout="timer=setTimeout('hsm()',500)"
@@ -417,7 +423,7 @@ style=" VISIBILITY: hidden; POSITION: absolute; ">
             </A><BR>
 			<A onmouseover=clearTimeout(timer)
             onmouseout="timer=setTimeout('hsm()',500)"
-            href="op-pflege-dienstplan-pass.php?sid=<?php echo ${$ck_sid_buffer}.'&pmonth='.date('m'); ?>&dept=anaesth&retpath=menu"><?php echo $LDUpdate ?>
+            href="op-pflege-dienstplan-pass.php?sid=<?php echo $sid.'&pmonth='.date('m'); ?>&dept=anaesth&retpath=menu"><?php echo $LDUpdate ?>
             </A><BR>
 			<A onmouseover=clearTimeout(timer)
             onmouseout="timer=setTimeout('hsm()',500)"

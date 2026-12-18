@@ -20,6 +20,8 @@ require_once($root_path.'global_conf/areas_allow.php');
 $allowedarea=&$allow_area['edp'];
 $breakfile=$root_path.'main/edv.php?sid='.$sid.'&lang='.$lang;
 
+$target=$target ?? '';
+$from=$from ?? '';
 switch($target)
 {
 /*	case 'sqldb':		 $title=$LDSqlDb;
@@ -60,13 +62,13 @@ require($root_path.'include/core/inc_passcheck_head.php');
 ?>
 
 <?php $nofocus = isset($nofocus) ? $nofocus : 0; ?>
-<BODY  <?php if (!$nofocus) echo 'onLoad="document.passwindow.userid.focus()"'; echo  ' bgcolor='.($cfg['body_bgcolor'] ?? '#ffffff');
+<BODY  <?php if (!$nofocus) echo 'onLoad="document.passwindow.userid.focus()"'; echo  ' bgcolor='.care2x_h($cfg['body_bgcolor'] ?? '#ffffff');
  if (!(isset($cfg['dhtml']) && $cfg['dhtml'])){ echo ' link='.($cfg['body_txtcolor'] ?? '#000000').' alink='.($cfg['body_alink'] ?? '#0000ff').' vlink='.($cfg['body_txtcolor'] ?? '#000000'); }
 ?>>
 
 <P>
 <img src="../../gui/img/common/default/kwheel.gif" border=0 align="middle">
-<FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=5  FACE="verdana"> <b><?php echo $title ?></b></font>
+<FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor'] ?? '') ?>"  SIZE=5  FACE="verdana"> <b><?php echo care2x_h($title ?? '') ?></b></font>
 <p>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 

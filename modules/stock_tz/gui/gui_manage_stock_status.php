@@ -76,7 +76,7 @@ A:visited:hover {color: #cc0033;}
 			</TABLE>
 
 			<p>
-			<a href="../../main/startframe.php?ntid=false&lang=<?php echo $lang; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+			<a href="../../main/startframe.php?ntid=false&lang=<?php echo care2x_h($lang ?? 'en'); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 			<p>
 			</blockquote>									
@@ -97,7 +97,7 @@ A:visited:hover {color: #cc0033;}
 <!-- Script Begin
 function openCreditsWindow() {
 
-	urlholder="../../language/$lang/$lang_credits.php?lang=$lang";
+	urlholder="../../language/<?php echo care2x_h($lang ?? 'en'); ?>/<?php echo care2x_h($lang ?? 'en'); ?>_credits.php?lang=<?php echo care2x_h($lang ?? 'en'); ?>";
 	creditswin=window.open(urlholder,"creditswin","width=500,height=600,menubar=no,resizable=yes,scrollbars=yes");
 
 }
@@ -107,7 +107,7 @@ function openCreditsWindow() {
 	
  <a href="http://www.care2x.org" target=_new>CARE2X ELCT Ver.2.05.3.9</a> :: <a href="../../legal_gnu_gpl.htm" target=_new> License</a> ::
  <a href=mailto:info@care2x.org>Contact</a>  :: <a href="../../language/en/en_privacy.htm" target="pp"> Our Privacy Policy </a> ::
- <a href="../../docs/show_legal.php?lang=$lang" target="lgl"> Legal </a> ::
+ <a href="../../docs/show_legal.php?lang=<?php echo care2x_h($lang ?? 'en'); ?>" target="lgl"> Legal </a> ::
  <a href="javascript:openCreditsWindow()"> Credits </a> ::.<br>
 
 </div>

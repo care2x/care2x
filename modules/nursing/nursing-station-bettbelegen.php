@@ -69,7 +69,7 @@ if(isset($mode) && $mode=='search'&&!empty($searchkey)){
  $smarty->assign('sToolbarTitle',"$LDAssignOcc $s");
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('nursing_station.php','assign','','$s','$LDAssignOcc')");
+ $smarty->assign('pbHelp',"javascript:gethelp('nursing_station.php','assign','',".care2x_h(json_encode($s,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($LDAssignOcc,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile',"javascript:window.close();");
@@ -107,7 +107,7 @@ function belegen(anum){
 
              <?php
             echo '
-	          urlholder="nursing-station.php?mode=newdata&sid='.$sid.'&lang='.$lang.'&rm='.$rm.'&bd='.$bd.'&pyear='.$py.'&pmonth='.$pm.'&pday='.$pd.'&pn="+anum+"&station='.$s.'&ward_nr='.$wnr.'";
+	          urlholder="nursing-station.php?mode=newdata&care2x_csrf_token='.care2x_csrf_token().'&sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&rm='.care2x_h(rawurlencode((string)($rm))).'&bd='.care2x_h(rawurlencode((string)($bd))).'&pyear='.care2x_h(rawurlencode((string)($py))).'&pmonth='.care2x_h(rawurlencode((string)($pm))).'&pday='.care2x_h(rawurlencode((string)($pd))).'&pn="+anum+"&station='.$s.'&ward_nr='.care2x_h(rawurlencode((string)($wnr))).'";
 			  ';
              ?>
 	          if (window.opener && window.opener.location) {
@@ -144,7 +144,7 @@ ob_start();
 
 <tr>
 <td>
-<font face=verdana,arial ><?php echo $LDPatListElements[0] ?>: <b><?php echo $rm; ?></b> &nbsp;<?php echo $LDPatListElements[1] ?>: <b><?php echo $bd; ?></b>&nbsp;
+<font face=verdana,arial ><?php echo $LDPatListElements[0] ?>: <b><?php echo care2x_h($rm); ?></b> &nbsp;<?php echo $LDPatListElements[1] ?>: <b><?php echo care2x_h($bd); ?></b>&nbsp;
 <a href="javascript:belegen('lock')" title="<?php echo $LDClk2LockBed ?>"><img <?php echo createComIcon($root_path,'delete2.gif','0','absmiddle',TRUE) ?> alt="<?php echo $LDClk2LockBed ?>"> <?php echo $LDLockThisBed ?></a>
 <p>
  <ul>
@@ -160,7 +160,7 @@ ob_start();
 		    <td colspan=2><font face=verdana,arial size=2><?php echo $LDSearchPrompt ?></td>
 		</tr>
 		<tr>
-			<td><input type="text" name="searchkey" size=40 maxlength=40 value=<?php echo $searchkey; ?>></td>
+			<td><input type="text" name="searchkey" size=40 maxlength=40 value=<?php echo care2x_h($searchkey); ?>></td>
 			<td>&nbsp;</td>
 		</tr>
 		<tr>
@@ -173,19 +173,19 @@ ob_start();
    </tr>
  </table>
 
- <input type="hidden" name="sid" value="<?php echo $sid; ?>">
- <input type="hidden" name="lang" value="<?php echo $lang; ?>">
- <input type="hidden" name="tb" value="<?php echo $tb; ?>">
- <input type="hidden" name="tt" value="<?php echo $tt; ?>">
- <input type="hidden" name="bb" value="<?php echo $bb; ?>">
- <input type="hidden" name="s" value="<?php echo $s; ?>">
- <input type="hidden" name="rm" value="<?php echo $rm; ?>">
- <input type="hidden" name="bd" value="<?php echo $bd; ?>">
- <input type="hidden" name="py" value="<?php echo $py; ?>">
- <input type="hidden" name="pm" value="<?php echo $pm; ?>">
- <input type="hidden" name="pd" value="<?php echo $pd; ?>">
- <input type="hidden" name="d" value="<?php echo $d; ?>">
- <input type="hidden" name="wnr" value="<?php echo $wnr; ?>">
+ <input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
+ <input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
+ <input type="hidden" name="tb" value="<?php echo care2x_h($tb); ?>">
+ <input type="hidden" name="tt" value="<?php echo care2x_h($tt); ?>">
+ <input type="hidden" name="bb" value="<?php echo care2x_h($bb); ?>">
+ <input type="hidden" name="s" value="<?php echo care2x_h($s); ?>">
+ <input type="hidden" name="rm" value="<?php echo care2x_h($rm); ?>">
+ <input type="hidden" name="bd" value="<?php echo care2x_h($bd); ?>">
+ <input type="hidden" name="py" value="<?php echo care2x_h($py); ?>">
+ <input type="hidden" name="pm" value="<?php echo care2x_h($pm); ?>">
+ <input type="hidden" name="pd" value="<?php echo care2x_h($pd); ?>">
+ <input type="hidden" name="d" value="<?php echo care2x_h($d); ?>">
+ <input type="hidden" name="wnr" value="<?php echo care2x_h($wnr); ?>">
  <input type="hidden" name="mode" value="search">
   <p>
 </FONT>
@@ -205,11 +205,10 @@ ob_start();
 */
 function f_checkBedOccupancy(){
 
-  global $link, $s, $py, $pm, $pd, $LDDbNoLink, $ergebnis, $new_zeile, $linecount, $lang;
+  global $db, $link, $s, $py, $pm, $pd, $LDDbNoLink, $ergebnis, $new_zeile, $linecount, $lang;
 
-  $sql="SELECT bed_patient FROM care_nursing_station_patients WHERE station='".$s."' AND s_date='".$py."-".$pm."-".$pd."' AND lang='".$lang."'";
-  $db = $db ?? '';
-  if($result=$db->Execute($sql))
+  $sql="SELECT bed_patient FROM care_nursing_station_patients WHERE station=? AND s_date=? AND lang=?";
+  if($result=$db->Execute($sql,array($s,$py."-".$pm."-".$pd,$lang)))
   {
   	$rows=$result->RecordCount();
     if($rows==1)
@@ -251,7 +250,7 @@ if($mode=='search'){
 	if(!$enc_obj->record_count) $linecount=0;
 		else $linecount=$enc_obj->record_count;
 
-	echo '<p>'.str_replace("~nr~",$linecount,$LDSearchFound).'<p>';
+	echo '<p>'.str_replace("~nr~",care2x_h($linecount),$LDSearchFound).'<p>';
 
 	if ($linecount) {
 
@@ -280,27 +279,27 @@ if($mode=='search'){
 							<tr bgcolor=";
 						if($toggle) { echo "#efefef>"; $toggle=0;} else {echo "#ffffff>"; $toggle=1;};
 						echo"<td><font face=arial size=2>";
-                        echo '&nbsp;'.$full_en;
+                        echo '&nbsp;'.care2x_h($full_en);
 						if($row['encounter_class_nr']=='amb') echo ' <img '.createComIcon($root_path,'redflag.gif','0','',TRUE).'> <font size=1 color="red">'.$LDAmbulant.'</font>';
                         echo "</td>";
 						echo"<td><font face=arial size=2>";
-						echo "&nbsp;".ucfirst($row['name_last']);
+						echo "&nbsp;".care2x_h(ucfirst($row['name_last']));
                         echo "</td>";
 						echo"<td><font face=arial size=2>";
-						echo "&nbsp;".ucfirst($row['name_first']);
+						echo "&nbsp;".care2x_h(ucfirst($row['name_first']));
                         echo "</td>";
 						echo"<td><font face=arial size=2>";
-						echo "&nbsp;".formatDate2Local($row['date_birth'],$date_format);
+						echo "&nbsp;".care2x_h(formatDate2Local($row['date_birth'],$date_format));
                         echo "</td>";
 
 					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
 						<td><font face=arial size=2>&nbsp;
-							<a href="javascript:belegen(\''.$row['encounter_nr'].'\')">
+							<a href="javascript:belegen('.care2x_h(json_encode($row['encounter_nr'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">
 							'.$img_options.'</a>&nbsp;';
 
                        if(!file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png'))
 	      		       {
-			               echo "<img src='".$root_path."classes/barcode/image.php?code=".$full_en."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
+			               echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($full_en)))."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
 		               }
 						echo '</td></tr>';
 

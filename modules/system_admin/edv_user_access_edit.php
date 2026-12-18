@@ -1,7 +1,9 @@
 <?php
 require ('../../roots.php') ;
 $root_path='../../';
+require_once ($root_path . 'include/core/inc_auth_hardening.php') ;
 require ($root_path . 'include/core/inc_environment_global.php') ;
+require_once ($root_path . 'include/core/inc_serial_json.php') ; # Stage 6: JSON instead of serialize()
 $itemname = $itemname ?? '';
 error_reporting($ErrorLevel);
 /**
@@ -25,7 +27,7 @@ require_once ($root_path . 'include/core/inc_accessplan_areas_functions.php') ;
 
 $remark = $remark ?? '';
 $breakfile = 'edv-system-admi-welcome.php' . URL_APPEND ;
-$returnfile = $_SESSION [ 'sess_file_return' ] . URL_APPEND ;
+$returnfile = basename((string)($_SESSION [ 'sess_file_return' ] ?? 'edv-system-admi-welcome.php')) . URL_APPEND ;
 $_SESSION [ 'sess_file_return' ] = basename ( __FILE__ ) ;
 
 //gjergji : load the department list
@@ -58,7 +60,11 @@ $pass = '' ;
 if (! isset ( $errorbereich ))
 $errorbereich = '' ;
 if (! isset ( $dept_nr ))
-$dept_nr = '0' ;
+$dept_nr = array() ;
+$personell_nr = (int)($personell_nr ?? 0);
+foreach(array('username','userid','pass') as $f) if(!is_scalar($$f)) $$f='';
+$selected_role = (int)($_POST['selected_role'] ?? $selected_role ?? 0);
+care2x_require_post_for_modes($mode ?? '',array('save','update')); // Stage 5: POST-only writes (form is method=post)
 
 if ($mode != '') {
 	if ($mode != 'edit' && $mode != 'update' && $mode != 'data_saved') {
@@ -83,67 +89,69 @@ if ($mode != '') {
 
 	if (($mode == 'save' && ! $error) || ($mode == 'update' && ! $erroruser)) {
 
-		/* If permission area is available, save it */
-		if ($selected_role != '') {
-			if ($mode == 'save') {
-				$sql = "INSERT INTO care_users (
-						   name,
-						   login_id,
-						   password,
-						   permission,
-						   personell_nr,
-						   s_date,
-						   s_time,
-						   dept_nr,
-						   user_role,
-						   status,
-						   modify_id,
-						   create_id,
-						   create_time
-						 ) VALUES (
-						   '" . addslashes ( $username ) . "',
-						   '" . addslashes ( $userid ) . "',
-						   '" . md5 ( $pass ) . "',
-						   '" . $permission . "',
-						   '" . (( int ) $personell_nr) . "',
-						   '" . date ( 'Y-m-d' ) . "',
-						   '" . date ( 'H:i:s' ) . "',
-						   '" .  serialize($dept_nr)  . "',
-						   '" . $selected_role . "',
-						   'normal',
-						   '',
-						   '" . $_SESSION [ 'sess_user_name' ] . "',
-						   '" . date ( 'YmdHis' ) . "'
-						 )" ;
+		/* Role must exist; permission is derived server-side from
+		   the role row, never taken from the posted form (the old
+		   select posted permission + a JS-synced hidden role id
+		   defaulting to 1, so a user could be saved with a
+		   nonexistent role and vanish from the list: audit #7).
+		   With no roles defined, saving is blocked. */
+		$permission = '';
+		if (is_array($roles)) {
+			foreach ($roles as $r) {
+				if ((int)$r['id'] === $selected_role) { $permission = (string)$r['permission']; break; }
+			}
+		}
+		/* Departments: always store an array, JSON-encoded (audit #2, Stage 6) */
+		$dept_list = array();
+		if (isset($_POST['dept_nr']) && is_array($_POST['dept_nr'])) {
+			foreach ($_POST['dept_nr'] as $d) $dept_list[] = (int)$d;
+		}
+		$modify_id = (string)($_SESSION['sess_user_name'] ?? $_SESSION['sess_login_userid'] ?? '');
 
+		if ($selected_role > 0 && $permission !== '') {
+			if ($mode == 'save') {
+				if ($role_obj->UserExists($userid)) {
+					$mode = 'error_double';
+					$sql = null;
+				} else {
+					$sql = "INSERT INTO care_users
+						(name,login_id,password,permission,staff_nr,s_date,s_time,dept_nr,user_role,status,modify_id,create_id,create_time)
+						VALUES (?,?,?,?,?,?,?, ?,?,'normal','',?,NOW())";
+					$params = array($username,$userid,care2x_password_hash($pass),$permission,
+						$personell_nr,date('Y-m-d'),date('H:i:s'),care2x_serial_encode($dept_list),$selected_role,$modify_id);
+				}
 			} else {
-				$sql = "UPDATE care_users SET permission='$permission', dept_nr='" . serialize($dept_nr) ."', user_role ='$selected_role' ,modify_id='" . $_COOKIE [ $local_user . $sid ] . "'  WHERE login_id='$userid'" ;
+				if (!$role_obj->UserExists($userid)) {
+					$edit = 1;
+					$mode = 'error_double';
+					$sql = null;
+				} else {
+					$sql = "UPDATE care_users SET permission=?, dept_nr=?, user_role=?, modify_id=? WHERE login_id=?";
+					$params = array($permission,care2x_serial_encode($dept_list),$selected_role,$modify_id,$userid);
+				}
 			}
 
-			/* Do the query */
-			$db->BeginTrans () ;
-			$ok = $db->Execute ( $sql ) ;
-			if ($ok && $db->CommitTrans ()) {
-				//echo $sql;
-				header ( 'Location:edv_user_access_edit.php' . URL_REDIRECT_APPEND . '&userid=' . strtr ( $userid, ' ', '+' ) . '&mode=data_saved' ) ;
-				exit () ;
-			} else {
-				$db->RollbackTrans () ;
-				if ($mode != 'save')
-				$edit = 1 ;
-				$mode = 'error_double' ;
+			if ($sql !== null) {
+				$db->BeginTrans();
+				$ok = $db->Execute($sql,$params);
+				if ($ok && $db->CommitTrans()) {
+					header('Location:edv_user_access_edit.php' . URL_REDIRECT_APPEND . '&userid=' . rawurlencode($userid) . '&mode=data_saved');
+					exit();
+				} else {
+					$db->RollbackTrans();
+					if ($mode != 'save') $edit = 1;
+					$mode = 'error_double';
+				}
 			}
 		} else {
-			if ($mode != 'save')
-			$edit = 1 ;
-			$mode = 'error_noareas' ;
-		} // end if ($p_areas!="")
-	} // end of if($mode=="save"
-
+			if ($mode != 'save') $edit = 1;
+			$mode = 'error_noareas';
+		}
+	}
 
 	if ($mode == 'edit' || $mode == 'data_saved' || $edit) {
-		$sql = "SELECT name, login_id, permission, dept_nr,user_role FROM care_users WHERE login_id='$userid'" ;
-		if ($ergebnis = $db->Execute ( $sql )) {
+		$sql = "SELECT name, login_id, permission, dept_nr,user_role FROM care_users WHERE login_id=?" ;
+		if ($ergebnis = $db->Execute ( $sql, array($userid) )) {
 			if ($ergebnis->RecordCount ()) {
 				$user = $ergebnis->FetchRow () ;
 				$edit = 1 ;
@@ -223,15 +231,15 @@ if (($mode != '' || $error) && $mode != 'edit') {
 		echo $LDGoodDay ;
 		if ($gtime > '18.00')
 		echo $LDGoodEvening ;
-		echo ' ' . $_COOKIE [ $local_user . $sid ] ;
+		echo ' ' . care2x_h($_SESSION['sess_user_name'] ?? $_SESSION['sess_login_userid'] ?? '') ;
 	}
 	?> </FONT>
 	<p>
 
 
 	<FORM action="edv_user_access_list.php" name="all"><input type="hidden"
-		name="sid" value="<?php echo $sid ; ?>"> <input type="hidden"
-		name="lang" value="<?php echo $lang ; ?>"> <input type="submit"
+		name="sid" value="<?php echo care2x_h($sid) ; ?>"> <input type="hidden"
+		name="lang" value="<?php echo care2x_h($lang) ; ?>"> <input type="submit"
 		name=message value="<?php echo $LDListActual ?>"></FORM>
 	<p>
 
@@ -270,17 +278,17 @@ echo $LDFindEmployee ;
 					?> <?php
 
 					if ($edit) {
-						echo '<input type="hidden" name="username" value="' . $user [ 'name' ] . '">' . '<b>' . $user [ 'name' ] . '</b>' ;
+						echo '<input type="hidden" name="username" value="' . care2x_h($user [ 'name' ] ?? '') . '">' . '<b>' . care2x_h($user [ 'name' ] ?? '') . '</b>' ;
 					} elseif (isset ( $is_employee ) && $is_employee) {
 						?> <input name="username" type="hidden"
 						<?php
 						if ($username != "")
-						echo ' value="' . $username . '"><br><b>' . $username . '</b>' ;
+						echo ' value="' . care2x_h($username) . '"><br><b>' . care2x_h($username) . '</b>' ;
 						else
 						echo '>' ;
 					} else {
 						?>
-						<input name="username" type="text" <?php if ($username != "")  echo ' value="' . $username . '"' ; ?>>
+						<input name="username" type="text" <?php if ($username != "")  echo ' value="' . care2x_h($username) . '"' ; ?>>
 <?php
 }
 ?>
@@ -298,9 +306,9 @@ if ($erroruser) {
 
 <?php
 if ($edit)
-	echo '<input type="hidden" name="userid" value="' . $user [ 'login_id' ] . '">' . '<b>' . $user [ 'login_id' ] . '</b>' ; else {
+	echo '<input type="hidden" name="userid" value="' . care2x_h($user [ 'login_id' ] ?? '') . '">' . '<b>' . care2x_h($user [ 'login_id' ] ?? '') . '</b>' ; else {
 	?>
-	<input type=text name="userid" <?php if ($userid != "") echo 'value="' . $userid . '"' ; 	?>>
+	<input type=text name="userid" <?php if ($userid != "") echo 'value="' . care2x_h($userid) . '"' ; 	?>>
 	<?php
 }
 ?>
@@ -320,7 +328,7 @@ if ($errorpass) {
 if ($edit)
 	echo '<input type="hidden" name="pass" value="*">****' ; else {
 	?>
-	<input type="password" name="pass" <?php if ($pass != "") echo "value=" . $pass ; ?>>
+	<input type="password" name="pass" value="">
 	<?php
 }
 ?>
@@ -330,45 +338,46 @@ if ($edit)
 </tr>
 <tr bgcolor="#dddddd">
 <td valign="top"><b> <?php echo $LDRole ?> : </b>
-   	<select name="permission">
-		<?php
-		if (is_array($roles)) {
-		foreach($roles as $i=>$v) {
+   	<select name="selected_role">
+			<?php
+			if (is_array($roles) && count($roles)) {
+			foreach($roles as $i=>$v) {
+				?>
+			   	<option value="<?php echo (int)$v['id'] ?>"<?php
+			   		if (isset($user['user_role']) && (int)$v['id'] === (int)$user['user_role']) echo ' selected' ?>>
+			 	<?php echo care2x_h($v['role_name'] ?? ''); ?>
+				</option>
+			<?php
+			}
+			} else {
+				echo '<option value="0">' . care2x_h($LDNoAreas ?? '') . '</option>';
+			}
 			?>
-		   	<option value="<?php echo $v['permission'] ?>" onclick="document.getElementById('selected_role').value = <?php echo $v['id'] ?>;"<?php
-		   		if (isset($user['user_role']) && $v['id'] ==  $user['user_role'] ) echo ' selected' ?>>
-		 	<?php
-				echo $v['role_name'] ;
-			?>
-			</option>
-		<?php
-		}
-		}
-		?>
-	</select>
+</select>
 </td>
 <td colspan="2"><b> <?php echo $LDDept ?> : </b><br>
 <?php
+$actualDept = array();
+if (isset($user) && is_array($user)) {
+	$actualDept = care2x_serial_decode((string)($user['dept_nr'] ?? ''),array());
+	if (!is_array($actualDept)) $actualDept = array();
+	$actualDept = array_map('intval',$actualDept);
+}
 if (is_array($deptarray)) {
 foreach($deptarray as $i=>$dept){
-	if (isset($user)) {
-		$actualDept = unserialize(is_array($user) ? ($user['dept_nr'] ?? '') : '');
-	} else {
-		$actualDept = array();
-	}
 	$subDepts = $dept_obj->getAllSubDepts($dept['nr']);
 ?>
-   	<input type="checkbox" name="dept_nr[]" id="<?php echo $dept['nr'] ?>" value="<?php echo $dept['nr']?>" <?php if( in_array($dept['nr'],$actualDept)) echo 'checked' ?>>
+   	<input type="checkbox" name="dept_nr[]" id="<?php echo (int)$dept['nr'] ?>" value="<?php echo (int)$dept['nr']?>" <?php if( in_array((int)$dept['nr'],$actualDept,true)) echo 'checked' ?>>
  <?php
-		if(isset(${$dept['LD_var']})&&!empty(${$dept['LD_var']})) echo ${$dept['LD_var']} . '<br>';
-				else echo $dept['name_formal'] . '<br>';
+		$ldvar=(string)($dept['LD_var'] ?? ''); if(preg_match('/^LD[A-Za-z0-9_]*$/',$ldvar)&&!empty(${$ldvar})) echo ${$ldvar} . '<br>';
+				else echo care2x_h($dept['name_formal'] ?? '') . '<br>';
 		if($subDepts) {
 			foreach($subDepts as $j=>$sDept) {
     			?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<sup>L</sup>&nbsp;
-    			<input type="checkbox" name="dept_nr[]" id="<?php echo $sDept['nr'] ?>" value="<?php echo $sDept['nr']?>" <?php if( in_array($sDept['nr'],$actualDept)) echo 'checked' ?>>
+    			<input type="checkbox" name="dept_nr[]" id="<?php echo (int)$sDept['nr'] ?>" value="<?php echo (int)$sDept['nr']?>" <?php if( in_array((int)$sDept['nr'],$actualDept,true)) echo 'checked' ?>>
         		<?php
-        			if(isset(${$sDept['LD_var']})&&!empty(${$sDept['LD_var']})) echo ${$sDept['LD_var']} . '<br>';
-        			else echo $sDept['name_formal'] . '<br>';
+        			$ldvar=(string)($sDept['LD_var'] ?? ''); if(preg_match('/^LD[A-Za-z0-9_]*$/',$ldvar)&&!empty(${$ldvar})) echo ${$ldvar} . '<br>';
+        			else echo care2x_h($sDept['name_formal'] ?? '') . '<br>';
 			}
 		}
 }
@@ -379,27 +388,11 @@ foreach($deptarray as $i=>$dept){
 <tr bgcolor="#dddddd">
 <td colspan=3>
 <p>
-<input type="hidden" name="personell_nr" value="<?php echo $personell_nr ; ?>">
-<input type="hidden" name="itemname" value="<?php echo $itemname ?>">
-<input type="hidden" name="sid" value="<?php echo $sid ; ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ; ?>">
-<?php
-	if (!is_array($roles)) {
-		$roles = array();
-	}
-	reset($roles);
-	echo '<input type="hidden" name="selected_role" id="selected_role"';
-    $found = false;
-	if (is_array($roles)) {
-	foreach($roles as $i=>$v) {
-    	if (isset($user['user_role']) && $v['id'] ==  $user['user_role'] ) {
-    		echo ' value="'.$v['id'].'">';
-    		$found = true;
-    	}
-    }
-	}
-    if($found == false) echo ' value="1">';
-?>
+<input type="hidden" name="personell_nr" value="<?php echo (int)$personell_nr ; ?>">
+<input type="hidden" name="itemname" value="<?php echo care2x_h($itemname) ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ; ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ; ?>">
+
 
 <input type="hidden" name="mode" value="<?php
 if ($edit || $mode == 'data_saved' || $mode == 'edit')

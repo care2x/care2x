@@ -43,12 +43,12 @@ class report extends core {
   /**
   * The fieldnames must be named seperated by commatas within the common SQL syntax. This private method will serve it.
   */
+  function _id($v){ return $this->_validIdentifier((string)$v) ? (string)$v : FALSE; }
   function _SetColumnNamesAsString($tbl_name,$arr_fields) {
-    foreach ($arr_fields as $index=>$column)
-      if ($index>=0)
-        //$result_str.=$tbl_name.".".$column." AS ".$column.$index.",";
-        $result_str.=$column.",";
-    return substr($result_str,0,strlen($result_str)-1);
+    $cols=array();
+    foreach ((array)$arr_fields as $column)
+      if ($this->_validIdentifier((string)$column)) $cols[]=$column;
+    return implode(',',$cols);
   }
 
   /**
@@ -67,18 +67,19 @@ class report extends core {
   function _DropOutNotAllowedFields($t, $f) {
     global $db;
     $arr_forbidden_fields=array("text","blob");
+    if(!$this->_id($t)) return array();
     $this->setTable($t);
-    $this->sql="show fields from $this->coretable";
+    $this->sql="show fields from `$t`";
     $rs_ptr = $db->Execute($this->sql);
     $fieldlist=array();
-    while ($row=$rs_ptr->FetchRow()) {
+    while ($rs_ptr && $row=$rs_ptr->FetchRow()) {
       reset($arr_forbidden_fields);
       $INSERT_FIELD=TRUE;
       foreach ($arr_forbidden_fields as $i=>$v)
-        if ($v==$row['Type'])
+        if (stripos((string)($row['Type'] ?? ''),$v)!==FALSE)
           $INSERT_FIELD=FALSE;
       if ($INSERT_FIELD)
-        array_push($fieldlist,$row['Field']);
+        if($this->_validIdentifier((string)($row['Field'] ?? ''))) array_push($fieldlist,$row['Field']);
     }
     return $fieldlist;
   }
@@ -97,10 +98,7 @@ class report extends core {
 
   		if ($this->debug) echo "---> 4 parameters...<br>";
 
-  		$tbl1     = func_get_arg(0);
-  		$fields1  = func_get_arg(1);
-  		$tbl2	  = func_get_arg(2);
-  		$fields2  = func_get_arg(3);
+  		$tbl1=$this->_id(func_get_arg(0)); $fields1=func_get_arg(1); $tbl2=$this->_id(func_get_arg(2)); $fields2=func_get_arg(3); if(!$tbl1||!$tbl2) return FALSE;
 
 	    $arr_field1=explode(",",$fields1);
 	    $arr_field2=explode(",",$fields2);
@@ -129,8 +127,7 @@ class report extends core {
 
   		if ($this->debug) echo "---> just 2 parameters...<br>";
 
-  		$tbl1     = func_get_arg(0);
-  		$fields1  = func_get_arg(1);
+  		$tbl1=$this->_id(func_get_arg(0)); $fields1=func_get_arg(1); if(!$tbl1) return FALSE;
 
 
 	    $arr_field1=explode(",",$fields1);
@@ -153,7 +150,7 @@ class report extends core {
 
 
   	}
-  	exit();
+    return FALSE;
   }
 
 
@@ -167,8 +164,9 @@ class report extends core {
     if (empty($tbl)) {
       return FALSE;
     } else {
+      if(!$this->_id($tbl) || strpos($tbl,$this->tmp_tbl_name)!==0) return FALSE;
       $this->SetTable($tbl);
-      $this->sql = "DROP TABLE $this->coretable";
+      $this->sql = "DROP TEMPORARY TABLE IF EXISTS `$tbl`";
       return ($this->Transact($this->sql)) ? $this->coretable : FALSE;
     }
   }
@@ -188,26 +186,17 @@ class report extends core {
   *</code>
   */
   function SetReportingTable($tbl='') {
-
-  	if ($this->debug) echo "class_report::SetReportingTable($tbl)<br>";
-  	$result_fields_tbl = $this->_SetColumnNamesAsString($tbl,$this->GetFieldnames($tbl));
-  	$result_fields = $this->_ColumnNames($tbl,$result_fields_tbl);
-    $this->setTable($this->tmp_tbl_name.=time());
-
-
-	// enlarge the max_tmp_table_size to the maximum what we can use:
-	//$this->Transact("SET @@max_heap_table_size=4294967296");
-
+    if(!empty($tbl) && !$this->_id($tbl)) return FALSE;
+    $tmp=$this->tmp_tbl_name.time();
+    $this->setTable($tmp);
     if (empty($tbl)) {
-      if (empty($tbl)) {
-        $this->sql="CREATE TEMPORARY TABLE $this->coretable (id int unsigned not null, primary key (id)) ";
-      } else {
-        $this->sql="CREATE TEMPORARY TABLE $this->coretable  SELECT $result_fields FROM $tbl ";
-      }
+      $this->sql="CREATE TEMPORARY TABLE `$tmp` (id int unsigned not null, primary key (id)) ";
     } else {
-      $this->sql="CREATE TEMPORARY TABLE $this->coretable  SELECT $result_fields FROM $tbl ";
+      $result_fields=$this->_ColumnNames($tbl,$this->_SetColumnNamesAsString($tbl,$this->GetFieldnames($tbl)));
+      if(!$result_fields) return FALSE;
+      $this->sql="CREATE TEMPORARY TABLE `$tmp` SELECT $result_fields FROM `$tbl` ";
     }
-    return ($this->Transact($this->sql)) ? $this->coretable : FALSE;
+    return ($this->Transact($this->sql)) ? $tmp : FALSE;
   }
 
   /**
@@ -215,13 +204,13 @@ class report extends core {
   */
   function GetFieldnames($tbl='') {
     global $db;
-    if (!empty($tbl)) {
-      $this->sql="show fields from $tbl";
+    if (!empty($tbl) && $this->_id($tbl)) {
+      $this->sql="show fields from `$tbl`";
       $rs_ptr = $db->Execute($this->sql);
-      $res_array = $rs_ptr->GetArray();
-      $f[-1]=''; //init
-      foreach ($res_array as $i=>$v) {
-        array_push($f,$v['Field']);
+      if(!$rs_ptr) return FALSE;
+      $f=array();
+      foreach ($rs_ptr->GetArray() as $v) {
+        if($this->_validIdentifier((string)($v['Field'] ?? ''))) $f[]=$v['Field'];
       }
       return $f;
     } else {
@@ -235,16 +224,14 @@ class report extends core {
   */
   function GetPrimaryIndexField($tbl='') {
     global $db;
-    if (!empty($tbl)) {
-      $this->sql="show index from $tbl ";
+    if (!empty($tbl) && $this->_id($tbl)) {
+      $this->sql="show index from `$tbl` ";
       $rs_ptr = $db->Execute($this->sql);
-      $res_array = $rs_ptr->GetArray();
-      foreach($res_array as $i=>$v) {
-        if ($v['Key_name']=='PRIMARY'){
-          $primary_field_name=$v['Column_name'];
-        }
+      if(!$rs_ptr) return FALSE;
+      foreach($rs_ptr->GetArray() as $v) {
+        if (($v['Key_name'] ?? '')=='PRIMARY') return $v['Column_name'] ?? FALSE;
       }
-      return $primary_field_name;
+      return FALSE;
     } else {
       return FALSE;
     }
@@ -256,19 +243,15 @@ class report extends core {
   */
   function is_primary_index($tbl,$keyfiled) {
     global $db;
-    if (!empty($tbl)) {
-      $this->sql="show index from $tbl ";
+    if (!empty($tbl) && $this->_id($tbl)) {
+      $this->sql="show index from `$tbl` ";
       $rs_ptr = $db->Execute($this->sql);
-      $res_array = $rs_ptr->GetArray();
-      foreach($res_array as $i=>$v) {
-        if ($v['Key_name']=='PRIMARY'){
-          echo $v['Column_name'];
-          if ($keyfiled==$v['Column_name'])
-            return TRUE;
-          else
-            return FALSE;
-        }
+      if(!$rs_ptr) return FALSE;
+      foreach($rs_ptr->GetArray() as $v) {
+        if (($v['Key_name'] ?? '')=='PRIMARY')
+          return ($keyfiled==($v['Column_name'] ?? null));
       }
+      return FALSE;
     } else {
       return FALSE;
     }
@@ -293,7 +276,7 @@ class report extends core {
     if ($this->debug) echo "class_report::SetReportingLink($tbl1,$tbl1_key, $tbl2,$tbl2_key)<br>";
 	// enlarge the max_tmp_table_size to the maximum what we can use:
 	$this->Transact("SET @@max_heap_table_size=4294967296");
-    if ( ! (empty($tbl1) || empty($tbl1_key) || empty($tbl2) || empty($tbl2_key)) ) {
+    if ($this->_id($tbl1) && $this->_id($tbl1_key) && $this->_id($tbl2) && $this->_id($tbl2_key)) {
 
       // For a given existing table from the database, we need more specific informations in the alias field
 
@@ -305,9 +288,11 @@ class report extends core {
       // There are no TEXT nor BLOBS in TEMPORARY tables allowed: Clean it:
       $result_fields = $this->_ColumnNames($tbl1,$result_fields_tbl1,$tbl2,$result_fields_tbl2);
 
-      $this->setTable($this->tmp_tbl_name.=time());
-      $this->sql="CREATE TEMPORARY TABLE $this->coretable  SELECT $result_fields FROM $tbl1 INNER JOIN $tbl2 ON $tbl1.$tbl1_key=$tbl2.$tbl2_key ";
-      return ($this->Transact($this->sql)) ? $this->coretable : FALSE;
+      if(!$result_fields) return FALSE;
+      $tmp=$this->tmp_tbl_name.time();
+      $this->setTable($tmp);
+      $this->sql="CREATE TEMPORARY TABLE `$tmp` SELECT $result_fields FROM `$tbl1` INNER JOIN `$tbl2` ON `$tbl1`.`$tbl1_key`=`$tbl2`.`$tbl2_key` ";
+      return ($this->Transact($this->sql)) ? $tmp : FALSE;
     } else {
       return FALSE;
     }
@@ -319,10 +304,11 @@ class report extends core {
   function RowCount($tbl) {
     global $db;
     if ($this->debug) echo "class_report::RowCount($tbl)<br>";
+    if(!$this->_id($tbl)) return FALSE;
     $this->setTable($tbl);
-    $this->sql="SELECT COUNT(*) FROM $this->coretable";
+    $this->sql="SELECT COUNT(*) FROM `$tbl`";
     $rs_ptr = $db->Execute($this->sql);
-    return ($row=$rs_ptr->FetchRow()) ? $row[0] : FALSE;
+    return ($rs_ptr && $row=$rs_ptr->FetchRow()) ? ($row[0] ?? FALSE) : FALSE;
   }
 
   /**
@@ -331,11 +317,13 @@ class report extends core {
   function GroupBy($table,$field) {
     global $db;
     if ($this->debug) echo "class_report::GroupBy($table,$field)<br>";
+    if(!$this->_id($table) || !$this->_id($field)) return FALSE;
     $result_fields = $this->_SetColumnNamesAsString($table,$this->GetFieldnames($table));
+    if(!$result_fields) return FALSE;
     $this->setTable($table);
-    $this->sql="SELECT $result_fields FROM $table GROUP BY $field ";
+    $this->sql="SELECT $result_fields FROM `$table` GROUP BY `$field` ";
     $rs_ptr = $db->Execute($this->sql);
-    return $res_array = $rs_ptr->GetArray();
+    return $rs_ptr ? $rs_ptr->GetArray() : FALSE;
 
   }
 
@@ -345,10 +333,13 @@ class report extends core {
   function TMP_GroupBy($table,$field) {
     global $db;
     if ($this->debug) echo "class_report::GroupBy($table,$field)<br>";
+    if(!$this->_id($table) || !$this->_id($field)) return FALSE;
     $result_fields = $this->_SetColumnNamesAsString($table,$this->GetFieldnames($table));
-      $this->setTable($this->tmp_tbl_name.=time());
-      $this->sql="CREATE TEMPORARY TABLE $this->coretable  SELECT $result_fields FROM $table GROUP BY $field ";
-    return ($this->Transact($this->sql)) ? $this->coretable : FALSE;
+    if(!$result_fields) return FALSE;
+      $tmp=$this->tmp_tbl_name.time();
+      $this->setTable($tmp);
+      $this->sql="CREATE TEMPORARY TABLE `$tmp` SELECT $result_fields FROM `$table` GROUP BY `$field` ";
+    return ($this->Transact($this->sql)) ? $tmp : FALSE;
 
   }
 

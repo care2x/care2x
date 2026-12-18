@@ -5,39 +5,39 @@
   <tbody>
     <tr>
       <td class="adm_item">{{$LDStation}}</td>
-      <td class="adm_input" colspan="2">{{$name}}</td>
+      <td class="adm_input" colspan="2">{{$name|h}}</td>
     </tr>
     <tr>
       <td class="adm_item">{{$LDWard_ID}}</td>
-      <td class="adm_input" colspan="2">{{$ward_id}}</td>
+      <td class="adm_input" colspan="2">{{$ward_id|h}}</td>
     </tr>
     <tr>
       <td class="adm_item">{{$LDDept}}</td>
-      <td class="adm_input" colspan="2">{{$dept_name}}</td>
+      <td class="adm_input" colspan="2">{{$dept_name|h}}</td>
     </tr>
     <tr>
       <td class="adm_item">{{$LDDescription}}</td>
-      <td class="adm_input" colspan="2">{{$description}}</td>
+      <td class="adm_input" colspan="2">{{$description|h}}</td>
     </tr>
     <tr>
       <td class="adm_item">{{$LDRoom1Nr}}</td>
-      <td class="adm_input" colspan="2">{{$room_nr_start}}</td>
+      <td class="adm_input" colspan="2">{{$room_nr_start|h}}</td>
     </tr>
     <tr>
       <td class="adm_item">{{$LDRoom2Nr}}</td>
-      <td class="adm_input" colspan="2">{{$room_nr_end}}</td>
+      <td class="adm_input" colspan="2">{{$room_nr_end|h}}</td>
     </tr>
     <tr>
       <td class="adm_item">{{$LDRoomPrefix}}</td>
-      <td class="adm_input" colspan="2">{{$roomprefix}}</td>
+      <td class="adm_input" colspan="2">{{$roomprefix|h}}</td>
     </tr>
    <tr>
       <td class="adm_item">{{$LDCreatedOn}}</td>
-      <td class="adm_input" colspan="2">{{$date_create}}</td>
+      <td class="adm_input" colspan="2">{{$date_create|h}}</td>
     </tr>
    <tr>
       <td class="adm_item">{{$LDCreatedBy}}</td>
-      <td class="adm_input" colspan="2">{{$create_id}}</td>
+      <td class="adm_input" colspan="2">{{$create_id|h}}</td>
     </tr>
 
   {{if $bShowRooms}}

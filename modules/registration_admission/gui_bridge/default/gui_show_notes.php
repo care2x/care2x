@@ -34,8 +34,8 @@ if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfilen = $root_path."main/star
  require_once($root_path.'include/core/inc_default_smarty_values.php');
 
 # Title in the toolbar
- $smarty->assign('sToolbarTitle',"$page_title ($sTitleNr)");
-$smarty->assign('sWindowTitle',"$page_title ($sTitleNr)");
+ $smarty->assign('sToolbarTitle',care2x_h($page_title)." ($sTitleNr)");
+$smarty->assign('sWindowTitle',care2x_h($page_title)." ($sTitleNr)");
 $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'notepad.gif','0').'>');
 
  $smarty->assign('breakfile',$breakfile);
@@ -44,13 +44,13 @@ $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'notepad.gif','0'
  $smarty->assign('title',"$page_title ($sTitleNr)");
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('notes_router.php','$notestype','".strtr($subtitle,' ','+')."','$mode','$rows')");
+ $smarty->assign('pbHelp',"javascript:gethelp('notes_router.php',".care2x_h(json_encode((string)($notestype ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($subtitle ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($mode ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($rows ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).")");
 
   # Onload Javascript code
  $smarty->assign('sOnLoadJs','onLoad="if (window.focus) window.focus();"');
 
  # href for the return button
- $smarty->assign('pbBack',$returnfile.URL_APPEND.$retbuf.'&target='.$target.'&mode=show&type_nr='.$type_nr);
+ $smarty->assign('pbBack',$returnfile.URL_APPEND.$retbuf.'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=show&type_nr='.(int)($type_nr));
 $smarty->assign('bShowTabs',False);
 
 /**
@@ -64,7 +64,7 @@ function createTR($ld_text, $input_val, $colspan = 1)
 <tr>
 <td bgColor="#eeeeee" ><FONT SIZE=-1  FACE="Arial,verdana,sans serif"><?php echo $ld_text ?>:
 </td>
-<td colspan=<?php echo $colspan; ?> bgcolor="#ffffee"><FONT SIZE=-1  FACE="Arial,verdana,sans serif"><?php echo $input_val; ?>
+<td colspan=<?php echo $colspan; ?> bgcolor="#ffffee"><FONT SIZE=-1  FACE="Arial,verdana,sans serif"><?php echo care2x_h($input_val); ?>
 </td>
 </tr>
 
@@ -87,21 +87,21 @@ function popRecordHistory(table,pid) {
 	HISTWIN<?php echo $sid ?>=window.open(urlholder,"histwin<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");
 }
 function popNotesDetails(n,t) {
-	urlholder="./show_notes_details.php<?php echo URL_REDIRECT_APPEND; ?>&nr="+n+"&title="+t+"&ln=<?php echo $name_last ?>&fn=<?php echo $name_first ?>&bd=<?php echo $date_birth ?>";
+	urlholder="./show_notes_details.php<?php echo URL_REDIRECT_APPEND; ?>&nr="+n+"&title="+t+"&ln=<?php echo care2x_h(rawurlencode((string)($name_last ?? ''))) ?>&fn=<?php echo care2x_h(rawurlencode((string)($name_first ?? ''))) ?>&bd=<?php echo care2x_h(rawurlencode((string)($date_birth ?? ''))) ?>";
 	HISTWIN<?php echo $sid ?>=window.open(urlholder,"histwin<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");
 }
 
 
 // Codice aggiunto per il foglio di anamnesi
 function yellow(pn){
-	urlholder="../nursing/nursing-yellow-paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=$ward_nr&location_nr=$ward_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&station=$station"; ?>";
+	urlholder="../nursing/nursing-yellow-paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=".(int)($ward_nr)."&location_nr=".(int)($ward_nr)."&pday=".(int)($pday)."&pmonth=".(int)($pmonth)."&pyear=".(int)($pyear)."&station=".care2x_h(rawurlencode((string)($station ?? ''))); ?>";
 	patientwin=window.open(urlholder,pn,"width=1000,height=600,menubar=no,resizable=yes,scrollbars=yes");
 }
 //
 
 // Codice aggiunto per il foglio di esame obiettivo
 function target(pn){
-	urlholder="../nursing/nursing-target-paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=$ward_nr&location_nr=$ward_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&station=$station"; ?>";
+	urlholder="../nursing/nursing-target-paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=".(int)($ward_nr)."&location_nr=".(int)($ward_nr)."&pday=".(int)($pday)."&pmonth=".(int)($pmonth)."&pyear=".(int)($pyear)."&station=".care2x_h(rawurlencode((string)($station ?? ''))); ?>";
 	patientwin=window.open(urlholder,pn,"width=1000,height=600,menubar=no,resizable=yes,scrollbars=yes");
 }
 //
@@ -158,8 +158,8 @@ if($parent_admit&&$is_discharged){
 if($parent_admit) $smarty->assign('LDCaseNr',$LDAdmitNr);
 	else $smarty->assign('LDCaseNr',$LDRegistrationNr);
 
-if($parent_admit) $smarty->assign('sEncNrPID',($_SESSION['sess_full_en'] ?? ''));
-	else $smarty->assign('sEncNrPID',($_SESSION['sess_full_pid'] ?? ''));
+if($parent_admit) $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_en'] ?? '')));
+	else $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_pid'] ?? '')));
 
 $smarty->assign('img_source',"<img $img_source>");
 
@@ -177,7 +177,7 @@ $smarty->assign('name_first',$name_first);
 $death_date = $death_date ?? '';
 if($death_date && $death_date != DBF_NODATE){
 	$smarty->assign('sCrossImg','<img '.createComIcon($root_path,'blackcross_sm.gif','0').'>');
-	$smarty->assign('sDeathDate',@formatDate2Local($death_date,$date_format));
+	$smarty->assign('sDeathDate',care2x_h(@formatDate2Local($death_date,$date_format)));
 } else {
 	$smarty->assign('sCrossImg','');
 	$smarty->assign('sDeathDate','');
@@ -216,10 +216,10 @@ if($death_date && $death_date != DBF_NODATE){
 		$smarty->assign('name_middle','');
 	}
 
-$smarty->assign('sRowSpan',"rowspan=\"$iRowSpan\"");
+$smarty->assign('sRowSpan',"rowspan=\"".care2x_h($iRowSpan)."\"");
 
 $smarty->assign('LDBday',$LDBday);
-$smarty->assign('sBdayDate',@formatDate2Local($date_birth,$date_format));
+$smarty->assign('sBdayDate',care2x_h(@formatDate2Local($date_birth,$date_format)));
 
 $smarty->assign('LDSex',$LDSex);
 $sex = $sex ?? '';
@@ -245,9 +245,9 @@ if($mode=='show'){
 	if($rows){
 		if($parent_admit) $bgimg='tableHeaderbg3.gif';
 			else $bgimg='tableHeader_gr.gif';
-		$tbg= 'background="'.$root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg.'"';
+		$tbg= 'background=\"'.care2x_h($root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg).'\"';
 
-		$smarty->assign('subtitle',$subtitle);
+		$smarty->assign('subtitle',care2x_h($subtitle));
 		$smarty->assign('LDDetails',$LDDetails);
 
 		if(!$parent_admit){
@@ -270,7 +270,7 @@ if($mode=='show'){
 
 			$smarty->assign('sRowClass',$sRowClass);
 
-			if(!empty($row['date'])) $smarty->assign('sDate',@formatDate2Local($row['date'],$date_format));
+			if(!empty($row['date'])) $smarty->assign('sDate',care2x_h(@formatDate2Local($row['date'],$date_format)));
 
 			$sTemp = '';
 
@@ -281,20 +281,20 @@ if($mode=='show'){
 			$smarty->assign('sPreview',$sTemp);
 
 			# Link to pdf generator
-			$topdf= '<a href="'.$root_path.'modules/pdfmaker/emr_generic/report.php'.URL_APPEND.'&enc='.$row['encounter_nr'].'&recnr='.$row['nr'].'&type_nr='.$this_type['nr'].'&LD_var='.$this_type['LD_var'].'" target=_blank><img '.createComIcon($root_path,'pdf_icon.gif','0','',TRUE).'></a>';
+			$topdf= '<a href="'.$root_path.'modules/pdfmaker/emr_generic/report.php'.URL_APPEND.'&enc='.(int)$row['encounter_nr'].'&recnr='.(int)$row['nr'].'&type_nr='.(int)$this_type['nr'].'&LD_var='.rawurlencode((string)($this_type['LD_var'] ?? '')).'" target=_blank><img '.createComIcon($root_path,'pdf_icon.gif','0','',TRUE).'></a>';
 
 			if (strlen($row['notes']) > $GLOBAL_CONFIG['notes_preview_maxlen']){
-				$smarty->assign('sDetails','<a href="javascript:popNotesDetails(\''.$row['nr'].'\',\''.strtr($subtitle,"' ","�+").'\',\''.$this_type['LD_var'].'\')"><img '.createComIcon($root_path,'info3.gif','0','',TRUE).'></a>');
+				$smarty->assign('sDetails','<a href="javascript:popNotesDetails('.(int)($row['nr']).','.care2x_h(json_encode((string)($subtitle ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).','.care2x_h(json_encode((string)($this_type['LD_var'] ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).')"><img '.createComIcon($root_path,'info3.gif','0','',TRUE).'></a>');
 				//'
 				$smarty->assign('sMakePdf',$topdf);
 			}elseif(!empty($row['notes'])){
 				$smarty->assign('sMakePdf',$topdf);
 			}
 
-			if($row['personell_name']) $smarty->assign('sAuthor',$row['personell_name']);
+			if($row['personell_name']) $smarty->assign('sAuthor',care2x_h($row['personell_name']));
 
 			if(!$parent_admit){
-				$smarty->assign('sEncNr','<a href="aufnahme_daten_zeigen.php'.URL_APPEND.'&encounter_nr='.$row['encounter_nr'].'&origin=patreg_reg">'.$row['encounter_nr'].'</a>');
+				$smarty->assign('sEncNr','<a href="aufnahme_daten_zeigen.php'.URL_APPEND.'&encounter_nr='.(int)($row['encounter_nr']).'&origin=patreg_reg">'.(int)($row['encounter_nr']).'</a>');
 			}
 			# buffer the row and assign to array
 			ob_start();
@@ -329,15 +329,15 @@ if($mode=='show'){
 <!-- Script Begin
 function chkform(d) {
 	if(d.date.value==""){
-		alert("<?php echo $LDPlsEnterDate; ?>");
+		alert(<?php echo json_encode($LDPlsEnterDate ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		d.date.focus();
 		return false;
 	}else if(d.notes.value==""){
-		alert("<?php echo $LDPlsEnterReport; ?>");
+		alert(<?php echo json_encode($LDPlsEnterReport ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		d.notes.focus();
 		return false;
 	}else if(d.personell_name.value==""){
-		alert("<?php echo $LDPlsEnterFullName; ?>");
+		alert(<?php echo json_encode($LDPlsEnterFullName ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		d.personell_name.focus();
 		return false;
 	}else{
@@ -366,20 +366,20 @@ function chkform(d) {
 	$smarty->assign('LDSendCopyTo',$LDSendCopyTo);
 	$smarty->assign('sSendCopyInput','<input type="text" name="send_to_name" size=50 maxlength=60>');
 
-	$smarty->assign('sAuthorInput','<input type="text" name="staff_name" size=50 maxlength=60 value="'.($_SESSION['sess_user_name'] ?? '').'" readonly>');
+	$smarty->assign('sAuthorInput','<input type="text" name="staff_name" size=50 maxlength=60 value="'.(care2x_h($_SESSION['sess_user_name'] ?? '')).'" readonly>');
 
 
-$sTemp = '<input type="hidden" name="encounter_nr" value="'.($_SESSION['sess_en'] ?? '').'">
-<input type="hidden" name="pid" value="'.($_SESSION['sess_pid'] ?? '').'">
-<input type="hidden" name="modify_id" value="'.($_SESSION['sess_user_name'] ?? '').'">
-<input type="hidden" name="create_id" value="'.($_SESSION['sess_user_name'] ?? '').'">
+$sTemp = '<input type="hidden" name="encounter_nr" value="'.((int)($_SESSION['sess_en'] ?? '')).'">
+<input type="hidden" name="pid" value="'.((int)($_SESSION['sess_pid'] ?? '')).'">
+<input type="hidden" name="modify_id" value="'.(care2x_h($_SESSION['sess_user_name'] ?? '')).'">
+<input type="hidden" name="create_id" value="'.(care2x_h($_SESSION['sess_user_name'] ?? '')).'">
 <input type="hidden" name="create_time" value="null">
 <input type="hidden" name="mode" value="create">
 <input type="hidden" name="staff_nr">
 <input type="hidden" name="send_to_pid">
-<input type="hidden" name="type_nr" value="'.$type_nr.'">
-<input type="hidden" name="target" value="'.$target.'">
-<input type="hidden" name="history" value="Created: '.date('Y-m-d H:i:s').' : '.($_SESSION['sess_user_name'] ?? '')."\n".'">';
+<input type="hidden" name="type_nr" value="'.(int)($type_nr).'">
+<input type="hidden" name="target" value="'.care2x_h($target).'">
+<input type="hidden" name="history" value="Created: '.care2x_h(date('Y-m-d H:i:s')).' : '.(care2x_h($_SESSION['sess_user_name'] ?? ''))."\n".'">';
 
 	$smarty->assign('sHiddenInputs',$sTemp);
 
@@ -392,7 +392,7 @@ $smarty->assign('sBackIcon','<img '.createComIcon($root_path,'l-arrowgrnlrg.gif'
 if($parent_admit) $buf='&encounter_nr='.($_SESSION['sess_full_en'] ?? '');
 	else $buf='&pid='.($_SESSION['sess_full_pid'] ?? '');
 
-$smarty->assign('sBackLink','<a href="'.$returnfile.URL_APPEND.$buf.'&target='.$target.'&mode=show&type_nr='.$type_nr.'">'.$LDBackToOptions.'</a>');
+$smarty->assign('sBackLink','<a href="'.$returnfile.URL_APPEND.$buf.'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=show&type_nr='.(int)($type_nr).'">'.$LDBackToOptions.'</a>');
 
 # Type nr 3 = discharge summary/notes
 # Type nr 99 = auxilliary notes
@@ -400,7 +400,7 @@ $smarty->assign('sBackLink','<a href="'.$returnfile.URL_APPEND.$buf.'&target='.$
 if($parent_admit&&(!$is_discharged||$type_nr==3||$type_nr==99)) {
 
 	$smarty->assign('sNewRecIcon','<img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle').'>');
-	$smarty->assign('sNewRecLink','<a href="'.$thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=new&type_nr='.$type_nr.'">'.$LDEnterNewRecord.'</a>');
+	$smarty->assign('sNewRecLink','<a href="'.$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=new&type_nr='.(int)($type_nr).'">'.$LDEnterNewRecord.'</a>');
 } else {
 	$smarty->assign('sNewRecIcon','');
 	$smarty->assign('sNewRecLink','');
@@ -432,13 +432,13 @@ ob_start();
 <tr>
 	<td><img <?php echo createComIcon($root_path,'comments.gif','0'); ?>></td>
 	<td vAlign=top>
-		<a href="javascript:yellow(<?php echo ($_SESSION['sess_en'] ?? '') ?>)"><?php echo isset($LDYellowPaper) ? $LDYellowPaper : ''; ?></a>
+		<a href="javascript:yellow(<?php echo ((int)($_SESSION['sess_en'] ?? '')) ?>)"><?php echo isset($LDYellowPaper) ? $LDYellowPaper : ''; ?></a>
 	</td>
 </tr>
 <tr>
 	<td><img <?php echo createComIcon($root_path,'comments.gif','0'); ?>></td>
 	<td vAlign=top>
-		<a href="javascript:target(<?php echo ($_SESSION['sess_en'] ?? '') ?>)"><?php echo isset($LDTarget)?$LDTarget:''; ?></a>
+		<a href="javascript:target(<?php echo ((int)($_SESSION['sess_en'] ?? '')) ?>)"><?php echo isset($LDTarget)?$LDTarget:''; ?></a>
 	</td>
 </tr>
 <?php
@@ -456,9 +456,9 @@ ob_start();
 									?>>
 								</td>
 								<TD vAlign=top >
-									<a href="show_notes.php<?php echo URL_APPEND ?>&pid=<?php echo $pid ?>&target=<?php echo $target ?>&type_nr=<?php echo $v['nr'] ?>">
+									<a href="show_notes.php<?php echo URL_APPEND ?>&pid=<?php echo (int)($pid) ?>&target=<?php echo care2x_h(rawurlencode((string)($target ?? ''))) ?>&type_nr=<?php echo (int)($v['nr']) ?>">
 <?php
-									if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']}; else echo $v['name']
+									if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']}; else echo care2x_h($v['name'])
 ?>
 									</a>
 								</TD>
@@ -472,7 +472,7 @@ ob_start();
 								<img <?php echo createComIcon($root_path,'icon_acro.gif','0');?>>
 								</TD>
 								<TD vAlign=top >
-									<a href="<?php echo $root_path."modules/pdfmaker/emr_generic/report_all.php".URL_APPEND."&enc=".($_SESSION['sess_en'] ?? ''); ?>" target=_blank>
+									<a href="<?php echo $root_path."modules/pdfmaker/emr_generic/report_all.php".URL_APPEND."&enc=".((int)($_SESSION['sess_en'] ?? '')); ?>" target=_blank>
 <?php
 									echo $LDPrintPDFDocAllReport;
 ?>
@@ -531,7 +531,7 @@ $smarty->assign('sAdmitLink','');
 $smarty->assign('sSearchLink','');
 $smarty->assign('sArchiveLink','');
 
-$smarty->assign('pbCancel',createCssButton($LDCancel,$returnfile.URL_APPEND.$buf.'&target='.$target.'&mode=show&type_nr='.$type_nr,array('title'=>$LDCancelClose)));
+$smarty->assign('pbCancel',createCssButton($LDCancel,$returnfile.URL_APPEND.$buf.'&target='.rawurlencode((string)$target).'&mode=show&type_nr='.(int)($type_nr),array('title'=>$LDCancelClose)));
 
 $smarty->assign('sMainBlockIncludeFile','registration_admission/common_report.tpl');
 

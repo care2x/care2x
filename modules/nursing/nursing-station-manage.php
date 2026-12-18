@@ -43,11 +43,11 @@ $breakfile="nursing.php".URL_APPEND;
 
  # Assign submenu items
  $smarty->assign('LDProfile',$LDProfile);
- $smarty->assign('sCreate',"<a href=\"nursing-station-new.php".URL_APPEND."&mw=1&station=".($ck_thispc_station??'')."&name=".($ck_thispc_dept??'')."\"><b>$LDCreate</b></a>");
+ $smarty->assign('sCreate',"<a href=\"nursing-station-new.php".URL_APPEND."&mw=1&station=".(care2x_h($ck_thispc_station ?? ''))."&name=".(care2x_h($ck_thispc_dept ?? ''))."\"><b>$LDCreate</b></a>");
  $smarty->assign('LDNewStation',$LDNewStation);
 
  if (!empty($ck_thispc_station)) $mode="show";
- $smarty->assign('sShowStationData',"<a href=\"nursing-station-info.php".URL_APPEND."&mode=".($mode??'')."&station=".($ck_thispc_station??'')."\"><b>$LDShowStationData</b></a>");
+ $smarty->assign('sShowStationData',"<a href=\"nursing-station-info.php".URL_APPEND."&mode=".(care2x_h($mode ?? ''))."&station=".(care2x_h($ck_thispc_station ?? ''))."\"><b>$LDShowStationData</b></a>");
 
  $smarty->assign('LDShowStationDataTxt',$LDShowStationDataTxt);
 
@@ -68,10 +68,10 @@ ob_start();
     </tr>
     <tr>
       <td></td>
-      <td valign=top><FONT face="Verdana,Helvetica,Arial" size=2 ><a href="nursing-station-new.php?sid=<?php echo $sid ?>&mw=1<?php echo "&lang=$lang&station=$ck_thispc_station&name=$ck_thispc_dept" ?>"><b><?php echo $LDCreate ?></b></a><br>
+      <td valign=top><FONT face="Verdana,Helvetica,Arial" size=2 ><a href="nursing-station-new.php?sid=<?php echo care2x_h($sid) ?>&mw=1<?php echo "&lang=".care2x_h(rawurlencode((string)($lang)))."&station=".care2x_h(rawurlencode((string)($ck_thispc_station)))."&name=".care2x_h(rawurlencode((string)($ck_thispc_dept))) ?>"><b><?php echo $LDCreate ?></b></a><br>
 	  		&nbsp;<?php echo $LDNewStation ?><p>
 			<?php if (!empty($ck_thispc_station)) $mode="show"; ?>
-			<a href="nursing-station-info.php?sid=<?php echo "$sid&lang=$lang&mode=$mode&station=$ck_thispc_station" ?>"><b><?php echo $LDShowStationData ?></b></a><br>
+			<a href="nursing-station-info.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&mode=".care2x_h(rawurlencode((string)($mode)))."&station=".care2x_h(rawurlencode((string)($ck_thispc_station))) ?>"><b><?php echo $LDShowStationData ?></b></a><br>
 			<?php echo $LDShowStationDataTxt ?><p>
 <!-- 			<a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>"><b><?php echo $LDLockBed ?></b></a><br>
 			<?php echo $LDLockBedTxt ?><p>

@@ -119,6 +119,70 @@ set_time_limit(0);
 
 //TODO Detect if session is already started, if so display error
 session_start();
+
+/*
+ * Availability check.
+ *
+ * The installer is only available on a system that has not been set
+ * up yet. It stays unavailable when either of these is true:
+ *   - a file named LOCK exists in this installer directory, or
+ *   - include/core/inc_init_main.php already holds this system's own
+ *     configuration values (rather than the sample values or the
+ *     placeholders from inc_init_main.php.dist).
+ * To run the installer again on a configured system, remove the LOCK
+ * file if present and temporarily rename
+ * include/core/inc_init_main.php, then reload the installer page.
+ * Both steps need access to the server file system.
+ */
+(function () {
+    $installer_dir = dirname(__FILE__);
+    $locked = file_exists($installer_dir . '/LOCK');
+    $configured = false;
+    if (!$locked) {
+        $config_file = $installer_dir . '/../include/core/inc_init_main.php';
+        $config = is_file($config_file) ? @file_get_contents($config_file) : false;
+        if ($config !== false) {
+            // Hashes of the sample values shipped with the source, so a
+            // fresh copy that still holds them counts as not set up yet.
+            $sample_hashes = array(
+                'dbusername'  => '4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2',
+                'dbpassword'  => 'cf051ed6ab60b92f94b7632662f491b8e1d579a2cf2b2349807495e59a6397cb',
+                'key'         => '45d56c240a18d56b64c368fae1620761eaaa09e08ec190102664ffb92fbe9ccb',
+                'key_2level'  => '8745568d264e4242a62966bc7653fd724362d6c37445061458dfac4a611f6d57',
+                'key_login'   => '4d6b0f3fc6bafed938b3362d3adb3d766c14ca5ae41d2ed09991bd86b03c72cf',
+            );
+            foreach ($sample_hashes as $name => $sample_hash) {
+                if (preg_match('/\$' . $name . '\s*=\s*\'([^\']*)\'/', $config, $m)
+                    || preg_match('/\$' . $name . '\s*=\s*"([^"]*)"/', $config, $m)) {
+                    $value = $m[1];
+                    if ($value !== ''
+                        && !preg_match('/^INSTALL_[A-Z0-9_]+$/', $value)
+                        && !hash_equals($sample_hash, hash('sha256', $value))) {
+                        $configured = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    // An installation that is already in progress in this session may
+    // finish, even though saving the configuration is one of its steps.
+    // The LOCK file has no such exception.
+    $in_progress = isset($_SESSION['INSTALLER']['ENGINE'])
+        && isset($_SESSION['INSTALLER']['STARTED'])
+        && (time() - (int)$_SESSION['INSTALLER']['STARTED'] < 7200);
+    if (!$locked && !$configured && empty($_SESSION['INSTALLER']['STARTED'])) {
+        $_SESSION['INSTALLER']['STARTED'] = time();
+    }
+    if ($locked || ($configured && !$in_progress)) {
+        if (php_sapi_name() !== 'cli') {
+            http_response_code(403);
+            header('Content-Type: text/plain; charset=utf-8');
+        }
+        echo "The installer is not available on this system.\n";
+        exit;
+    }
+})();
 if(isset($_REQUEST['restart_installer']) || !isset($_SESSION['INSTALLER']['ENGINE']) || !is_a($_SESSION['INSTALLER']['ENGINE'], 'InstallerEngine')){
 	$_SESSION['INSTALLER']['ENGINE'] = new InstallerEngine($GLOBALS['INSTALLER']['INSTALLER_CONFIG']);
 }

@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'admit'); // Stage 3 guard
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System beta 2.0.1 - 2004-07-04
@@ -17,6 +18,7 @@ $thisfile=basename(__FILE__);
 if(empty($mode)){
 	$mode='show';
 } elseif($mode=='create'||$mode=='update') {
+	care2x_require_post_for_modes($mode,array('create','update'));
 	include_once($root_path.'include/care_api_classes/class_prescription.php');
 	if(!isset($obj)) $obj=new Prescription;
 	include_once($root_path.'include/core/inc_date_format_functions.php');
@@ -51,24 +53,24 @@ if($parent_admit){
 		  	   care_person AS p,
 		  	   care_encounter_prescription AS pr,
 		  	   care_encounter_prescription_sub prs
-		WHERE p.pid=".($_SESSION['sess_pid'] ?? '')."
+		WHERE p.pid=?
 			AND p.pid=e.pid
-			AND e.encounter_nr=".($_SESSION['sess_en'] ?? '')."
+			AND e.encounter_nr=?
 			AND e.encounter_nr=pr.encounter_nr
 			AND pr.nr = prs.prescription_nr
 		ORDER BY pr.modify_time DESC";
+	$sql_params=array(($_SESSION['sess_pid'] ?? ''),($_SESSION['sess_en'] ?? ''));
 }else{
 	$sql="SELECT prs.*, pr.*, e.encounter_class_nr FROM care_encounter AS e, care_person AS p, care_encounter_prescription AS pr,
 		  	   care_encounter_prescription_sub prs
-		WHERE p.pid=".($_SESSION['sess_pid'] ?? '')." AND p.pid=e.pid AND e.encounter_nr=pr.encounter_nr AND pr.nr = prs.prescription_nr
+		WHERE p.pid=? AND p.pid=e.pid AND e.encounter_nr=pr.encounter_nr AND pr.nr = prs.prescription_nr
 		ORDER BY pr.modify_time DESC";
+	$sql_params=array(($_SESSION['sess_pid'] ?? ''));
 }
 //end : gjergji
 
-if($result=$db->Execute($sql)){
+if($result=$db->Execute($sql,$sql_params)){
 	$rows=$result->RecordCount();
-}else{
-echo $sql;
 }
 
 $subtitle=$LDPrescriptions;
@@ -78,8 +80,8 @@ $_SESSION['sess_file_return']=$thisfile;
 
 $name_last = $name_last ?? '';
 $title = $title ?? '';
-$buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
-$norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
+$buffer=str_replace('~tag~',care2x_h($title).' '.care2x_h($name_last),$LDNoRecordFor);
+$norecordyet=str_replace('~obj~',care2x_h(strtolower((string)$subtitle)),$buffer);
 
 
 /* Load GUI page */

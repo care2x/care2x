@@ -16,8 +16,8 @@ if(!isset($db) || !$db) include_once($root_path.'include/core/inc_db_makelink.ph
 
 
 $nr = $nr ?? '';
-$sql="SELECT encounter_nr,date,type,notes FROM care_encounter_immunization WHERE nr=$nr";
-if($result=$db->Execute($sql)){
+$sql="SELECT encounter_nr,date,type,notes FROM care_encounter_immunization WHERE nr=?";
+if($result=$db->Execute($sql,array($nr))){
 	if($rows=$result->RecordCount()) $imm=$result->FetchRow();
 }
 ?><?php html_rtl($lang); ?>
@@ -30,8 +30,8 @@ if($result=$db->Execute($sql)){
 </head>
 <body onBlur="window.close()"><font face=arial>
 
- <font size=3 color="#000099"><b><?php echo ($_SESSION['sess_full_en'] ?? ''); ?></b></font><br>
- <font size=2 color="#000099"><b><?php echo @formatDate2Local($imm['date'],$date_format); ?></b></font>
+ <font size=3 color="#000099"><b><?php echo (care2x_h($_SESSION['sess_full_en'] ?? '')); ?></b></font><br>
+ <font size=2 color="#000099"><b><?php echo care2x_h(@formatDate2Local($imm['date'],$date_format)); ?></b></font>
 
 
 <table border=0 cellpadding=0 cellspacing=0 bgcolor="#efefef">
@@ -43,7 +43,7 @@ if($result=$db->Execute($sql)){
 
    <tr>
      <td background="../../gui/img/common/default/tableHeaderbg.gif">
-	 <font face=arial color="#efefef" size=3><b><?php echo $LDImmunization.' '.$LDNotes.' ('.($imm['type'] ?? '').')';  ?> </b>
+	 <font face=arial color="#efefef" size=3><b><?php echo $LDImmunization.' '.$LDNotes.' ('.(care2x_h($imm['type'] ?? '')).')';  ?> </b>
 	 </td>
    </tr>
 
@@ -55,7 +55,7 @@ if($result=$db->Execute($sql)){
    <tr bgcolor="#ffffff">
      <td ><font face=arial size=2>
 	 <?php
-	 	echo nl2br($imm['notes']);
+	 	echo nl2br(care2x_h($imm['notes']));
 	 ?>
 	 &nbsp;
 	 </td>

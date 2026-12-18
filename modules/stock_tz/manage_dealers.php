@@ -26,7 +26,7 @@ $confirm_delete = null;
 
 $task = $_POST['task'] ?? '';
 $dealer_id = isset($_REQUEST['dealer_id']) ? (int)$_REQUEST['dealer_id'] : 0;
-$dealer_name = isset($_POST['dealer_name']) ? trim($_POST['dealer_name']) : '';
+$dealer_name = isset($_POST['dealer_name']) && is_string($_POST['dealer_name']) ? trim($_POST['dealer_name']) : '';
 
 if ($task === 'insert' || $task === 'update') {
 	if ($dealer_name === '') {
@@ -37,7 +37,7 @@ if ($task === 'insert' || $task === 'update') {
 	} elseif ($task === 'insert') {
 		$res = $db->Execute("INSERT INTO care_tz_stock_suppliers (Name) VALUES (?)", array($dealer_name));
 		if ($res) {
-			$message = 'Dealer "'.htmlspecialchars($dealer_name, ENT_QUOTES, 'UTF-8').'" added.';
+			$message = 'Dealer "'.$dealer_name.'" added.';
 		} else {
 			$error = 'Could not add dealer: '.$db->ErrorMsg();
 		}
@@ -47,7 +47,7 @@ if ($task === 'insert' || $task === 'update') {
 		} else {
 			$res = $db->Execute("UPDATE care_tz_stock_suppliers SET Name=? WHERE ID=?", array($dealer_name, $dealer_id));
 			if ($res) {
-				$message = 'Dealer "'.htmlspecialchars($dealer_name, ENT_QUOTES, 'UTF-8').'" saved.';
+				$message = 'Dealer "'.$dealer_name.'" saved.';
 			} else {
 				$error = 'Could not save dealer: '.$db->ErrorMsg();
 				$edit_dealer = array('ID' => $dealer_id, 'Name' => $dealer_name);

@@ -3,7 +3,7 @@
 		<td align="left" colspan="2">{{$LDModeofPayment}}</td>
 	</tr>
 	<tr bgColor="#eeeeee">
-		<td align="left">{{$LDCash}} <input type="hidden" name="amtcash" value="{{$cashAmount}}"></td>
-		<td align="right">{{$cashAmount}}</td>
+		<td align="left">{{$LDCash}} <input type="hidden" name="amtcash" value="{{$cashAmount|h}}"></td>
+		<td align="right">{{$cashAmount|h}}</td>
 	</tr>
 </table>

@@ -11,22 +11,23 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 }
 //-->
 </script>
-<script language="javascript" src="../../js/check_stock_purchase_items_form.js"></script>
 </head>
 
 <body>
+<?php if(!empty($stock_error)) echo '<p align="center"><font color="red"><b>'.care2x_h($stock_error).'</b></font></p>'; if(!empty($stock_message)) echo '<p align="center"><font color="green"><b>'.care2x_h($stock_message).'</b></font></p>'; ?>
+<p align="center"><font color="red"><b>Assignments is not implemented yet. Searching works, but no transfer will be created or saved.</b></font></p>
 <table width="100%" border="0">
  <tr valign=top>
   <td bgcolor="#99ccff" >
   <table width="100%" border="0" cellpadding="0" cellspacing="0">
 	  <tr  class="titlebar" >
-	  	<td>&nbsp;&nbsp;<font color="#330066">Assign to another Stock - Step 2
+	  	<td>&nbsp;&nbsp;<font color="#330066">Assign to another Stock - Step 3
 </font></td>
-	  	<td align="right" width="213"><a href="<?php echo ($_SESSION['backpath_diag'] ?? 'stock_main_menu.php');?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><?php if(($_SESSION['ispopup'] ?? '')=="true")
+	  	<td align="right" width="213"><a href="<?php echo care2x_h($_SESSION['backpath_diag'] ?? 'stock_main_menu.php');?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><?php if(($_SESSION['ispopup'] ?? '')=="true")
 	  		$closelink='javascript:window.close();';
 	  	else
 	  		$closelink='../../main/startframe.php?ntid=false&lang='.(isset($lang)?$lang:'en');
-	  	?><a href="<?php echo $closelink; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+	  	?><a href="<?php echo care2x_h($closelink); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 	  	</td>
 	  </tr>
   </table>
@@ -37,42 +38,9 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 <table width="100%" border="0" bgcolor="#CAD3EC" cellpadding="1" cellspacing="1">
           <tr>
             <td width="100%" align="center">
-                  <table border="0" cellpadding="0" cellspacing="0">
-                  	<tr>
-               		  <td width="271">
-                  			Selected destination: Selian Town Clinic </td>
-                  	</tr>
-
-                  </table>
-                  <table width="600" border="0" bgcolor=#ffffdd>
-                    <tr bgcolor=#ffffaa>
-                      <td width="38">ID</td>
-                      <td width="146">Name</td>
-                      <td width="130">Dealer</td>
-                      <td width="57">Packsize</td>
-                      <td width="70">Price/pack</td>
-                      <td width="53">Amount</td>
-                      <td width="76">To transfer </td>
-                    </tr>
-                    <tr>
-                      <td>4711</td>
-                      <td>Aspirin</td>
-                      <td>Mems</td>
-                      <td>24</td>
-                      <td>1000</td>
-                      <td>10</td>
-                      <td>7</td>
-                    </tr>
-                    <tr>
-                      <td>4712</td>
-                      <td>ASS 500</td>
-                      <td>Mems</td>
-                      <td>36</td>
-                      <td>1000</td>
-                      <td>15</td>
-                      <td>5</td>
-                    </tr>
-                  </table>
+                  <p align="center">Nothing was transferred or saved. This step is a placeholder
+                  until Assignments is implemented; the items and destination shown
+                  here before were hardcoded examples.</p>
             <br>
             <a href="stock_tz_pass.php">Back to menu</a> </td>
           </tr>
@@ -85,5 +53,5 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 </body>
 </html>
 <script language="javascript">
-document.icd10.keyword.focus();
+if(document.icd10 && document.icd10.keyword) document.icd10.keyword.focus();
 </script>

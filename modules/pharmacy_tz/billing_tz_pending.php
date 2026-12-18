@@ -2,6 +2,7 @@
 
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'pharma'); // Stage 3 guard
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
 * GNU General Public License
@@ -14,23 +15,18 @@ require_once($root_path.'include/care_api_classes/class_encounter.php');
 $enc_obj=new Encounter;
 
 $debug = FALSE;
-echo 'help';
 if ($debug) {
   echo $pn."<br>";
   echo $prescription_date."<br>";
   
 }
 
-if ($mode=="done" && isset($pn) && isset($prescription_date)) {
-  
+if (($mode ?? '')=="done" && isset($pn) && isset($prescription_date)) {
+  care2x_require_csrf_token(); // Stage 5: GET state changer
   // Update the datbase: Set this prescription as "done"
-  $sql = "UPDATE 
-                care_encounter_prescription 
-          SET status = 'done' 
-          WHERE encounter_nr = ".$pn."
-                AND prescribe_date = '".$prescription_date."'";
+  $sql = "UPDATE care_encounter_prescription SET status = 'done' WHERE encounter_nr = ? AND prescribe_date = ?";
   ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
-  $db -> Execute ($sql);
+  $db -> Execute ($sql,array($pn,$prescription_date));
   
   // Clear the status:
   $mode = "";
@@ -53,15 +49,14 @@ if ($mode=="done" && isset($pn) && isset($prescription_date)) {
 						$requests=$db->Execute($sql_bill);
 						$sql_bill="DELETE FROM care_tz_billing_elem";
 						$requests=$db->Execute($sql_bill);
-						echo $sql_bill; 
 		$sql="SELECT care_test_request_chemlabor.encounter_nr, care_test_request_chemlabor.parameters 
 					FROM care_test_request_chemlabor
 					INNER JOIN care_tz_billing 
 					ON care_test_request_chemlabor.encounter_nr <> care_tz_billing.encounter_nr
 					GROUP BY encounter_nr";						         
 								       
-				if($requests=$db->Execute($sql)){
-					echo $db->Affected_Rows()."-";
+				$bill=array();
+			if($requests=$db->Execute($sql)){
 					if($db->Affected_Rows()<1)
 					{
 						$left_sql = "SELECT care_test_request_chemlabor.encounter_nr, care_test_request_chemlabor.parameters 
@@ -88,33 +83,29 @@ if ($mode=="done" && isset($pn) && isset($prescription_date)) {
 						
 						//Parse the "parameters" string and save the tasks into the subarray
 						parse_str($tasks['parameters'],$arr_tasks);
-						while(list($x,$v) = each($arr_tasks))
+						foreach($arr_tasks as $x=>$v)
 						{
 							//Strip the string baggage off to get the task id
 							$task_id = substr($x,5,strlen($x)-6);
-							$bill[$enc]['tasks'][$task_id] = $bill[$enc]['tasks'][$task_id] + 1;
+							$bill[$enc]['tasks'][$task_id] = ($bill[$enc]['tasks'][$task_id] ?? 0) + 1;
 						}
 					}
 					//Now all arrays are filled. Insert the data into tbl_billing and tbl_billing_elem
 					
 					
-					while(list($x_bill,$v_bill) = each($bill))
+					foreach($bill as $x_bill=>$v_bill)
 					{
 						//First the header
-						$sql_bill="INSERT INTO care_tz_billing (encounter_nr, first_date, create_id)
-											 VALUES (".$v_bill['encounter_nr'].",".time().",".$_SESSION['sess_user_name'].")";
-						echo $sql_bill."<br>";
-						$requests=$db->Execute($sql_bill);
+						$sql_bill="INSERT INTO care_tz_billing (encounter_nr, first_date, create_id) VALUES (?,?,?)";
+					$requests=$db->Execute($sql_bill,array($v_bill['encounter_nr'],time(),$_SESSION['sess_user_name'] ?? ''));
 						$insertnr=$db->Insert_ID();
 						
 						//Second all the billing elems
 						$timestamp = time();
-						while(list($x_elem,$v_elem)= each($v_bill['tasks']))
+						foreach(($v_bill['tasks'] ?? array()) as $x_elem=>$v_elem)
 						{
-							$sql_bill_elem="INSERT INTO care_tz_billing_elem (nr, date_change, is_labtest, amount, description)
-												 			VALUES (".$insertnr.",".$timestamp.",1,".$v_elem.",".$x_elem.")";	
-							$requests=$db->Execute($sql_bill_elem);
-							echo $sql_bill_elem."<br>";
+							$sql_bill_elem="INSERT INTO care_tz_billing_elem (nr, date_change, is_labtest, amount, description) VALUES (?,?,1,?,?)";
+						$requests=$db->Execute($sql_bill_elem,array($insertnr,$timestamp,$v_elem,$x_elem));
 							
 						}
 
@@ -165,7 +156,7 @@ if ($mode=="done" && isset($pn) && isset($prescription_date)) {
   				if (empty($pn)) 
   				  $pn=$test_request['encounter_nr'];
   				if (empty($prescription_date)) 
-  				  $prescription_date = $test_request['prescribe_date'];
+  				  $prescription_date = $test_request['prescribe_date'] ?? '';
   				if (empty($batch_nr))
   				  $batch_nr=$test_request['batch_nr'];
   				if ($debug) echo $batch_nr."<br>".$prescription_date."<br>";
@@ -174,7 +165,7 @@ if ($mode=="done" && isset($pn) && isset($prescription_date)) {
   		    $NO_PENDING_PRESCRIPTIONS = TRUE;
   	  }
 		}else{
-			echo "<p>$sql<p>$LDDbNoRead"; 
+			echo "<p>".care2x_h($LDDbNoRead ?? 'Database read error'); 
 			exit;
 		}
 		$mode="show";   

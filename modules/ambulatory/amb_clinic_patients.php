@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System version deployment 1.1 (mysql) 2004-01-11
@@ -96,8 +97,8 @@ if(($mode=='')||($mode=='fresh')){
 		$pers_obj=new Personell;
 
 		if($result=$pers_obj->getDOCDutyplan($dept_nr,$pyear,$pmonth,$elem)){
-			$duty1=unserialize(is_array($result) ? ($result['duty_1_pnr'] ?? '') : '');
-			if(SHOW_DOC_2) $duty2=unserialize(is_array($result) ? ($result['duty_2_pnr'] ?? '') : '');
+			$duty1=care2x_serial_decode(is_array($result) ? ($result['duty_1_pnr'] ?? '') : '',array());
+			if(SHOW_DOC_2) $duty2=care2x_serial_decode(is_array($result) ? ($result['duty_2_pnr'] ?? '') : '',array());
 					//echo $sql."<br>";
 		} else {
 			$duty1 = array();
@@ -642,7 +643,7 @@ $tp=$TP_obj->load('ambulatory/tp_clinic_quickinfo.htm');
 
 	# Buffer orig template output
 	ob_start();
-		eval("echo $tp;");
+		care2x_echo_template($tp,get_defined_vars());
 		$sTemp = ob_get_contents();
 	ob_end_clean();
 	 # Assign to page template object

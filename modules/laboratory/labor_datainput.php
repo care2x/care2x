@@ -53,6 +53,7 @@ if (!empty($pdata) ) $allow_update = TRUE; else $allow_update = FALSE;
 # Load the date formatter
 include_once($root_path.'include/core/inc_date_format_functions.php');
 
+care2x_require_post_for_modes(($mode ?? ''),array('save'));
 if( isset($mode) && $mode=='save' ){
 
 	$nbuf=array();
@@ -92,7 +93,7 @@ if( isset($mode) && $mode=='save' ){
 				$lab_obj_sub->setDataArray($parsedParamList);
 				if($lab_obj_sub->insertDataFromInternalArray()){
 					$saved = TRUE;
-				}else{echo "<p>".$lab_obj->getLastQuery()."$LDDbNoSave";}
+				}else{echo "<p>$LDDbNoSave";}
 			}
 		}
 
@@ -145,7 +146,7 @@ if( isset($mode) && $mode=='save' ){
 				}
 			}
 			$saved=true;
-		}else{echo "<p>".$lab_obj->getLastQuery()."$LDDbNoSave";}
+		}else{echo "<p>$LDDbNoSave";}
 
 	}
 	# If save successful, jump to display values
@@ -153,7 +154,6 @@ if( isset($mode) && $mode=='save' ){
 		include_once($root_path.'include/core/inc_visual_signalling_fx.php');
 		# Set the visual signal
 		setEventSignalColor($encounter_nr,SIGNAL_COLOR_DIAGNOSTICS_REPORT);
-		echo "location:$thisfile?sid=$sid&lang=$lang&saved=1&batch_nr=$batch_nr&encounter_nr=$encounter_nr&job_id=$job_id&parameterselect=$parameterselect&allow_update=1&user_origin=$user_origin";
 		header("location:$thisfile?sid=$sid&lang=$lang&saved=1&batch_nr=$batch_nr&encounter_nr=$encounter_nr&job_id=$job_id&parameterselect=$parameterselect&allow_update=1&user_origin=$user_origin");
 		exit;
 	}
@@ -217,7 +217,7 @@ $smarty = new smarty_care('common');
 $smarty->assign('sToolbarTitle',$sTitle);
 
 # href for help button
-$smarty->assign('pbHelp',"javascript:gethelp('lab.php','input','main','$job_id')");
+$smarty->assign('pbHelp',"javascript:gethelp('lab.php','input','main',".care2x_h(json_encode($job_id,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
 # hide return  button
 $smarty->assign('pbBack',FALSE);
@@ -271,12 +271,12 @@ function pruf(d) {
 		}
 }
 function chkselect(d) {
- 	if(d.parameterselect.value=="<?php echo $parameterselect ?>"){
+ 	if(d.parameterselect.value=="<?php echo care2x_h($parameterselect) ?>"){
 		return false;
 	}
 }
 function labReport(){
-	window.location.replace("<?php echo 'labor_datalist_noedit.php'.URL_REDIRECT_APPEND.'&encounter_nr='.$encounter_nr.'&noexpand=1&from=input&job_id='.$job_id.'&parameterselect='.$parameterselect.'&allow_update='.$allow_update.'&nostat=1&user_origin=lab'; ?>");
+	window.location.replace("<?php echo 'labor_datalist_noedit.php'.URL_REDIRECT_APPEND.'&encounter_nr='.care2x_h(rawurlencode((string)($encounter_nr))).'&noexpand=1&from=input&job_id='.care2x_h(rawurlencode((string)($job_id))).'&parameterselect='.care2x_h(rawurlencode((string)($parameterselect))).'&allow_update='.care2x_h(rawurlencode((string)($allow_update))).'&nostat=1&user_origin=lab'; ?>");
 }
 <?php require($root_path.'include/core/inc_checkdate_lang.php'); ?>
 // -->
@@ -302,12 +302,12 @@ $smarty->assign('LDExamDate',$LDExamDate);
 
 # Assign patient basic data
 $smarty->assign('encounter_nr',$encounter_nr);
-$smarty->assign('sLastName',$patient['name_last']);
-$smarty->assign('sName',$patient['name_first']);
-$smarty->assign('sBday',formatDate2Local($patient['date_birth'],$date_format));
+$smarty->assign('sLastName',care2x_h($patient['name_last']));
+$smarty->assign('sName',care2x_h($patient['name_first']));
+$smarty->assign('sBday',care2x_h(formatDate2Local($patient['date_birth'],$date_format)));
 
 if($saved||$job_id)
-$smarty->assign('sJobIdNr',$job_id.'<input type=hidden name=job_id value="'.$job_id.'">');
+$smarty->assign('sJobIdNr',care2x_h($job_id).'<input type=hidden name=job_id value="'.care2x_h($job_id).'">');
 else
 $smarty->assign('sJobIdNr','<input name="job_id" type="text" size="14">');
 
@@ -323,10 +323,10 @@ $smarty->assign('sExamDate',$LDExamDate);
 
 # Assign parameter elements
 
-$smarty->assign('sParamGroup',strtr($parametergruppe[$parameterselect],"_","-"));
+$smarty->assign('sParamGroup',care2x_h(strtr($parametergruppe[$parameterselect],"_","-")));
 
 $smarty->assign('pbSave',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'');
-$smarty->assign('pbShowReport','<a href="labor_datalist_noedit.php'.URL_APPEND.'&encounter_nr='.$encounter_nr.'&noexpand=1&from=input&job_id='.$job_id.'&parameterselect='.$parameterselect.'&allow_update='.$allow_update.'&nostat=1&user_origin='.$user_origin.'"><img '.createLDImgSrc($root_path,'showreport.gif','0','absmiddle').' alt="'.$LDClk2See.'"></a>');
+$smarty->assign('pbShowReport','<a href="labor_datalist_noedit.php'.URL_APPEND.'&encounter_nr='.care2x_h(rawurlencode((string)($encounter_nr))).'&noexpand=1&from=input&job_id='.care2x_h(rawurlencode((string)($job_id))).'&parameterselect='.care2x_h(rawurlencode((string)($parameterselect))).'&allow_update='.care2x_h(rawurlencode((string)($allow_update))).'&nostat=1&user_origin='.care2x_h(rawurlencode((string)($user_origin))).'"><img '.createLDImgSrc($root_path,'showreport.gif','0','absmiddle').' alt="'.$LDClk2See.'"></a>');
 
 if($saved) $sCancelBut=''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'';
 else $sCancelBut=''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'';
@@ -375,18 +375,18 @@ foreach($requestData as $group=>$pm) {
 	echo '
 	<tr>';
 	echo '<td colspan="'.COL_MAX.'" bgcolor="#ffffee" class="a10_a"><b>';
-	echo $gName->fields['name'];
+	echo care2x_h($gName->fields['name']);
 	echo '</b></td></tr><tr>';
 	foreach($pm as $pId=>$not) {
 		$pName = $lab_obj->TestParamsDetails($pId);
 		echo '<td bgcolor="#ffffee" class="a10_b"><b>';
-		echo $pName['name'] . '</b></td>';
+		echo care2x_h($pName['name']) . '</b></td>';
 		echo '<td>';
 
-		echo '<input name="'.$pId.'" type="text" size="8" ';
+		echo '<input name="'.care2x_h($pId).'" type="text" size="8" ';
 		echo 'value="';
 		if(isset($pdata[$pId])&&!empty($pdata[$pId])) {
-			echo trim($pdata[$pId]) . "\" readonly >";
+			echo care2x_h(trim($pdata[$pId])) . "\" readonly >";
 		} else echo '">';
 
 		echo '</td>';
@@ -411,16 +411,16 @@ $smarty->assign('sParameters',$sTemp);
 ob_start();
 
 ?>
-<input type=hidden name="encounter_nr" value="<?php echo $encounter_nr; ?>">
-<input type=hidden name="job_id" value="<?php echo $job_id; ?>">
-<input type=hidden name="sid" value="<?php echo $sid; ?>">
-<input type=hidden name="lang" value="<?php echo $lang; ?>">
-<input type=hidden name="update" value="<?php echo $update; ?>">
-<input type="hidden" name="allow_update" value="<?php if(isset($allow_update)) echo $allow_update; ?>">
-<input type=hidden name="batch_nr" value="<?php if(isset($row['batch_nr'])) echo $row['batch_nr']; ?>">
-<input type=hidden name="newid" value="<?php echo $newid; ?>">
-<input type=hidden name="std_date" value="<?php echo $std_date; ?>">
-<input type=hidden name="user_origin" value="<?php echo $user_origin; ?>">
+<input type=hidden name="encounter_nr" value="<?php echo care2x_h($encounter_nr); ?>">
+<input type=hidden name="job_id" value="<?php echo care2x_h($job_id); ?>">
+<input type=hidden name="sid" value="<?php echo care2x_h($sid); ?>">
+<input type=hidden name="lang" value="<?php echo care2x_h($lang); ?>">
+<input type=hidden name="update" value="<?php echo care2x_h($update); ?>">
+<input type="hidden" name="allow_update" value="<?php if(isset($allow_update)) echo care2x_h($allow_update); ?>">
+<input type=hidden name="batch_nr" value="<?php if(isset($row['batch_nr'])) echo care2x_h($row['batch_nr']); ?>">
+<input type=hidden name="newid" value="<?php echo care2x_h($newid); ?>">
+<input type=hidden name="std_date" value="<?php echo care2x_h($std_date); ?>">
+<input type=hidden name="user_origin" value="<?php echo care2x_h($user_origin); ?>">
 <?php if($mode == 'save' || !isset($allow_update) || $allow_update == '')  ?>
 	<input type="hidden" name="mode" value="save">
 <?php
@@ -437,16 +437,16 @@ $smarty->assign('sSelectGroupHiddenInputs',$sTemp);
 # Collect hidden inputs for the parameter group selector
 //ob_start();
 ?>
-<!-- <input type=hidden name="encounter_nr" value="<?php echo $encounter_nr; ?>">
-<input type=hidden name="job_id" value="<?php echo $job_id; ?>">
-<input type=hidden name="sid" value="<?php echo $sid; ?>">
-<input type=hidden name="lang" value="<?php echo $lang; ?>">
-<input type=hidden name="update" value="<?php echo $update; ?>">
-<input type=hidden name="allow_update" value="<?php if( isset($allow_update)) echo $allow_update; ?>">
-<input type=hidden name="batch_nr" value="<?php if(isset($row['batch_nr'])) echo $row['batch_nr']; ?>">
-<input type=hidden name="newid" value="<?php echo $newid; ?>">
-<input type=hidden name="std_date" value="<?php echo $std_date; ?>">
-<input type=hidden name="user_origin" value="<?php echo $user_origin; ?>">
+<!-- <input type=hidden name="encounter_nr" value="<?php echo care2x_h($encounter_nr); ?>">
+<input type=hidden name="job_id" value="<?php echo care2x_h($job_id); ?>">
+<input type=hidden name="sid" value="<?php echo care2x_h($sid); ?>">
+<input type=hidden name="lang" value="<?php echo care2x_h($lang); ?>">
+<input type=hidden name="update" value="<?php echo care2x_h($update); ?>">
+<input type=hidden name="allow_update" value="<?php if( isset($allow_update)) echo care2x_h($allow_update); ?>">
+<input type=hidden name="batch_nr" value="<?php if(isset($row['batch_nr'])) echo care2x_h($row['batch_nr']); ?>">
+<input type=hidden name="newid" value="<?php echo care2x_h($newid); ?>">
+<input type=hidden name="std_date" value="<?php echo care2x_h($std_date); ?>">
+<input type=hidden name="user_origin" value="<?php echo care2x_h($user_origin); ?>">
 <input type=hidden name="changegroup" value="1">
 <input type=hidden name="saved" value="0"> -->
 <?php

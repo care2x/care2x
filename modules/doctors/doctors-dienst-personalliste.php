@@ -32,13 +32,24 @@ if(($_SESSION['sess_user_origin'] ?? '')=='personell_admin'){
 	$bShowSearchEntry = TRUE;
 }
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$nr=(int)($nr ?? 0);
+$retpath=(string)($retpath ?? '');
+$toggle=0;
+$full_en=(string)($full_en ?? '');
+$assigned_pnrs=array();
+# Stage 5: Add is gated on the server-side session (Stage 3 auth),
+# not the legacy $local_user cookie which entry paths that skip the
+# module passcheck never set.
+$can_add=function_exists('care2x_session_authenticated')
+	? care2x_session_authenticated()
+	: !empty($_SESSION['sess_login_userid']);
 
 # Check for the department nr., else show department selector
 if(!isset($dept_nr)||!$dept_nr){
 	if($cfg['thispc_dept_nr']){
 		$dept_nr=$cfg['thispc_dept_nr'];
 	}else{
-		header('Location:doctors-select-dept.php'.URL_REDIRECT_APPEND.'&target=plist&retpath='.$retpath);
+		header('Location:doctors-select-dept.php'.URL_REDIRECT_APPEND.'&target=plist&retpath='.rawurlencode($retpath));
 		exit;
 	}
 }
@@ -51,7 +62,9 @@ $thisfile=basename(__FILE__);
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
 $dept_obj->preloadDept($dept_nr);
+$dept_nr=(int)$dept_nr;
 $dept_list=$dept_obj->getAllMedical();
+if(!is_array($dept_list)) $dept_list=array();
 # Load the dept doctors
 require_once($root_path.'include/care_api_classes/class_personell.php');
 $pers_obj=new Personell;
@@ -82,7 +95,7 @@ if(!empty($ipath)){
 	}
 }
 
-$append='&retpath='.$retpath.'&ipath='.$ipath;
+$append='&retpath='.rawurlencode($retpath).'&ipath='.rawurlencode((string)$ipath);
 
 # Initialize page�s control variables
 if($mode=='paginate'){
@@ -96,6 +109,13 @@ if($mode=='paginate'){
 	$odir='ASC';
 	$oitem='name_last';
 }
+# Stage 5: sort item/direction reach the Personell search SQL;
+# allowlist them here (class_personell is outside this sweep).
+if(!isset($oitem)||!in_array($oitem,array('nr','sex','name_last','name_first','date_birth','job_function_title'),true)) $oitem='name_last';
+if(!isset($odir)||!in_array(strtoupper((string)$odir),array('ASC','DESC'),true)) $odir='ASC';
+	else $odir=strtoupper((string)$odir);
+$pgx=isset($pgx)?max(0,(int)$pgx):0;
+$totalcount=isset($totalcount)?(int)$totalcount:0;
 # Paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
 $pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
@@ -112,7 +132,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 # Check mode
 if($mode=='search'||$mode=='paginate'){
 	# Convert other wildcards
-	$searchkey=strtr($searchkey,'*?','%_');
+	$searchkey=strtr((string)$searchkey,'*?','%_');
 	# Save the search keyword for eventual pagination routines
 	if($mode=='search') $_SESSION['sess_searchkey']=$searchkey;
 
@@ -141,8 +161,8 @@ $img_options_delete=createComIcon($root_path,'delete2.gif','0');
 # Prepare page title
  $sTitle = "$LDDocsList :: ";
  $LDvar=$dept_obj->LDvar();
- if(isset(${$LDvar}) && ${$LDvar}) $sTitle = $sTitle.${$LDvar};
-   else $sTitle = $sTitle.$dept_obj->FormalName();
+ if($LDvar!=='' && isset(${$LDvar}) && ${$LDvar}) $sTitle = $sTitle.${$LDvar};
+   else $sTitle = $sTitle.care2x_h($dept_obj->FormalName());
 
 # Start Smarty templating here
  /**
@@ -183,13 +203,15 @@ $img_options_delete=createComIcon($root_path,'delete2.gif','0');
 <!--
   var urlholder;
 function popinfo(l,d){
-	urlholder="doctors-dienstplan-popinfo.php<?php echo URL_REDIRECT_APPEND ?>&nr="+l+"&dept_nr="+d+"&user=<?php echo $aufnahme_user.'"' ?>;
+	urlholder="doctors-dienstplan-popinfo.php<?php echo URL_REDIRECT_APPEND ?>&nr="+encodeURIComponent(l)+"&dept_nr="+encodeURIComponent(d);
 	infowin=window.open(urlholder,"dienstinfo","width=400,height=300,menubar=no,resizable=yes,scrollbars=yes");
 }
 function deleteItem(nr){
-	if(confirm('<?php echo $LDSureToDeleteEntry; ?>')){
-		window.location.replace("doctors-list-add.php<?php echo URL_REDIRECT_APPEND; ?>&item_nr="+nr+"&dept_nr=<?php echo $dept_nr.'&mode=delete&retpath='.$retpath.'&ipath='.$ipath; ?>");
+	if(confirm(<?php echo json_encode((string)($LDSureToDeleteEntry ?? ''),JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP); ?>)){
+		document.getElementById('doctors_delete_item_nr').value=nr;
+		document.getElementById('doctors_delete_form').submit();
 	}
+}
 }
 -->
 </script>
@@ -211,6 +233,15 @@ function deleteItem(nr){
 ?>
 
 <ul>
+<form id="doctors_delete_form" method="post" action="doctors-list-add.php" style="display:none">
+<input type="hidden" name="mode" value="delete">
+<input type="hidden" id="doctors_delete_item_nr" name="item_nr" value="">
+<input type="hidden" name="dept_nr" value="<?php echo (int)$dept_nr; ?>">
+<input type="hidden" name="retpath" value="<?php echo care2x_h($retpath); ?>">
+<input type="hidden" name="ipath" value="<?php echo care2x_h($ipath); ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
+</form>
 <p><br>
 <font face="arial,verdana,helvetica" size=2>
 <?php
@@ -236,26 +267,27 @@ if(is_object($doctors) && $doctors->RecordCount()){
 
 	<?php
 		while($row=$doctors->FetchRow()){
+			$assigned_pnrs[]=(int)($row['personell_nr'] ?? 0);
 	?>
   	<tr bgcolor="#ffffff">
     <td  class="v13" colspan=3><nobr>&nbsp;
 	<?php
-		switch($row['sex']){
+		switch($row['sex'] ?? ''){
 			case 'f': echo '<img '.$img_female.'>'; break;
 			case 'm': echo '<img '.$img_male.'>'; break;
 			default: echo '&nbsp;'; break;
 		}
 	?></nobr></td>
-    <td  class="v13" colspan=3><nobr>&nbsp;<?php echo $row['name_last']; ?></nobr></td>
-    <td  class="v13" colspan=2><nobr><font >&nbsp;<?php echo $row['name_first']; ?></nobr></td>
+    <td  class="v13" colspan=3><nobr>&nbsp;<?php echo care2x_h($row['name_last'] ?? ''); ?></nobr></td>
+    <td  class="v13" colspan=2><nobr><font >&nbsp;<?php echo care2x_h($row['name_first'] ?? ''); ?></nobr></td>
 <!--     <td  class="v13" colspan=2><font>&nbsp;<?php echo formatDate2Local($row['date_birth'],$date_format); ?></td>
- -->    <td  class="v13" colspan=2><nobr>&nbsp;<?php echo $row['job_function_title']; ?></nobr></td>
+ -->    <td  class="v13" colspan=2><nobr>&nbsp;<?php echo care2x_h($row['job_function_title'] ?? ''); ?></nobr></td>
     <td  class="v13" colspan=2>&nbsp;<?php echo '
 						&nbsp;
-							<a href="javascript:popinfo(\''.$row['personell_nr'].'\',\''.$dept_nr.'\')" title="'.$LDContactInfo.'">
-							<img '.$img_options_contact.' alt="'.$LDShowData.'"></a>&nbsp;';	 ?></td>
-	<td><a href="javascript:deleteItem('<?php echo $row['nr']; ?>')" title="<?php echo $LDDelete; ?>">
-							<img <?php echo $img_options_delete.' alt="'.$LDDelete.'"'; ?>></a>&nbsp</td>
+							<a href="javascript:popinfo('.(int)($row['personell_nr'] ?? 0).','.(int)$dept_nr.')" title="'.care2x_h($LDContactInfo).'">
+							<img '.$img_options_contact.' alt="'.care2x_h($LDShowData).'"></a>&nbsp;';	 ?></td>
+	<td><a href="javascript:deleteItem(<?php echo (int)($row['nr'] ?? 0); ?>)" title="<?php echo care2x_h($LDDelete); ?>">
+							<img <?php echo $img_options_delete.' alt="'.care2x_h($LDDelete).'"'; ?>></a>&nbsp</td>
 
 
 	</tr>
@@ -285,7 +317,7 @@ if($bShowSearchEntry){
 ?>
 <hr>
 <font face="arial,verdana,helvetica" size=3 color="#990000"><b><?php echo "$LDAddDoctorToList $LDPlsSearchDoctor"; ?></b></font>
-	<table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+	<table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
      <tr>
        <td>
 	   <?php
@@ -339,48 +371,56 @@ if($mode=='search'||$mode=='paginate'){
 <?php
 					echo"</tr>";
 
-					while($row=$search_result->FetchRow())
+					while(is_object($search_result) && ($row=$search_result->FetchRow()))
 					{
 						echo "
 							<tr class=";
 						if($toggle) { echo "wardlistrow2>"; $toggle=0;} else {echo "wardlistrow1>"; $toggle=1;};
 						echo"<td>";
-                        echo '&nbsp;'.($row['nr']+$GLOBAL_CONFIG['personell_nr_adder']);
+                        echo '&nbsp;'.((int)($row['nr'] ?? 0)+(int)($GLOBAL_CONFIG['personell_nr_adder'] ?? 0));
                         echo "</td><td>";
 
-						switch($row['sex']){
+						switch($row['sex'] ?? ''){
 							case 'f': echo '<img '.$img_female.'>'; break;
 							case 'm': echo '<img '.$img_male.'>'; break;
 							default: echo '&nbsp;'; break;
 						}
 
 						echo"</td><td>";
-						echo "&nbsp;".ucfirst($row['name_last']);
+						echo "&nbsp;".care2x_h(ucfirst((string)($row['name_last'] ?? '')));
                         echo "</td>";
 						echo"<td>";
-						echo "&nbsp;".ucfirst($row['name_first']);
+						echo "&nbsp;".care2x_h(ucfirst((string)($row['name_first'] ?? '')));
                         echo "</td>";
 						echo"<td>";
-						echo "&nbsp;".formatDate2Local($row['date_birth'],$date_format);
+						echo "&nbsp;".care2x_h(formatDate2Local($row['date_birth'] ?? '',$date_format));
                         echo "</td>";
 						echo"<td>";
-						echo "&nbsp;".ucfirst($row['job_function_title']);
+						echo "&nbsp;".care2x_h(ucfirst((string)($row['job_function_title'] ?? '')));
                         echo "</td>";
 
-					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
-						<td>&nbsp;
-							<a href="doctors-list-add.php'.URL_APPEND.'&nr='.$row['nr'].'&dept_nr='.$dept_nr.'&mode=save&retpath='.$retpath.'&ipath='.$ipath.'" title="'.$LDAddDoctorToList.'">
-							<img '.$img_options_add.' alt="'.$LDShowData.'"></a>&nbsp;';
+					    echo '<td>&nbsp;';
+					    if($can_add && !in_array((int)($row['nr'] ?? 0),$assigned_pnrs,true)) echo '
+							<form method="post" action="doctors-list-add.php" style="display:inline">
+							<input type="hidden" name="mode" value="save">
+							<input type="hidden" name="nr" value="'.(int)($row['nr'] ?? 0).'">
+							<input type="hidden" name="dept_nr" value="'.(int)$dept_nr.'">
+							<input type="hidden" name="retpath" value="'.care2x_h($retpath).'">
+							<input type="hidden" name="ipath" value="'.care2x_h($ipath).'">
+							<input type="hidden" name="sid" value="'.care2x_h($sid).'">
+							<input type="hidden" name="lang" value="'.care2x_h($lang).'">
+							<button type="submit" title="'.care2x_h($LDAddDoctorToList).'" style="background:none;border:none;padding:0;cursor:pointer"><img '.$img_options_add.' alt="'.care2x_h($LDShowData).'"></button>
+							</form>&nbsp;';
 
-                       if(!file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png'))
-	      		       {
-			               echo "<img src='".$root_path."classes/barcode/image.php?code=".$full_en."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
+                       if($full_en!=='' && !file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png'))
+		     	       {
+		               echo "<img src='".$root_path."classes/barcode/image.php?code=".rawurlencode($full_en)."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
 		               }
 						echo '</td>';
 						echo '
 						<td align=center>&nbsp;
-							<a href="javascript:popinfo(\''.$row['nr'].'\',\''.$dept_nr.'\')" title="'.$LDContactInfo.'">
-							<img '.$img_options_contact.' alt="'.$LDShowData.'"></a>&nbsp;</td>';
+							<a href="javascript:popinfo('.(int)($row['nr'] ?? 0).','.(int)$dept_nr.')" title="'.care2x_h($LDContactInfo).'">
+							<img '.$img_options_contact.' alt="'.care2x_h($LDShowData).'"></a>&nbsp;</td>';
 						echo '</tr>';
 
 					}
@@ -395,7 +435,7 @@ if($mode=='search'||$mode=='paginate'){
 					    $searchform_count=2;
 					?>
 			<p>
-		 <table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+		 <table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
      <tr>
        <td>
 	   <?php
@@ -410,33 +450,33 @@ if($mode=='search'||$mode=='paginate'){
 }
 ?>
 <hr>
-<form action=<?php echo $thisfile ?> name="deptform">
+<form action="<?php echo care2x_h($thisfile) ?>" name="deptform">
 <?php echo $LDChgDept ?>
 <select name="dept_nr" >
 <?php
 foreach($dept_list as $x => $v)
 	{
 		echo '
-		<option value="'.$v['nr'].'" ';
-		if($dept_nr==$v['nr']) echo 'selected';
+		<option value="'.(int)($v['nr'] ?? 0).'" ';
+		if($dept_nr==($v['nr'] ?? '')) echo 'selected';
 		echo '>';
-		if(isset(${$v['LD_var']}) && ${$v['LD_var']}) echo ${$v['LD_var']};
-			else echo $v['name_formal'];
+		if(!empty($v['LD_var']) && isset(${$v['LD_var']}) && ${$v['LD_var']}) echo ${$v['LD_var']};
+			else echo care2x_h($v['name_formal'] ?? '');
 		echo '</option>';
 	}?>
 </select>
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="retpath" value="<?php echo $retpath ?>">
-<input type="hidden" name="ipath" value="<?php echo $ipath ?>">
-<input type="hidden" name="pmonth" value="<?php echo $pmonth ?>">
-<input type="hidden" name="pyear" value="<?php echo $pyear ?>">
-<input type="hidden" name="nr" value="<?php echo $nr ?>">
-<input type="submit" value="<?php echo $LDChange ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid ?? '') ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang ?? '') ?>">
+<input type="hidden" name="retpath" value="<?php echo care2x_h($retpath ?? '') ?>">
+<input type="hidden" name="ipath" value="<?php echo care2x_h($ipath ?? '') ?>">
+<input type="hidden" name="pmonth" value="<?php echo care2x_h($pmonth ?? '') ?>">
+<input type="hidden" name="pyear" value="<?php echo care2x_h($pyear ?? '') ?>">
+<input type="hidden" name="nr" value="<?php echo care2x_h($nr ?? '') ?>">
+<input type="submit" value="<?php echo care2x_h($LDChange) ?>">
 </form>
 
 <p>
-<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
+<a href="<?php echo care2x_h($breakfile) ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 
 </ul>
 

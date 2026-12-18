@@ -5,7 +5,7 @@
 
 <div class="prompt">{{$sPrompt}}</div>
 
-<form action="{{$thisfile}}" name="discform" method="post" onSubmit="return pruf(this)">
+<form action="{{$thisfile|h}}" name="discform" method="post" onSubmit="return pruf(this)">
 
 	<table border=0 cellspacing="1">
 		<tr>
@@ -20,7 +20,7 @@
 			<td class="adm_item">{{$LDDate}}:</td>
 			<td class="adm_input">
 				{{if $released}}
-					{{$x_date}}
+					{{$x_date|h}}
 				{{else}}
 					{{$sDateInput}} {{$sDateMiniCalendar}}
 				{{/if}}
@@ -30,7 +30,7 @@
 			<td class="adm_item">{{$LDClockTime}}:</td>
 			<td class="adm_input">
 				{{if $released}}
-					{{$x_time}}
+					{{$x_time|h}}
 				{{else}}
 					{{$sTimeInput}}
 				{{/if}}
@@ -56,9 +56,9 @@
 			<td class="adm_item">{{$LDNurse}}:</td>
 			<td class="adm_input">
 				{{if $released}}
-					{{$encoder}}
+					{{$encoder|h}}
 				{{else}}
-					<input type="text" name="encoder" size=25 maxlength=30 value="{{$encoder}}">
+					<input type="text" name="encoder" size=25 maxlength=30 value="{{$encoder|h}}">
 				{{/if}}
 			</td>
 		</tr>

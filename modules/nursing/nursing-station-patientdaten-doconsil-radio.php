@@ -43,6 +43,9 @@ else
 }
 
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save','update'));
 require_once($root_path.'global_conf/inc_global_address.php');
 
 //$db->debug=1;
@@ -118,17 +121,18 @@ $core =  new Core();
 										  create_time)
 										  VALUES
 										  (
-										   '".$batch_nr."','".$pn."','".$dept_nr."',
-										   '".$xray."','".$ct."','".$sono."','".$mammograph."','".$mrt."','".$nuclear."',
-										   '".$if_patmobile."','".$if_allergy."','".$if_hyperten."','".$if_pregnant."',
-										   '".htmlspecialchars($clinical_info)."','".htmlspecialchars($test_request)."','".formatDate2STD($send_date,$date_format)."',
-										   '".htmlspecialchars($send_doctor)."', 'pending',
-										   'Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n',
-										   '".($_SESSION['sess_user_name'] ?? '')."',
-										   '".date('YmdHis')."'
+										   ?,?,?,
+										   ?,?,?,?,?,?,
+										   ?,?,?,?,
+										   ?,?,?,
+										   ?, 'pending',
+										   ?,
+										   ?,
+										   ?
 										   )";
+							$sql_params=array($batch_nr,$pn,$dept_nr,$xray,$ct,$sono,$mammograph,$mrt,$nuclear,$if_patmobile,$if_allergy,$if_hyperten,$if_pregnant,$clinical_info,$test_request,formatDate2STD($send_date,$date_format),$send_doctor,"Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n",($_SESSION['sess_user_name'] ?? ''),date('YmdHis'));
 
-							      if($ergebnis=$core->Transact($sql))
+							      if($ergebnis=$core->Transact($sql,$sql_params))
        							  {
 									//echo $sql;
 								  	// Load the visual signalling functions
@@ -141,7 +145,7 @@ $core =  new Core();
 								  }
 								  else
 								  {
-								     echo "<p>$sql<p>$LDDbNoSave";
+								     echo "<p>"."<p>$LDDbNoSave";
 									 $mode="";
 								  }
 
@@ -150,20 +154,21 @@ $core =  new Core();
 		     case 'update':
 
 							      $sql="UPDATE care_test_request_".$db_request_table." SET
-								          dept_nr = '".$dept_nr."',
-										  xray='".$xray."', ct='".$ct."', sono='".$sono."',
-										  mammograph='".$mammograph."', mrt='".$mrt."', nuclear='".$nuclear."',
-										  if_patmobile='".$if_patmobile."', if_allergy='".$if_allergy."',
-										  if_hyperten='".$if_hyperten."', if_pregnant='".$if_pregnant."',
-										  clinical_info='".htmlspecialchars($clinical_info)."', test_request='".htmlspecialchars($test_request)."',
-										  send_date='".formatDate2STD($send_date,$date_format)."',
-										  send_doctor='".htmlspecialchars($send_doctor)."', status='".$status."',
-										  history=".$core->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
-										  modify_id='".($_SESSION['sess_user_name'] ?? '')."',
-										  modify_time='".date('YmdHis')."'
-										   WHERE batch_nr = '".$batch_nr."'";
+								          dept_nr = ?,
+										  xray=?, ct=?, sono=?,
+										  mammograph=?, mrt=?, nuclear=?,
+										  if_patmobile=?, if_allergy=?,
+										  if_hyperten=?, if_pregnant=?,
+										  clinical_info=?, test_request=?,
+										  send_date=?,
+										  send_doctor=?, status=?,
+										  history=CONCAT(history,?),
+										  modify_id=?,
+										  modify_time=?
+										   WHERE batch_nr = ?";
+							$sql_params=array($dept_nr,$xray,$ct,$sono,$mammograph,$mrt,$nuclear,$if_patmobile,$if_allergy,$if_hyperten,$if_pregnant,$clinical_info,$test_request,formatDate2STD($send_date,$date_format),$send_doctor,$status,"Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n",($_SESSION['sess_user_name'] ?? ''),date('YmdHis'),$batch_nr);
 
-							      if($ergebnis=$core->Transact($sql))
+							      if($ergebnis=$core->Transact($sql,$sql_params))
        							  {
 									//echo $sql;
 								  	// Load the visual signalling functions
@@ -176,7 +181,7 @@ $core =  new Core();
 								  }
 								  else
 								   {
-								      echo "<p>$sql<p>$LDDbNoSave";
+								      echo "<p>"."<p>$LDDbNoSave";
 								      $mode='';
 								   }
 
@@ -189,8 +194,8 @@ $core =  new Core();
 			*/
 			case 'edit':
 
-		                $sql="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr='".$batch_nr."' AND (status='pending' OR status='draft')";
-		                if($ergebnis=$db->Execute($sql))
+		                $sql="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr=? AND (status='pending' OR status='draft')";
+		                if($ergebnis=$db->Execute($sql,array($batch_nr)))
        		            {
 				            if($editable_rows=$ergebnis->RecordCount())
 					        {
@@ -223,7 +228,7 @@ $core =  new Core();
 			             }
 			               else
 						   {
-						     echo "<p>$sql<p>$LDDbNoRead";
+						     echo "<p>"."<p>$LDDbNoRead";
 						   }
 						 $mode="save";
 		   }
@@ -240,23 +245,23 @@ $core =  new Core();
  $smarty = new smarty_care('nursing');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle', "$LDDiagnosticTest :: $formtitle");
+ $smarty->assign('sToolbarTitle', "$LDDiagnosticTest :: ".care2x_h($formtitle));
 
   # hide back button
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('request_radio.php','$pn')");
+ $smarty->assign('pbHelp',"javascript:gethelp('request_radio.php',".care2x_h(json_encode($pn,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$LDDiagnosticTest :: $formtitle");
+ $smarty->assign('sWindowTitle',"$LDDiagnosticTest :: ".care2x_h($formtitle));
 
  # Create start new button if user comes from lab
   if($user_origin=='lab'){
-	$smarty->assign('pbAux1',$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize");
+	$smarty->assign('pbAux1',$thisfile.URL_APPEND."&station=".care2x_h(rawurlencode((string)($station)))."&user_origin=".care2x_h(rawurlencode((string)($user_origin)))."&status=".care2x_h(rawurlencode((string)($status)))."&target=".care2x_h(rawurlencode((string)($target)))."&noresize=".care2x_h(rawurlencode((string)($noresize))));
 	$smarty->assign('sAux1Button',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDStartNew','Start new'),$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize",array('class'=>'care2x-btn-titlebar')));
 }
 
@@ -318,9 +323,9 @@ function sendLater()
 
 function printOut()
 {
-	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_request_printpop.php?sid=<?php echo $sid ?>&lang=<?php echo $lang ?>&user_origin=<?php echo $user_origin ?>&subtarget=<?php echo $target ?>&batch_nr=<?php echo $batch_nr ?>&pn=<?php echo $pn; ?>";
-	testprintout<?php echo $sid ?>=window.open(urlholder,"testprintout<?php echo $sid ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
-    testprintout<?php echo $sid ?>.print();
+	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_request_printpop.php?sid=<?php echo care2x_h($sid) ?>&lang=<?php echo care2x_h($lang) ?>&user_origin=<?php echo care2x_h($user_origin) ?>&subtarget=<?php echo care2x_h($target) ?>&batch_nr=<?php echo care2x_h($batch_nr) ?>&pn=<?php echo care2x_h($pn); ?>";
+	testprintout<?php echo care2x_h($sid) ?>=window.open(urlholder,"testprintout<?php echo care2x_h($sid) ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
+    testprintout<?php echo care2x_h($sid) ?>.print();
 }
 
 
@@ -395,7 +400,7 @@ echo '
 		';*/
         if($edit)
         {
-		   echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.$sid.'&lang='.$lang.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>';
+		   echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>';
 		}
         elseif($pn=='')
 		{
@@ -403,20 +408,20 @@ echo '
             include($root_path.'modules/laboratory/includes/inc_test_request_searchmask.php');
         }
 		?></td>
-      <td bgcolor="<?php echo $bgc1 ?>"  class=fva2_ml10><div   class=fva2_ml10><font size=5 color="#0000ff"><b><?php echo $formtitle ?></b></font>
-		 <br><?php echo ($global_address[$target] ?? '').'<br>'.$LDTel.'&nbsp;'.($global_phone[$target] ?? ''); ?>
+      <td bgcolor="<?php echo care2x_h($bgc1) ?>"  class=fva2_ml10><div   class=fva2_ml10><font size=5 color="#0000ff"><b><?php echo care2x_h($formtitle) ?></b></font>
+		 <br><?php echo nl2br(care2x_h(preg_replace('/<br\s*\/?>/i',"\n",(string)($global_address[$target] ?? '')))).'<br>'.$LDTel.'&nbsp;'.(care2x_h($global_phone[$target] ?? '')); ?>
 		 </td>
 		 </tr>
 	 <tr>
-      <td bgcolor="<?php echo $bgc1 ?>" align="right" valign="bottom">
+      <td bgcolor="<?php echo care2x_h($bgc1) ?>" align="right" valign="bottom">
 	  <?php
-		    echo '<font size=1 color="#990000" face="verdana,arial">'.$batch_nr.'</font>&nbsp;&nbsp;<br>';
-			  echo "<img src='".$root_path."classes/barcode/image.php?code=".$batch_nr."&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>";
+		    echo '<font size=1 color="#990000" face="verdana,arial">'.care2x_h($batch_nr).'</font>&nbsp;&nbsp;<br>';
+			  echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($batch_nr)))."&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>";
      ?>
 	     </td>
 		 </tr>
 
-		<tr bgcolor="<?php echo $bgc1 ?>">
+		<tr bgcolor="<?php echo care2x_h($bgc1) ?>">
 		<td  valign="top" colspan=2 >
 
 
@@ -470,20 +475,20 @@ echo '
   </td>
 </tr>
 
-	<tr bgcolor="<?php echo $bgc1 ?>">
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>">
 		<td colspan=2><div class=fva2_ml10><?php echo $LDClinicalInfo ?>:<br>
-		<textarea name="clinical_info" cols=80 rows=6 wrap="physical"><?php if($edit_form || $read_form) echo stripslashes($stored_request['clinical_info']) ?></textarea>
+		<textarea name="clinical_info" cols=80 rows=6 wrap="physical"><?php if($edit_form || $read_form) echo care2x_h(htmlspecialchars_decode(stripslashes($stored_request['clinical_info']),ENT_QUOTES)) ?></textarea>
 				</td>
 		</tr>
-	<tr bgcolor="<?php echo $bgc1 ?>">
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>">
 		<td colspan=2><div class=fva2_ml10><?php echo $LDReqTest ?>:<br>
-		<textarea name="test_request" cols=80 rows=5 wrap="physical"><?php if($edit_form || $read_form) echo stripslashes($stored_request['test_request']) ?></textarea>
+		<textarea name="test_request" cols=80 rows=5 wrap="physical"><?php if($edit_form || $read_form) echo care2x_h(htmlspecialchars_decode(stripslashes($stored_request['test_request']),ENT_QUOTES)) ?></textarea>
 				</td>
 		</tr>
 
 
 
-	<tr bgcolor="<?php echo $bgc1 ?>">
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>">
 		<td colspan=2 align="right"><div class=fva2_ml10><font color="#000099">
 		 <?php echo $LDDate .":";
 
@@ -497,10 +502,10 @@ echo '
 		//end gjergji
 
  		echo $LDRequestingDoc ?>:
-		<input type="text" name="send_doctor" size=40 maxlength=40 value="<?php if($edit_form || $read_form) echo $stored_request['send_doctor'] ?>"></div><br>
+		<input type="text" name="send_doctor" size=40 maxlength=40 value="<?php if($edit_form || $read_form) echo care2x_h(htmlspecialchars_decode($stored_request['send_doctor'],ENT_QUOTES)) ?>"></div><br>
 		</td>
     </tr>
-	<tr bgcolor="<?php echo $bgc1 ?>">
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>">
 		<td  colspan=2 bgcolor="#cccccc"><div class=fva2_ml10><font color="#000099">
 		 <?php echo $LDXrayNumber ?>
 		<img src="<?php echo $root_path ?>gui/img/common/default/gray_pixel.gif" border=0 width=100 height=20 align="absmiddle" vspace=3>
@@ -511,14 +516,14 @@ echo '
 
 	  </div>
     </tr>
-	<tr bgcolor="<?php echo $bgc1 ?>">
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>">
 		<td colspan=2>
 		 <div class=fva2_ml10>&nbsp;<br><font color="#969696"><?php echo $LDNotesTempReport ?></font><br>
 		<img src="<?php echo $root_path ?>gui/img/common/default/gray_pixel.gif" border=0 width=675 height=120>
 				</td>
 		</tr>
 
-	<tr bgcolor="<?php echo $bgc1 ?>">
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>">
 		<td colspan=2 align="right"><div class=fva2_ml10><font color="#969696">
 		 <?php echo $LDDate ?>
 		<img src="<?php echo $root_path ?>gui/img/common/default/gray_pixel.gif" border=0 width=100 height=20 align="absmiddle" vspace=3>

@@ -25,9 +25,10 @@ $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 $_SESSION['sess_path_referer']=$top_dir.basename(__FILE__);
 $_SESSION['sess_user_origin']='pharma';
 require ($root_path.'include/care_api_classes/class_access.php');
-$access = new Access(($_SESSION['sess_login_userid'] ?? ''),($_SESSION['sess_login_pw'] ?? ''));
+$access = new Access();
+$access->loadAccessForSession($_SESSION['sess_login_userid'] ?? '');
 $hideOrder = 0;
-if(preg_match("/_a_1_pharmadbadmin/",$access->PermissionAreas()))
+if(preg_match("/_a_1_pharmadbadmin/",(string)$access->PermissionAreas()))
 	$hideOrder = 1;
 
 	# Start Smarty templating here
@@ -46,15 +47,15 @@ if(preg_match("/_a_1_pharmadbadmin/",$access->PermissionAreas()))
 
 # Added for the common header top block
 
- $smarty->assign('sToolbarTitle',$LDPharmacy);
+ $smarty->assign('sToolbarTitle',$LDPharmacy ?? 'Pharmacy');
 
  # Added for the common header top block
- $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDPharmacy')");
+ $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','".($LDPharmacy ?? 'Pharmacy')."')");
 
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('title',$LDPharmacy);
+ $smarty->assign('title',$LDPharmacy ?? 'Pharmacy');
 
  # Add the bot onLoad code
 
@@ -68,14 +69,14 @@ if(preg_match("/_a_1_pharmadbadmin/",$access->PermissionAreas()))
 <script language="javascript">
 <!--
 function closewin() {
-	location.href='startframe.php?sid=<?php echo "$sid&lang=$lang";?>';
+	location.href='startframe.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? ''))).'&lang='.care2x_h(rawurlencode((string)($lang ?? '')));?>';
 }
 <?php
 
 if(isset($stb) && $stb)
 echo '
 function startbot() {
-	pharmabotwin'.$sid.'=window.open("'.$root_path.'modules/products/products-bestellbot.php'.URL_REDIRECT_APPEND.'&cat=pharma&userck='.$userck.'","pharmabotwin'.$sid.'","width=200,height=180,menubar=no,resizable=yes,scrollbars=yes");
+	pharmabotwin'.care2x_h((string)($sid ?? '')).'=window.open("'.care2x_h($root_path.'modules/products/products-bestellbot.php'.URL_REDIRECT_APPEND.'&cat=pharma&userck='.rawurlencode((string)($userck ?? ''))).'","pharmabotwin'.care2x_h((string)($sid ?? '')).'","width=200,height=180,menubar=no,resizable=yes,scrollbars=yes");
 }
 ';
 
@@ -106,25 +107,29 @@ ob_end_clean();
 
 // Prepare the submenu item descriptions
 
-$aSubMenuText=array($LDPharmaOrderTxt,
-					$LDHow2OrderTxt,
-					$LDOrderCatTxt,
-					$LDOrderArchiveTxt,
-					$LDPharmaDbTxt,
-					$LDOrderBotActivateTxt,
-					$LDNewsTxt,
-					$LDRaporteFarmaciTxt
+$aSubMenuText=array(($LDPharmaOrderTxt ?? ''),
+					($LDHow2OrderTxt ?? ''),
+					($LDOrderCatTxt ?? ''),
+					($LDOrderArchiveTxt ?? ''),
+					($LDPharmaDbTxt ?? ''),
+					($LDOrderBotActivateTxt ?? ''),
+					($LDNewsTxt ?? ''),
+					($LDRaporteFarmaciTxt ?? '')
 					);
 
 // Prepare the submenu item links indexed by their template tags
 
-$aSubMenuItem=array('LDPharmaOrder' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=order\">$LDPharmaOrder</a>",
-					'LDHow2Order' => "<a href=\"javascript:gethelp('products.php','how2','','pharma')\">$LDHow2Order</a>",
-					'LDOrderCat' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=catalog\">$LDOrderCat</a>",
-					'LDOrderArchive' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=archive\">$LDOrderArchive</a>",
-					'LDPharmaDb' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=dbank\">$LDPharmaDb</a>",
-					'LDOrderBotActivate' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=bot&user_origin=pharmabot\" >$LDOrderBotActivate</a>",
-					'LDNews' => "<a href=\"".$root_path."modules/news/newscolumns.php".URL_APPEND."&dept_nr=38\">$LDNews</a>",
+$aSubMenuItem=array('LDPharmaOrder' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=order\">".($LDPharmaOrder ?? '')."</a>",
+					'LDHow2Order' => "<a href=\"javascript:gethelp('products.php','how2','','pharma')\">".($LDHow2Order ?? '')."</a>",
+					'LDOrderCat' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=catalog\">".($LDOrderCat ?? '')."</a>",
+					'LDOrderArchive' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=archive\">".($LDOrderArchive ?? '')."</a>",
+					'LDPharmaDb' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=dbank\">".($LDPharmaDb ?? '')."</a>",
+					'LDOrderBotActivate' => "<a href=\"apotheke-pass.php".URL_APPEND."&mode=bot&user_origin=pharmabot\" >".($LDOrderBotActivate ?? '')."</a>",
+					'LDNews' => "<a href=\"".$root_path."modules/news/newscolumns.php".URL_APPEND."&dept_nr=38\">".($LDNews ?? '')."</a>",
+					# Stage 5: assign the Reports row (was a blank template row).
+					# No reports page exists yet (language text says stub only),
+					# so this is a plain label, not a dead link.
+					'LDRaporteFarmaci' => ($LDRaporteFarmaci ?? 'Reports'),
 					);
 
 # Create the submenu rows
@@ -132,12 +137,14 @@ $aSubMenuItem=array('LDPharmaOrder' => "<a href=\"apotheke-pass.php".URL_APPEND.
 $iRunner = 0;
 
 foreach($aSubMenuItem as $x=>$v){
-	if($hideOrder == 1 && $iRunner == 0) {$hideOrder = 0;continue;}
+	# Stage 5: increment $iRunner even when skipping the order item, so
+	# remaining items keep their own icon/description (audit #17).
+	if($hideOrder == 1 && $iRunner == 0) {$hideOrder = 0;$iRunner++;continue;}
 	$sTemp='';
 	ob_start();
-		if($cfg['icons'] != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');
+		if(($cfg['icons'] ?? '') != 'no_icon') $smarty2->assign('sIconImg','<img '.($aSubMenuIcon[$iRunner] ?? '').'>');
 		$smarty2->assign('sSubMenuItem',$v);
-		$smarty2->assign('sSubMenuText',$aSubMenuText[$iRunner]);
+		$smarty2->assign('sSubMenuText',$aSubMenuText[$iRunner] ?? '');
 		$smarty2->display('common/submenu_row.tpl');
  		$sTemp = ob_get_contents();
  	ob_end_clean();

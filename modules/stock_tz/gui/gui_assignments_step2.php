@@ -11,10 +11,11 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 }
 //-->
 </script>
-<script language="javascript" src="../../js/check_stock_purchase_items_form.js"></script>
 </head>
 
 <body>
+<?php if(!empty($stock_error)) echo '<p align="center"><font color="red"><b>'.care2x_h($stock_error).'</b></font></p>'; if(!empty($stock_message)) echo '<p align="center"><font color="green"><b>'.care2x_h($stock_message).'</b></font></p>'; ?>
+<p align="center"><font color="red"><b>Assignments is not implemented yet. Searching works, but no transfer will be created or saved.</b></font></p>
 <table width="100%" border="0">
  <tr valign=top>
   <td bgcolor="#99ccff" >
@@ -22,11 +23,11 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 	  <tr  class="titlebar" >
 	  	<td>&nbsp;&nbsp;<font color="#330066">Assign to another Stock - Step 2
 </font></td>
-	  	<td align="right" width="213"><a href="<?php echo ($_SESSION['backpath_diag'] ?? 'stock_main_menu.php');?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><?php if(($_SESSION['ispopup'] ?? '')=="true")
+	  	<td align="right" width="213"><a href="<?php echo care2x_h($_SESSION['backpath_diag'] ?? 'stock_main_menu.php');?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><?php if(($_SESSION['ispopup'] ?? '')=="true")
 	  		$closelink='javascript:window.close();';
 	  	else
 	  		$closelink='../../main/startframe.php?ntid=false&lang='.(isset($lang)?$lang:'en');
-	  	?><a href="<?php echo $closelink; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+	  	?><a href="<?php echo care2x_h($closelink); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 	  	</td>
 	  </tr>
   </table>
@@ -41,10 +42,9 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
                   	<tr>
                		  <td>
                   			Select a destination:<br>
-                  			<select name="destination">
+                  			<select name="destination" disabled>
 								<option value="-1">-- please select a destination --</option>
-								<option value="123">Selian Town Clinic</option>
-								<option value="125">Dispensery #1</option>
+								<?php foreach((array)($stocks ?? array()) as $stock_row) echo '<option value="'.care2x_h($stock_row['ID'] ?? '').'">'.care2x_h($stock_row['Stockname'] ?? '').'</option>'; ?>
            			    </select><input type="hidden" value="finalize" name="mode"></td>
                   	</tr>
 
@@ -59,31 +59,18 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
                       <td width="53">Amount</td>
                       <td width="76">To transfer </td>
                     </tr>
+                    <?php if(empty($item_no)) { ?>
+                    <tr><td colspan="7">No items selected.</td></tr>
+                    <?php } foreach((array)$item_no as $v) { ?>
                     <tr>
-                      <td>4711</td>
-                      <td>Aspirin</td>
-                      <td>Mems</td>
-                      <td>24</td>
-                      <td>1000</td>
-                      <td>10</td>
-                      <td>
-                        <input type="text" name="amount" size="10">
-                      </td>
+                      <td><?php echo care2x_h($v); ?></td>
+                      <td colspan="5"><?php echo care2x_h($product_obj->get_description($v)); ?></td>
+                      <td><input type="text" name="amount_<?php echo (int)$v; ?>" size="10" disabled></td>
                     </tr>
-                    <tr>
-                      <td>4712</td>
-                      <td>ASS 500</td>
-                      <td>Mems</td>
-                      <td>36</td>
-                      <td>1000</td>
-                      <td>15</td>
-                      <td>
-                        <input type="text" name="amount" size="10">
-                      </td>
-                    </tr>
+                    <?php } ?>
                   </table>
             <br>
-            <input type="submit" name="Submit" value="Finalize transfer"></td>
+            <input type="submit" name="Submit" value="Finalize transfer (not implemented)" disabled></td>
           </tr>
 
         </table>              
@@ -94,5 +81,5 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 </body>
 </html>
 <script language="javascript">
-document.icd10.keyword.focus();
+if(document.icd10 && document.icd10.keyword) document.icd10.keyword.focus();
 </script>

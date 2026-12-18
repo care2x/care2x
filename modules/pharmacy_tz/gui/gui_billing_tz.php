@@ -14,7 +14,7 @@
 function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
-	urlholder="../../main/help-router.php?sid=<?php echo $sid."&lang=".$lang;?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
+	urlholder="../../main/help-router.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')))."&lang=".care2x_h(rawurlencode((string)($lang ?? '')));?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
 	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
 	window.helpwin.moveTo(0,0);
 }
@@ -35,7 +35,7 @@ A:visited:hover {color: #cc0033;}
 <!--
 function popPic(pid,nm){
 
- if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo $sid."&lang=".$lang;?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
+ if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')))."&lang=".care2x_h(rawurlencode((string)($lang ?? '')));?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
 
 }
 // -->
@@ -45,7 +45,7 @@ function popPic(pid,nm){
 <!--
 function closewin()
 {
-	location.href='startframe.php?sid=<?php echo $sid."&lang=".$lang;?>';
+	location.href='startframe.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')))."&lang=".care2x_h(rawurlencode((string)($lang ?? '')));?>';
 }
 // -->
 </script>
@@ -67,7 +67,7 @@ function closewin()
   <td bgcolor="#99ccff" align=right><a
    href="pharmacy_tz.php<?php echo URL_APPEND; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a
    href="javascript:gethelp('submenu1.php','Pharmacy')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
-   href="../../main/startframe.php?ntid=false&lang=$lang" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>  </td>
+   href="../../main/startframe.php?ntid=false&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>  </td>
  </tr>
  </table>		</td>
 	</tr>
@@ -108,7 +108,7 @@ function closewin()
 			</TABLE>
 
 			<p>
-			<a href="../../main/startframe.php?ntid=false&lang=$lang"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+			<a href="../../main/startframe.php?ntid=false&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 			<p>
 			</blockquote>									
@@ -129,7 +129,7 @@ function closewin()
 <!-- Script Begin
 function openCreditsWindow() {
 
-	urlholder="../../language/$lang/$lang_credits.php?lang=$lang";
+	urlholder="../../language/<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>/<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>_credits.php?lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>";
 	creditswin=window.open(urlholder,"creditswin","width=500,height=600,menubar=no,resizable=yes,scrollbars=yes");
 
 }
@@ -139,7 +139,7 @@ function openCreditsWindow() {
 	
  <a href="http://www.care2x.org" target=_new>CARE2X ELCT Ver.2.05.3.9</a> :: <a href="../../legal_gnu_gpl.htm" target=_new> License</a> ::
  <a href=mailto:info@care2x.org>Contact</a>  :: <a href="../../language/en/en_privacy.htm" target="pp"> Our Privacy Policy </a> ::
- <a href="../../docs/show_legal.php?lang=$lang" target="lgl"> Legal </a> ::
+ <a href="../../docs/show_legal.php?lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>" target="lgl"> Legal </a> ::
  <a href="javascript:openCreditsWindow()"> Credits </a> ::.<br>
 
 </div>

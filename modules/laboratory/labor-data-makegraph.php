@@ -56,19 +56,19 @@ function medianValue($paramValue,$pName){
 	$diff = dateDiff("-", date("Y-m-d"), $patient['date_birth']);
 	switch ($diff) {
 		case ( ($diff >= 1) and ($diff <= 30 ) ) :
-			if($pName['lo_bound_n']!=null&&$pName['hi_bound_n']!=null) $txt.=htmlspecialchars($pName['hi_bound_n'])."<p><br>".htmlspecialchars($pName['lo_bound_n']);
+			if($pName['lo_bound_n']!=null&&$pName['hi_bound_n']!=null) $txt.=care2x_h($pName['hi_bound_n'])."<p><br>".care2x_h($pName['lo_bound_n']);
 			break;
 		case ( ($diff >= 31) and ($diff <= 360 ) ) :
-			if($pName['lo_bound__y']&&$pName['hi_bound_y']) $txt.=htmlspecialchars($pName['hi_bound_y'])."<p><br>".htmlspecialchars($pName['lo_bound_y']);
+			if($pName['lo_bound_y']&&$pName['hi_bound_y']) $txt.=care2x_h($pName['hi_bound_y'])."<p><br>".care2x_h($pName['lo_bound_y']);
 			break;
 		case ( $diff >= 361) and ($diff <= 5040 ) :
-			if($pName['lo_bound_c']&&$pName['hi_bound_c']) $txt.=htmlspecialchars($pName['hi_bound_c'])."<p><br>".htmlspecialchars($pName['lo_bound_c']);
+			if($pName['lo_bound_c']&&$pName['hi_bound_c']) $txt.=care2x_h($pName['hi_bound_c'])."<p><br>".care2x_h($pName['lo_bound_c']);
 			break;
 		case $diff > 5040 :
 			if($patient['sex']=='m')
-				if($pName['lo_bound']&&$pName['hi_bound']) $txt.=htmlspecialchars($pName['hi_bound'])."<p><br>".htmlspecialchars($pName['lo_bound']);
+				if($pName['lo_bound']&&$pName['hi_bound']) $txt.=care2x_h($pName['hi_bound'])."<p><br>".care2x_h($pName['lo_bound']);
 			elseif($patient['sex']=='f')
-				if($pName['lo_bound_f']&&$pName['hi_bound_f']) $txt.=htmlspecialchars($pName['hi_bound_f'])."<p><br>".htmlspecialchars($pName['lo_bound_f']);
+				if($pName['lo_bound_f']&&$pName['hi_bound_f']) $txt.=care2x_h($pName['hi_bound_f'])."<p><br>".care2x_h($pName['lo_bound_f']);
 			break;
 	}
 	return $txt;
@@ -82,19 +82,19 @@ function doGraph($paramValue,$pName,$valueBuff,$cols=1){
 	$diff = dateDiff("-", date("Y-m-d"), $patient['date_birth']);
 	switch ($diff) {
 		case ( ($diff >= 1) and ($diff <= 30 ) ) :
-			echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.$sid.'&lang='.$lang.'&cols='.$cols.'&lo='.$pName['lo_bound_n'].'&hi='.$pName['hi_bound_n'].'&d='.$valueBuff.'" border=0>';
+			echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.rawurlencode((string)$sid).'&lang='.rawurlencode((string)$lang).'&cols='.(int)$cols.'&lo='.rawurlencode((string)$pName['lo_bound_n']).'&hi='.rawurlencode((string)$pName['hi_bound_n']).'&d='.rawurlencode((string)$valueBuff).'" border=0>';
 			break;
 		case ( ($diff >= 31) and ($diff <= 360 ) ) :
-			echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.$sid.'&lang='.$lang.'&cols='.$cols.'&lo='.$pName['lo_bound_y'].'&hi='.$pName['hi_bound_y'].'&d='.$valueBuff.'" border=0>';
+			echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.rawurlencode((string)$sid).'&lang='.rawurlencode((string)$lang).'&cols='.(int)$cols.'&lo='.rawurlencode((string)$pName['lo_bound_y']).'&hi='.rawurlencode((string)$pName['hi_bound_y']).'&d='.rawurlencode((string)$valueBuff).'" border=0>';
 			break;
 		case ( $diff >= 361) and ($diff <= 5040 ) :
-			echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.$sid.'&lang='.$lang.'&cols='.$cols.'&lo='.$pName['lo_bound_c'].'&hi='.$pName['hi_bound_c'].'&d='.$valueBuff.'" border=0>';
+			echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.rawurlencode((string)$sid).'&lang='.rawurlencode((string)$lang).'&cols='.(int)$cols.'&lo='.rawurlencode((string)$pName['lo_bound_c']).'&hi='.rawurlencode((string)$pName['hi_bound_c']).'&d='.rawurlencode((string)$valueBuff).'" border=0>';
 			break;
 		case $diff > 5040 :
 			if($patient['sex']=='m')
-				echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.$sid.'&lang='.$lang.'&cols='.$cols.'&lo='.$pName['lo_bound'].'&hi='.$pName['hi_bound'].'&d='.$valueBuff.'" border=0>';
+				echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.rawurlencode((string)$sid).'&lang='.rawurlencode((string)$lang).'&cols='.(int)$cols.'&lo='.rawurlencode((string)$pName['lo_bound']).'&hi='.rawurlencode((string)$pName['hi_bound']).'&d='.rawurlencode((string)$valueBuff).'" border=0>';
 			elseif($patient['sex']=='f')
-				echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.$sid.'&lang='.$lang.'&cols='.$cols.'&lo='.$pName['lo_bound_f'].'&hi='.$pName['hi_bound_f'].'&d='.$valueBuff.'" border=0>';
+				echo $txt.'<img src="'.$root_path.'main/imgcreator/labor-datacurve.php?sid='.rawurlencode((string)$sid).'&lang='.rawurlencode((string)$lang).'&cols='.(int)$cols.'&lo='.rawurlencode((string)$pName['lo_bound_f']).'&hi='.rawurlencode((string)$pName['hi_bound_f']).'&d='.rawurlencode((string)$valueBuff).'" border=0>';
 			break;
 	}
 	return $txt;
@@ -106,7 +106,7 @@ if($nostat) $ret=$root_path."modules/laboratory/labor_data_patient_such.php?sid=
 # Load the date formatter
 require_once($root_path.'include/core/inc_date_format_functions.php');
 
-$enc_obj->setWhereCondition("encounter_nr='$encounter_nr'");
+$enc_obj->setWhereCondition('encounter_nr=?',array($encounter_nr));
 
 if($encounter=$enc_obj->getBasic4Data($encounter_nr)) {
 
@@ -137,7 +137,7 @@ if($encounter=$enc_obj->getBasic4Data($encounter_nr)) {
 			exit;
 	}
 }else{
-	echo "<p>".$lab_obj->getLastQuery()."sql$LDDbNoRead";
+	echo "<p>$LDDbNoRead";
 	exit;
 }
 
@@ -155,7 +155,7 @@ if($encounter=$enc_obj->getBasic4Data($encounter_nr)) {
  $smarty->assign('sToolbarTitle',"$LDLabReport - $LDGraph");
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('lab_list.php','graph','','','$LDGraph')");
+ $smarty->assign('pbHelp',"javascript:gethelp('lab_list.php','graph','','',".care2x_h(json_encode($LDGraph,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # hide return  button
  $smarty->assign('pbBack',FALSE);
@@ -189,13 +189,13 @@ $smarty->append('JavaScript',$sTemp);
 $smarty->assign('LDCaseNr',$LDCaseNr);
 $smarty->assign('LDLastName',$LDLastName);
 $smarty->assign('LDName',$LDName);
-$smarty->assign('LDBday',LDBday);
+$smarty->assign('LDBday',$LDBday);
 
 # Assign patient basic data
 $smarty->assign('encounter_nr',$encounter_nr);
-$smarty->assign('sLastName',$patient['name_last']);
-$smarty->assign('sName',$patient['name_first']);
-$smarty->assign('sBday',formatDate2Local($patient['date_birth'],$date_format));
+$smarty->assign('sLastName',care2x_h($patient['name_last']));
+$smarty->assign('sName',care2x_h($patient['name_first']));
+$smarty->assign('sBday',care2x_h(formatDate2Local($patient['date_birth'],$date_format)));
 # Buffer page output
 
 ob_start();
@@ -258,13 +258,13 @@ $temp = '';
 foreach($requestData as $groupId=>$paramEnc) {
 	$valueBuff = '';
 	$gName = $lab_obj->getGroupName($groupId) ;
-	echo "<tr><td  class=\"va12_n\" colspan=\"".($cols + 3)."\"><b>" .$gName->fields['name'] . "</b></td></tr>";
+	echo "<tr><td  class=\"va12_n\" colspan=\"".($cols + 3)."\"><b>" .care2x_h($gName->fields['name']) . "</b></td></tr>";
 	foreach($paramEnc as $paramId=>$encounterNr) {
 		$pName = $lab_obj->TestParamsDetails($paramId);
 		echo "<tr>";
-		echo "<td class=\"" . $class ."\">" . $pName['name'] . "</td>";
-		echo "<td class=\"" . $class ."\">" . medianValue($paramValue,$pName) . "</td>";
-		echo "<td class=\"" . $class ."\">" . $pName['msr_unit'] . "</td>";
+		echo "<td class=\"" . care2x_h($class) ."\">" . care2x_h($pName['name']) . "</td>";
+		echo "<td class=\"" . care2x_h($class) ."\">" . medianValue($paramValue,$pName) . "</td>";
+		echo "<td class=\"" . care2x_h($class) ."\">" . care2x_h($pName['msr_unit']) . "</td>";
 		for($i=0;$i<count($jIDArray);$i++) {
 			if(array_key_exists($jIDArray[$i],$encounterNr)) {
 				$valueBuff == '' ? ($valueBuff = $encounterNr[$jIDArray[$i]]) : ($valueBuff .= '~' . $encounterNr[$jIDArray[$i]]);
@@ -277,8 +277,8 @@ foreach($requestData as $groupId=>$paramEnc) {
 			}
 		}
 		if($cols != $columns)
-			echo "<td align=\"right\" colspan=\"". ($cols - $columns) ."\" class=\"" . $class ."\">&nbsp;</td>";
-		echo "<td align=\"right\" colspan=\"". $columns ."\" class=\"" . $class ."\">";
+			echo "<td align=\"right\" colspan=\"". ($cols - $columns) ."\" class=\"" . care2x_h($class) ."\">&nbsp;</td>";
+		echo "<td align=\"right\" colspan=\"". care2x_h($columns) ."\" class=\"" . care2x_h($class) ."\">";
 		echo doGraph($paramValue,$pName,$valueBuff,$columns)."</td>";
 		$valueBuff = '';
 		echo "</tr>";

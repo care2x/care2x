@@ -25,11 +25,11 @@ function sendQest(i){
 
 	if (d.checked){
 		xtarget = 'nav'+i;
-		navigate('&D=1'+'&Q='+i,'./pharmacy_tz_item_swapper.php');
+		navigate('&D=1'+'&Q='+encodeURIComponent(i)+'&care2x_csrf_token='+encodeURIComponent(<?php echo json_encode(care2x_csrf_token(),JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP); ?>),'./pharmacy_tz_item_swapper.php');
 	}
 	else{
 		xtarget = 'nav'+i;
-		navigate('&D=0'+'&Q='+i,'./pharmacy_tz_item_swapper.php');
+		navigate('&D=0'+'&Q='+encodeURIComponent(i)+'&care2x_csrf_token='+encodeURIComponent(<?php echo json_encode(care2x_csrf_token(),JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP); ?>),'./pharmacy_tz_item_swapper.php');
 	}
 
 
@@ -64,7 +64,7 @@ A:visited:hover {color: #cc0033;}
 <script language="JavaScript">
 <!--
 function popPic(pid,nm){
- if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo $sid."&lang=".$lang;?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
+ if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')))."&lang=".care2x_h(rawurlencode((string)($lang ?? '')));?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
 }
 // -->
 </script>
@@ -100,7 +100,7 @@ function popPic(pid,nm){
               </tr>
               <tr bgcolor=#ffffdd>
                 <td align=right><?php echo $LDSearchKeyword; ?></td>
-                <td> <input type="text" name="keyword" value="<?php echo $keyword;?>" size=40 maxlength=40>
+                <td> <input type="text" name="keyword" value="<?php echo care2x_h($keyword ?? '');?>" size=40 maxlength=40>
                     <select name="category" size="1">
 				      <?php echo $classfication_options;?>
 				    </select>
@@ -133,12 +133,12 @@ function popPic(pid,nm){
               echo $http_buffer; ?>
           </table>
           <?php } else { ?>
-          <p><?php echo $LDSorryNoItems; ?>  <?php echo $keyword;?>.
+          <p><?php echo $LDSorryNoItems; ?>  <?php echo care2x_h($keyword ?? '');?>.
           </p>
           <?php } ?>
           <hr>
           <form action="pharmacy_tz_product_catalog.php" method="post">
-            <input type="hidden" name="sid" value="<?php echo $sid;?>">
+            <input type="hidden" name="sid" value="<?php echo care2x_h($sid ?? '');?>">
             <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel')); ?>
           </form>
         </ul>

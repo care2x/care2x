@@ -71,9 +71,14 @@ if (isset($pass)&&($pass=='check')&&($passtag)){
 		//echo '<img '.createLDImgSrc($root_path,'cat-sperr.gif','0','left').'>';
 	}
 	#
-	# Log auth attempt
+	# Log auth attempt (never the attempted password). Session
+	# direct-access failures (already authenticated, e.g. no
+	# permission for this area) are not password guesses, so they
+	# are not logged as failed attempts.
 	#
-	$logs->writeline(date('Y-m-d').'/'.date('H:i'),$REMOTE_ADDR,$errbuf,$userid,'',$keyword,$thisfile,$fileforward,'0');
+	if(empty($checkintern)){
+		$logs->writeline(date('Y-m-d').'/'.date('H:i'),$REMOTE_ADDR,$errbuf,$userid,'','',$thisfile,$fileforward,'0');
+	}
 
 	$smarty->assign('bShowErrorPrompt',TRUE);
 

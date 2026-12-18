@@ -26,9 +26,7 @@ require($root_path.'include/core/inc_front_chain_lang.php');
     $debug=FALSE;
     $debug==TRUE ? $db->debug=TRUE : $db->debug=FALSE;
 
-echo ($_FILES['filename']['tmp_name'] ?? '')."<br>";
-
-if (!empty($_FILES['filename']['tmp_name'])) {
+if (!empty($_FILES['filename']['tmp_name']) && is_uploaded_file($_FILES['filename']['tmp_name'])) {
 
 	if ($debug) echo $_FILES['filename']['tmp_name'];
 
@@ -70,10 +68,11 @@ if (!empty($_FILES['filename']['tmp_name'])) {
 	// load the file
 	$row = 1;
 	$handle = fopen ($filename,"r");
+	if ($handle===FALSE) { $handle=NULL; }
 
 	if ($debug) echo "File is now opened<br>";
 
-	while ( ($data = fgetcsv ($handle, 1000, ",")) !== FALSE ) {
+	while ( $handle && ($data = fgetcsv ($handle, 1000, ",")) !== FALSE ) {
 	    $num = count ($data);
 
 	    //if ($this_debug) echo "reading now line ".$row."<br>";
@@ -94,23 +93,9 @@ if (!empty($_FILES['filename']['tmp_name'])) {
 					"`unit_price_2`, " .
 					"`unit_price_3`, " .
 					"`purchasing_class` " .
-					") VALUES (" .
-					"'$data[0]'," .
-					"'$data[1]'," .
-					"'$data[2]'," .
-					"'$data[3]'," .
-					"'$data[4]'," .
-					"'$data[5]'," .
-					"'$data[6]'," .
-					"'$data[7]'," .
-					"'$data[8]'," .
-					"'$data[9]'," .
-					"'$data[10]'," .
-					"'$data[11]'," .
-					"'$data[12]'," .
-					"'$data[13]'" .
-					")";
-		        $coreobj->Transact($sql);
+					") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+		        $data = array_pad(array_slice($data,0,14),14,'');
+		        $coreobj->Transact($sql,$data);
 		        //if ($this_debug) echo $sql."<br>";
 		}
 		$row++;
@@ -118,7 +103,7 @@ if (!empty($_FILES['filename']['tmp_name'])) {
 
 	if ($debug) echo $row." lines inserted now to the tmp-table<br>";
 
-	fclose ($handle);
+	if ($handle) fclose ($handle);
 	//$sql="drop table care_tz_drugsandservices";
 } else {
 	if ($debug) echo "I haven't got an filename so far... <br>";
@@ -201,21 +186,21 @@ function showPriceListTable() {
 			}
 
 			echo '<tr>' .
-					'<td bgcolor="#999933"'.$REDCELL.'>'.$line.'</td>' .
-					'<td '.$REDCELL.'>'.$item_number.'</td>' .
-					'<td '.$REDCELL.'>'.$partcode.'</td>' .
-					'<td '.$REDCELL.'>'.$is_pediatric.'</td>' .
-					'<td '.$REDCELL.'>'.$is_adult.'</td>' .
-					'<td '.$REDCELL.'>'.$is_other.'</td>' .
-					'<td '.$REDCELL.'>'.$is_consumable.'</td>' .
-					'<td '.$REDCELL.'>'.$is_labtest.'</td>' .
-					'<td '.$REDCELL.'>'.$item_description.'</td>' .
-					'<td '.$REDCELL.'>'.$item_full_description.'</td>' .
-					'<td '.$REDCELL.'>'.$unit_price.'</td>' .
-					'<td '.$REDCELL.'>'.$unit_price_1.'</td>' .
-					'<td '.$REDCELL.'>'.$unit_price_2.'</td>' .
-					'<td '.$REDCELL.'>'.$unit_price_3.'</td>' .
-					'<td '.$REDCELL.'>'.$purchasing_class.'</td>' .
+					'<td bgcolor="#999933"'.$REDCELL.'>'.care2x_h($line ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($item_number ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($partcode ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($is_pediatric ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($is_adult ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($is_other ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($is_consumable ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($is_labtest ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($item_description ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($item_full_description ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($unit_price ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($unit_price_1 ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($unit_price_2 ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($unit_price_3 ?? '').'</td>' .
+					'<td '.$REDCELL.'>'.care2x_h($purchasing_class ?? '').'</td>' .
 		              		'</tr>';
 
 		      $line++;

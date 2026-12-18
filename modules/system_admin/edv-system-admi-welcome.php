@@ -49,7 +49,7 @@ $_SESSION['sess_file_return']=basename(__FILE__);
 
 <br><ul>
 <FONT    SIZE=2  FACE="verdana,Arial">
-<?php echo $LDWelcome ?> <FONT    SIZE=3 color=#800000 FACE="Arial"><b><?php echo ($_COOKIE[$local_user.$sid] ?? '');?></b></font>. <p>
+<?php echo $LDWelcome ?> <FONT    SIZE=3 color=#800000 FACE="Arial"><b><?php echo care2x_h($_SESSION['sess_user_name'] ?? $_SESSION['sess_login_userid'] ?? '');?></b></font>. <p>
 <?php echo $LDForeWord ?></font><p>
 
 <p>

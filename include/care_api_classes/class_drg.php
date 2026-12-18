@@ -330,8 +330,8 @@ class DRG extends Encounter{
 									 LEFT JOIN $this->tb_diag_codes AS m ON d.code_parent=m.diagnosis_code AND d.code_parent NOT IN ('',' ')
 									 LEFT JOIN $this->tb_cat_diag AS cat ON d.category_nr=cat.nr
 									 LEFT JOIN $this->tb_type_loc AS loc ON d.localization=loc.nr
-									 WHERE d.encounter_nr='$this->enc_nr'
-									 	AND d.group_nr='$grp_nr'
+									 WHERE d.encounter_nr=?
+									 	AND d.group_nr=?
 									 	AND d.status NOT IN ($this->dead_stat)
 										ORDER BY d.category_nr,d.date";
 			*/
@@ -343,9 +343,7 @@ class DRG extends Encounter{
 									 	AND d.group_nr='$grp_nr'
 									 	AND d.status NOT IN ($this->dead_stat)
 										ORDER BY d.category_nr,d.date";
-
-		//echo $this->sql;
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr,(int)$grp_nr))) {
 		    if($this->result->RecordCount()) {
 				return $this->result;
 		    } else { return FALSE;}
@@ -366,12 +364,11 @@ class DRG extends Encounter{
 										$this->tb_proc_codes AS c,
 										$this->tb_procedure AS p
 									 LEFT JOIN $this->tb_proc_codes AS m ON p.code_parent=m.code
-									 WHERE p.encounter_nr='$this->enc_nr'
-									 	AND p.group_nr='$grp_nr'
+									 WHERE p.encounter_nr=?
+									 	AND p.group_nr=?
 									 	AND p.status NOT IN ($this->dead_stat)
 										AND  p.code=c.code ORDER BY p.category_nr, p.date";
-		//echo $sql;
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr,(int)$grp_nr))) {
 		    if($this->result->RecordCount()) {
 				return $this->result;
 		    } else { return FALSE;}
@@ -387,11 +384,10 @@ class DRG extends Encounter{
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT e.*, d.code,d.description,d.notes
 							FROM  $this->tb_enc_drg AS e, $this->tb_drg AS d
-									 WHERE e.encounter_nr=$this->enc_nr
+									 WHERE e.encounter_nr=?
 									 	AND e.status NOT IN ($this->dead_stat)
 										AND  e.group_nr=d.nr ORDER BY e.date";
-		//echo $this->sql;
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr))) {
 		    if($this->result->RecordCount()) {
 				return $this->result;
 		    } else { return FALSE;}
@@ -404,14 +400,10 @@ class DRG extends Encounter{
 	* @return boolean
 	*/
 	function deleteDiagnosis($diag_nr=0){
-	    global $db, $_SESSION;
 		if(!$diag_nr) return FALSE;
-		$this->sql="UPDATE $this->tb_diagnosis
-						SET status='deleted',history=".$this->ConcatHistory("Delete ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."'
-						 WHERE diagnosis_nr=$diag_nr";
-		//echo $sql;
-		return $this->Transact($this->sql);
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_diagnosis SET status='deleted',history=CONCAT(history,?),modify_id=? WHERE diagnosis_nr=?";
+		return $this->Transact($this->sql,array("Delete ".date('Y-m-d H:i:s')." ".$user."\n",$user,(int)$diag_nr));
 	}
 	/**
 	* "Deletes" a procedure code record entry.
@@ -420,15 +412,10 @@ class DRG extends Encounter{
 	* @return boolean
 	*/
 	function deleteProcedure($proc_nr=0){
-	    global $db, $_SESSION;
 		if(!$proc_nr) return FALSE;
-		$this->sql="UPDATE $this->tb_procedure
-						SET status='deleted',
-						history=".$this->ConcatHistory("Delete ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."'
-						 WHERE procedure_nr=$proc_nr";
-		//echo $sql;
-		return $this->Transact($this->sql);
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_procedure SET status='deleted',history=CONCAT(history,?),modify_id=? WHERE procedure_nr=?";
+		return $this->Transact($this->sql,array("Delete ".date('Y-m-d H:i:s')." ".$user."\n",$user,(int)$proc_nr));
 	}
 	/**
 	* "Deletes" a internal DRG group number record entry.
@@ -437,15 +424,10 @@ class DRG extends Encounter{
 	* @return boolean
 	*/
 	function deleteEncounterDRGGroup($drg_nr=0){
-	    global $db, $_SESSION;
 		if(!$drg_nr) return FALSE;
-		$this->sql="UPDATE $this->tb_enc_drg
-						SET status='deleted',
-						history=".$this->ConcatHistory("Delete ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."'
-						 WHERE nr=$drg_nr";
-		//echo $sql;
-		return $this->Transact($this->sql);
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_enc_drg SET status='deleted',history=CONCAT(history,?),modify_id=? WHERE nr=?";
+		return $this->Transact($this->sql,array("Delete ".date('Y-m-d H:i:s')." ".$user."\n",$user,(int)$drg_nr));
 	}
 	/**
 	* Sets the category number of the diagnosis code entry.
@@ -456,23 +438,14 @@ class DRG extends Encounter{
 	* return boolean
 	*/
 	function setDiagnosisCategory($enc_nr,$diag_nr=0,$cat_nr=0){
-	    global $db, $_SESSION;
 		if(!$diag_nr||!$cat_nr) return FALSE;
-		// If the new category is most responsible  (1), change the possible current most responsible diagnosis to associated (2)
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
 		if($cat_nr==1){
-			$this->sql="UPDATE $this->tb_diagnosis
-							SET category_nr='2',
-							history=".$this->ConcatHistory("Reset main category ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n")."
-							 WHERE encounter_nr=$enc_nr AND category_nr='1'";
-			$this->Transact($this->sql);
+			$this->sql="UPDATE $this->tb_diagnosis SET category_nr='2',history=CONCAT(history,?) WHERE encounter_nr=? AND category_nr='1'";
+			$this->Transact($this->sql,array("Reset main category ".date('Y-m-d H:i:s')." ".$user."\n",(int)$enc_nr));
 		}
-		$this->sql="UPDATE $this->tb_diagnosis
-						SET category_nr='$cat_nr',
-						history=".$this->ConcatHistory("Set category ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."'
-						 WHERE diagnosis_nr=$diag_nr";
-		//echo $sql;
-		return $this->Transact($this->sql);
+		$this->sql="UPDATE $this->tb_diagnosis SET category_nr=?,history=CONCAT(history,?),modify_id=? WHERE diagnosis_nr=?";
+		return $this->Transact($this->sql,array((int)$cat_nr,"Set category ".date('Y-m-d H:i:s')." ".$user."\n",$user,(int)$diag_nr));
 	}
 	/**
 	* Sets the localization number of the diagnosis entry.
@@ -482,15 +455,10 @@ class DRG extends Encounter{
 	* return boolean
 	*/
 	function setDiagnosisLocalization($diag_nr=0,$loc=''){
-	    global $db, $_SESSION;
 		if(!$diag_nr||empty($loc)) return FALSE;
-		$this->sql="UPDATE $this->tb_diagnosis
-						SET localization='$loc',
-						history=".$this->ConcatHistory("Set localization ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."'
-						WHERE diagnosis_nr=$diag_nr";
-		//echo $sql;
-		return $this->Transact($this->sql);
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_diagnosis SET localization=?,history=CONCAT(history,?),modify_id=? WHERE diagnosis_nr=?";
+		return $this->Transact($this->sql,array((string)$loc,"Set localization ".date('Y-m-d H:i:s')." ".$user."\n",$user,(int)$diag_nr));
 	}
 	/**
 	* Sets the category number of the procedure code entry.
@@ -501,22 +469,14 @@ class DRG extends Encounter{
 	* return boolean
 	*/
 	function setProcedureCategory($enc_nr,$proc_nr=0,$cat_nr=0){
-	    global $db, $_SESSION;
 		if(!$proc_nr||!$cat_nr) return FALSE;
-		// If the new category is most responsible  (1), change the possible current most responsible diagnosis to associated (2)
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
 		if($cat_nr==1){
-			$this->sql="UPDATE $this->tb_procedure
-							SET category_nr='2',history=".$this->ConcatHistory("Reset main category ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n")."
-							 WHERE encounter_nr=$enc_nr AND category_nr='1'";
-			$this->Transact($this->sql);
+			$this->sql="UPDATE $this->tb_procedure SET category_nr='2',history=CONCAT(history,?) WHERE encounter_nr=? AND category_nr='1'";
+			$this->Transact($this->sql,array("Reset main category ".date('Y-m-d H:i:s')." ".$user."\n",(int)$enc_nr));
 		}
-		$this->sql="UPDATE $this->tb_procedure
-						SET category_nr='$cat_nr',
-						history=".$this->ConcatHistory("Set category ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."'
-						 WHERE procedure_nr=$proc_nr";
-		//echo $sql;
-		return $this->Transact($this->sql);
+		$this->sql="UPDATE $this->tb_procedure SET category_nr=?,history=CONCAT(history,?),modify_id=? WHERE procedure_nr=?";
+		return $this->Transact($this->sql,array((int)$cat_nr,"Set category ".date('Y-m-d H:i:s')." ".$user."\n",$user,(int)$proc_nr));
 	}
 	/**
 	* Sets the localization number of the procedure entry.
@@ -526,15 +486,10 @@ class DRG extends Encounter{
 	* return boolean
 	*/
 	function setProcedureLocalization($proc_nr=0,$loc=''){
-	    global $db, $_SESSION;
 		if(!$proc_nr||empty($loc)) return FALSE;
-		$this->sql="UPDATE $this->tb_procedure
-						SET localization='$loc',
-						history=".$this->ConcatHistory("Set localization ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."'
-						WHERE procedure_nr=$proc_nr";
-		//echo $sql;
-		return $this->Transact($this->sql);
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_procedure SET localization=?,history=CONCAT(history,?),modify_id=? WHERE procedure_nr=?";
+		return $this->Transact($this->sql,array((string)$loc,"Set localization ".date('Y-m-d H:i:s')." ".$user."\n",$user,(int)$proc_nr));
 	}
 	/**
 	* Gets the diagnosis categories.
@@ -583,8 +538,8 @@ class DRG extends Encounter{
 	function nongroupedDiagnosisExists($enc_nr){
 	    global $db;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-		$this->sql="SELECT diagnosis_nr FROM $this->tb_diagnosis WHERE encounter_nr=$this->enc_nr AND group_nr=0 AND status NOT IN ($this->dead_stat)";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT diagnosis_nr FROM $this->tb_diagnosis WHERE encounter_nr=? AND group_nr=0 AND status NOT IN ($this->dead_stat)";
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr))) {
 		    if($this->result->RecordCount()) {
 				return TRUE;
 		    } else {return FALSE;}
@@ -598,8 +553,8 @@ class DRG extends Encounter{
 	function nongroupedProcedureExists($enc_nr){
 	    global $db;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-		$this->sql="SELECT procedure_nr FROM $this->tb_procedure WHERE encounter_nr=$this->enc_nr AND group_nr IN ('',0)  AND status NOT IN ($this->dead_stat)";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT procedure_nr FROM $this->tb_procedure WHERE encounter_nr=? AND group_nr IN ('',0)  AND status NOT IN ($this->dead_stat)";
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr))) {
 		    if($this->result->RecordCount()) {
 				return TRUE;
 		    } else { return FALSE;}
@@ -613,15 +568,17 @@ class DRG extends Encounter{
 	*/
 	function searchGroup($key,$order='description'){
 	    global $db, $sql_LIKE;
-		if(strlen($key)<3) $this->sql="SELECT nr,code,description FROM $this->tb_drg WHERE code $sql_LIKE '$key%' OR description $sql_LIKE '$key%'";
-			else $this->sql="SELECT nr,code,description FROM $this->tb_drg WHERE code $sql_LIKE '%$key%' OR description $sql_LIKE '%$key%'";
-		$this->sql.=" ORDER BY $order";
-		if($this->result=$db->Execute($this->sql)) {
+		if(!in_array($order,array('nr','code','description'),true)) $order='description';
+		$esc=addcslashes((string)$key,'%_\\');
+		if(strlen((string)$key)<3){ $like=$esc.'%'; }
+			else { $like='%'.$esc.'%'; }
+		$this->sql="SELECT nr,code,description FROM $this->tb_drg WHERE code $sql_LIKE ? OR description $sql_LIKE ? ORDER BY $order";
+		if($this->result=$db->Execute($this->sql,array($like,$like))) {
 		    if($this->result->RecordCount()) {
 				return $this->result;
 		    }else{
-				$this->sql="SELECT nr,code,description FROM $this->tb_drg WHERE synonyms $sql_LIKE '%$key%' ORDER BY $order";
-				if($this->result=$db->Execute($this->sql)) {
+				$this->sql="SELECT nr,code,description FROM $this->tb_drg WHERE synonyms $sql_LIKE ? ORDER BY $order";
+				if($this->result=$db->Execute($this->sql,array('%'.$esc.'%'))) {
 		    		if($this->result->RecordCount()) {
 						return $this->result;
 					}else{return FALSE;}
@@ -638,8 +595,8 @@ class DRG extends Encounter{
 	function EncounterDRGGroupExists($grp_nr,$enc_nr=0){
 		global $db;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-		$this->sql="SELECT nr FROM $this->tb_enc_drg WHERE encounter_nr=$this->enc_nr AND group_nr=$grp_nr AND status NOT IN ($this->dead_stat)";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT nr FROM $this->tb_enc_drg WHERE encounter_nr=? AND group_nr=? AND status NOT IN ($this->dead_stat)";
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr,(int)$grp_nr))) {
 		    if($this->result->RecordCount()){
 				return TRUE;
 		    }else{return FALSE;}
@@ -652,27 +609,13 @@ class DRG extends Encounter{
 	* @return boolean
 	*/
 	function groupNonGroupedItems($grp_nr,$enc_nr){
-	    global  $_SESSION;
 		if(!$this->internResolveEncounterNr($enc_nr)||!$grp_nr) return FALSE;
-		$buf = $buf ?? '';
-		$buf;
-
-		$this->sql="UPDATE $this->tb_diagnosis
-						SET group_nr='$grp_nr',
-						history=".$this->ConcatHistory("Set group ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."',
-						modify_time='".date('YmdHis')."'
-						WHERE encounter_nr=$this->enc_nr AND  group_nr IN ('',0) AND status NOT IN ($this->dead_stat)";
-
-		$buf=$this->Transact($this->sql);
-
-		$this->sql="UPDATE $this->tb_procedure
-						SET group_nr='$grp_nr',
-						history=".$this->ConcatHistory("Set group ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."',
-						modify_time='".date('YmdHis')."'
-						WHERE encounter_nr=$this->enc_nr AND group_nr IN ('',0) AND status NOT IN ($this->dead_stat)";
-		 return ($buf | $this->Transact($this->sql));
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$hist="Set group ".date('Y-m-d H:i:s')." ".$user."\n";
+		$this->sql="UPDATE $this->tb_diagnosis SET group_nr=?,history=CONCAT(history,?),modify_id=?,modify_time=? WHERE encounter_nr=? AND group_nr IN ('',0) AND status NOT IN ($this->dead_stat)";
+		$buf=$this->Transact($this->sql,array((int)$grp_nr,$hist,$user,date('YmdHis'),(int)$this->enc_nr));
+		$this->sql="UPDATE $this->tb_procedure SET group_nr=?,history=CONCAT(history,?),modify_id=?,modify_time=? WHERE encounter_nr=? AND group_nr IN ('',0) AND status NOT IN ($this->dead_stat)";
+		return ($buf | $this->Transact($this->sql,array((int)$grp_nr,$hist,$user,date('YmdHis'),(int)$this->enc_nr)));
 	}
 	/**
 	* Resets the group number of diagnosis code entries of an encounter to 0 (no group)
@@ -681,15 +624,10 @@ class DRG extends Encounter{
 	* @return boolean
 	*/
 	function ungroupDiagnoses($grp_nr,$enc_nr){
-	    global  $_SESSION;
 		if(!$this->internResolveEncounterNr($enc_nr)||!$grp_nr) return FALSE;
-		$this->sql="UPDATE $this->tb_diagnosis
-						SET group_nr=0,
-						history=".$this->ConcatHistory("Ungroup ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."',
-						modify_time='".date('YmdHis')."'
-						WHERE encounter_nr=$this->enc_nr AND group_nr=$grp_nr AND status NOT IN ($this->dead_stat)";
-		return $this->Transact($this->sql);
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_diagnosis SET group_nr=0,history=CONCAT(history,?),modify_id=?,modify_time=? WHERE encounter_nr=? AND group_nr=? AND status NOT IN ($this->dead_stat)";
+		return $this->Transact($this->sql,array("Ungroup ".date('Y-m-d H:i:s')." ".$user."\n",$user,date('YmdHis'),(int)$this->enc_nr,(int)$grp_nr));
 	}
 	/**
 	* Resets the group number of procedure code entries of an encounter to 0 (no group)
@@ -698,15 +636,10 @@ class DRG extends Encounter{
 	* @return boolean
 	*/
 	function ungroupProcedures($grp_nr,$enc_nr){
-	    global $_SESSION;
 		if(!$this->internResolveEncounterNr($enc_nr)||!$grp_nr) return FALSE;
-		$this->sql="UPDATE $this->tb_procedure
-						SET group_nr=0,
-						history=".$this->ConcatHistory("Ungroup ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n").",
-						modify_id='".($_SESSION['sess_user_name'] ?? '')."',
-						modify_time='".date('YmdHis')."'
-						WHERE encounter_nr=$this->enc_nr AND group_nr=$grp_nr AND status NOT IN ($this->dead_stat)";
-		return $this->Transact($this->sql);
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_procedure SET group_nr=0,history=CONCAT(history,?),modify_id=?,modify_time=? WHERE encounter_nr=? AND group_nr=? AND status NOT IN ($this->dead_stat)";
+		return $this->Transact($this->sql,array("Ungroup ".date('Y-m-d H:i:s')." ".$user."\n",$user,date('YmdHis'),(int)$this->enc_nr,(int)$grp_nr));
 	}
 	/**
 	* Resolves the department number to be used for the internal routines.
@@ -754,10 +687,10 @@ class DRG extends Encounter{
 								LEFT JOIN $this->tb_proc_codes AS p ON q.code_parent=p.code";
 				break;
 			}
-			//default: return FALSE;
+			default: return FALSE;
 		}
-		$this->sql="SELECT $cond WHERE q.dept_nr=$this->dept_nr AND q.qlist_type='$type' ORDER BY q.rank DESC";
-		if($this->result=$db->SelectLimit($this->sql,$this->sel_limit)) {
+		$this->sql="SELECT $cond WHERE q.dept_nr=? AND q.qlist_type=? ORDER BY q.rank DESC";
+		if($this->result=$db->SelectLimit($this->sql,(int)$this->sel_limit,0,array((int)$this->dept_nr,(string)$type))) {
 		    if($this->rec_count=$this->result->RecordCount()){
 				return $this->result;
 		    }else{return FALSE;}
@@ -771,11 +704,11 @@ class DRG extends Encounter{
 	function QuickCodeExists($code=0){
 		global $db;
 		if(!$code) return FALSE;
-		$this->sql="SELECT nr FROM $this->tb_qlist WHERE code='$code'";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT nr FROM $this->tb_qlist WHERE code=?";
+		if($this->result=$db->Execute($this->sql,array((string)$code))) {
 		    if($this->rec_count=$this->result->RecordCount()){
 				$row=$this->result->FetchRow();
-				return $row['nr'];
+				return is_array($row) ? ($row['nr'] ?? FALSE) : FALSE;
 		    }else{return FALSE;}
 		}else{return FALSE;}
 	}
@@ -787,8 +720,8 @@ class DRG extends Encounter{
 	*/
 	function upRankQuickCode($code=0,$step=1){
 		if(!$code) return FALSE;
-		$this->sql="UPDATE $this->tb_qlist SET rank=(rank+$step) WHERE code='$code'";
-		return $this->Transact();
+		$this->sql="UPDATE $this->tb_qlist SET rank=(rank+?) WHERE code=?";
+		return $this->Transact($this->sql,array((int)$step,(string)$code));
 	}
 	/**
 	* Adds a new code entry in the quicklist.
@@ -802,14 +735,13 @@ class DRG extends Encounter{
 	* @return boolean
 	*/
 	function addQuickCode(&$data){
-		global $_SESSION;
-		if(!is_array($data)) return FALSE;
+		if(!is_array($data)||empty($data['code'])) return FALSE;
 		if($this->QuickCodeExists($data['code'])){
 			return $this->upRankQuickCode($data['code']);
 		}else{
-			$this->sql="INSERT INTO $this->tb_qlist (code,code_parent,dept_nr,qlist_type,rank,history,create_id,create_time)
-			VALUES ('".$data['code']."','".$data['code_parent']."','1','".$data['qlist_type']."','1','Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."','".($_SESSION['sess_user_name'] ?? '')."','".date('YmdHis')."')";
-			return $this->Transact();
+			$user=(string)($_SESSION['sess_user_name'] ?? '');
+			$this->sql="INSERT INTO $this->tb_qlist (code,code_parent,dept_nr,qlist_type,rank,history,create_id,create_time) VALUES (?,?,1,?,1,?,?,?)";
+			return $this->Transact($this->sql,array((string)$data['code'],(string)($data['code_parent'] ?? ''),(string)($data['qlist_type'] ?? ''),'Create '.date('Y-m-d H:i:s').' '.$user,$user,date('YmdHis')));
 		}
 	}
 	/**
@@ -823,11 +755,11 @@ class DRG extends Encounter{
 	function DRGRelatedCodeExists($group_nr=0,$relcode=0,$code_type=0){
 		global $db;
 		if(!($relcode&&$group_nr&&$code_type)) return FALSE;
-		$this->sql="SELECT nr FROM $this->tb_related WHERE group_nr=$group_nr AND code='$relcode' AND code_type='$code_type'";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT nr FROM $this->tb_related WHERE group_nr=? AND code=? AND code_type=?";
+		if($this->result=$db->Execute($this->sql,array((int)$group_nr,(string)$relcode,(string)$code_type))) {
 		    if($this->rec_count=$this->result->RecordCount()){
 				$row=$this->result->FetchRow();
-				return $row['nr'];
+				return is_array($row) ? ($row['nr'] ?? FALSE) : FALSE;
 		    }else{return FALSE;}
 		}else{return FALSE;}
 	}
@@ -841,8 +773,8 @@ class DRG extends Encounter{
 	*/
 	function upRankDRGRelatedCode($group_nr=0,$relcode=0,$code_type=0,$step=1){
 		if(!($relcode&&$group_nr&&$code_type)) return FALSE;
-		$this->sql="UPDATE $this->tb_related SET rank=(rank+$step) WHERE group_nr=$group_nr AND code='$relcode' AND code_type='$code_type'";
-		return $this->Transact();
+		$this->sql="UPDATE $this->tb_related SET rank=(rank+?) WHERE group_nr=? AND code=? AND code_type=?";
+		return $this->Transact($this->sql,array((int)$step,(int)$group_nr,(string)$relcode,(string)$code_type));
 	}
 	/**
 	* Adds a new related code entry in the care_drg_related_codes table.
@@ -856,14 +788,13 @@ class DRG extends Encounter{
 	* @return boolean
 	*/
 	function addDRGRelatedCode(&$data){
-		global $_SESSION;
-		if(!is_array($data)) return FALSE;
-		if($this->DRGRelatedCodeExists($data['group_nr'],$data['code'],$data['code_type'])){
+		if(!is_array($data)||empty($data['code'])) return FALSE;
+		if($this->DRGRelatedCodeExists($data['group_nr'] ?? 0,$data['code'],$data['code_type'] ?? '')){
 			return $this->upRankDRGRelatedCode($data['group_nr'],$data['code'],$data['code_type']);
 		}else{
-			$this->sql="INSERT INTO $this->tb_related (group_nr,code,code_parent,code_type,rank,history,create_id,create_time)
-									VALUES ('".$data['group_nr']."','".$data['code']."','".$data['code_parent']."','".$data['code_type']."','1','Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."','".($_SESSION['sess_user_name'] ?? '')."','".date('YmdHis')."')";
-			return $this->Transact();
+			$user=(string)($_SESSION['sess_user_name'] ?? '');
+			$this->sql="INSERT INTO $this->tb_related (group_nr,code,code_parent,code_type,rank,history,create_id,create_time) VALUES (?,?,?,?,1,?,?,?)";
+			return $this->Transact($this->sql,array((int)($data['group_nr'] ?? 0),(string)$data['code'],(string)($data['code_parent'] ?? ''),(string)($data['code_type'] ?? ''),'Create '.date('Y-m-d H:i:s').' '.$user,$user,date('YmdHis')));
 		}
 	}
 	/**
@@ -879,11 +810,11 @@ class DRG extends Encounter{
 							FROM  $this->tb_related AS c
 									LEFT JOIN $this->tb_diag_codes AS d ON c.code=d.diagnosis_code
 									LEFT JOIN $this->tb_diag_codes AS p ON c.code_parent=p.diagnosis_code
-							 WHERE c.group_nr='$group_nr'
+							 WHERE c.group_nr=?
 									AND c.code_type='diagnosis'
 									AND c.status NOT IN ($this->dead_stat)
 							ORDER BY c.rank DESC";
-		if($this->result=$db->SelectLimit($this->sql,$this->sel_limit)) {
+		if($this->result=$db->SelectLimit($this->sql,(int)$this->sel_limit,0,array((int)$group_nr))) {
 		    if($this->rec_count=$this->result->RecordCount()){
 				return $this->result;
 		    }else{return FALSE;}
@@ -902,11 +833,11 @@ class DRG extends Encounter{
 							FROM  $this->tb_related AS c
 									LEFT JOIN $this->tb_proc_codes AS d ON c.code=d.code
 									LEFT JOIN $this->tb_proc_codes AS p ON c.code_parent=p.code
-							 WHERE c.group_nr='$group_nr'
+							 WHERE c.group_nr=?
 									AND c.code_type='procedure'
 									AND c.status NOT IN ($this->dead_stat)
 							ORDER BY c.rank DESC";
-		if($this->result=$db->SelectLimit($this->sql,$this->sel_limit)) {
+		if($this->result=$db->SelectLimit($this->sql,(int)$this->sel_limit,0,array((int)$group_nr))) {
 		    if($this->rec_count=$this->result->RecordCount()){
 				return $this->result;
 		    }else{return FALSE;}
@@ -930,12 +861,11 @@ class DRG extends Encounter{
 									 LEFT JOIN $this->tb_diag_codes AS m ON d.code_parent=m.diagnosis_code AND d.code_parent NOT IN ('',' ',0)
 									 LEFT JOIN $this->tb_cat_diag AS cat ON d.category_nr=cat.nr
 									 LEFT JOIN $this->tb_type_loc AS loc ON d.localization=loc.nr
-									 WHERE d.encounter_nr='$this->enc_nr'
-									 	AND d.op_nr='$op_nr'
+									 WHERE d.encounter_nr=?
+									 	AND d.op_nr=?
 									 	AND d.status NOT IN ($this->dead_stat)
 										ORDER BY d.category_nr,d.date";
-		//echo $this->sql;
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr,(int)$op_nr))) {
 		    if($this->result->RecordCount()) {
 				return $this->result;
 		    } else { return FALSE;}
@@ -961,12 +891,11 @@ class DRG extends Encounter{
 									 LEFT JOIN $this->tb_proc_codes AS m ON p.code_parent=m.code
 									 LEFT JOIN $this->tb_cat_proc AS cat ON p.category_nr=cat.nr
 									 LEFT JOIN $this->tb_type_loc AS loc ON p.localization=loc.nr
-							 WHERE p.encounter_nr=$this->enc_nr
-									 	AND p.op_nr=$op_nr
+							 WHERE p.encounter_nr=?
+									 	AND p.op_nr=?
 									 	AND p.status NOT IN ($this->dead_stat)
 										AND  p.code=c.code ORDER BY p.category_nr,p.date";
-		//echo $sql;
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr,(int)$op_nr))) {
 		    if($this->result->RecordCount()) {
 				return $this->result;
 		    } else { return FALSE;}
@@ -984,7 +913,7 @@ class DRG extends Encounter{
 		# Set field name for main selection
 		if($nr_type=='_ENC'){
 			$disc='encounter_nr';
-		}elseif($nr_type='_REG'){
+		}elseif($nr_type=='_REG'){
 			$disc='pid';
 		}else{
 			$this->error_msg='Type of nr. invalid or empty';
@@ -996,12 +925,12 @@ class DRG extends Encounter{
 						LEFT JOIN $this->tb_enc_drg AS i ON  i.encounter_nr=e.encounter_nr AND i.status  NOT  IN ($this->dead_stat)
 						LEFT JOIN $this->tb_diagnosis AS d ON d.encounter_nr=e.encounter_nr AND d.status NOT IN ($this->dead_stat)
 						LEFT JOIN $this->tb_procedure AS p ON p.encounter_nr=e.encounter_nr AND p.status NOT IN ($this->dead_stat)
-						WHERE e.$disc=$nr
+						WHERE e.$disc=?
 							AND e.status NOT IN ($this->dead_stat)
 						GROUP BY e.encounter_nr,e.encounter_date, e.is_discharged
 						ORDER BY e.encounter_date DESC";
 		//echo $this->sql;
-        if($this->res['_gmed']=$db->Execute($this->sql)) {
+        if($this->res['_gmed']=$db->Execute($this->sql,array((int)$nr))) {
             if($this->rec_count=$this->res['_gmed']->RecordCount()) {
 				 return $this->res['_gmed'];
 			} else { return FALSE; }

@@ -65,12 +65,11 @@ error_reporting($ErrorLevel);
 				FROM $dbtable
 				WHERE is_temp_closed IN ('',0)
 							AND status NOT IN ('hide','delete','void','inactive')
-							AND date_create<='$s_date'
+							AND date_create<=?
 				ORDER BY nr";
-		//echo $sql.'<p>';
-	if($wards=$db->Execute($sql)){
+	if($wards=$db->Execute($sql,array($s_date))){
 		$rows=$wards->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
 
 	# Get the rooms� info
@@ -78,25 +77,28 @@ error_reporting($ErrorLevel);
 			FROM $dbtable AS w LEFT JOIN care_room AS r   ON r.ward_nr=w.nr
 			WHERE w.is_temp_closed IN ('',0)
 				AND w.status NOT IN ('hide','delete','void','inactive')
-				AND w.date_create<='$s_date'
+				AND w.date_create<=?
 			GROUP BY w.nr
 			ORDER BY w.nr";
-		//echo $sql.'<p>';
-	if($rooms=$db->Execute($sql)){
+	if($rooms=$db->Execute($sql,array($s_date))){
 		$roomcount=$rooms->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
 	# Get the today�s occupancy
 	# NOTE: this qry HAS to correspond to Ward._getWardOccupants($ward_nr,$date) which is used to generate ward quick info
   $sqlSnippet=" FROM $dbtable AS w
      LEFT JOIN care_encounter_location AS l ON l.group_nr=w.nr AND l.type_nr=5 ";
-  if($is_today)
-   $sqlSnippet.=" AND '$s_date'>=l.date_from AND l.date_to = '$dbf_nodate'";
-  else
-   $sqlSnippet.=" AND '$s_date'>= l.date_from AND '$s_date' <='".date('Y-m-d')."' AND ('$s_date'<=l.date_to OR l.date_to = '$dbf_nodate')";
-
+  $snippet_params=array();
+  if($is_today){
+   $sqlSnippet.=" AND ?>=l.date_from AND l.date_to = ?";
+   $snippet_params=array($s_date,$dbf_nodate);
+  }else{
+   $sqlSnippet.=" AND ?>= l.date_from AND ? <='".date('Y-m-d')."' AND (?<=l.date_to OR l.date_to = ?)";
+   $snippet_params=array($s_date,$s_date,$s_date,$dbf_nodate);
+  }
   $sqlSnippet.=" LEFT JOIN care_encounter ce ON l.encounter_nr = ce.encounter_nr ";
-  $sqlSnippet.=" WHERE  w.is_temp_closed IN('',0) AND w.status NOT IN ($ward_obj->dead_stat)   AND w.date_create<='$s_date' ";
+  $sqlSnippet.=" WHERE  w.is_temp_closed IN('',0) AND w.status NOT IN ($ward_obj->dead_stat)   AND w.date_create<=? ";
+  $snippet_params[]=$s_date;
   $sqlSnippet.=" AND ce.status NOT IN ('discharged')";
   $sqlSnippet.=" AND l.status NOT IN ('discharged','closed',$ward_obj->dead_stat)";
 
@@ -106,7 +108,7 @@ error_reporting($ErrorLevel);
   	WHERE
   	  is_temp_closed IN ('',0)
   	  AND status NOT IN ($ward_obj->dead_stat)
-  	  AND date_create<='$s_date'
+  	  AND date_create<=?
   	  AND nr NOT IN (SELECT distinct w.nr AS ward_nr ";
   $sql.=$sqlSnippet.")";
   $sql.=") UNION (";
@@ -115,10 +117,11 @@ error_reporting($ErrorLevel);
   $sql.=" GROUP BY w.nr)";
   $sql.=" ORDER BY ward_nr";
 
-	if($occbed=$db->Execute($sql)){
+	# Snippet (with its placeholders) is used twice in the UNION.
+	if($occbed=$db->Execute($sql,array_merge(array($s_date),$snippet_params,$snippet_params))){
 	 	//echo $sql;
 		$bedcount=$occbed->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
    /**
  * LOAD Smarty
@@ -177,7 +180,6 @@ error_reporting($ErrorLevel);
   $randommaxbett=0;
   $frei=0;
 
-  // srand(time());
 
   $sWardrows = "";
 

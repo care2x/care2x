@@ -25,6 +25,7 @@
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
+require('./include/inc_hxp_guard.php'); // Stage 6: disabled by default, see that file
 
 //include($root_path.'include/care_api_classes/class_core.php');
 //$core =  Core();
@@ -364,7 +365,7 @@ function _setPersonRecStatus($args,$stat=''){
 	global $enc,$error;
 	if(checkAccess($args[0])){
 		$person = $person ?? '';
-		$person->setWhereCondition('encounter_nr='.$args[1]);
+		$person->setWhereCondition('encounter_nr=?',array($args[1]));
 		$data['status']=$stat;
 		$data['modify_time']=date('YmdHis');
 		$date['modify_id']=$args[0]['usr'];
@@ -564,7 +565,8 @@ function PersonPhotoIDSave($args){
 		}else{
 			$picext = $args[2]['ext'];
 		}
-		if(!empty($picext)&&(stristr($picext,'gif')||stristr($picext,'jpg')||stristr($picext,'png')||stristr($picext,'jpeg'))){
+		$picext=strtolower((string)($picext ?? ''));
+		if(in_array($picext,array('gif','jpg','jpeg','png'),true)){
 
 			$data['photo_filename']="$picdir.$picext";
 			$data['history']=$person->ConcatHistory("PhotoID uploaded via HXP: ".date('Y-m-d H:i:s')." ".$args[0]['usr']."\n");
@@ -572,7 +574,7 @@ function PersonPhotoIDSave($args){
 			$data['modify_time']=date('YmdHis');
 
 			$person->setDataArray($data);
-			$person->setWhereCondition("pid=".$picdir);
+			$person->setWhereCondition('pid=?',array($picdir));
 
 			if($person->updateDataFromInternalArray($picdir)){
 				# Create the filename
@@ -809,7 +811,7 @@ function EncRecHistory($args){
 function _setRecordStatus($args,$stat=''){
 	global $enc,$error;
 	if(checkAccess($args[0])){
-		$enc->setWhereCondition('encounter_nr='.$args[1]);
+		$enc->setWhereCondition('encounter_nr=?',array($args[1]));
 		$data['status']=$stat;
 		$data['modify_time']=date('YmdHis');
 		$date['modify_id']=$args[0]['usr'];
@@ -880,7 +882,8 @@ function _ImageAdd($args,$type){
 		}else{
 			$picext = $args[2]['ext'];
 		}
-		if(!empty($picext)&&(stristr($picext,'gif')||stristr($picext,'jpg')||stristr($picext,'png')||stristr($picext,'jpeg'))){
+		$picext=strtolower((string)($picext ?? ''));
+		if(in_array($picext,array('gif','jpg','jpeg','png'),true)){
 
 			# Prepare the data for saving to the db
 			$data=array('encounter_nr'=>$args[1],

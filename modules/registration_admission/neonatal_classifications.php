@@ -63,7 +63,7 @@ function process(d) {
 	 while($row=$classif->FetchRow()){
 	 	if(isset(${$row['LD_var']})&&!empty(${$row['LD_var']})) $buffer= ${$row['LD_var']};
 			else $buffer= $row['name'];
-	 	echo '<nobr><input type="checkbox" name="c'.$c.'" value="'.$buffer.'">&nbsp;'.$buffer.'</nobr><br>
+	 	echo '<nobr><input type="checkbox" name="c'.$c.'" value="'.care2x_h($buffer).'">&nbsp;'.care2x_h($buffer).'</nobr><br>
 		';
 		$c++;
 	}

@@ -42,8 +42,12 @@ $edit_findings = 1;
 //$konsil="patho";
 $formtitle = $LDBacteriologicalLaboratory;
 $dept_nr = 25; // 25 = department nr. of bacteriological lab
+# Table-suffix identifier allowlist (Stage 5 laboratory).
+if(!in_array(($subtarget ?? ''),array('chemlabor','baclabor','blood','generic','patho','radio'),true)) $subtarget='baclabor';
 $db_request_table = $subtarget;
 $db_request_table_sub = $subtarget . "_sub";
+care2x_require_post_for_modes(($mode ?? ''),array('save','update'));
+if(($mode ?? '')==='done') care2x_require_csrf_token();
 
 require_once ($root_path . 'include/care_api_classes/class_encounter.php');
 $enc_obj = new Encounter ( );
@@ -118,7 +122,7 @@ switch ($mode) {
 		$data ['encounter_nr'] = $pn;
 		$data ['room_nr'] = $room_nr;
 		$data ['dept_nr'] = $dept_nr;
-		$data ['notes'] = htmlspecialchars ( $notes );
+		$data ['notes'] = $notes; # raw; escaped at display
 		$data ['findings_init'] = $findings_init;
 		$data ['findings_current'] = $findings_current;
 		$data ['findings_final'] = $findings_final;
@@ -202,11 +206,10 @@ switch ($mode) {
 				}
 			}
 			signalNewDiagnosticsReportEvent ();
-			//echo $sql;
-			header ( "location:$thisfile?sid=$sid&lang=$lang&edit=$edit&saved=insert&mode=edit_findings&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&subtarget=$subtarget&noresize=$noresize&batch_nr=$batch_nr&entry_date=$entry_date" );
+						header ( "location:$thisfile?sid=$sid&lang=$lang&edit=$edit&saved=insert&mode=edit_findings&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&subtarget=$subtarget&noresize=$noresize&batch_nr=$batch_nr&entry_date=$entry_date" );
 			exit ();
 		} else {
-			echo "<p>$sql<p>$LDDbNoSave";
+			echo "<p>$LDDbNoSave";
 			$mode = "";
 		}
 
@@ -219,7 +222,7 @@ switch ($mode) {
 		$data ['encounter_nr'] = $pn;
 		$data ['room_nr'] = $room_nr;
 		$data ['dept_nr'] = $dept_nr;
-		$data ['notes'] = htmlspecialchars ( $notes );
+		$data ['notes'] = $notes; # raw; escaped at display
 		$data ['findings_init'] = $findings_init;
 		$data ['findings_current'] = $findings_current;
 		$data ['findings_final'] = $findings_final;
@@ -231,7 +234,7 @@ switch ($mode) {
 		$data ['create_id'] = $_SESSION ['sess_user_name'];
 		$data ['create_time'] = date ( 'YmdHis' );
 		$bac_obj->setDataArray ( $data );
-		$bac_obj->setWhereCond ( " batch_nr=$batch_nr" );
+		$bac_obj->setWhereCond('batch_nr=?',array($batch_nr));
 		if ($bac_obj->updateDataFromInternalArray ( $batch_nr )) {
 			//sub values management
 			//$diag_obj->useChemLabRequestSubTable();
@@ -311,7 +314,7 @@ switch ($mode) {
 			header ( "location:$thisfile?sid=$sid&lang=$lang&edit=$edit&saved=insert&mode=edit_findings&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&subtarget=$subtarget&noresize=$noresize&batch_nr=$batch_nr&entry_date=$entry_date" );
 			exit ();
 		} else {
-			echo "<p>$sql<p>$LDDbNoSave";
+			echo "<p>$LDDbNoSave";
 			$mode = "";
 		}
 
@@ -324,14 +327,14 @@ switch ($mode) {
 		$data['modify_id'] =  $_SESSION ['sess_user_name'];
 		$data['modify_time'] =  date ( 'YmdHis' );
 		$bac_obj->setDataArray ( $data );
-		$bac_obj->setWhereCond ( " batch_nr=$batch_nr" );
+		$bac_obj->setWhereCond('batch_nr=?',array($batch_nr));
 		if ($bac_obj->updateDataFromInternalArray ( $batch_nr )) {
 			$bac_obj_sub->setDataArray ( $data );
-			$bac_obj_sub->setWhereCond ( " batch_nr=$batch_nr" );
+			$bac_obj_sub->setWhereCond('batch_nr=?',array($batch_nr));
 			if ($bac_obj_sub->updateDataFromInternalArray ( $batch_nr )) {
 				$bac_obj->useBacLabRequestTable();
 				$bac_obj->setDataArray($data);
-				$bac_obj->setWhereCond ( " batch_nr=$batch_nr" );
+				$bac_obj->setWhereCond('batch_nr=?',array($batch_nr));
 				$bac_obj->updateDataFromInternalArray ( $batch_nr );
 				// Load the visual signalling functions
 				include_once ($root_path . 'include/core/inc_visual_signalling_fx.php');
@@ -340,11 +343,11 @@ switch ($mode) {
 				header ( "location:$thisfile?sid=$sid&lang=$lang&edit=$edit&saved=insert&mode=edit_findings&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&subtarget=$subtarget&noresize=$noresize&batch_nr=$batch_nr&entry_date=$entry_date" );
 				exit ();
 			} else {
-				echo "<p>$sql<p>$LDDbNoSave";
+				echo "<p>$LDDbNoSave";
 				$mode = 'save';
 			}
 		} else {
-			echo "<p>$sql<p>$LDDbNoSave";
+			echo "<p>$LDDbNoSave";
 			$mode = 'save';
 		}
 
@@ -357,9 +360,9 @@ switch ($mode) {
 	    $sql  = "SELECT * FROM care_test_findings_".$db_request_table." ";
 		$sql .= "INNER JOIN care_test_findings_".$db_request_table_sub." ON ";
 		$sql .= "( care_test_findings_".$db_request_table.".batch_nr = care_test_findings_".$db_request_table_sub.".batch_nr) ";
-		$sql .= "WHERE care_test_findings_".$db_request_table.".batch_nr='".$batch_nr."' ";
+		$sql .= "WHERE care_test_findings_".$db_request_table.".batch_nr=? ";
 
-		if ($ergebnis = $db->Execute ( $sql )) {
+		if ($ergebnis = $db->Execute ( $sql, array($batch_nr) )) {
 			if ($editable_rows = $ergebnis->RecordCount ()) {
 			    while ( !$ergebnis->EOF ) {
 					$parsed_type[$ergebnis->fields['type_general']] = $ergebnis->fields['type_general'];
@@ -370,6 +373,7 @@ switch ($mode) {
 					$ergebnis->MoveNext();
 				}
 
+				if(isset($stored_findings['notes'])) $stored_findings['notes']=htmlspecialchars_decode((string)$stored_findings['notes'],ENT_QUOTES); # legacy encode-on-save
 				if ($stored_findings ['status'] == "done")
 					$edit_findings = 0; /* Inhibit editing of the findings */
 
@@ -395,9 +399,9 @@ switch ($mode) {
 $sql  = "SELECT * FROM care_test_request_".$db_request_table." ";
 $sql .= "INNER JOIN care_test_request_".$db_request_table_sub." ON ";
 $sql .= "( care_test_request_".$db_request_table.".batch_nr = care_test_request_".$db_request_table_sub.".batch_nr) ";
-$sql .= "WHERE care_test_request_".$db_request_table.".batch_nr='".$batch_nr."' ";
+$sql .= "WHERE care_test_request_".$db_request_table.".batch_nr=? ";
 
-if ($ergebnis = $db->Execute ( $sql )) {
+if ($ergebnis = $db->Execute ( $sql, array($batch_nr) )) {
 	if ($editable_rows = $ergebnis->RecordCount ()) {
 	    while ( !$ergebnis->EOF ) {
 			$stored_material[$ergebnis->fields['material']] = $ergebnis->fields['material'];
@@ -411,11 +415,9 @@ if ($ergebnis = $db->Execute ( $sql )) {
 		$edit_form = 1;
 	} else {
 		$mode = 'save';
-		echo $sql;
 	}
 } else {
 	$mode = 'save';
-	echo $sql;
 }
 
 # Start Smarty templating here
@@ -431,7 +433,7 @@ require_once ($root_path . 'gui/smarty_template/smarty_care.class.php');
 $smarty = new smarty_care ( 'common' );
 
 # Title in toolbar
-$smarty->assign ( 'sToolbarTitle', "$LDDiagnosticTest (#$batch_nr)" );
+$smarty->assign ( 'sToolbarTitle', "$LDDiagnosticTest (#".care2x_h($batch_nr).")" );
 
 # href for help button
 $smarty->assign ( 'pbHelp', "javascript:gethelp('pending_baclabor_findings.php')" );
@@ -443,7 +445,7 @@ $smarty->assign ( 'pbBack', $returnfile );
 $smarty->assign ( 'breakfile', $breakfile );
 
 # Window bar title
-$smarty->assign ( 'sWindowTitle', "$LDDiagnosticTest (#$batch_nr)" );
+$smarty->assign ( 'sWindowTitle', "$LDDiagnosticTest (#".care2x_h($batch_nr).")" );
 
 # Prepare Body onLoad javascript code
 $sTemp = 'onLoad="if (window.focus) window.focus(); loadM(\'form_test_request\');"';
@@ -534,19 +536,19 @@ function setThis(prep,elem,begin,end,step)
 function printOut()
 {
 	urlholder="labor_test_findings_printpop.php?sid=<?php
-	echo $sid?>&lang=<?php
-	echo $lang?>&user_origin=<?php
-	echo $user_origin?>&subtarget=<?php
-	echo $subtarget?>&batch_nr=<?php
-	echo $batch_nr?>&pn=<?php
-	echo $pn?>&entry_date=<?php
+	echo rawurlencode((string)($sid))?>&lang=<?php
+	echo rawurlencode((string)($lang))?>&user_origin=<?php
+	echo rawurlencode((string)($user_origin))?>&subtarget=<?php
+	echo rawurlencode((string)($subtarget))?>&batch_nr=<?php
+	echo rawurlencode((string)($batch_nr))?>&pn=<?php
+	echo rawurlencode((string)($pn))?>&entry_date=<?php
 	$entry_date = $entry_date ?? '';
-	echo $entry_date?>";
+	echo rawurlencode((string)($entry_date))?>";
 	findings_printout<?php
-	echo $sid?>=window.open(urlholder,"findings_printout<?php
-	echo $sid?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	echo care2x_h($sid)?>=window.open(urlholder,"findings_printout<?php
+	echo care2x_h($sid)?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
     findings_printout<?php
-				echo $sid?>.print();
+				echo care2x_h($sid)?>.print();
 }
 
 <?php
@@ -586,7 +588,7 @@ if ($edit_findings) {
 <?php
 if (isset ( $stored_findings ['status'] ) && $stored_findings ['status'] != 'done' && $stored_findings ['status'] != 'final') {
 	echo '
-         <a href="' . $thisfile . '?sid=' . $sid . '&lang=' . $lang . '&edit=' . $edit . '&mode=done&target=' . $target . '&subtarget=' . $subtarget . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&user_origin=' . $user_origin . '&entry_date=' . $entry_date . '">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'').'</a>';
+         <a href="' . $thisfile . '?sid=' . care2x_h(rawurlencode((string)($sid))) . '&lang=' . care2x_h(rawurlencode((string)($lang))) . '&edit=' . care2x_h(rawurlencode((string)($edit))) . '&mode=done&care2x_csrf_token='.care2x_csrf_token().'&target=' . care2x_h(rawurlencode((string)($target))) . '&subtarget=' . care2x_h(rawurlencode((string)($subtarget))) . '&batch_nr=' . care2x_h(rawurlencode((string)($batch_nr))) . '&pn=' . care2x_h(rawurlencode((string)($pn))) . '&user_origin=' . care2x_h(rawurlencode((string)($user_origin))) . '&entry_date=' . care2x_h(rawurlencode((string)($entry_date))) . '">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'').'</a>';
 }
 
 /* Load the image functions */
@@ -605,7 +607,7 @@ if ($edit_findings) {
 	?>
 <input type="hidden" name="entry_date"
 	value="<?php
-	echo $entry_date?>">
+	echo care2x_h($entry_date)?>">
 <?php
 }
 
@@ -619,7 +621,7 @@ if ($edit_findings) {
 <?php
 if (isset ( $stored_findings ['status'] ) && $stored_findings ['status'] != "done" && $stored_findings ['status'] != "final") {
 	echo '
-         <a href="' . $thisfile . '?sid=' . $sid . '&lang=' . $lang . '&edit=' . $edit . '&mode=done&target=' . $target . '&subtarget=' . $subtarget . '&batch_nr=' . $batch_nr . '&pn=' . $pn . '&user_origin=' . $user_origin . '&entry_date=' . $entry_date . '">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'').'</a>';
+         <a href="' . $thisfile . '?sid=' . care2x_h(rawurlencode((string)($sid))) . '&lang=' . care2x_h(rawurlencode((string)($lang))) . '&edit=' . care2x_h(rawurlencode((string)($edit))) . '&mode=done&care2x_csrf_token='.care2x_csrf_token().'&target=' . care2x_h(rawurlencode((string)($target))) . '&subtarget=' . care2x_h(rawurlencode((string)($subtarget))) . '&batch_nr=' . care2x_h(rawurlencode((string)($batch_nr))) . '&pn=' . care2x_h(rawurlencode((string)($pn))) . '&user_origin=' . care2x_h(rawurlencode((string)($user_origin))) . '&entry_date=' . care2x_h(rawurlencode((string)($entry_date))) . '">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'').'</a>';
 }
 
 echo '</ul>';

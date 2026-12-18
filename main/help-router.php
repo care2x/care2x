@@ -2,6 +2,7 @@
  // globalize POST, GET, & COOKIE  vars
 require('./roots.php');
 require_once($root_path.'include/core/inc_environment_global.php');
+care2x_require_login($root_path); // Stage 3 guard
 $helpidx = $helpidx ?? '';
 $src = $src ?? '';
 $x1 = $x1 ?? '';

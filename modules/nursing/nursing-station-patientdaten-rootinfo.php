@@ -1,10 +1,18 @@
-<?php if(!$lang)
+<?php
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path, 'wards'); // Stage 3 guard
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
+?><?php if(!$lang)
 $lang = $lang ?? '';
 	$ck_language = $ck_language ?? '';
 	if(!$ck_language) include("../chklang.php");
 		else $lang=$ck_language;
 $sid = $sid ?? '';
-if (!$sid||($sid!=${$ck_sid_buffer})||!$ck_pflege_user) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+// Stage 3: legacy sid-cookie check removed; session guard above is the gate.
 require("../language/".$lang."/lang_".$lang."_nursing.php");
 require_once($root_path.'include/core/inc_config_color.php'); // load color preferences
 
@@ -17,18 +25,18 @@ if($dblink_ok)
 	{
 		// get orig data
 		$dbtable='care_admission_patient';
-		$sql="SELECT * FROM $dbtable WHERE patnum='$pn' ";
-		if($ergebnis=$db->Execute($sql))
+		$sql="SELECT * FROM $dbtable WHERE patnum=? ";
+		if($ergebnis=$db->Execute($sql,array($pn)))
        		{
 				$rows=0;
 				if( $result=$ergebnis->FetchRow()) $rows++;
 				if($rows)
 					{
-						mysql_data_seek($ergebnis,0);
+						if(method_exists($ergebnis,'MoveFirst')) $ergebnis->MoveFirst();
 						$result=$ergebnis->FetchRow();
 					}
 				}
-			else {echo "<p>$sql$LDDbNoRead";exit;}
+			else {echo "<p>"."$LDDbNoRead";exit;}
 
 
 		if($mode=='save')
@@ -43,27 +51,27 @@ if($dblink_ok)
 
 				// check if entry is already existing
 				$dbtable="nursing_station_patients_root";
-				$sql="SELECT report,np_report FROM $dbtable WHERE patnum='$pn'";
-				if($ergebnis=$db->Execute($sql))
+				$sql="SELECT report,np_report FROM $dbtable WHERE patnum=?";
+				if($ergebnis=$db->Execute($sql,array($pn)))
        			{
 					$rows=0;
 					if( $content=$ergebnis->FetchRow()) $rows++;
 					if($rows==1)
 						{
-							mysql_data_seek($ergebnis,0);
+							if(method_exists($ergebnis,'MoveFirst')) $ergebnis->MoveFirst();
 							$content=$ergebnis->FetchRow();
 							$report=$content['report']."_".$report;
 							$np_report=$content['np_report']."_".$np_report;
 
-							$sql="UPDATE $dbtable SET report='$report', np_report='$np_report',le_date='$dateput'
-									WHERE patnum='$pn'";
-							if($ergebnis=$db->Execute($sql))
+							$sql="UPDATE $dbtable SET report=?, np_report=?,le_date=?
+									WHERE patnum=?";
+							if($ergebnis=$db->Execute($sql,array($report,$np_report,$dateput,$pn)))
        							{
 									//echo $sql;
 
 									header("location:$thisfile?sid=$sid&lang=$lang&saved=1&pn=$pn&station=$station");
 								}
-								else {echo "<p>$sql$LDDbNoUpdate";exit;}
+								else {echo "<p>"."$LDDbNoUpdate";exit;}
 						} // else create new entry
 						else
 						{
@@ -80,48 +88,46 @@ if($dblink_ok)
 										)
 									 	VALUES
 										(
-										'$pn',
-										'$result[name]',
-										'$result[vorname]',
-										'$result[gebdatum]',
-										'$dateput',
-										'$dateput',
-										'$report',
-										'$np_report'
+										?,
+										?,
+										?,
+										?,
+										?,
+										?,
+										?,
+										?
 										)";
 
-							if($ergebnis=$db->Execute($sql))
+							if($ergebnis=$db->Execute($sql,array($pn,$result['name'],$result['vorname'],$result['gebdatum'],$dateput,$dateput,$report,$np_report)))
        							{
-									//echo $sql;
-
 									header("location:$thisfile?sid=$sid&lang=$lang&saved=1&pn=$pn&station=$station");
 								}
-								else {echo "<p>$sql$LDDbNoSave";exit;}
+								else {echo "<p>$LDDbNoSave";exit;}
 						}
 				}
-				else {echo "<p>$sql$LDDbNoRead";exit;}
+				else {echo "<p>"."$LDDbNoRead";exit;}
 			}
 			else $saved=0;
 		}// end of if(mode==save)
 
 		$dbtable='care_nursing_station_patients_report';
-		$sql="SELECT * FROM $dbtable WHERE patnum='$pn' ";
-		if($ergebnis=$db->Execute($sql))
+		$sql="SELECT * FROM $dbtable WHERE patnum=? ";
+		if($ergebnis=$db->Execute($sql,array($pn)))
        		{
 				$rows=0;
 				if( $content=$ergebnis->FetchRow()) $rows++;
 				if($rows)
 					{
-						mysql_data_seek($ergebnis,0);
+						if(method_exists($ergebnis,'MoveFirst')) $ergebnis->MoveFirst();
 						$content=$ergebnis->FetchRow();
 						//echo $sql;
 						//echo $content[report];
 					}
 				}
-			else{echo "<p>$sql$LDDbNoRead";exit;}
+			else{echo "<p>"."$LDDbNoRead";exit;}
 	}
 	else
-		{ echo "$LDDbNoLink<br>$sql<br>"; }
+		{ echo "$LDDbNoLink<br>"."<br>"; }
 ?>
 
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
@@ -180,7 +186,7 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?route=validroute&patient=" + patientID + "&user=<?php echo $aufnahme_user.'"' ?>;
+	urlholder="nursing-station.php?route=validroute&patient=" + patientID + "&user=<?php echo care2x_h($aufnahme_user).'"' ?>;
 	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
 	}
 function sethilite(d){
@@ -206,35 +212,35 @@ function gethelp(x,s,x1,x2,x3)
 </script>
 </HEAD>
 
-<BODY bgcolor=<?php echo $cfg['body_bgcolor']; ?>
+<BODY bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?>
 onLoad="if (window.focus) window.focus();
 <?php if(($mode=='save')||($saved)) echo ";window.location.href='#bottom';document.berichtform.berichtput.focus()"; ?>"
 topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
-<?php if (!$cfg['dhtml']){ echo 'link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<?php if (!$cfg['dhtml']){ echo 'link='.care2x_h($cfg['idx_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['idx_txtcolor']); } ?>>
 
 
 <table width=100% border=0 cellpadding="5" cellspacing=0>
 <tr>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" >
-<FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG><?php echo "$LDRootData $station"; ?></STRONG></FONT>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" >
+<FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']); ?>"  SIZE=+2  FACE="Arial"><STRONG><?php echo "$LDRootData ".care2x_h($station); ?></STRONG></FONT>
 </td>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right ><nobr><a href="javascript:gethelp()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></nobr></td>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" height="10" align=right ><nobr><a href="javascript:gethelp()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></nobr></td>
 </tr>
 <tr>
-<td bgcolor=<?php echo $cfg['body_bgcolor']; ?> colspan=2>
+<td bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?> colspan=2>
  <ul>
 
-<form name="berichtform" method="get" action="<?php echo $thisfile ?>" onSubmit="return pruf(this)">
+<form name="berichtform" method="post" action="<?php echo $thisfile ?>" onSubmit="return pruf(this)">
 <?php
 echo '
 		<table   cellpadding="0" cellspacing=1 border="0" width=700>';
 echo '
 		<tr  valign="top">
-		<td  bgcolor="#ffffff" ><div class=fva2b_ml10><span style="background:yellow"><b>'.$result['patnum'].'</b></span><br>
-		<b>'.$result['name'].', '.$result['vorname'].'</b> <br>
-		<font color=maroon>'.$result['gebdatum'].'</font> <p><font size=1>
-		'.nl2br($result['address']).'<p>
-		'.$station.'&nbsp;'.$result['kasse'].' '.$result['kassename'].'</div></td>';
+		<td  bgcolor="#ffffff" ><div class=fva2b_ml10><span style="background:yellow"><b>'.care2x_h($result['patnum']).'</b></span><br>
+		<b>'.care2x_h($result['name']).', '.care2x_h($result['vorname']).'</b> <br>
+		<font color=maroon>'.care2x_h($result['gebdatum']).'</font> <p><font size=1>
+		'.nl2br(care2x_h($result['address'])).'<p>
+		'.care2x_h($station).'&nbsp;'.care2x_h($result['kasse']).' '.care2x_h($result['kassename']).'</div></td>';
 echo '
 		<td bgcolor="#ffffff"  class=fva2_ml10><div   class=fva2_ml10><font size=5 color="#0000ff"><b>Stammblatt</b>
 		<table border=0 cellspacing=0 cellpadding=0>
@@ -340,10 +346,10 @@ echo '
 </td>
 </tr>
 </table>
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="station" value="<?php echo $station ?>">
-<input type="hidden" name="pn" value="<?php echo $pn ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
 <input type="hidden" name="mode" value="save">
 
 </form>

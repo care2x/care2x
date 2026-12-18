@@ -6,6 +6,7 @@ if (stristr($_SERVER['SCRIPT_NAME'],'inc_2level_reset.php'))
 /** 
 * This resets all cookies involved in the second level script lock
 */
+if(isset($root_path)) require_once($root_path.'include/core/inc_auth_hardening.php');
 $cookie_2level=array('ck_cafenews_user',
                                  'ck_editor_user',
 								 'ck_apo_db_user',
@@ -31,7 +32,7 @@ $cookie_2level=array('ck_cafenews_user',
 								 
 for($i=0;$i<sizeof($cookie_2level); $i++)
 {
-	if(!empty($_COOKIE[$cookie_2level[$i].$sid])) setcookie($cookie_2level[$i].$sid,'',0,'/');
+	if(!empty($_COOKIE[$cookie_2level[$i].$sid])) care2x_set_cookie($cookie_2level[$i].$sid,'',0,'/');
 	//if(isset($_COOKIE[$cookie_2level[$i].$sid])) setcookie($cookie_2level[$i].$sid);
 } 
 ?>

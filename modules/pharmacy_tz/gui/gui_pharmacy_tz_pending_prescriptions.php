@@ -1,7 +1,7 @@
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
 <HTML>
 <HEAD>
- <TITLE>Pending Test Request (<?php echo $batch_nr ?? ''; ?>) - </TITLE>
+ <TITLE>Pending Test Request (<?php echo care2x_h($batch_nr ?? ''); ?>) - </TITLE>
  <meta name="Description" content="Hospital and Healthcare Integrated Information System - CARE2x">
  <meta name="Author" content="Elpidio Latorilla">
  <meta name="Generator" content="various: Quanta, AceHTML 4 Freeware, NuSphere, PHP Coder">
@@ -12,14 +12,14 @@
 function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
-	urlholder="../../main/help-router.php?sid=<?php echo $sid;?>&lang=en&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
+	urlholder="../../main/help-router.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')));?>&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? '')));?>&helpidx="+encodeURIComponent(x)+"&src="+encodeURIComponent(s);
 	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
 	window.helpwin.moveTo(0,0);
 }
 
 function printOut()
 {
-	urlholder="<?php echo $root_path;?>modules/registration_admission/show_prescription.php?externalcall=TRUE&printout=TRUE&pn=<?php echo $pn;?>";
+	urlholder="<?php echo $root_path;?>modules/registration_admission/show_prescription.php?externalcall=TRUE&printout=TRUE&pn=<?php echo care2x_h(rawurlencode((string)($pn ?? '')));?>";
 	testprintout=window.open(urlholder,"printout","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
 
 }
@@ -59,13 +59,13 @@ A:visited:hover {color: #cc0033;}
 		<td  valign="top" align="middle" height="35">
 			 <table cellspacing="0"  class="titlebar" border=0 cellpadding="0" cellspacing="0">
  <tr valign=top  class="titlebar" >
-            <td bgcolor="#99ccff" ><font color="#330066"><?php echo $LDPendingPresc; ?> (<?php echo $batch_nr ?? ''; ?>)</font> </td>
+            <td bgcolor="#99ccff" ><font color="#330066"><?php echo $LDPendingPresc; ?> (<?php echo care2x_h($batch_nr ?? ''); ?>)</font> </td>
   <td bgcolor="#99ccff" align=right>
   <?php
   if ($comming_from=="pharmacy")
   	echo '<a href="javascript:window.close();" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a>';
   else
-  	echo '<a href='.$RETURN_PATH.' >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>';
+  	echo '<a href="'.care2x_h($RETURN_PATH ?? '').'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>';
   ?>
   </td>
  </tr>
@@ -84,7 +84,7 @@ A:visited:hover {color: #cc0033;}
 <?php
 
 if ($back_path!='billing' || $comming_from=='pharmacy') {
-	echo '<a href="'.URL_APPEND.'&target=search&task=newprescription&back_path='.$back_path.'&pharmacy=yes"><img src="../../gui/img/common/default/createnewpres_tz.gif" border=0 align="absmiddle"  alt="Create new Prescription"></a>';
+	echo '<a href="'.care2x_h(URL_APPEND.'&target=search&task=newprescription&back_path='.rawurlencode((string)($back_path ?? '')).'&pharmacy=yes').'"><img src="../../gui/img/common/default/createnewpres_tz.gif" border=0 align="absmiddle"  alt="Create new Prescription"></a>';
   	require($root_path.'include/inc_pharmacy_pending_lister_fx.php');
 }
 
@@ -95,7 +95,7 @@ if ($back_path!='billing' || $comming_from=='pharmacy') {
 		          if (!$NO_PENDING_PRESCRIPTIONS) {
 		          	echo '
                       <a href="javascript:printOut()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>'Print this form')).'</a>
-                      <a href="pharmacy_tz_pending_prescriptions.php?&mode=done&pn='.$pn.'&admission='.$admission.'&prescription_date='.$prescription_date.'>">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>'It�s done! Move the form to the archive')).'</a>
+                      <a href="pharmacy_tz_pending_prescriptions.php?&mode=done&care2x_csrf_token='.care2x_h(care2x_csrf_token()).'&pn='.care2x_h(rawurlencode((string)($pn ?? ''))).'&admission='.care2x_h(rawurlencode((string)($admission ?? ''))).'&prescription_date='.care2x_h(rawurlencode((string)($prescription_date ?? ''))).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>'It�s done! Move the form to the archive')).'</a>
 <!--                      <a href="pharmacy_tz_pending_prescriptions.php?&mode=done&discharge=true&encounter='.$pn.'&pn='.$pn.'&prescription_date='.$prescription_date.'>"><img src="../../gui/img/control/default/en/en_done_and_discharge.gif" border=0 align="absmiddle" width="175" height="24" alt="It�s done! Move the form to the archive and discharge our patient"></a> -->
                       <br>
                      ';
@@ -105,7 +105,7 @@ if ($back_path!='billing' || $comming_from=='pharmacy') {
 
                   	if($task=="newprescription")
                   	{
-                  		echo '<iframe name="prescription" src="'.$root_path.'modules/registration_admission/aufnahme_daten_such.php'.URL_APPEND.'&target=search&task=newprescription&prescrServ='.$prescrServ.'&back_path='.$back_path.'&pharmacy=yes" width="100%" height="90%" align="left" marginheight="0" marginwidth="0" hspace="0" vspace="0" scrolling="auto" frameborder="0" noresize></iframe> ';
+                  		echo '<iframe name="prescription" src="'.care2x_h($root_path.'modules/registration_admission/aufnahme_daten_such.php'.URL_APPEND.'&target=search&task=newprescription&prescrServ='.rawurlencode((string)($prescrServ ?? '')).'&back_path='.rawurlencode((string)($back_path ?? '')).'&pharmacy=yes').'" width="100%" height="90%" align="left" marginheight="0" marginwidth="0" hspace="0" vspace="0" scrolling="auto" frameborder="0" noresize></iframe> ';
                   	}
                   	else
                   	{
@@ -115,11 +115,11 @@ if ($back_path!='billing' || $comming_from=='pharmacy') {
 
                   	if($task=="newprescription")
                   	{
-                  		echo '<iframe name="prescription" src="'.$root_path.'modules/registration_admission/aufnahme_daten_such.php'.URL_APPEND.'&target=search&task=newprescription&prescrServ='.$prescrServ.'&back_path='.$back_path.'&pharmacy=yes" width="100%" height="90%" align="left" marginheight="0" marginwidth="0" hspace="0" vspace="0" scrolling="auto" frameborder="0" noresize></iframe> ';
+                  		echo '<iframe name="prescription" src="'.care2x_h($root_path.'modules/registration_admission/aufnahme_daten_such.php'.URL_APPEND.'&target=search&task=newprescription&prescrServ='.rawurlencode((string)($prescrServ ?? '')).'&back_path='.rawurlencode((string)($back_path ?? '')).'&pharmacy=yes').'" width="100%" height="90%" align="left" marginheight="0" marginwidth="0" hspace="0" vspace="0" scrolling="auto" frameborder="0" noresize></iframe> ';
                   	}
                   	else
                   	{
-                    	echo '<iframe name="prescription" src="'.$root_path.'/modules/registration_admission/show_prescription.php?prescription_date='.$prescription_date.'&externalcall=TRUE&disablebuttons=true&target=search&pn='.$pn.'&back_path='.$back_path.'&sid='.$sid.'&help_site='.$comming_from.'&prescrServ='.$prescrServ.'&ShowOnlyPharmacy=TRUE" width="100%" height="94%" align="left" marginheight="0" marginwidth="0" hspace="0" vspace="0" scrolling="auto" frameborder="0" noresize></iframe> ';
+                    	echo '<iframe name="prescription" src="'.care2x_h($root_path.'modules/registration_admission/show_prescription.php?prescription_date='.rawurlencode((string)($prescription_date ?? '')).'&externalcall=TRUE&disablebuttons=true&target=search&pn='.rawurlencode((string)($pn ?? '')).'&back_path='.rawurlencode((string)($back_path ?? '')).'&sid='.rawurlencode((string)($sid ?? '')).'&help_site='.rawurlencode((string)($comming_from ?? '')).'&prescrServ='.rawurlencode((string)($prescrServ ?? '')).'&ShowOnlyPharmacy=TRUE').'" width="100%" height="94%" align="left" marginheight="0" marginwidth="0" hspace="0" vspace="0" scrolling="auto" frameborder="0" noresize></iframe> ';
                   	}
 
                   }

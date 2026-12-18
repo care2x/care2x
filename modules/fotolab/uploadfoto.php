@@ -2,6 +2,7 @@
 
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'global_conf/areas_allow.php'); // Stage 3: area tokens for credential check below
 require($root_path.'global_conf/inc_remoteservers_conf.php');
 $local_user='ck_fotolab_user';
 
@@ -33,12 +34,28 @@ if( !isset($_REQUEST['GUI']) ){
 $sql='SELECT * FROM care_users WHERE login_id="'.addslashes($userid).'"';
 if($ergebnis=$db->Execute($sql))
 {
-  $zeile=$ergebnis->FetchRow();  
-  if( !((($zeile['password'] ?? '')==md5($keyword))&&(($zeile['login_id'] ?? '')==$userid)) )
+  $zeile=$ergebnis->FetchRow();
+  if( !(care2x_password_verify($keyword,$zeile['password'] ?? '')&&(($zeile['login_id'] ?? '')==$userid)) )
     {
       print "ERROR: Authorization failed$CRLF";
-      if( !isset($_REQUEST['GUI']) )
+      # Stage 3: a failed credential check must not fall through to
+      # save/getinfo (the GUI form carries no credentials, so it only
+      # renders when no function was requested).
+      if( isset($_REQUEST['function']) )
 	  exit;
+    }
+  else
+    {
+      # Stage 3: credential-posting endpoint (may have no session
+      # cookie), so keep the userid/keyword check and add the area
+      # requirement: fotolab pass area (doctors) or photo-write token.
+      if(!care2x_permission_allows($zeile['permission'] ?? '', array_merge($allow_area['doctors'], array('_a_1_photowrite'))))
+        {
+          print "ERROR: Authorization failed$CRLF";
+          exit;
+        }
+      # Transparently upgrade a legacy stored hash
+      care2x_password_upgrade_if_needed($db,$zeile['login_id'],$keyword,$zeile['password'] ?? '');
     }
 }
 
@@ -80,7 +97,7 @@ if( ($_REQUEST["function"] ?? '')=="save" )
 		      'create_time'=>date('YmdHis'));
 
 	  $picext = strtolower($img->UploadedImageMimeType());
-	  if(stristr($picext,'gif')||stristr($picext,'jpg')||stristr($picext,'png'))
+	  if(in_array($picext,array('gif','jpg','png'),true))
 	    {
 	      $data['shot_date'] = date("Y-m-d");
 	      $data['shot_nr']   = 1;

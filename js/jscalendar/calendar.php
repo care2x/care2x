@@ -158,7 +158,7 @@ class DHTML_Calendar {
         $attrstr = '';
         reset($array);
         foreach($array as $key=>$val) {
-            $attrstr .= $key . '="' . $val . '" ';
+            $attrstr .= $key . '="' . htmlspecialchars((string)$val,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8') . '" ';
         }
         return $attrstr;
     }

@@ -65,7 +65,7 @@ require_once($root_path.'include/care_api_classes/class_lab.php');
 $lab_obj=new Lab($encounter_nr);
 
 //get the lab results..
-$enc_obj->setWhereCondition("encounter_nr='$encounter_nr'");
+$enc_obj->setWhereCondition('encounter_nr=?',array($encounter_nr));
 
 $records=array(); $tdate=array(); $ttime=array(); $patient=array();
 if($encounterLab=$enc_obj->getBasic4Data($encounter_nr ?? '')) {

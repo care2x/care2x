@@ -40,13 +40,13 @@ A:visited:hover {color: #cc0033;}
 <!--
 function popPic(pid,nm){
 
- if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=887dbee085487a55605a5120412992dd&lang=$lang&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
+ if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? ''))); ?>&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
 
 }
 // -->
 </script>
 </HEAD>
-<BODY bgcolor=#ffffff link=#000066 alink=#cc0000 vlink=#000066 onLoad="document.suchform.keyword.select()" >
+<BODY bgcolor=#ffffff link=#000066 alink=#cc0000 vlink=#000066 >
 <table width="102%" border="0" cellspacing="0" >
   <tbody class="main">
 	<tr>
@@ -111,21 +111,21 @@ function popPic(pid,nm){
               <strong><?php echo $LDStoredPriceList_header;?></strong>
             </caption>
             <tr>
-              <th width="60" bgcolor="#999933" scope="col"><p><?php echo $column0;?></p></th>
-              <th width="60" bgcolor="#999933" scope="col"><p><?php echo $column1;?></p></th>
-              <th width="60" bgcolor="#999933" scope="col"><p><?php echo $column2;?></p></th>
-              <th width="60" bgcolor="#999933" scope="col"><p><?php echo $column3;?></p></th>
-              <th width="60" bgcolor="#999933" scope="col"><p><?php echo $column4;?></p></th>
-              <th width="60" bgcolor="#999933" scope="col"><p><?php echo $column5;?></p></th>
-              <th width="60" bgcolor="#999933" scope="col"><p><?php echo $column6;?></p></th>
-              <th width="60" bgcolor="#999933" scope="col"><p><?php echo $column7;?></p></th>
-              <th width="60" bgcolor="#999933" scope="col"><p><?php echo $column8;?></p></th>
-              <th width="100" bgcolor="#999933" scope="col"><p><?php echo $column9;?></p></th>
-              <th width="100" bgcolor="#999933" scope="col"><p><?php echo $column10;?></p></th>
-              <th width="64" bgcolor="#999933" scope="col"><p><?php echo $column11;?></p></th>
-              <th width="64" bgcolor="#999933" scope="col"><p><?php echo $column12;?></p></th>
-              <th width="64" bgcolor="#999933" scope="col"><p><?php echo $column13;?></p></th>
-              <th width="70" bgcolor="#999933" scope="col"><p><?php echo $column14;?></p></th>
+              <th width="60" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column0 ?? '');?></p></th>
+              <th width="60" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column1 ?? '');?></p></th>
+              <th width="60" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column2 ?? '');?></p></th>
+              <th width="60" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column3 ?? '');?></p></th>
+              <th width="60" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column4 ?? '');?></p></th>
+              <th width="60" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column5 ?? '');?></p></th>
+              <th width="60" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column6 ?? '');?></p></th>
+              <th width="60" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column7 ?? '');?></p></th>
+              <th width="60" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column8 ?? '');?></p></th>
+              <th width="100" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column9 ?? '');?></p></th>
+              <th width="100" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column10 ?? '');?></p></th>
+              <th width="64" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column11 ?? '');?></p></th>
+              <th width="64" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column12 ?? '');?></p></th>
+              <th width="64" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column13 ?? '');?></p></th>
+              <th width="70" bgcolor="#999933" scope="col"><p><?php echo care2x_h($column14 ?? '');?></p></th>
             </tr>
             <tr>
               <th bgcolor="#999933" scope="col"><div align="left"></div></th>

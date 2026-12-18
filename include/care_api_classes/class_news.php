@@ -57,11 +57,11 @@ class News extends Core {
 	    global $db;
 
 	    if(!$nr||empty($item)) return false;
-
-	    if ($this->result=$db->Execute("SELECT $item FROM $this->tb WHERE nr='$nr'")) {
+	    if(!in_array($item,array('nr','lang','dept_nr','category','status','title','preface','body','pic_mime','art_num','head_file','main_file','pic_file','author','submit_date','encode_date','publish_date','modify_id','modify_time','create_id','create_time'),true)) return false;
+	    if ($this->result=$db->Execute("SELECT `$item` FROM $this->tb WHERE nr=?",array((int)$nr))) {
 		    if ($this->result->RecordCount()) {
 		        $this->row=$this->result->FetchRow();
-			    return $this->row[$item];
+			    return is_array($this->row) ? ($this->row[$item] ?? false) : false;
 			} else {
 			    return false;
 			}
@@ -167,10 +167,8 @@ class News extends Core {
 	    global $db;
 
 	    //$this->sql="SELECT nr,title,preface,body,pic_mime,art_num,author,publish_date,submit_date FROM $this->tb WHERE nr=$nr";
-	    $this->sql="SELECT * FROM $this->tb WHERE nr=$nr";
-		//echo $this->sql;
-
-	    if ($this->result=$db->Execute($this->sql)) {
+	    $this->sql="SELECT * FROM $this->tb WHERE nr=?";
+	    if ($this->result=$db->Execute($this->sql,array((int)$nr))) {
 		    if ($this->result->RecordCount()) {
 		        return $this->result->FetchRow();
 			} else {
@@ -194,59 +192,25 @@ class News extends Core {
 	* @param int  Number or articles returned
 	* @return mixed 2 dimensional array or boolean
 	*/
-	function getHeadlinesPreview($dept_nr=0,$count) {
-	    global $db, $sql_LIKE;
-
-		$i=1;
+	function getHeadlinesPreview($dept_nr=0,$count=0) {
+	    global $db;
 		$today=date('Y-m-d');
-
-		$str_sql="SELECT nr,title,preface,body,pic_mime,pic_file FROM ".$this->tb." WHERE dept_nr=".$dept_nr;
-
-		$stat_pending=" AND status<>'pending'";
-		$order_by_desc=" ORDER BY create_time DESC";
-
-		for($i=1;$i<=$count;$i++)
+		$this->buffer=array(); $this->headnrs=array();
+		$moderate=(defined('MODERATE_NEWS') && MODERATE_NEWS==1) ? " AND status<>'pending'" : '';
+		for($i=1;$i<=(int)$count;$i++)
 		{
-		    $sql=$str_sql." AND art_num='".$i."'";
-		    $publish_when=" AND publish_date $sql_LIKE  '".$today."'";
-            if(defined('MODERATE_NEWS') && (MODERATE_NEWS==1)) {
-		 	    $sql.=$publish_when.$stat_pending;
-            } else {
-		        $sql.=$publish_when;
+		    foreach(array('=','<') as $op){
+				$this->sql="SELECT nr,title,preface,body,pic_mime,pic_file FROM $this->tb WHERE dept_nr=? AND art_num=? AND publish_date $op ?$moderate ORDER BY create_time DESC";
+				if($this->result=$db->Execute($this->sql,array((int)$dept_nr,$i,$today))) {
+				    if($this->rec_count=$this->result->RecordCount()) {
+					    $row=$this->result->FetchRow();
+					    if(is_array($row)){ $this->buffer[$i]=$row; $this->headnrs[$i]=$row['nr'] ?? null; }
+					    break;
+					}
+				}
 		    }
-
-		    $this->sql=$sql.$order_by_desc;
-
-			if($this->result=$db->Execute($this->sql)) {
-			    if($this->rec_count=$this->result->RecordCount()) {
-				    $this->buffer[$i]=$this->result->FetchRow();
-					$this->headnrs[$i]=$this->buffer[$i]['nr'];
-				} else {
-
-				    // if no file found get the last entry
-				    $sql=$str_sql." AND art_num='".$i."'";
-				    $publish_when=" AND publish_date<'".$today."'";
-
-				    if(defined('MODERATE_NEWS') && (MODERATE_NEWS==1)) {
-					    $sql.=$publish_when.$stat_pending;
-                    } else {
-					    $sql.=$publish_when;
-				    }
-
-				    $this->sql=$sql.$order_by_desc;
-
-				    if($this->result=$db->Execute($this->sql)) {
-					    if($this->rec_count=$this->result->RecordCount()) {
-						    $this->buffer[$i]=$this->result->FetchRow();
-							$this->headnrs[$i]=$this->buffer[$i]['nr'];
-					    }
-				   }
-			    }
-			}
 		}
-
-		if(!empty($this->buffer)) return $this->buffer;
-		    else return false;
+		return !empty($this->buffer) ? $this->buffer : false;
 	}
 	/**
 	* Gets  archived news articles of a department.
@@ -264,31 +228,21 @@ class News extends Core {
 	* @param array Headlines preview record numbers
 	* @return mixed adodb record object or boolean
 	*/
-	function getArchiveList($dept_nr=0,&$heads) {
+	function getArchiveList($dept_nr=0,&$heads=null) {
 	    global $db;
-
 		if(!$dept_nr) return false;
-
-		/* Now set the sql query for article # 5 or the achived news */
-        $this->sql="SELECT nr,title,preface,author,publish_date,submit_date FROM $this->tb WHERE dept_nr=".$dept_nr;
-
-	   foreach($this->headnrs as $x=>$v) {
-            $this->sql.=' AND nr<>'.$v;
-        }
-
-		$this->sql.=" OR (dept_nr=$dept_nr AND art_num=5)";
-
-        if(defined('MODERATE_NEWS') && (MODERATE_NEWS==1)) {
-           $this->sql.=" AND status<>'pending'";
-        }
-
+		$params=array((int)$dept_nr);
+		$exclude='';
+		foreach((array)$this->headnrs as $v){ $exclude.=' AND nr<>?'; $params[]=(int)$v; }
+		$params[]=(int)$dept_nr;
+		$this->sql="SELECT nr,title,preface,author,publish_date,submit_date FROM $this->tb WHERE ((dept_nr=?$exclude) OR (dept_nr=? AND art_num=5))";
+        if(defined('MODERATE_NEWS') && MODERATE_NEWS==1) $this->sql.=" AND status<>'pending'";
         $this->sql.=" ORDER BY create_time DESC";
-
-		//echo $sql_archive;
-	    if($this->res['gal']=$db->Execute($this->sql)) {
-            if($this->rec_count=$this->res['gal']->RecordCount())  return $this->res['gal'];
+	    if($this->res['gal']=$db->Execute($this->sql,$params)) {
+            if($this->rec_count=$this->res['gal']->RecordCount()) return $this->res['gal'];
 			    else return false;
 	    }
+	    return false;
 	}
 	/**
 	* Gets department news articles' information.
@@ -306,21 +260,15 @@ class News extends Core {
 	*/
 	function getList($dept_nr=0) {
 	    global $db;
-
 		if(!$dept_nr) return false;
-
-        $sql_archive="SELECT nr,title,author,publish_date,submit_date FROM $this->tb WHERE dept_nr=".$dept_nr;
-
-        if(defined('MODERATE_NEWS') && (MODERATE_NEWS==1)) {
-           $sql_archive.=" AND status<>'pending'";
-        }
-
+        $sql_archive="SELECT nr,title,author,publish_date,submit_date FROM $this->tb WHERE dept_nr=?";
+        if(defined('MODERATE_NEWS') && MODERATE_NEWS==1) $sql_archive.=" AND status<>'pending'";
         $sql_archive.=" ORDER BY create_time DESC";
-
-	    if($this->result=$db->Execute($sql_archive)) {
-            if($this->result->RecordCount())  return $this->result;
+	    if($this->result=$db->Execute($sql_archive,array((int)$dept_nr))) {
+            if($this->result->RecordCount()) return $this->result;
 			    else return false;
 	    }
+	    return false;
 	}
 	/**
 	* Gets department's news information with preface text and image.
@@ -342,21 +290,15 @@ class News extends Core {
 	*/
 	function getShortPreviewList($dept_nr=0) {
 	    global $db;
-
 		if(!$dept_nr) return false;
-
-        $sql_archive="SELECT nr,title,preface,pic_mime,author,publish_date,submit_date FROM $this->tb WHERE dept_nr=".$dept_nr;
-
-        if(defined('MODERATE_NEWS') && (MODERATE_NEWS==1)) {
-           $sql_archive.=" AND status<>'pending'";
-        }
-
+        $sql_archive="SELECT nr,title,preface,pic_mime,author,publish_date,submit_date FROM $this->tb WHERE dept_nr=?";
+        if(defined('MODERATE_NEWS') && MODERATE_NEWS==1) $sql_archive.=" AND status<>'pending'";
         $sql_archive.=" ORDER BY create_time DESC";
-
-	    if($this->result=$db->Execute($sql_archive)) {
-            if($this->result->RecordCount())  return $this->result;
+	    if($this->result=$db->Execute($sql_archive,array((int)$dept_nr))) {
+            if($this->result->RecordCount()) return $this->result;
 			    else return false;
 	    }
+	    return false;
 	}
 	/**
 	* Saves news article.
@@ -376,60 +318,23 @@ class News extends Core {
 	* @return mixed adodb record object or boolean
 	*/
 	function saveNews($dept_nr=0, &$news) {
-	    global $db, $lang, $_SESSION, $dbtype;
-	    //$db->debug=true;
-	    # Seed random gen
-	    srand();
-	    $imgfname=rand();
-	    $ts=date('YmdHis');
-		if(!$dept_nr){
-			$this->sql="No department number supplied!";
-			$this->error_msg=$this->sql;
+	    global $db, $lang, $_SESSION;
+		if(!$dept_nr || !is_array($news)){
+			$this->error_msg="No department number supplied!";
 			return FALSE;
-		}else{
-
-			$this->sql="INSERT INTO $this->tb
-						(
-						    lang,
-							dept_nr,
-							category,
-							title,
-							preface,
-							body,
-							pic_mime,
-							art_num,
-							pic_file,
-							author,
-							submit_date,
-							publish_date,
-							modify_id,
-							create_id,
-							create_time
-							) VALUES
-						(
-							'".$lang."',
-							'".$dept_nr."',
-							'".addslashes($news['category'])."',
-							'".addslashes($news['title'])."',
-							'".addslashes($news['preface'])."',
-							'".addslashes($news['body'])."',
-							'".$news['pic_mime']."',
-							'".$news['art_num']."',
-							'".$imgfname."',
-							'".$news['author']."',
-							'".date('Y-m-d H:i:s')."',
-							'".$news['publish_date']."',
-							'".($_SESSION['sess_user_name'] ?? '')."',
-							'".($_SESSION['sess_user_name'] ?? '')."',
-							".$ts."
-							)";
-			//echo $this->sql."<p>";
-			if($this->result=$this->Transact($this->sql)) {
-				$pk =  $db->Insert_ID();
-				return $this->LastInsertPK('nr',$pk);
-			} else {return false;}
-
 		}
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="INSERT INTO $this->tb (lang,dept_nr,category,title,preface,body,pic_mime,art_num,pic_file,author,submit_date,publish_date,modify_id,create_id,create_time) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+		$params=array((string)($lang ?? 'en'),(int)$dept_nr,
+			(string)($news['category'] ?? ''),(string)($news['title'] ?? ''),
+			(string)($news['preface'] ?? ''),(string)($news['body'] ?? ''),
+			(string)($news['pic_mime'] ?? ''),(int)($news['art_num'] ?? 0),
+			(string)random_int(1,2147483647),(string)($news['author'] ?? ''),
+			date('Y-m-d H:i:s'),(string)($news['publish_date'] ?? ''),
+			$user,$user,date('YmdHis'));
+		if($this->Transact($this->sql,$params)) {
+			return $this->LastInsertPK('nr',$db->Insert_ID());
+		} else {return false;}
 	}
 
 }

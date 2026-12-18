@@ -12,7 +12,7 @@
 function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
-	urlholder="../../main/help-router.php?sid=<?php echo $sid."&lang=".$lang;?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
+	urlholder="../../main/help-router.php?sid=<?php echo care2x_h($sid ?? '')."&lang=".care2x_h($lang ?? 'en');?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
 	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
 	window.helpwin.moveTo(0,0);
 }
@@ -47,6 +47,7 @@ A:visited:hover {color: #cc0033;}
  
 </HEAD>
 <BODY bgcolor="#ffffff" link="#000066" alink="#cc0000" vlink="#000066" >
+<?php if(!empty($stock_error)) echo '<p align="center"><font color="red"><b>'.care2x_h($stock_error).'</b></font></p>'; if(!empty($stock_message)) echo '<p align="center"><font color="green"><b>'.care2x_h($stock_message).'</b></font></p>'; ?>
 
 <table width=100% border=0 cellspacing=0 height=100%>
   <tr valign=top  class="titlebar" > 
@@ -95,8 +96,8 @@ A:visited:hover {color: #cc0033;}
 			$types = $stock_obj->get_all_stocktypes();
 			
 		$color_change=FALSE;
-		if(is_array($stocks))
-	    while (list($x,$row) = each($stocks))
+		if(!empty($stocks))
+	    foreach($stocks as $row)
 	    {
 	      if ($color_change) {
 	        $BGCOLOR='bgcolor="#ffffdd"';
@@ -113,29 +114,25 @@ A:visited:hover {color: #cc0033;}
 					  	<table border="0" cellpadding="2" cellspacing="2" width="700">
 					  		<tr bgcolor="#ffffaa">
 					  			<td width="100">
-					  				<div align="center">'.$row['ID'].'</div>
+					  				<div align="center">'.(int)($row['ID'] ?? 0).'</div>
 					  			</td>
 					  			<td width="200">
-					  				<div align="center"><input type="text" name="description_'.$row['ID'].'" size="29" value="'.$row['Stockname'].'"></div>
+					  				<div align="center"><input type="text" name="description_'.(int)$row['ID'].'" size="29" value="'.care2x_h($row['Stockname'] ?? '').'"></div>
 					  			</td>
 					  			<td width="250">
-					  				<div align="center"><select name="type_'.$row['ID'].'">';
-					  				reset($types);
-					  				while(list($types_x,$types_v)=each($types))
-					  				{
-					  					if($row['Stocktype']==$types_v['ID'])
-					  						echo '<option selected value="'.$types_v['ID'].'">'.$types_v['Description'].'</option>';
-					  					else
-					  						echo '<option value="'.$types_v['ID'].'">'.$types_v['Description'].'</option>';
-					  				} 
+					  				<div align="center"><select name="type_'.(int)$row['ID'].'">';
+					  				foreach((array)$types as $types_v)
+										{
+											$selected=((string)($row['Stocktype'] ?? '')===(string)($types_v['ID'] ?? '')) ? ' selected' : '';
+											echo '<option'.$selected.' value="'.care2x_h($types_v['ID'] ?? '').'">'.care2x_h($types_v['Description'] ?? '').'</option>';
+										} 
 					  				echo '</select></div>
 					  			</td>
 					  			<td>
 					  				<div align="center">';
-										if($row['flag_disabled']==0) $checked = false;
-										else $checked = "checked";
+										$checked = empty($row['flag_disabled']) ? '' : 'checked';
 										echo 
-					  					'<input type="checkbox" value="delete" name="trigger_'.$row['ID'].'" '.$checked.'>	
+					  					'<input type="checkbox" value="delete" name="trigger_'.(int)$row['ID'].'" '.$checked.'>	
 					  				</div>
 					  			</td>
 					  		</tr>

@@ -1,7 +1,13 @@
-<?php if(($sid==NULL)||($sid!=${$ck_sid_buffer})) { header("location:invalid-access-warning.php"); exit;}
+<?php
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path, 'depot'); // Stage 3 guard
+?><?php // Stage 3: legacy sid-cookie check removed; session guard above is the gate.
 $sid = $sid ?? '';
 require_once($root_path.'include/core/inc_config_color.php');
 
+$r=bin2hex(random_bytes(8)); // cache-buster uid (was undefined)
 $thisfile="medlager-datenbank-info.php";
 $breakfile="medlager-datenbank-functions.php";
 
@@ -16,7 +22,7 @@ $breakfile="medlager-datenbank-functions.php";
 <!--
 function closewin()
 {
-	location.href='apotheke.php?sid=<?php echo ${$ck_sid_buffer}.'&uid='.$r;?>';
+	location.href='apotheke.php?sid=<?php echo $sid.'&uid='.$r;?>';
 }
 
 function pruf(d)
@@ -50,7 +56,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
 <!-- <a href="#" onClick=history.back(1)><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?>';?></a> -->
 <a href="#"><img src="../img/hilfe.gif" border=0 width=93 height=41  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
-<a href="apotheke.php?sid=<?php echo ${$ck_sid_buffer};?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>';?></a></td></tr>
+<a href="apotheke.php?sid=<?php echo $sid;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>';?></a></td></tr>
 <tr valign=top >
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
 <ul>
@@ -72,7 +78,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
     <tr >
       <td ><input type="submit" value="Suchen" >
            </td>
-      <td align=right><input type="reset" value="Löschen" onClick="document.suchform.keyword.focus()">
+      <td align=right><input type="reset" value="Lschen" onClick="document.suchform.keyword.focus()">
                       </td>
     </tr>
   </table>
@@ -81,7 +87,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   </form>
 <hr>
 
-<b>Anforderung für Reparatur<br>
+<b>Anforderung fr Reparatur<br>
 Anmeldung eines Schaden<br>
 Heizung<br>
 Entsorgung<br>
@@ -92,7 +98,7 @@ EDV<br></b>
 </ul>
 <b>Klimaanlage<br>
 Reinigung<br>
-Strom, Elektrizität<br>
+Strom, Elektrizitt<br>
 Telefon<br>
 Wasser, Versorgung</b>
 
@@ -105,7 +111,7 @@ Wasser, Versorgung</b>
 echo '
 <form name=backbut onSubmit="<?php echo $breakfile ?>">
 <input type="hidden" name="sid" value="<?php echo $sid?>">
-<input type="submit" value="Zurück" onClick="history.back()">
+<input type="submit" value="Zurck" onClick="history.back()">
 </form>
 ';
 ?>

@@ -44,7 +44,7 @@ if(isset($_SESSION['sess_user_origin'])) $_SESSION['sess_user_origin']='';
  $smarty->assign('sToolbarTitle',$LDDoctors);
 
  # Added for the common header top block
- $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDDoctors')");
+ $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php',".json_encode((string)$LDDoctors,JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP).")");
 
  $smarty->assign('breakfile',$breakfile);
  $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'employee.gif','0').'>');

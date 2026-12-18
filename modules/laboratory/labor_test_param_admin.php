@@ -73,21 +73,21 @@ $breakfile="labor.php".URL_APPEND;
 <!--
 function chkselect(d)
 {
- 	if(d.parameterselect.value=="<?php echo $parameterselect ?>"){
+ 	if(d.parameterselect.value=="<?php echo care2x_h($parameterselect) ?>"){
 		return false;
 	}
 }
 
 function editParam(nr)
 {
-	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_param_edit.php?sid=<?php echo "$sid&lang=$lang" ?>&nr="+nr;
-	editparam_<?php echo $sid ?>=window.open(urlholder,"editparam_<?php echo $sid ?>","width=510,height=390,menubar=no,resizable=yes,scrollbars=yes");
+	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_param_edit.php?sid=<?php echo rawurlencode((string)($sid))."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&nr="+nr;
+	editparam_<?php echo rawurlencode((string)($sid)) ?>=window.open(urlholder,"editparam_<?php echo rawurlencode((string)($sid)) ?>","width=510,height=390,menubar=no,resizable=yes,scrollbars=yes");
 }
 
 function newParam()
 {
-	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_param_edit.php?sid=<?php echo "$sid&lang=$lang" ?>&mode=new";
-	editparam_<?php echo $sid ?>=window.open(urlholder,"editparam_<?php echo $sid ?>","width=510,height=390,menubar=no,resizable=yes,scrollbars=yes");
+	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_param_edit.php?sid=<?php echo rawurlencode((string)($sid))."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&mode=new";
+	editparam_<?php echo care2x_h($sid) ?>=window.open(urlholder,"editparam_<?php echo care2x_h($sid) ?>","width=510,height=390,menubar=no,resizable=yes,scrollbars=yes");
 }
 // -->
 </script>
@@ -106,7 +106,7 @@ if(isset($paramName) && !empty($paramName)) {
 }
 # Assign elements
 $smarty->assign('sParamNew',$sTempNew);
-$smarty->assign('sParamGroup',$sTemp. $paramName['name'] );
+$smarty->assign('sParamGroup',$sTemp. care2x_h($paramName['name']) );
 $smarty->assign('LDParameter',$LDParameter);
 $smarty->assign('LDMsrUnit',$LDMsrUnit);
 $smarty->assign('LDMedian',$LDMedian);
@@ -143,13 +143,13 @@ if(is_object($tparams)){
 		<td ><nobr>&nbsp;';
 	} else {
 		echo '
-		<tr class="'.$bgc.'">
+		<tr class="'.care2x_h($bgc).'">
 		<td ><nobr>&nbsp;';
 	}
 
 
-	if(isset($parameters[$tp['id']])&&!empty($parameters[$tp['id']])) echo $parameters[$tp['id']];
-		else echo $tp['name'];
+	if(isset($parameters[$tp['id']])&&!empty($parameters[$tp['id']])) echo care2x_h($parameters[$tp['id']] ?? '');
+		else echo care2x_h($tp['name']);
 
 	echo '&nbsp;</nobr></td>';
 
@@ -157,9 +157,9 @@ if(is_object($tparams)){
 		echo '
 			<td>';
 		if($x){
-			if($tp[$v]>0) echo $tp[$v];
+			if($tp[$v]>0) echo care2x_h($tp[$v]);
 		}else{
-			echo $tp[$v];
+			echo care2x_h($tp[$v]);
 		}
 		echo '&nbsp;
 			</td>';
@@ -168,7 +168,7 @@ if(is_object($tparams)){
 
 	echo '
 			<td>
-			<a href="javascript:editParam('.$tp['nr'].')"><img '.createLDImgSrc($root_path,'edit_sm.gif','0').'></a>
+			<a href="javascript:editParam('.(int)$tp['nr'].')"><img '.createLDImgSrc($root_path,'edit_sm.gif','0').'></a>
 			</td>';
 	echo '
 		</tr>';
@@ -187,11 +187,11 @@ $smarty->assign('sShortHelp',$sShortHelp);
 $sTemp = '<select name="parameterselect" size=1>';
 
 while($tg=$tgroups->FetchRow()){
-	$sTemp = $sTemp.'<option value="'.$tg['id'].'"';
+	$sTemp = $sTemp.'<option value="'.care2x_h($tg['id']).'"';
 	if($parameterselect==$tg['id']) $sTemp = $sTemp.' selected';
 	$sTemp = $sTemp.'>';
-	if(isset($parametergruppe[$tg['id']])&&!empty($parametergruppe[$tg['group_id']])) $sTemp = $sTemp.$parametergruppe[$tg['id']];
-		else $sTemp = $sTemp.$tg['name'];
+	if(isset($parametergruppe[$tg['id']])&&!empty($parametergruppe[$tg['group_id']])) $sTemp = $sTemp.care2x_h($parametergruppe[$tg['id']]);
+		else $sTemp = $sTemp.care2x_h($tg['name']);
 	$sTemp = $sTemp.'</option>';
 	$sTemp = $sTemp."\n";
 }
@@ -202,8 +202,8 @@ $smarty->assign('sParamGroupSelect',$sTemp);
 # Assign the parameter group hidden and submit inputs
 
 
-$smarty->assign('sSubmitSelect','<input type=hidden name="sid" value="'.$sid.'">
-	<input type=hidden name="lang" value="'.$lang.'">
+$smarty->assign('sSubmitSelect','<input type=hidden name="sid" value="'.care2x_h($sid).'">
+	<input type=hidden name="lang" value="'.care2x_h($lang).'">
 '.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSelect','Select')));
 
  $smarty->assign('sMainBlockIncludeFile','laboratory/test_params.tpl');

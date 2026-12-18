@@ -7,14 +7,14 @@ function printLabInterns($param)
 		 {
 	       echo '
 	       <font face="arial" size=2 color="#000000">';
-	       if($stored_request[$param]) echo $stored_request[$param];
+	       if($stored_request[$param]) echo care2x_h($stored_request[$param]);
 	       echo '</font>';
 	      }
 		  else
 		  {
            echo '
 	       <input type="text" name="entry_date" size=10 maxlength=10 value="';
-	       if($stored_request[$param]) echo $stored_request['param'];
+	       if($stored_request[$param]) echo care2x_h($stored_request['param']);
 		   echo '">';
 	      }
 }

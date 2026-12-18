@@ -32,7 +32,7 @@ if(isset($mode)&&($mode=='cancel')&&isset($encounter_nr) && $encounter_nr){
 			header("location:".basename(__FILE__).URL_REDIRECT_APPEND."&is_cancelled=1");
 			exit;
 		}else{
-			echo $LDDbNoSave.'<p>'.$encounter->getLastQuery();
+			echo $LDDbNoSave;
 		}
 	}else{
 		$error_msg=$LDWrongLoginPW;
@@ -52,8 +52,8 @@ if(isset($mode)&&($mode=='cancel')&&isset($encounter_nr) && $encounter_nr){
  <TITLE></TITLE>
 </HEAD>
 
-<BODY topmargin=0 leftmargin=0 marginwidth=0 marginheight=0   bgcolor=<?php echo $cfg['body_bgcolor'];
- if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<BODY topmargin=0 leftmargin=0 marginwidth=0 marginheight=0   bgcolor=<?php echo care2x_h($cfg['body_bgcolor']);
+ if (!$cfg['dhtml']){ echo ' link='.care2x_h($cfg['idx_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['idx_txtcolor']); } ?>>
 
 <?php
 if(isset($is_cancelled) && $is_cancelled){
@@ -81,7 +81,7 @@ if(isset($is_cancelled) && $is_cancelled){
 <table border=0 align=center>
   <tr>
     <td><img <?php echo createMascot($root_path,'mascot1_r.gif','0'); ?>></td>
-    <td><font size=4 face="verdana,arial" color="red"><?php echo "$LDCancelError<br>$error_msg"; ?></td>
+    <td><font size=4 face="verdana,arial" color="red"><?php echo "$LDCancelError<br>".care2x_h($error_msg); ?></td>
   </tr>
   <tr>
     <td></td>
@@ -89,7 +89,7 @@ if(isset($is_cancelled) && $is_cancelled){
 	<form action="aufnahme_daten_zeigen.php" method="post">
 	 <input type="hidden" name="sid" value="<?php echo $sid ?>">
  	<input type="hidden" name="lang" value="<?php echo $lang ?>">
- 	<input type="hidden" name="encounter_nr" value="<?php echo $encounter_nr ?>">
+ 	<input type="hidden" name="encounter_nr" value="<?php echo (int)($encounter_nr) ?>">
 	<?php echo createCssSubmitButton($LDOk); ?>
  	</form>
 	</td>

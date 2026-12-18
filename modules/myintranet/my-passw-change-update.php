@@ -28,7 +28,7 @@ if($m<10) $m='0'.$m;
 
 $xd="$y-$m-".date('d');
 
-$sql="UPDATE care_users SET	password='".md5($n)."', expire_date='$xd'  WHERE login_id='$userid'";
+$sql="UPDATE care_users SET	password='".care2x_password_hash($n)."', expire_date='$xd'  WHERE login_id='".addslashes($userid)."'";
 
 if($core->Transact($sql)){
 	//echo "ok";

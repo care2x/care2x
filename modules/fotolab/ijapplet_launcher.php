@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'doctors'); // Stage 3 guard
 $img = $img ?? '';
 error_reporting($ErrorLevel);
 ?>

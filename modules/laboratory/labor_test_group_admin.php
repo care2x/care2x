@@ -27,7 +27,8 @@ $lab_obj=new Lab();
 
 # Load the date formatter */
 include_once($root_path.'include/core/inc_date_format_functions.php');
-if(isset($mode) && !empty($mode)) {
+if(isset($mode) && $mode==='sort') {
+	care2x_require_csrf_token();
 	$lab_obj->moveUp(($_GET['nrFirst'] ?? ''),($_GET['sortnrFirst'] ?? ''));
 	$lab_obj->moveDown(($_GET['nrSecond'] ?? ''),($_GET['sortnrSecond'] ?? ''));
 }
@@ -73,17 +74,17 @@ $breakfile="labor.php".URL_APPEND;
 <!--
 
 function editGroup(nr){
-	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_group_edit.php?sid=<?php echo "$sid&lang=$lang" ?>&nr="+nr;
-	editgroup_<?php echo $sid ?>=window.open(urlholder,"editgroup_<?php echo $sid ?>","width=510,height=390,menubar=no,resizable=yes,scrollbars=yes");
+	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_group_edit.php?sid=<?php echo rawurlencode((string)($sid))."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&nr="+nr;
+	editgroup_<?php echo rawurlencode((string)($sid)) ?>=window.open(urlholder,"editgroup_<?php echo rawurlencode((string)($sid)) ?>","width=510,height=390,menubar=no,resizable=yes,scrollbars=yes");
 }
 
 function newGroup() {
-	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_group_edit.php?sid=<?php echo "$sid&lang=$lang" ?>&mode=new";
-	editgroup_<?php echo $sid ?>=window.open(urlholder,"editgroup_<?php echo $sid ?>","width=510,height=390,menubar=no,resizable=yes,scrollbars=yes");
+	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_group_edit.php?sid=<?php echo rawurlencode((string)($sid))."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&mode=new";
+	editgroup_<?php echo care2x_h($sid) ?>=window.open(urlholder,"editgroup_<?php echo care2x_h($sid) ?>","width=510,height=390,menubar=no,resizable=yes,scrollbars=yes");
 }
 
 function moveUp(nrFirst ,  sortnrFirst , nrSecond , sortnrSecond) {
-	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_group_admin.php?sid=<?php echo "$sid&lang=$lang" ?>&mode=sort&nrFirst="+nrFirst+"&nrSecond="+nrSecond+"&sortnrFirst="+sortnrFirst+"&sortnrSecond="+sortnrSecond;
+	urlholder="<?php echo $root_path ?>modules/laboratory/labor_test_group_admin.php?sid=<?php echo rawurlencode((string)($sid))."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&mode=sort&care2x_csrf_token=<?php echo care2x_csrf_token(); ?>&nrFirst="+nrFirst+"&nrSecond="+nrSecond+"&sortnrFirst="+sortnrFirst+"&sortnrSecond="+sortnrSecond;
 	document.location = urlholder;
 }
 // -->
@@ -129,25 +130,25 @@ if(is_object($tgroups)){
 			<td ><nobr>&nbsp;';
 		} else {
 			echo '
-			<tr class="'.$bgc.'">
+			<tr class="'.care2x_h($bgc).'">
 			<td ><nobr>&nbsp;';
 		}
 
-		echo $array_groups[$i]['name'];
+		echo care2x_h($array_groups[$i]['name']);
 
 		echo '&nbsp;</nobr></td>';
 
 		echo '
 				<td>
-				<a href="javascript:editGroup('.$array_groups[$i]['nr'].')"><img '.createLDImgSrc($root_path,'edit_sm.gif','0').'></a>
+				<a href="javascript:editGroup('.(int)$array_groups[$i]['nr'].')"><img '.createLDImgSrc($root_path,'edit_sm.gif','0').'></a>
 				</td>';
 		echo '<td>';
 			if(isset($array_groups[$i-1]['nr']))
-				echo '<a href="javascript:moveUp('.$array_groups[$i]['nr'].",".$array_groups[$i-1]['sort_nr'].','.$array_groups[$i-1]['nr'].','.$array_groups[$i]['sort_nr'].')"><img '.createLDImgSrc($root_path,'uparrow.png','0').'></a></td>';
+				echo '<a href="javascript:moveUp('.(int)$array_groups[$i]['nr'].",".(int)$array_groups[$i-1]['sort_nr'].','.(int)$array_groups[$i-1]['nr'].','.(int)$array_groups[$i]['sort_nr'].')"><img '.createLDImgSrc($root_path,'uparrow.png','0').'></a></td>';
 			else echo '&nbsp;</td>';
 		echo '<td>';
 			if(isset($array_groups[$i+1]['nr']))
-				echo '<a href="javascript:moveUp('.$array_groups[$i]['nr'].",".$array_groups[$i+1]['sort_nr'].','.$array_groups[$i+1]['nr'].','.$array_groups[$i]['sort_nr'].')"><img '.createLDImgSrc($root_path,'downarrow.png','0').'></a></td>';
+				echo '<a href="javascript:moveUp('.(int)$array_groups[$i]['nr'].",".(int)$array_groups[$i+1]['sort_nr'].','.(int)$array_groups[$i+1]['nr'].','.(int)$array_groups[$i]['sort_nr'].')"><img '.createLDImgSrc($root_path,'downarrow.png','0').'></a></td>';
 			else echo "&nbsp;</td>" ;
 		echo '
 			</tr>';
@@ -166,8 +167,8 @@ $smarty->assign('sShortHelp',$sShortHelp);
 # Assign the group group hidden and submit inputs
 
 
-$smarty->assign('sSubmitSelect','<input type=hidden name="sid" value="'.$sid.'">
-	<input type=hidden name="lang" value="'.$lang.'">
+$smarty->assign('sSubmitSelect','<input type=hidden name="sid" value="'.care2x_h($sid).'">
+	<input type=hidden name="lang" value="'.care2x_h($lang).'">
 '.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSelect','Select')));
 
  $smarty->assign('sMainBlockIncludeFile','laboratory/test_groups.tpl');

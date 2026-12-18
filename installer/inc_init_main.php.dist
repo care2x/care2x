@@ -11,7 +11,12 @@ $dbpassword='INSTALL_DB_PASSWORD';
 # Database host name, default = localhost
 $dbhost='INSTALL_DB_SERVER';
 
-# First key used for simple chaining protection of scripts
+# Legacy chaining keys ($key, $key_2level, $key_login): no longer
+# used since Stage 6 removed the HCEMD5 chain cookies. The values
+# are kept only so existing configuration files keep loading; the
+# bootstrap still rotates shipped sample values on configured
+# systems. Do not use them for anything new.
+# First key (legacy, unused)
 $key='INSTALL_KEY_1';
 
 # Second key used for accessing modules
@@ -41,5 +46,12 @@ $ErrorLevel = E_ALL && ~E_NOTICE && ~E_WARNING && ~E_DEPRECATED;
 
 //For development
 //$ErrorLevel = -1;
+
+# HXP XML-RPC endpoints (modules/hxp/) are disabled by default
+# (Stage 6): they answer 403 unless the request carries an
+# authenticated System_Admin session. To re-enable them for a
+# machine client (the legacy per-call usr/pw + _a_1_hxpserver area
+# check then applies, and the endpoints are CSRF-exempt), uncomment:
+# define('CARE2X_ENABLE_HXP', true);
 
 ?>

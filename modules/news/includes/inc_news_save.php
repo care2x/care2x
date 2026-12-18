@@ -54,7 +54,7 @@ if($news_nr = $newsobj->saveNews($dept_nr,$news)) {
 	    $picfilename="$news_nr.$picext";
         $img_obj->saveUploadedImage($_FILES['pic'],$news_fotos_path,$picfilename);
 	}
-	header('Location: '.$fileforward.URL_REDIRECT_APPEND.'&nr='.$news_nr.'&mode=preview4saved'); exit;
+	header('Location: '.care2x_safe_redirect($fileforward,'headline-read.php').URL_REDIRECT_APPEND.'&nr='.rawurlencode((string)$news_nr).'&mode=preview4saved'); exit;
 }else{
     echo $img_obj->getLastQuery()."<p>$LDDbNoSave";
 } 

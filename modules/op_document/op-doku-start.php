@@ -132,7 +132,7 @@ if($mode=='save')
 
 	/* If the patient number is available = $patnum , get the data from the admission table */
 	if(isset($pn) && !empty($pn)){
-		$enc_obj->where=" encounter_nr=$pn";
+		$enc_obj->setWhereCondition('encounter_nr=?',array($pn));
 	    if( $enc_obj->loadEncounterData($pn)) {
 
 			$full_en=$pn;

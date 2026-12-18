@@ -21,7 +21,7 @@
 function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
-	urlholder="../../main/help-router.php?sid=<?php $sid ?>&lang=<?php $lang ?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
+	urlholder="../../main/help-router.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? ''))); ?>&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
 	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
 	window.helpwin.moveTo(0,0);
 }
@@ -83,7 +83,7 @@ p {
 <!--
 function popPic(pid,nm){
 
- if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo $sid."&lang=".$lang;?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
+ if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')))."&lang=".care2x_h(rawurlencode((string)($lang ?? '')));?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
 
 }
 // -->
@@ -122,39 +122,39 @@ function popPic(pid,nm){
     <tr class="tr_content">
       <td class="td_content">1</td>
       <td class="td_content">
-  		<input type="text" name="short_1" value="<?php echo $short_1;?>" size="20"/>      </td>
-      <td class="td_content"><input type="text" name="long_1" value="<?php echo $long_1;?>" size="40"/></td>
+  		<input type="text" name="short_1" value="<?php echo care2x_h($short_1 ?? '');?>" size="20"/>      </td>
+      <td class="td_content"><input type="text" name="long_1" value="<?php echo care2x_h($long_1 ?? '');?>" size="40"/></td>
       <td class="td_content"><label>
         <div align="center">
-          <input type="checkbox" name="is_insurance" value="1" <?php if ($is_insured_1) echo "checked";?>>
+          <input type="checkbox" name="is_insurance" value="1" <?php if (!empty($is_insured_1)) echo "checked";?>>
           </div>
       </label></td>
     </tr>
     <tr class="tr_content">
       <td class="td_content">2</td>
       <td class="td_content">
-  		<input type="text" name="short_2" value="<?php echo $short_2;?>" size="20"/>      </td>
-      <td class="td_content"><input type="text" name="long_2" value="<?php echo $long_2;?>" size="40"/></td>
+  		<input type="text" name="short_2" value="<?php echo care2x_h($short_2 ?? '');?>" size="20"/>      </td>
+      <td class="td_content"><input type="text" name="long_2" value="<?php echo care2x_h($long_2 ?? '');?>" size="40"/></td>
       <td class="td_content"><div align="center">
-        <input type="checkbox" name="is_insurance" value="2" <?php if ($is_insured_2) echo "checked";?>>
+        <input type="checkbox" name="is_insurance" value="2" <?php if (!empty($is_insured_2)) echo "checked";?>>
       </div></td>
     </tr>
     <tr class="tr_content">
       <td class="td_content">3</td>
       <td class="td_content">
-  		<input type="text" name="short_3" value="<?php echo $short_3;?>" size="20"/>      </td>
-      <td class="td_content"><input type="text" name="long_3" value="<?php echo $long_3;?>" size="40"/></td>
+  		<input type="text" name="short_3" value="<?php echo care2x_h($short_3 ?? '');?>" size="20"/>      </td>
+      <td class="td_content"><input type="text" name="long_3" value="<?php echo care2x_h($long_3 ?? '');?>" size="40"/></td>
       <td class="td_content"><div align="center">
-        <input type="checkbox" name="is_insurance" value="3" <?php if ($is_insured_3) echo "checked";?>>
+        <input type="checkbox" name="is_insurance" value="3" <?php if (!empty($is_insured_3)) echo "checked";?>>
       </div></td>
     </tr>
     <tr>
       <td class="td_content">4</td>
       <td class="td_content">
-  		<input type="text" name="short_4" value="<?php echo $short_4;?>" size="20"/>      </td>
-      <td class="td_content"><input type="text" name="long_4" value="<?php echo $long_4;?>" size="40"/></td>
+  		<input type="text" name="short_4" value="<?php echo care2x_h($short_4 ?? '');?>" size="20"/>      </td>
+      <td class="td_content"><input type="text" name="long_4" value="<?php echo care2x_h($long_4 ?? '');?>" size="40"/></td>
       <td class="td_content"><div align="center">
-        <input type="checkbox" name="is_insurance" value="4" <?php if ($is_insured_4) echo "checked";?>>
+        <input type="checkbox" name="is_insurance" value="4" <?php if (!empty($is_insured_4)) echo "checked";?>>
       </div></td>
     </tr>
 
@@ -164,10 +164,10 @@ function popPic(pid,nm){
     <tr>
       <td class="td_content">5</td>
       <td class="td_content">
-  		<input type="text" name="short_5" value="<?php echo $short_5;?>" size="20"/>      </td>
-      <td class="td_content"><input type="text" name="long_5" value="<?php echo $long_5;?>" size="40"/></td>
+  		<input type="text" name="short_5" value="<?php echo care2x_h($short_5 ?? '');?>" size="20"/>      </td>
+      <td class="td_content"><input type="text" name="long_5" value="<?php echo care2x_h($long_5 ?? '');?>" size="40"/></td>
       <td class="td_content"><div align="center">
-        <input type="checkbox" name="is_insurance" value="5" <?php if ($is_insured_5) echo "checked";?>>
+        <input type="checkbox" name="is_insurance" value="5" <?php if (!empty($is_insured_5)) echo "checked";?>>
       </div></td>
     </tr>
 
@@ -175,10 +175,10 @@ function popPic(pid,nm){
     <tr>
       <td class="td_content">6</td>
       <td class="td_content">
-  		<input type="text" name="short_6" value="<?php echo $short_6;?>" size="20"/>      </td>
-      <td class="td_content"><input type="text" name="long_6" value="<?php echo $long_6;?>" size="40"/></td>
+  		<input type="text" name="short_6" value="<?php echo care2x_h($short_6 ?? '');?>" size="20"/>      </td>
+      <td class="td_content"><input type="text" name="long_6" value="<?php echo care2x_h($long_6 ?? '');?>" size="40"/></td>
       <td class="td_content"><div align="center">
-        <input type="checkbox" name="is_insurance" value="6" <?php if ($is_insured_6) echo "checked";?>>
+        <input type="checkbox" name="is_insurance" value="6" <?php if (!empty($is_insured_6)) echo "checked";?>>
       </div></td>
     </tr>
 
@@ -186,10 +186,10 @@ function popPic(pid,nm){
     <tr>
       <td class="td_content">7</td>
       <td class="td_content">
-  		<input type="text" name="short_7" value="<?php echo $short_7;?>" size="20"/>      </td>
-      <td class="td_content"><input type="text" name="long_7" value="<?php echo $long_7;?>" size="40"/></td>
+  		<input type="text" name="short_7" value="<?php echo care2x_h($short_7 ?? '');?>" size="20"/>      </td>
+      <td class="td_content"><input type="text" name="long_7" value="<?php echo care2x_h($long_7 ?? '');?>" size="40"/></td>
       <td class="td_content"><div align="center">
-        <input type="checkbox" name="is_insurance" value="7" <?php if ($is_insured_7) echo "checked";?>>
+        <input type="checkbox" name="is_insurance" value="7" <?php if (!empty($is_insured_7)) echo "checked";?>>
       </div></td>
     </tr>
 
@@ -244,11 +244,11 @@ function popPic(pid,nm){
         </tr>
         <tr>
           <td class="table_content"><div align="right"><?php echo $LDDetail_Last_Change;?></div></td>
-          <td class="table_content"><?php echo date("F j, Y, g:i a", $timestamp)?></td>
+          <td class="table_content"><?php echo !empty($timestamp) ? date("F j, Y, g:i a", (int)$timestamp) : ''; ?></td>
         </tr>
         <tr>
           <td class="table_content"><div align="right"><?php echo $LDDetail_information;?></div></td>
-          <td class="table_content"><?php echo $user;?></td>
+          <td class="table_content"><?php echo care2x_h($user ?? '');?></td>
         </tr>
       </table>
 	  </body>

@@ -1,4 +1,4 @@
-<table width="<?php echo $controls_table_width ?>"  cellpadding=0 cellspacing=0>
+<table width="<?php echo care2x_h($controls_table_width) ?>"  cellpadding=0 cellspacing=0>
 <tr><td>
 <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSend','Send')); ?>
 </td>

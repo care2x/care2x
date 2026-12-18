@@ -16,6 +16,9 @@ define('DEFAULT_NR_OF_BEDS',2); // Define here the default number of beds if the
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save_beds'));
 
 $thisfile=basename(__FILE__);
 $breakfile='nursing-station-info.php?sid='.$sid.'&lang='.$lang;
@@ -65,7 +68,7 @@ if(isset($mode) && $mode=='save_beds'){
         //end : gjergji
 		exit;
 	}else{
-		echo $ward_obj->getLastQuery();
+		echo $LDDbNoSave;
 	}
 }else{
 	/* Get the ward's data */
@@ -84,7 +87,7 @@ function checkForm(f){
 	var i;
 	var v;
 	var ret=true;
-	for(i=<?php echo ($ward['room_nr_start'] ?? ''); ?>;i<=<?php echo ($ward['room_nr_end'] ?? ''); ?>;i++){
+	for(i=<?php echo (care2x_h($ward['room_nr_start'] ?? '')); ?>;i<=<?php echo (care2x_h($ward['room_nr_end'] ?? '')); ?>;i++){
 		eval("v=f.beds"+i+".value;");
 		if(isNaN(v)||v==""||v==" "||v=="  "||v<1||!v){
 			ret=false;
@@ -94,7 +97,7 @@ function checkForm(f){
 	if(ret){
 		return true;
 	}else{
-		alert("<?php echo $LDNrOfBedsRoom.' '.($ward['roomprefix'] ?? ''); ?> "+i+" <?php echo $LDIsNotANumber; ?>!");
+		alert("<?php echo $LDNrOfBedsRoom.' '.(care2x_h($ward['roomprefix'] ?? '')); ?> "+i+" <?php echo $LDIsNotANumber; ?>!");
 		eval("f.beds"+i+".focus();");
 		eval("f.beds"+i+".select();");
 		return false;
@@ -120,21 +123,21 @@ div.pcont{ margin-left: 3; }
 
 </HEAD>
 
-<BODY bgcolor=<?php echo $cfg['body_bgcolor']; ?> onLoad="if (window.focus) window.focus()" topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
-<?php if (!$cfg['dhtml']){ echo 'link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<BODY bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?> onLoad="if (window.focus) window.focus()" topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
+<?php if (!$cfg['dhtml']){ echo 'link='.care2x_h($cfg['idx_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['idx_txtcolor']); } ?>>
 
 
 <table width=100% border=0 cellpadding=0 cellspacing=0>
 <tr>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10">
-<FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp; <?php echo "$LDNursing $LDStation - $LDProfile" ?></STRONG></FONT></td>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" height="10">
+<FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']); ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp; <?php echo "$LDNursing $LDStation - $LDProfile" ?></STRONG></FONT></td>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" height="10" align=right>
 <?php
 $LDCloseAlt = $LDCloseAlt ?? '';
-if($cfg['dhtml'])echo'<a href="'.($breakfile ?? 'nursing-station-manage.php'.URL_APPEND).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'';?></a><a href="javascript:gethelp('nursing_ward_mng.php','<?php echo $mode ?>','<?php echo $edit ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
+if($cfg['dhtml'])echo'<a href="'.($breakfile ?? 'nursing-station-manage.php'.URL_APPEND).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'';?></a><a href="javascript:gethelp('nursing_ward_mng.php',<?php echo care2x_h(json_encode($mode,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>,<?php echo care2x_h(json_encode($edit,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>)"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 </tr>
 <tr valign=top >
-<td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
+<td bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?> valign=top colspan=2>
  <ul>
 <?php if(is_array($ward)) { ?>
 <p><br>
@@ -150,12 +153,12 @@ $bgc2='#eeeeee';
 
 <table border=0 cellpadding=2 cellspacing=1>
   <tr>
-    <td class=pblock background="<?php echo $bgc ?>">&nbsp;<b><?php echo $LDStation ?></b>:</td>
-    <td class=pblock bgcolor="<?php echo $bgc2 ?>"  colspan=2>&nbsp; <?php echo $ward['name'] ?><br></td>
+    <td class=pblock background="<?php echo care2x_h($bgc) ?>">&nbsp;<b><?php echo $LDStation ?></b>:</td>
+    <td class=pblock bgcolor="<?php echo care2x_h($bgc2) ?>"  colspan=2>&nbsp; <?php echo care2x_h($ward['name']) ?><br></td>
   </tr>
   <tr>
-    <td class=pblock background="<?php echo $bgc ?>">&nbsp;<b><?php echo $LDWard_ID ?></b>:</td>
-    <td class=pblock bgcolor="<?php echo $bgc2 ?>" colspan=2>&nbsp; <?php echo $ward['ward_id'] ?><br></td>
+    <td class=pblock background="<?php echo care2x_h($bgc) ?>">&nbsp;<b><?php echo $LDWard_ID ?></b>:</td>
+    <td class=pblock bgcolor="<?php echo care2x_h($bgc2) ?>" colspan=2>&nbsp; <?php echo care2x_h($ward['ward_id']) ?><br></td>
   </tr>
   <tr>
     <td class=pblock colspan=3>&nbsp;</td>
@@ -167,9 +170,9 @@ $bgc2='#eeeeee';
 <?php
 $bgc=$root_path.'gui/img/skin/default/tableHeaderbg3.gif';
 echo '<tr>
-		<td background="'.$bgc.'"><font face="verdana,arial" size="2" >&nbsp;<b>'.$LDRoom.'</b></td>
-		<td background="'.$bgc.'"><font face="verdana,arial" size="2" >&nbsp;<nobr><b>'.$LDBedNr.'</b></nobr></td>
-		<td background="'.$bgc.'"><font face="verdana,arial" size="2" > <b>&nbsp; '.$LDRoomShortDescription.' &nbsp;</b></td>
+		<td background="'.care2x_h($bgc).'"><font face="verdana,arial" size="2" >&nbsp;<b>'.$LDRoom.'</b></td>
+		<td background="'.care2x_h($bgc).'"><font face="verdana,arial" size="2" >&nbsp;<nobr><b>'.$LDBedNr.'</b></nobr></td>
+		<td background="'.care2x_h($bgc).'"><font face="verdana,arial" size="2" > <b>&nbsp; '.$LDRoomShortDescription.' &nbsp;</b></td>
 		</tr>';
 $toggle=0;
 	for($i=$ward['room_nr_start'];$i<=$ward['room_nr_end'];$i++){
@@ -177,8 +180,8 @@ $toggle=0;
 			else $trc='#efefef';
 		$toggle=!$toggle;
 		echo '
-	<tr bgcolor="'.$trc.'">
-    <td>&nbsp;<font face="Verdana, Arial" size=2>'.strtoupper($ward['roomprefix']).' '.$i.'&nbsp;&nbsp;&nbsp;
+	<tr bgcolor="'.care2x_h($trc).'">
+    <td>&nbsp;<font face="Verdana, Arial" size=2>'.care2x_h(strtoupper($ward['roomprefix'])).' '.$i.'&nbsp;&nbsp;&nbsp;
 	</td>
 	<td>&nbsp;<font color="#ff0000"><b>*</b><input type="text" name="beds'.$i.'" size=2 maxlength=2 value="2">
      &nbsp;
@@ -189,12 +192,12 @@ $toggle=0;
 	}
 ?>
 </table>
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="ward_nr" value="<?php echo $ward['nr'] ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="ward_nr" value="<?php echo care2x_h($ward['nr']) ?>">
 <input type="hidden" name="mode" value="save_beds">
-<input type="hidden" name="room_nr_start" value="<?php echo $ward['room_nr_start'] ?>">
-<input type="hidden" name="room_nr_end" value="<?php echo $ward['room_nr_end'] ?>">
+<input type="hidden" name="room_nr_start" value="<?php echo care2x_h($ward['room_nr_start']) ?>">
+<input type="hidden" name="room_nr_end" value="<?php echo care2x_h($ward['room_nr_end']) ?>">
 <p>
 <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 </form>

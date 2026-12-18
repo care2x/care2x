@@ -82,7 +82,7 @@ switch($target){
  $smarty = new smarty_care('common');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle',$title);
+ $smarty->assign('sToolbarTitle',care2x_h($title));
 
  # href for help button
  $smarty->assign('pbHelp',"javascript:gethelp('dept_select.php')");
@@ -91,7 +91,7 @@ switch($target){
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',$title);
+ $smarty->assign('sWindowTitle',care2x_h($title));
 
 $smarty->assign('sMascotImg','<img '.createMascot($root_path,'mascot1_r.gif','0','bottom').' align="absmiddle">');
 $smarty->assign('LDPlsSelectDept',$LDPlsSelectDept);
@@ -112,9 +112,9 @@ if (is_array($dept_DOC)) { foreach($dept_DOC as $v){
 				else { echo '<tr class="wardlistrow2">'; $toggler=0;}
 	echo '<td>&nbsp;'.$bold;
 	if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
-		else echo $v['name_formal'];
+		else echo care2x_h($v['name_formal']);
 	echo $boldx.'&nbsp;</td>';
-	echo '<td >&nbsp; <a href="'.$fileforward.'&dept_nr='.$v['nr'].'&nr='.$v['nr'].'">
+	echo '<td >&nbsp; <a href="'.$fileforward.'&dept_nr='.care2x_h(rawurlencode((string)($v['nr']))).'&nr='.care2x_h(rawurlencode((string)($v['nr']))).'">
 	'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDShowActualPlan ?? ''))).'</a> </td></tr>';
 	echo "\n";
 }

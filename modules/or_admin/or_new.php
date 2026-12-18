@@ -101,7 +101,7 @@ if(!empty($mode)&&!$inputerror){
 			$_POST['modify_time']=date('YmdHis');
 
 			$OR_obj->setDataArray($_POST);
-			$OR_obj->where='nr='.($_POST['nr'] ?? '');
+			$OR_obj->setWhereCondition('nr=?',array(($_POST['nr'] ?? '')));
 
 			if($OR_obj->updateDataFromInternalArray($nr)){
 				header("location:or_info.php".URL_REDIRECT_APPEND."&edit=1&mode=newdata&nr=".($_POST['nr'] ?? '')."&OR_nr=".($_POST['room_nr'] ?? ''));

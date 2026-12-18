@@ -1,9 +1,12 @@
 <?php
 require('./roots.php');
+require_once($root_path.'include/core/inc_escape.php');
 require($root_path.'include/core/access_log.php');
+require_once($root_path.'include/core/inc_auth_hardening.php');
+care2x_require_area($root_path, 'edp'); // Stage 3 guard (no environment include in this file; guard bootstraps the session)
 
 
-session_start();
+if(session_status()!==PHP_SESSION_ACTIVE) session_start();
 if (isset($_GET["order"])) {
 	$order = @($_GET["order"] ?? '');
 }
@@ -19,21 +22,25 @@ if (isset($_POST["filter_field"])) {
 }
 $wholeonly = false;
 if (isset($_POST["wholeonly"])) {
-	$wholeonly = @($_POST["wholeonly"] ?? '');
+	$wholeonly = !empty($_POST["wholeonly"]);
+} elseif (isset($_SESSION["wholeonly"])) {
+	$wholeonly = !empty($_SESSION["wholeonly"]);
 }
 
-if (!isset($order) && isset($_SESSION["order"])) {
+if ($order==='' && isset($_SESSION["order"])) {
 	$order = ($_SESSION["order"] ?? '');
 }
-if (!isset($ordtype) && isset($_SESSION["type"])) {
+if ($ordtype==='' && isset($_SESSION["type"])) {
 	$ordtype = ($_SESSION["type"] ?? '');
 }
-if (!isset($filter) && isset($_SESSION["filter"])) {
+if ($filter==='' && isset($_SESSION["filter"])) {
 	$filter = ($_SESSION["filter"] ?? '');
 }
-if (!isset($filterfield) && isset($_SESSION["filter_field"])) {
+if ($filterfield==='' && isset($_SESSION["filter_field"])) {
 	$filterfield = ($_SESSION["filter_field"] ?? '');
 }
+
+foreach(array('order','ordtype','filter','filterfield') as $f) if(!isset($$f) || !is_scalar($$f)) $$f='';
 
 ?>
 
@@ -207,7 +214,7 @@ function select() {
 <table class="bd" border="0" cellspacing="1" cellpadding="4">
 	<tr>
 		<td><b>Custom Filter</b>&nbsp;</td>
-		<td><input type="text" name="filter" value="<?php echo $filter ?>"></td>
+		<td><input type="text" name="filter" value="<?php echo care2x_h($filter) ?>"></td>
 		<td>
 			<select name="filter_field">
 				<option value="">All Fields</option> 
@@ -217,7 +224,6 @@ function select() {
 				<option value="<?php echo "LOGNOTE" ?>" <?php if ($filterfield == "LOGNOTE") { echo "selected";  } ?>><?php echo htmlspecialchars("LOGNOTE") ?></option>
 				<option value="<?php echo "USERID" ?>" <?php if ($filterfield == "USERID") { echo "selected"; } ?>><?php echo htmlspecialchars("USERID") ?></option>
 				<option value="<?php echo "USERNAME" ?>" <?php if ($filterfield == "USERNAME") { echo "selected"; } ?>><?php echo htmlspecialchars("USERNAME") ?></option>
-				<option value="<?php echo "PASSWORD" ?>" <?php if ($filterfield == "PASSWORD") { echo "selected"; } ?>><?php echo htmlspecialchars("PASSWORD") ?></option>
 				<option value="<?php echo "THISFILE" ?>" <?php if ($filterfield == "THISFILE") { echo "selected"; } ?>><?php echo htmlspecialchars("THISFILE") ?></option>
 				<option value="<?php echo "FILEFORWARD" ?>" <?php if ($filterfield == "FILEFORWARD") { echo "selected"; } ?>><?php echo htmlspecialchars("FILEFORWARD") ?></option>
 				<option value="<?php echo "LOGIN_SUCCESS" ?>"  <?php if ($filterfield == "LOGIN_SUCCESS") { echo "selected"; } ?>><?php echo htmlspecialchars("LOGIN_SUCCESS") ?></option>
@@ -241,10 +247,6 @@ $logs->RenderLogsTable($sql);
 }
 
 
-function sqlstr($val) {
-	return str_replace("'", "''", $val);
-}
-
 function sql_select() {
 	global $order;
 	global $ordtype;
@@ -252,21 +254,30 @@ function sql_select() {
 	global $filterfield;
 	global $wholeonly;
 
-	$filterstr = sqlstr($filter);
-	if (!$wholeonly && isset($wholeonly) && $filterstr!='') {
-		$filterstr = "%" .$filterstr ."%";
+	# Identifiers come from a fixed allowlist (PASSWORD is never
+	# selected or filtered). The filter value cannot be a bound
+	# parameter here: AccessLog::RenderLogsTable() (outside this
+	# module) takes a SQL string for ADODB_Pager, so the value is
+	# escaped as a string literal with LIKE wildcards neutralized
+	# when "whole words only" is on.
+	$fields=array('ID','DATETIME','IP','LOGNOTE','USERID','USERNAME','THISFILE','FILEFORWARD','LOGIN_SUCCESS');
+	$sql = "SELECT ".implode(', ',$fields)." FROM care_accesslog";
+	$filterstr=(string)($filter ?? '');
+	if ($filterstr!=='') {
+		$like=str_replace(array('\\','%','_'),array('\\\\','\\%','\\_'),$filterstr);
+		if (!$wholeonly) $like='%'.$like.'%';
+		$literal="'".str_replace(array('\\',"'"),array('\\\\',"''"),$like)."'";
+		if (in_array($filterfield,$fields,true)) {
+			$sql .= " WHERE `".$filterfield."` LIKE ".$literal;
+		} else {
+			$parts=array();
+			foreach($fields as $fld) $parts[]="`".$fld."` LIKE ".$literal;
+			$sql .= " WHERE (".implode(' OR ',$parts).")";
+		}
 	}
-	$sql = "SELECT ID, DATETIME, IP, LOGNOTE, USERID, USERNAME, PASSWORD, THISFILE, FILEFORWARD, LOGIN_SUCCESS FROM care_accesslog";
-	if (isset($filterstr) && $filterstr!='' && isset($filterfield) && $filterfield!='') {
-		$sql .= " where " .sqlstr($filterfield) ." like '" .$filterstr ."'";
-	} else if (isset($filterstr) && $filterstr!='') {
-		$sql .= " where (ID like '" .$filterstr ."') or (DATETIME like '" .$filterstr ."') or (IP like '" .$filterstr ."') or (LOGNOTE like '" .$filterstr ."') or (USERID like '" .$filterstr ."') or (USERNAME like '" .$filterstr ."') or (PASSWORD like '" .$filterstr ."') or (THISFILE like '" .$filterstr ."') or (FILEFORWARD like '" .$filterstr ."') or (LOGIN_SUCCESS like '" .$filterstr ."')";
-	}
-	if (isset($order) && $order!='') {
-		$sql .= " order by \"" .sqlstr($order) ."\"";
-	}
-	if (isset($ordtype) && $ordtype!='') {
-		$sql .= " " .sqlstr($ordtype);
+	if (in_array($order,$fields,true)) {
+		$sql .= " ORDER BY `".$order."`";
+		$sql .= (strtolower((string)$ordtype)==='desc') ? " DESC" : " ASC";
 	}
 
 	return $sql;

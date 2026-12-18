@@ -37,9 +37,10 @@ if($dept)
 }
 else
 {
-	if(list($x,$v)=each($abtname))
+	$abt_first=reset($abtname);
+	if($abt_first!==false)
 	{
-		$deptname=$v;
+		$deptname=$abt_first;
 		reset($abtname);
 	}
 	else
@@ -57,8 +58,8 @@ if($dblink_ok)
 		$dbtable='care_admission_patient';
 
 		// get orig data
-		$sql="SELECT * FROM $dbtable WHERE patnum='$pn' ";
-		if($ergebnis=$db->Execute($sql))
+		$sql="SELECT * FROM $dbtable WHERE patnum=? ";
+		if($ergebnis=$db->Execute($sql,array($pn)))
        		{
 				$rows=0;
 				if($rows=$ergebnis->RecordCount())
@@ -67,13 +68,13 @@ if($dblink_ok)
 				}
 			}
 			else
-			{echo "<p>$sql$LDDbNoRead";exit;}
+			{echo "<p>"."$LDDbNoRead";exit;}
 
 		$dbtable='care_nursing_station_patients_diagnostics_report';
 
-		$sql="SELECT * FROM $dbtable WHERE patnum='$pn'";
+		$sql="SELECT * FROM $dbtable WHERE patnum=?";
 
-		if($ergebnis=$db->Execute($sql))
+		if($ergebnis=$db->Execute($sql,array($pn)))
        		{
 				$rows=0;
 				if($rows=$ergebnis->RecordCount())
@@ -83,13 +84,13 @@ if($dblink_ok)
 						//echo $content[report];
 					}
 				}
-			else{echo "<p>$sql$LDDbNoRead";exit;}
+			else{echo "<p>"."$LDDbNoRead";exit;}
 
        include_once($root_path.'include/core/inc_date_format_functions.php');
 
 	}
 	else
-		{ echo "$LDDbNoLink<br>$sql<br>"; }
+		{ echo "$LDDbNoLink<br>"."<br>"; }
 ?>
 
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
@@ -146,7 +147,7 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?<?php echo "sid=$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo ($_COOKIE[$local_user.$sid] ?? '').'"' ?>;
+	urlholder="nursing-station.php?<?php echo "sid=".care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&route=validroute&patient=" + patientID + "&user=<?php echo (care2x_h($_COOKIE[$local_user.$sid] ?? '')).'"' ?>;
 	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
 	}
 function sethilite(d){
@@ -172,11 +173,11 @@ function gethelp(x,s,x1,x2,x3)
 </script>
 </HEAD>
 
-<BODY bgcolor=<?php echo $cfg['body_bgcolor']; ?>
+<BODY bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?>
 onLoad="if (window.focus) window.focus();
 <?php if(($mode=='save')||($saved)) echo ";window.location.href='#bottom';document.berichtform.berichtput.focus()"; ?>"
 topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
-<?php if (!$cfg['dhtml']){ echo 'link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<?php if (!$cfg['dhtml']){ echo 'link='.care2x_h($cfg['idx_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['idx_txtcolor']); } ?>>
 
 <script>
 window.moveTo(0,0);
@@ -185,13 +186,13 @@ window.moveTo(0,0);
 
 <table width=100% border=0 cellpadding="5" cellspacing=0>
 <tr>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" >
-<FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG><?php echo "$LDReports $station"; ?></STRONG></FONT>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" >
+<FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']); ?>"  SIZE=+2  FACE="Arial"><STRONG><?php echo "$LDReports ".care2x_h($station); ?></STRONG></FONT>
 </td>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right ><nobr><a href="javascript:gethelp('nursing_report.php','<?php echo $LDReports; ?>','','<?php echo $station ?>','<?php echo $LDReports; ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></nobr></td>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor']); ?>" height="10" align=right ><nobr><a href="javascript:gethelp('nursing_report.php',<?php echo care2x_h(json_encode($LDReports,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>,'',<?php echo care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>,<?php echo care2x_h(json_encode($LDReports,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>)"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></nobr></td>
 </tr>
 <tr>
-<td bgcolor=<?php echo $cfg['body_bgcolor']; ?> colspan=2>
+<td bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?> colspan=2>
  <ul>
 
 

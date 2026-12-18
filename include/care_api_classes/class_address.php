@@ -92,8 +92,10 @@ class Address extends Core {
 		* @global ADODB-db-link
 		*/
 	    global $db;
+		if(!in_array($oitem,$this->fld_citytown,true)) $oitem='name';
+		$odir=(strtoupper((string)$odir)==='DESC')?'DESC':'ASC';
 		$this->sql="SELECT * FROM $this->tb_citytown WHERE status NOT IN ('inactive','hidden','deleted','void') ORDER BY $oitem $odir";
-	    if ($this->res['glact']=$db->SelectLimit($this->sql,$len,$so)) {
+	    if ($this->res['glact']=$db->SelectLimit($this->sql,(int)$len,(int)$so)) {
 		    if ($this->rec_count=$this->res['glact']->RecordCount()) {
 		        return $this->res['glact'];
 			}else{return FALSE;}
@@ -126,8 +128,8 @@ class Address extends Core {
 		*/
 	    global $db, $sql_LIKE;
 	    if(empty($name)) return FALSE;
-		$this->sql="SELECT nr FROM $this->tb_citytown WHERE name $sql_LIKE '$name' AND iso_country_id $sql_LIKE '$country'";
-	    if($buf=$db->Execute($this->sql)) {
+		$this->sql="SELECT nr FROM $this->tb_citytown WHERE name $sql_LIKE ? AND iso_country_id $sql_LIKE ?";
+	    if($buf=$db->Execute($this->sql,array(addcslashes((string)$name,'%_\\'),addcslashes((string)$country,'%_\\')))) {
 	        if($buf->RecordCount()) {
 			    return TRUE;
 		    } else { return FALSE; }
@@ -146,8 +148,8 @@ class Address extends Core {
 	    global $db;
 	    //$db->debug=true;
 	    if(empty($nr)) return FALSE;
-		$this->sql="SELECT * FROM $this->tb_citytown WHERE nr=$nr";
-	    if($this->res['gcti']=$db->Execute($this->sql)) {
+		$this->sql="SELECT * FROM $this->tb_citytown WHERE nr=?";
+	    if($this->res['gcti']=$db->Execute($this->sql,array((int)$nr))) {
 	        if($this->res['gcti']->RecordCount()) {
 			    return $this->res['gcti'];
 		    } else { return FALSE; }
@@ -167,7 +169,7 @@ class Address extends Core {
 		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['create_id']=($_SESSION['sess_user_name'] ?? '');
-		$this->data_array['create_time']='NULL';
+		$this->data_array['create_time']=SqlExpr::null();
 		$ReturnValue = $this->insertDataFromInternalArray();
 		return $ReturnValue;
 	}
@@ -187,7 +189,7 @@ class Address extends Core {
 		if(isset($this->data_array['nr'])) unset($this->data_array['nr']);
 		if(isset($this->data_array['create_id'])) unset($this->data_array['create_id']);
 		// clear the where condition
-		$this->where='';
+		$this->where=''; $this->where_params=array();
 		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		return $this->updateDataFromInternalArray($nr);
@@ -201,28 +203,14 @@ class Address extends Core {
    	function searchActiveCityTown($key){
 		global $db, $sql_LIKE;
 		if(empty($key)) return FALSE;
-		$select="SELECT *  FROM $this->tb_citytown ";
-		$append=" AND status NOT IN ('inactive','deleted','closed','hidden','void')";
-		$this->sql="$select WHERE ( name $sql_LIKE '$key%' OR unece_locode $sql_LIKE '$key%' ) $append";
-		if($this->result=$db->Execute($this->sql)){
-			if($this->result->RecordCount()){
-				return $this->result;
-		    }else{
-				$this->sql="$select WHERE ( name $sql_LIKE '%$key' OR unece_locode $sql_LIKE '%$key' ) $append";
-				if($this->result=$db->Execute($this->sql)){
-					if($this->result->RecordCount()){
-						return $this->result;
-					}else{
-						$this->sql="$select WHERE ( name $sql_LIKE '%$key%' OR unece_locode $sql_LIKE '%$key%' ) $append";
-						if($this->result=$db->Execute($this->sql)){
-							if($this->result->RecordCount()){
-								return $this->result;
-							}else{return FALSE;}
-						}else{return FALSE;}
-					}
-				}else{return FALSE;}
-			}
-	   } else { return FALSE; }
+		$esc=addcslashes((string)$key,'%_\\');
+		foreach(array($esc.'%','%'.$esc,'%'.$esc.'%') as $like){
+			$this->sql="SELECT * FROM $this->tb_citytown WHERE (name $sql_LIKE ? OR unece_locode $sql_LIKE ?) AND status NOT IN ('inactive','deleted','closed','hidden','void')";
+			if($this->result=$db->Execute($this->sql,array($like,$like))){
+				if($this->result->RecordCount()) return $this->result;
+			}else return FALSE;
+		}
+		return FALSE;
    	}
 	/**
 	* Limited return search for the active city or town.
@@ -235,34 +223,18 @@ class Address extends Core {
 	* @return mixed
 	*/
    	function searchLimitActiveCityTown($key,$len=30,$so=0,$oitem='name',$odir='ASC'){
-		/**
-		* @global ADODB-db-link
-		*/
 		global $db, $sql_LIKE;
-        //$db->debug=true;
 		if(empty($key)) return FALSE;
-		$select="SELECT *  FROM $this->tb_citytown ";
-		$append=" AND status NOT IN ($this->dead_stat) ORDER BY $oitem $odir";
-		$this->sql="$select WHERE ( name $sql_LIKE '$key%' OR unece_locode $sql_LIKE '$key%' ) $append";
-		if($this->res['slact']=$db->SelectLimit($this->sql,$len,$so)){
-			if($this->rec_count=$this->res['slact']->RecordCount()){
-				return $this->res['slact'];
-		    }else{
-				$this->sql="$select WHERE ( name $sql_LIKE '%$key' OR unece_locode $len '%$key' ) $append";
-				if($this->res['slact']=$db->SelectLimit($this->sql,$len,$so)){
-					if($this->rec_count=$this->res['slact']->RecordCount()){
-						return $this->res['slact'];
-					}else{
-						$this->sql="$select WHERE ( name $sql_LIKE '%$key%' OR unece_locode $sql_LIKE '%$key%' ) $append";
-						if($this->res['slact']=$db->SelectLimit($this->sql,$len,$so)){
-							if($this->rec_count=$this->res['slact']->RecordCount()){
-								return $this->res['slact'];
-							}else{return FALSE;}
-						}else{return FALSE;}
-					}
-				}else{return FALSE;}
-			}
-	   } else { return FALSE; }
+		if(!in_array($oitem,$this->fld_citytown,true)) $oitem='name';
+		$odir=(strtoupper((string)$odir)==='DESC')?'DESC':'ASC';
+		$esc=addcslashes((string)$key,'%_\\');
+		foreach(array($esc.'%','%'.$esc,'%'.$esc.'%') as $like){
+			$this->sql="SELECT * FROM $this->tb_citytown WHERE (name $sql_LIKE ? OR unece_locode $sql_LIKE ?) AND status NOT IN ($this->dead_stat) ORDER BY $oitem $odir";
+			if($this->res['slact']=$db->SelectLimit($this->sql,(int)$len,(int)$so,array($like,$like))){
+				if($this->rec_count=$this->res['slact']->RecordCount()) return $this->res['slact'];
+			}else return FALSE;
+		}
+		return FALSE;
    	}
 	/**
 	* Searches for the active city or town but returns only the total count of the resulting rows.
@@ -271,33 +243,16 @@ class Address extends Core {
 	* @return int
 	*/
    	function searchCountActiveCityTown($key){
-		/**
-		* @global ADODB-db-link
-		*/
 		global $db, $sql_LIKE;
 		if(empty($key)) return FALSE;
-		$select="SELECT nr FROM $this->tb_citytown ";
-		$append=" AND status NOT IN ($this->dead_stat)";
-		$this->sql="$select WHERE ( name $sql_LIKE '$key%' OR unece_locode $sql_LIKE '$key%' ) $append";
-		if($this->res['scact']=$db->Execute($this->sql)){
-			if($this->rec_count=$this->res['scact']->RecordCount()){
-				return $this->rec_count;
-			}else{
-				$this->sql="$select WHERE ( name $sql_LIKE '%$key' OR unece_locode $sql_LIKE '%$key' ) $append";
-				if($this->res['scact']=$db->Execute($this->sql)){
-					if($this->rec_count=$this->res['scact']->RecordCount()){
-						return $this->rec_count;
-					}else{
-						$this->sql="$select WHERE ( name $sql_LIKE '%$key%' OR unece_locode $sql_LIKE '%$key%' ) $append";
-						if($this->res['scact']=$db->Execute($this->sql)){
-							if($this->rec_count=$this->res['scact']->RecordCount()){
-								return $this->rec_count;
-							}else{return 0;}
-						}else{return 0;}
-					}
-				}else{return 0;}
-			}
-		}else{return 0;}
+		$esc=addcslashes((string)$key,'%_\\');
+		foreach(array($esc.'%','%'.$esc,'%'.$esc.'%') as $like){
+			$this->sql="SELECT nr FROM $this->tb_citytown WHERE (name $sql_LIKE ? OR unece_locode $sql_LIKE ?) AND status NOT IN ($this->dead_stat)";
+			if($this->res['scact']=$db->Execute($this->sql,array($like,$like))){
+				if($this->rec_count=$this->res['scact']->RecordCount()) return $this->rec_count;
+			}else return 0;
+		}
+		return 0;
 	}
 }
 ?>

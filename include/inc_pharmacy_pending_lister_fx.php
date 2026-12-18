@@ -13,18 +13,18 @@ function printLabInterns($param)
 {
    global $stored_request, $date_format;
 
-		   if($stored_request['status']=="pending")
+		   if(($stored_request['status'] ?? '')=="pending")
 		   {
 	           echo '
-	                   <input type="text" name="'.$param.'" size=10 maxlength=10 value="';
+	                   <input type="text" name="'.care2x_h($param).'" size=10 maxlength=10 value="';
 
-			   if($stored_request[$param]) echo $stored_request[$param];
+			   if(!empty($stored_request[$param])) echo care2x_h($stored_request[$param]);
 
 			   echo '">&nbsp;';
 		    }
 			else
 			{
-			   echo '<font face="verdana" size=2 color="#000000">'.$stored_request[$param].'</font>';
+			   echo '<font face="verdana" size=2 color="#000000">'.care2x_h($stored_request[$param] ?? '').'</font>';
 			}
 
 }
@@ -33,7 +33,7 @@ function printCheckBox($param,$printout=true)
 {
    	global $stored_request, $root_path;
 
-    if($stored_request[$param]==1) $buffer= '<img '.createComIcon($root_path,'chkbox_chk.gif','0','absmiddle',TRUE).'>';
+    if(($stored_request[$param] ?? '')==1) $buffer= '<img '.createComIcon($root_path,'chkbox_chk.gif','0','absmiddle',TRUE).'>';
 	  else $buffer= '<img '.createComIcon($root_path,'chkbox_blk.gif','0','absmiddle',TRUE).'>';
 	if($printout) echo $buffer;
 		else return $buffer;
@@ -46,10 +46,10 @@ function printRadioButton($param,$value,$printout=true)
 
     if($value )
 	{
-	   if($stored_request[$param]) $buffer= '<img '.createComIcon($root_path,'radio_chk.gif','0','absmiddle',TRUE).'>';
+	   if(!empty($stored_request[$param])) $buffer= '<img '.createComIcon($root_path,'radio_chk.gif','0','absmiddle',TRUE).'>';
 	   else $buffer='';
 	}
-	  elseif(!$stored_request[$param]) $buffer= '<img '.createComIcon($root_path,'radio_chk.gif','0','absmiddle',TRUE).'>';
+	  elseif(empty($stored_request[$param])) $buffer= '<img '.createComIcon($root_path,'radio_chk.gif','0','absmiddle',TRUE).'>';
 	    else $buffer='';
 
 	if(empty($buffer)) $buffer= '<img '.createComIcon($root_path,'radio_blk.gif','0','absmiddle',TRUE).'>';
@@ -70,9 +70,9 @@ echo "<br><br>";
 $send_date="";
 
 /* Display the list of pending requests */
-$requests->MoveFirst();
+if($requests) $requests->MoveFirst();
 if ($debug) echo "back path is:".$back_path."<br>";
-while($test_request=$requests->FetchRow())
+while($requests && $test_request=$requests->FetchRow())
 {
   if ($debug) echo $tracker."<br>";
   $buf_parts=explode(" ",$test_request['prescribe_date'] ?? ''); $buf_date=$buf_parts[0] ?? ''; $x=$buf_parts[1] ?? '';
@@ -84,27 +84,27 @@ while($test_request=$requests->FetchRow())
   if ($debug) echo "Batch_nr=".$batch_nr." -- test_request['batch_nr']=".$test_request['batch_nr']."<br>";
   if ($debug) echo "prescription_date=".$prescription_date." -- test_request['prescribe_date'=".$test_request['prescribe_date']."<br>";
   if ($debug) echo "Patient number:".$pn."<br>";
-  if($batch_nr!=$test_request['batch_nr'] || $prescription_date != $test_request['prescribe_date'] )
+  if(($batch_nr ?? '')!=($test_request['batch_nr'] ?? '') || ($prescription_date ?? '') != ($test_request['prescribe_date'] ?? '') )
   {
         echo "<img src=\"".$root_path."gui/img/common/default/pixel.gif\" border=0 width=4 height=7>
-        <a onmouseover=\"showBallon('".$test_request['name_first']." ".$test_request['name_last']." encounter: ".$test_request['encounter_nr']." Hospital file nr: ".$test_request['selian_pid']."',0,150,'#99ccff'); window.status='Care2x Tooltip'; return true;\"
-	onmouseout=\"hideBallon(); return true;\" href=\"".$thisfile.URL_APPEND."&target=".$target."&subtarget=".$subtarget."&batch_nr=".$test_request['batch_nr']."&prescription_date=".$test_request['prescribe_date']."&pn=".$test_request['encounter_nr']."&user_origin=".$user_origin."&tracker=".$tracker."&back_path=".$back_path."\">";
+        <a onmouseover=\"showBallon(".care2x_h(json_encode(($test_request['name_first'] ?? '').' '.($test_request['name_last'] ?? '').' encounter: '.($test_request['encounter_nr'] ?? '').' Hospital file nr: '.($test_request['selian_pid'] ?? ''),JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",0,150,'#99ccff'); window.status='Care2x Tooltip'; return true;\"
+	onmouseout=\"hideBallon(); return true;\" href=\"".care2x_h($thisfile ?? '').care2x_h(URL_APPEND)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."&subtarget=".care2x_h(rawurlencode((string)($subtarget ?? '')))."&batch_nr=".care2x_h(rawurlencode((string)($test_request['batch_nr'] ?? '')))."&prescription_date=".care2x_h(rawurlencode((string)($test_request['prescribe_date'] ?? '')))."&pn=".care2x_h(rawurlencode((string)($test_request['encounter_nr'] ?? '')))."&user_origin=".care2x_h(rawurlencode((string)($user_origin ?? '')))."&tracker=".care2x_h(rawurlencode((string)$tracker))."&back_path=".care2x_h(rawurlencode((string)($back_path ?? '')))."\">";
 
 			if($test_request['batch_nr'])
 			{
 					//echo $test_request['selian_pid'].'/'.$test_request['name_first']." ".$test_request['name_last'];
-					echo $test_request['selian_pid'];
+					echo care2x_h($test_request['selian_pid'] ?? '');
 			}
-	    echo " ".($test_request['room_nr'] ?? '')."/".$test_request['name_first']." ".$test_request['name_last']."</a><br>";
+	    echo " ".care2x_h($test_request['room_nr'] ?? '')."/".care2x_h($test_request['name_first'] ?? '')." ".care2x_h($test_request['name_last'] ?? '')."</a><br>";
    }
    else
    {
         echo "<img ".createComIcon($root_path,'redpfeil.gif','0','',TRUE)."> <FONT size=1 color=\"red\">";
 			if($test_request['batch_nr'])
 			{
-					echo $test_request['selian_pid'];
+					echo care2x_h($test_request['selian_pid'] ?? '');
 			}
-	echo " ".($test_request['room_nr'] ?? '')."</font><br>";
+	echo " ".care2x_h($test_request['room_nr'] ?? '')."</font><br>";
         $track_item=$tracker;
    }
 
@@ -112,5 +112,5 @@ while($test_request=$requests->FetchRow())
   $tracker++;
 }
 /* Reset tracker to the actual request being shown */
-$tracker=$track_item;
+$tracker=$track_item ?? '';
 ?>

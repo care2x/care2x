@@ -20,7 +20,7 @@
 						{{$LDTitle}} {{$LDLastName}}, {{$LDFirstName}}:
 					</td>
 					<td {{$sClassInput}}>
-						{{$title}} <font  class="vi_data">{{$name_last}}, {{$name_first}}</font>
+						{{$title|h}} <font  class="vi_data">{{$name_last|h}}, {{$name_first|h}}</font>
 					</td>
 				</tr>
 
@@ -48,7 +48,7 @@
 						{{$LDBloodGroup}}:
 					</td>
 					<td {{$sClassInput}}>
-						{{$blood_group}}
+						{{$blood_group|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -58,7 +58,7 @@
 						{{$LDBillType}}:
 					</td>
 					<td {{$sClassInput}}>
-						{{$billing_type}}
+						{{$billing_type|h}}
 					</td>
 				</tr>
 
@@ -67,7 +67,7 @@
 						{{$LDDiagnosis}}:
 					</td>
 					<td {{$sClassInput}} colspan="2">
-						{{$referrer_diagnosis}}
+						{{$referrer_diagnosis|h}}
 					</td>
 				</tr>
 				
@@ -76,7 +76,7 @@
 						{{$LDTherapy}}:
 					</td>
 					<td {{$sClassInput}} colspan="2">
-						{{$referrer_recom_therapy}}
+						{{$referrer_recom_therapy|h}}
 					</td>
 				</tr>
 				
@@ -85,7 +85,7 @@
 						{{$LDSpecials}}:
 					</td>
 					<td {{$sClassInput}} colspan="2">
-						{{$referrer_notes}}
+						{{$referrer_notes|h}}
 					</td>
 				</tr>
 

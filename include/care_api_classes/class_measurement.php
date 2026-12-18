@@ -134,7 +134,10 @@ class Measurement extends Core {
 	function _getUnits($cond='',$ret_obj=FALSE){
 	    global $db;
 		$this->sql="SELECT nr,unit_type_nr,id,name,LD_var AS \"LD_var\"  FROM $this->tb_units";
-		if(!empty($cond)) $this->sql.=" WHERE $cond";
+		# $cond is an internal fixed fragment (unit_type_nr=N from
+		# the Volume/Weight/Length wrappers): allowlist, never bind.
+		if(in_array($cond,array('unit_type_nr=1','unit_type_nr=2','unit_type_nr=3'),true))
+			$this->sql.=" WHERE $cond";
 	    if ($this->res['_gunits']=$db->Execute($this->sql)) {
 		    if ($this->rec_count=$this->res['_gunits']->RecordCount()) {
 				if($ret_obj) return $this->res['_gunits'];
@@ -152,28 +155,6 @@ class Measurement extends Core {
 	function getUnits(){
 	    return $this->_getUnits();
 	}
-/*		function getmetricUnits(){
-	    return $this->_getUnits("system='metric'");
-	}
-	function getenglishUnits(){
-	    return $this->_getUnits("system='english'");
-	}
-
-function increaseUnitHit($nr,$count='1'){
-	    global $db;
-		if(empty($nr)) return false;
-	    if ($this->result=$db->Execute("UPDATE $this->tb_units SET use_frequency=(use_frequency+$count) WHERE nr=$nr")) {
-		    if ($db->Affected_Rows()) {
-		        return true;
-			} else {
-				return false;
-			}
-		}
-		else {
-		    return false;
-		}
-	}
-	*/
 	/**
 	* Returns all volume units in metric system.
 	*

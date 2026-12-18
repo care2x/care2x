@@ -11,10 +11,12 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 }
 //-->
 </script>
-<script language="javascript" src="../../js/check_stock_purchase_items_form.js"></script>
+<script language="javascript" src="js/stock_tz_forms.js"></script>
 </head>
 
 <body>
+<?php if(!empty($stock_error)) echo '<p align="center"><font color="red"><b>'.care2x_h($stock_error).'</b></font></p>'; if(!empty($stock_message)) echo '<p align="center"><font color="green"><b>'.care2x_h($stock_message).'</b></font></p>'; ?>
+<p align="center"><font color="red"><b>Assignments is not implemented yet. Searching works, but no transfer will be created or saved.</b></font></p>
 <table width="100%" border="0">
  <tr valign=top>
   <td bgcolor="#99ccff" >
@@ -22,18 +24,18 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 	  <tr  class="titlebar" >
 	  	<td>&nbsp;&nbsp;<font color="#330066">Assign to another Stock - Step 1
 </font></td>
-	  	<td align="right" width="213"><a href="<?php echo ($_SESSION['backpath_diag'] ?? 'stock_main_menu.php');?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><?php if(($_SESSION['ispopup'] ?? '')=="true")
+	  	<td align="right" width="213"><a href="<?php echo care2x_h($_SESSION['backpath_diag'] ?? 'stock_main_menu.php');?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><?php if(($_SESSION['ispopup'] ?? '')=="true")
 	  		$closelink='javascript:window.close();';
 	  	else
 	  		$closelink='../../main/startframe.php?ntid=false&lang='.(isset($lang)?$lang:'en');
-	  	?><a href="<?php echo $closelink; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+	  	?><a href="<?php echo care2x_h($closelink); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 	  	</td>
 	  </tr>
   </table>
     </td>
  </tr>
   <tr>
-    <td><form name="icd10" method="post" action="" onSubmit="javascript:submit_form(this,'purchase_items_step1.php','<?php echo $sid ?>','search'); return false;">
+    <td><form name="icd10" method="post" action="" onSubmit="javascript:submit_form(this,'assignments_step1.php','<?php echo care2x_h($sid ?? '') ?>','search'); return false;">
 <table width="100%" border="0" bgcolor="#CAD3EC" cellpadding="1" cellspacing="1">
           <tr>
             <td width="100%" align="center">
@@ -41,8 +43,8 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
                   	<tr>
                   		<td colspan="2">
                   			Search for:<br>
-                  			<input type="text" size="40" name="keyword" value="<?php echo $keyword ?? ''; ?>">
-                  			<input type="button" value="search"  onClick="javascript:submit_form(this,'purchase_items_step1.php','<?php echo $sid ?>','search');">
+                  			<input type="text" size="40" name="keyword" value="<?php echo care2x_h($keyword ?? ''); ?>">
+                  			<input type="button" value="search"  onClick="javascript:submit_form(this,'assignments_step1.php','<?php echo care2x_h($sid ?? '') ?>','search');">
                   		</td>
                   	</tr>
                   	<tr>
@@ -55,14 +57,11 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
                   </table>
                   <br>
               <select name="itemlist[]" size="17" style="width:600px;" onDblClick="javascript:item_add();">
-  				<option value="val1">dummy1</option>
-  				<option value="val2">dummy2</option>
-  				<option value="val3">dummy3</option>
-  				<option value="val4">dummy4</option>
-  				<option value="val5">dummy5</option>
-                  <!-- dynamically managed content -->
-				<?php /* search results rendered by controller */ ?>
-				                  <!-- dynamically managed content -->
+				<?php
+				if($search_results)
+				  while($row=$search_results->FetchRow())
+				    echo '<option value="'.care2x_h($row['item_id'] ?? '').'">'.care2x_h($row['item_description'] ?? '').'</option>';
+				?>
   
               </select>
             </td>
@@ -72,7 +71,7 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
             	<table border="0" cellpadding="0" cellspacing="0" align="center" width="500">
             		<tr>
             			<td width="33%"><a href="#" onClick="javascript:item_add();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'products','LDAddItem','Add item'),''); ?></a></td>
-									<td width="34%" align="center"><a href="#" onClick="javascript:submit_form(this,'assignments_step2.php','<?php echo $sid ?>','done')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'products','LDImFinished',"I'm finished"),''); ?></a></td>
+									<td width="34%" align="center"><a href="#" onClick="javascript:submit_form(this,'assignments_step2.php','<?php echo care2x_h($sid ?? '') ?>','done')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'products','LDImFinished',"I'm finished"),''); ?></a></td>
                 	<td width="33%" align="right"><a href="#" onClick="javascript:item_delete();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'products','LDDeleteItem','Delete item'),''); ?></a></td>
                 </tr>
                </table>
@@ -83,7 +82,7 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 <div align="center">
                 <select name="selected_item_list[]" size="5" style="width:600px;" onDblClick="javascript:item_delete();">
                   <!-- dynamically managed content -->
-                  <?php $diagnostic_obj->Display_Selected_Elements($item_no); ?>
+                  <?php foreach((array)$item_no as $v) echo '<option value="'.care2x_h($v).'">'.care2x_h($product_obj->get_description($v)).'</option>'; ?>
                   <!-- dynamically managed content -->
   
                 </select><br>                
@@ -99,5 +98,5 @@ function MM_jumpMenu(targ,selObj,restore){ //v3.0
 </body>
 </html>
 <script language="javascript">
-document.icd10.keyword.focus();
+if(document.icd10 && document.icd10.keyword) document.icd10.keyword.focus();
 </script>

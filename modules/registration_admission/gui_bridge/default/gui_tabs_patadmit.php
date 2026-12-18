@@ -39,7 +39,7 @@ if($parent_admit) $sDivClass =  'class="adm_div"'; else $sDivClass = 'class="reg
 
 $smarty->assign('sRegDividerClass',$sDivClass);
 
-if(!empty($subtitle)) $smarty->assign('sSubTitle',":: $subtitle");
+if(!empty($subtitle)) $smarty->assign('sSubTitle',":: ".care2x_h($subtitle));
 
 ?>
 

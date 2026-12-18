@@ -16,6 +16,9 @@ define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 //define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
 /* Create nursing notes object */
 require_once($root_path.'include/care_api_classes/class_notes_nursing.php');
 $report_obj= new NursingNotes;
@@ -41,10 +44,10 @@ if($mode=='save'){
 	}
 	$_POST['location_id']=$station;
 	if($report_obj->saveDailyWardNotes($_POST)){
-		//echo $report_obj->getLastQuery();
+		//echo $LDDbNoSave;
 		header("Location:$thisfile".URL_REDIRECT_APPEND."&pn=$pn&station=$station&dept_nr=$dept_nr&location_nr=$location_nr&saved=1");
 		exit;
-	}else{echo $report_obj->getLastQuery()."<p>$LDDbNoUpdate";}
+	}else{echo "<p>$LDDbNoUpdate";}
 }else{
 	if($d_notes=$report_obj->getDailyWardNotes($pn)){
    		include_once($root_path.'modules/news/includes/inc_editor_fx.php');
@@ -64,7 +67,7 @@ if($mode=='save'){
 						$obj= new Ward;
 						$station=$obj->WardName($location_nr);
 		}
-		echo $obj->getLastQuery();
+		echo $LDDbNoSave;
 	}
 }
 
@@ -80,13 +83,13 @@ if($mode=='save'){
  $smarty = new smarty_care('nursing');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle', $LDNotes.' :: '.$station.' ('.formatDate2Local($s_date,$date_format).')');
+ $smarty->assign('sToolbarTitle', $LDNotes.' :: '.care2x_h($station).' ('.care2x_h(formatDate2Local($s_date,$date_format)).')');
 
    # hide back button
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('patient_remarks.php','','','$station','$LDNotes')");
+ $smarty->assign('pbHelp',"javascript:gethelp('patient_remarks.php','','',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($LDNotes,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile','javascript:window.close()');
@@ -99,7 +102,7 @@ if($mode=='save'){
  $smarty->assign('sOnLoadJs','onLoad="'.$sTemp.' if (window.focus) window.focus();"');
 
  # Window bar title
- $smarty->assign('sWindowTitle',$LDNotes.' :: '.$station.' ('.formatDate2Local($s_date,$date_format).')');
+ $smarty->assign('sWindowTitle',$LDNotes.' :: '.care2x_h($station).' ('.care2x_h(formatDate2Local($s_date,$date_format)).')');
 
  # Collect extra javascript code
 
@@ -160,15 +163,15 @@ if($occup){
 
 
   <tr  class="<?php echo $sRowClass ?>"  valign="top">
-    <td><?php if(!empty($row['date'])) echo @formatDate2Local($row['date'],$date_format); ?></td>
-    <td><?php if($row['time']) echo $row['time']; ?></td>
+    <td><?php if(!empty($row['date'])) echo @care2x_h(formatDate2Local($row['date'],$date_format)); ?></td>
+    <td><?php if($row['time']) echo care2x_h($row['time']); ?></td>
     <td><FONT color="#000033">
 	<?php
-		if(!empty($row['notes'])) echo deactivateHotHtml(nl2br($row['notes']));
-		if(!empty($row['short_notes'])) echo '<br>[ '.deactivateHotHtml($row['short_notes']).' ]';
+		if(!empty($row['notes'])) echo nl2br(care2x_h($row['notes']));
+		if(!empty($row['short_notes'])) echo '<br>[ '.care2x_h($row['short_notes']).' ]';
 	?>
 	</td>
-    <td><?php if($row['personell_name']) echo $row['personell_name']; ?></td>
+    <td><?php if($row['personell_name']) echo care2x_h($row['personell_name']); ?></td>
   </tr>
 
 <?php
@@ -183,14 +186,14 @@ if($occup){
 
 <form method="post" name=remform action="nursing-station-remarks.php" onSubmit="return checkForm(this)">
 <textarea name="notes" cols=60 rows=5 wrap="physical" onKeyup="setChg()"></textarea>
-<input type="text" name="personell_name" size=60 maxlength=60 value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>" readonly>
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="station" value="<?php echo $station ?>">
-<input type="hidden" name="location_nr" value="<?php echo $location_nr; ?>">
+<input type="text" name="personell_name" size=60 maxlength=60 value="<?php echo (care2x_h($_SESSION['sess_user_name'] ?? '')); ?>" readonly>
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+<input type="hidden" name="location_nr" value="<?php echo care2x_h($location_nr); ?>">
 <input type="hidden" name="mode" value="save">
-<input type="hidden" name="pn" value="<?php echo $pn ?>">
-<input type="hidden" name="dept_nr" value="<?php echo $dept_nr ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+<input type="hidden" name="dept_nr" value="<?php echo care2x_h($dept_nr) ?>">
 <p>
  <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 </form>

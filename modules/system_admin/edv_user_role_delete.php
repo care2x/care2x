@@ -23,17 +23,25 @@ $breakfile='edv-system-admi-welcome.php'.URL_APPEND;
 $returnfile='edv_user_role_list.php'.URL_APPEND;
 //$_SESSION['sess_file_return']='edv.php';
 
+$finalcommand=$finalcommand ?? '';
+$itemname=(int)$itemname;
+if($finalcommand!=='') care2x_require_post_for_modes('save',array('save')); // Stage 5: POST-only write (confirm form is method=post)
 require_once($root_path.'include/care_api_classes/class_access.php');
 $role =  new Access();
 $role->loadRole($itemname);
 
 if($role->roleExists($itemname)){
 	if ($finalcommand=='delete') {
-		if($role->roleDelete($itemname)) {
+		# Do not orphan users still assigned to this role.
+		$inuse=$db->Execute("SELECT COUNT(*) AS c FROM care_users WHERE user_role=?",array($itemname));
+		$inuse_row=$inuse ? $inuse->FetchRow() : null;
+		if($inuse_row && (int)$inuse_row['c']>0) {
+			echo '<p>'.$LDDbNoDelete.'<p>';
+		} elseif($role->roleDelete($itemname)) {
             header("Location: edv_user_role_list.php?sid=$sid&lang=$lang&remark=itemdelete");
 			exit;
 		} else {
-			echo '<p>'.$LDDbNoDelete.'<p>'.$role->getLastQuery();
+			echo '<p>'.$LDDbNoDelete.'<p>';
 		}
 	}
 }
@@ -82,7 +90,7 @@ if($role->roleExists($itemname)){
 <td align=right><font face=verdana,arial size=2 color=#000080><?php echo $LDRole ?>:
 </td><td><font face=verdana,arial size=2 color=#800000>
 <?php
-echo ($role->role['role_name'] ?? '');
+echo care2x_h($role->role['role_name'] ?? '');
 ?>
 </td>
 </tr>
@@ -90,9 +98,9 @@ echo ($role->role['role_name'] ?? '');
 <td align=right><font face=verdana,arial size=2 color=#000080><?php echo $LDRoleOptions ?>:</td>
 <td><font face=verdana,arial size=2 color=#800000>
 <?php
-$area=explode(' ',($role->role['permission'] ?? ''));
+$area=explode(' ',(string)($role->role['permission'] ?? ''));
 for($n=0;$n<sizeof($area);$n++) {
-	echo $area_opt[($area[$n] ?? '')].'<br>';
+	if(isset($area_opt[$area[$n]])) echo $area_opt[$area[$n]].'<br>';
 }
 ?>
 </td>
@@ -100,10 +108,10 @@ for($n=0;$n<sizeof($area);$n++) {
 </table>
 <br>
 <FORM action="edv_user_role_delete.php" method="post">
-<INPUT type="hidden" name="itemname" value="<?php echo $itemname ?>">
+<INPUT type="hidden" name="itemname" value="<?php echo (int)$itemname ?>">
 <input type="hidden" name="finalcommand" value="delete">
-<input type="hidden" name="sid" value="<?php echo $sid;?>">
-<input type="hidden" name="lang" value="<?php echo $lang;?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid);?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang);?>">
 <INPUT type="submit" name="versand" value="<?php echo $LDYesDelete ?>"></font></FORM>
 <p>
 <a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>

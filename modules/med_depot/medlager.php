@@ -19,7 +19,8 @@ $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 require($root_path.'include/core/inc_2level_reset.php');
 require ($root_path.'include/care_api_classes/class_access.php');
 
-$access = new Access(($_SESSION['sess_login_userid'] ?? '') ?? '', ($_SESSION['sess_login_pw'] ?? '') ?? '');
+$access = new Access();
+$access->loadAccessForSession($_SESSION['sess_login_userid'] ?? '');
 $hideOrder = 0;
 if(preg_match("/_a_1_meddepotdbadmin/",$access->PermissionAreas()))
 	$hideOrder = 1;

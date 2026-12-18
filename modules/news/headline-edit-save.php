@@ -14,7 +14,7 @@ define('LANG_FILE','editor.php');
 $local_user='ck_editor_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-$fileforward=($_SESSION['sess_file_reader'] ?? '');
+$fileforward=care2x_safe_redirect($_SESSION['sess_file_reader'] ?? '','headline-read.php'); # Stage 6: session-derived forward
 
 $dept_nr=($_SESSION['sess_dept_nr'] ?? '');
 

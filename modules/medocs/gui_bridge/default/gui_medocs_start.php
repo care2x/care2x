@@ -16,7 +16,7 @@
  # href for help button
  $smarty->assign('pbHelp',"javascript:gethelp('medocs_start.php')");
 
- $smarty->assign('breakfile',$breakfile);
+ $smarty->assign('breakfile',care2x_h($breakfile ?? ''));
 
  # Window bar title
  $smarty->assign('title',$headframe_title);
@@ -111,7 +111,7 @@ $entry_body_bgcolor='#ffffff';
   </tr>
 </table>
 
- <table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+ <table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
      <tr>
        <td>
 	   <?php
@@ -131,7 +131,7 @@ $entry_body_bgcolor='#ffffff';
 ?>
 
 <p>
-<a href="<?php echo $breakfile;?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>
+<a href="<?php echo care2x_h($breakfile ?? ''); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>
 </ul>
 <p>
 

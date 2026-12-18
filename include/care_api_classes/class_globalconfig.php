@@ -64,14 +64,19 @@ class GlobalConfig  extends Core{
 	* @return mixed string or boolean
 	*/
 	function getConfig($type='') {
-	    global $db, $sql_LIKE;
+	    global $db;
 
+	    # Stage 5: bound parameter. Callers pass LIKE patterns
+	    # (e.g. 'main_info%', 'person_%_hide'); % and _ keep their
+	    # wildcard meaning exactly as before, quotes cannot break out.
 	    if(empty($type)||!$type) {
 		    $this->condition='1';
+		    $params=null;
 		} else {
-		    $this->condition="type $sql_LIKE '%$type%'";
+		    $this->condition='type LIKE ?';
+		    $params=array('%'.$type.'%');
 		}
-		if($this->result=$db->Execute("SELECT type,value FROM $this->tb WHERE $this->condition")) {
+		if($this->result=$db->Execute("SELECT type,value FROM $this->tb WHERE $this->condition",$params)) {
             if ($this->result->RecordCount()) {
                 while($this->row=$this->result->FetchRow()) {
                     $this->config[$this->row['type']]=$this->row['value'];
@@ -102,10 +107,10 @@ class GlobalConfig  extends Core{
 
 			# Update if values differ
 			if($buf!=$value){
-				$this->sql="UPDATE $this->tb SET type='$type',value='$value' WHERE type='$type'";
+				$this->sql="UPDATE $this->tb SET value=?,modify_time=NOW() WHERE type=?";
 				$db->BeginTrans();
-				$this->ok=$db->Execute($this->sql);
-				if($this->ok&&$db->Affected_Rows()) {
+				$this->ok=$db->Execute($this->sql,array($value,$type));
+				if($this->ok) {
 					$db->CommitTrans();
 					return true;
 				} else {
@@ -113,12 +118,18 @@ class GlobalConfig  extends Core{
 					return false;
 				}
 			}else{
-				return FALSE;
+				# Already stored with this value: a successful
+				# no-op, not a failure (per-key upsert callers
+				# must not report unchanged keys as errors).
+				return TRUE;
 			}
 		}else{
+			# NOW() for both timestamps: literal '0'/zero-dates are
+			# rejected by strict MySQL, which silently lost every
+			# first-time config save (audit system_admin #6).
 			$this->sql="INSERT INTO $this->tb (type,value,status,history,modify_id,modify_time,create_id,create_time)
-							VALUES ('$type','$value','','Created ".date('Y-m-d H:i:s')."','','0','System','".date('YmdHis')."')";
-			return $this->Transact();
+					VALUES (?,?,'',?,'',NOW(),'System',NOW())";
+			return $this->Transact($this->sql,array($type,$value,'Created '.date('Y-m-d H:i:s')));
 		}
 	}
 	/**
@@ -145,8 +156,10 @@ class GlobalConfig  extends Core{
 				if($numeric&&(empty($v)||!is_numeric($v))){
 					$this->saveConfigItem($x,$def_value);
 				}else{
-					if($addslash) $this->saveConfigItem($x,addslashes($v));
-						else $this->saveConfigItem($x,$v);
+					# Bound parameters store the value verbatim;
+					# the old addslashes branch would now persist
+					# literal backslashes, so $addslash is ignored.
+					$this->saveConfigItem($x,$v);
 				}
 			}
 		}
@@ -165,7 +178,7 @@ class GlobalConfig  extends Core{
 	    if(empty($type)||!$type) {
 		    return '';
 		}else{
-			if($this->result=$db->Execute("SELECT value FROM $this->tb WHERE type = '$type'")) {
+			if($this->result=$db->Execute("SELECT value FROM $this->tb WHERE type = ?",array($type))) {
             	if ($this->result->RecordCount()) {
 					$this->row=$this->result->FetchRow();
                		return $this->row['value'];

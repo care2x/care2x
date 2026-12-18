@@ -143,7 +143,7 @@ class Charts extends NursingNotes {
 	* @return mixed adodb record object or boolean
 	*/
 	function getDiagnosis($enr){
-		if($this->_getNotes("encounter_nr=$enr AND type_nr=12","ORDER BY date,time")){
+		if($this->_getNotes("encounter_nr=? AND type_nr=12","ORDER BY date,time",array($enr))){
 			return $this->result;
 		}else{return false;}
 	}
@@ -173,7 +173,7 @@ class Charts extends NursingNotes {
 	* @return mixed adodb record object or boolean
 	*/
 	function getChartNotes($enr,$type_nr){
-		if($this->_getNotes("encounter_nr=$enr AND type_nr=$type_nr","ORDER BY date,time")){
+		if($this->_getNotes("encounter_nr=? AND type_nr=?","ORDER BY date,time",array($enr,$type_nr))){
 			return $this->result;
 		}else{return false;}
 	}
@@ -205,7 +205,7 @@ class Charts extends NursingNotes {
 	* @return mixed adodb record object or boolean
 	*/
 	function getDayChartNotes($enr,$type_nr,$date){
-		if($this->_getNotes("encounter_nr=$enr AND type_nr=$type_nr AND date='$date'","ORDER BY modify_time DESC")){
+		if($this->_getNotes("encounter_nr=? AND type_nr=? AND date=?","ORDER BY modify_time DESC",array($enr,$type_nr,$date))){
 			return $this->result;
 		}else{return false;}
 	}
@@ -266,8 +266,8 @@ class Charts extends NursingNotes {
 	*/
 	function getDayBP($enr,$date){
 		global $db;
-		$this->sql="SELECT * FROM $this->tb_measure WHERE encounter_nr=$enr AND msr_type_nr=8 AND msr_date='$date' ORDER BY msr_time";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT * FROM $this->tb_measure WHERE encounter_nr=? AND msr_type_nr=8 AND msr_date=? ORDER BY msr_time";
+		if($this->result=$db->Execute($this->sql,array($enr,$date))){
 			return $this->result;
 		}else{return false;}
 	}
@@ -280,8 +280,8 @@ class Charts extends NursingNotes {
 	*/
 	function getDayTemperature($enr,$date){
 		global $db;
-		$this->sql="SELECT * FROM $this->tb_measure WHERE encounter_nr=$enr AND msr_type_nr=3 AND msr_date='$date' ORDER BY msr_time";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT * FROM $this->tb_measure WHERE encounter_nr=? AND msr_type_nr=3 AND msr_date=? ORDER BY msr_time";
+		if($this->result=$db->Execute($this->sql,array($enr,$date))){
 			return $this->result;
 		}else{return false;}
 	}
@@ -354,12 +354,12 @@ class Charts extends NursingNotes {
 					$this->tb_prescription.nr as id
 				FROM $this->tb_prescription_sub
 					INNER JOIN $this->tb_prescription ON ( $this->tb_prescription.nr = $this->tb_prescription_sub.prescription_nr )
-				WHERE $this->tb_prescription.encounter_nr=$enr
+				WHERE $this->tb_prescription.encounter_nr=?
 					AND $this->tb_prescription_sub.is_stopped IN ('',0)
 				ORDER BY $this->tb_prescription.nr desc,
 					$this->tb_prescription_sub.companion desc,
 					$this->tb_prescription.prescribe_date desc";
-		if($this->result=$db->Execute($this->sql)){
+		if($this->result=$db->Execute($this->sql,array($enr))){
 			return $this->result;
 		}else{
 			return false;
@@ -382,11 +382,11 @@ class Charts extends NursingNotes {
      				LEFT JOIN $this->tb_presc_notes ON
       					$this->tb_prescription.nr =
        					$this->tb_presc_notes.prescription_nr AND
-        				$this->tb_presc_notes.date = '$date'
-					WHERE $this->tb_prescription.encounter_nr = $enr AND
+        				$this->tb_presc_notes.date = ?
+					WHERE $this->tb_prescription.encounter_nr = ? AND
       					$this->tb_prescription_sub.is_stopped IN ('', 0)";
 		//echo $this->sql;
-		if($this->result=$db->Execute($this->sql)){
+		if($this->result=$db->Execute($this->sql,array($date,$enr))){
 			return $this->result;
 		}else{
 			return false;
@@ -442,9 +442,10 @@ class Charts extends NursingNotes {
 	*/
 	function _getChartDailyData($enr,$notes_id,$type_nr,$start,$end){
 		global $db;
-		$this->Notes(); # call Notes constructor to set the table and field names
-		$this->sql="SELECT date,$notes_id FROM $this->tb_notes WHERE encounter_nr=$enr AND type_nr=$type_nr AND date >= '$start' AND date <= '$end' ORDER BY modify_time DESC";
-		if($this->result=$db->Execute($this->sql)){
+		Notes::__construct(); # reset core table/fields to notes (PHP 8: no PHP4-style $this->Notes())
+		if(!in_array($notes_id,array('notes','short_notes'),true)) $notes_id='notes';
+		$this->sql="SELECT date,$notes_id FROM $this->tb_notes WHERE encounter_nr=? AND type_nr=? AND date >= ? AND date <= ? ORDER BY modify_time DESC";
+		if($this->result=$db->Execute($this->sql,array($enr,$type_nr,$start,$end))){
 			if($this->result->RecordCount()){
 				return true;
 			}else{return false;}
@@ -523,11 +524,9 @@ class Charts extends NursingNotes {
         $this->sql="SELECT p.nr,n.date,n.short_notes
                         FROM $this->tb_prescription AS p
                             LEFT JOIN $this->tb_presc_notes AS n  ON p.nr=n.prescription_nr
-                         WHERE p.encounter_nr=$enr
+                         WHERE p.encounter_nr=?
                          ORDER BY p.nr";
-        $sql = $sql ?? '';
-        echo $sql;
-        if($this->result=$db->Execute($this->sql)){
+        if($this->result=$db->Execute($this->sql,array($enr))){
 			return $this->result;
 		}else{ //echo $this->sql;
 			return false;

@@ -28,7 +28,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 
 $thisfile=basename(__FILE__);
 
-if(isset($origin) && $origin=='patreg_reg') $returnfile='patient_register_show.php'.URL_APPEND.'&pid='.$pid;
+if(isset($origin) && $origin=='patreg_reg') $returnfile=$root_path.'modules/registration_admission/patient_register_show.php'.URL_APPEND.'&pid='.rawurlencode((string)($pid ?? ''));
 
 # Set break file
 require('include/inc_breakfile.php');

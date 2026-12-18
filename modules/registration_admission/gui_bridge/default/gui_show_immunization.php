@@ -25,29 +25,29 @@ while($row=$result->FetchRow()){
 	$toggle=!$toggle;?>
 
 
-  <tr bgcolor="<?php echo $bgc; ?>">
+  <tr bgcolor="<?php echo care2x_h($bgc); ?>">
     <td rowspan=2 valign="top">
 	<?php if(!empty($row['notes'])) { ?>
-	<a href="javascript:popImmNotes(<?php echo $row['nr']; ?>)"><img <?php echo createComIcon($root_path,'info3.gif','0','',TRUE); ?>></a>
+	<a href="javascript:popImmNotes(<?php echo (int)($row['nr']); ?>)"><img <?php echo createComIcon($root_path,'info3.gif','0','',TRUE); ?>></a>
 	<?php } ?>
 	</td>
-    <td rowspan=2 valign="top"><?php echo @formatDate2Local($row['date'],$date_format); ?></td>
-    <td rowspan=2 valign="top"><FONT  color="#006600"><b><?php echo $row['type']; ?></b></td>
-    <td rowspan=2 valign="top"><?php echo $row['medicine']; ?></td>
-    <td rowspan=2 valign="top"><?php echo $row['titer']; ?></td>
+    <td rowspan=2 valign="top"><?php echo care2x_h(@formatDate2Local($row['date'],$date_format)); ?></td>
+    <td rowspan=2 valign="top"><FONT  color="#006600"><b><?php echo care2x_h($row['type']); ?></b></td>
+    <td rowspan=2 valign="top"><?php echo care2x_h($row['medicine']); ?></td>
+    <td rowspan=2 valign="top"><?php echo care2x_h($row['titer']); ?></td>
     <td>
 	<?php 
-		if($row['refresh_date']!='0000-00-00') echo @formatDate2Local($row['refresh_date'],$date_format);
+		if($row['refresh_date']!='0000-00-00') echo care2x_h(@formatDate2Local($row['refresh_date'],$date_format));
 			else echo '&nbsp;'; ?></td>
   </tr>
-  <tr bgcolor="<?php echo $bgc; ?>">
+  <tr bgcolor="<?php echo care2x_h($bgc); ?>">
     <td><FONT SIZE=1>
 	<FONT  color="#660000"><?php echo $LDDosage; ?></font><br>
-	<?php echo $row['dosage']; ?><br>
+	<?php echo care2x_h($row['dosage']); ?><br>
 	<FONT  color="#660000"><?php echo $LDAppType; ?></font><br>
-	<?php echo $row['app_type_name']; ?><br>
+	<?php echo care2x_h($row['app_type_name']); ?><br>
 	<FONT  color="#660000"><?php echo $LDAppBy; ?></font><br>
-	<?php echo $row['application_by']; ?><br>
+	<?php echo care2x_h($row['application_by']); ?><br>
 	</td>
   </tr>
 
@@ -61,7 +61,7 @@ if($parent_admit&&!$is_discharged) {
 ?>
 <p>
 <img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
-<a href="<?php echo $thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=new'; ?>"> 
+<a href="<?php echo $thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=new'; ?>"> 
 <?php echo $LDEnterNewRecord; ?>
 </a>
 <?php

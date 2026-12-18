@@ -45,7 +45,7 @@ if ($mode=='save' || ($mode=='update' && !empty($nr)) ){
 
          # Create comm object
          include_once($root_path.'include/care_api_classes/class_comm.php');
-         $phone =  Comm;
+         $phone = new Comm;
 
         # Correctly map some indexes
         $_POST['roomnr']=($_POST['zimmerno'] ?? '');
@@ -67,7 +67,7 @@ if ($mode=='save' || ($mode=='update' && !empty($nr)) ){
                 $_POST['modify_time'] = date('YmdHis');
                 $_POST['history'] = $phone->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 
-                $phone->setWhereCondition("personell_nr='$nr'");
+                $phone->setWhereCondition('staff_nr=?',array($nr));
                 $phone->setDataArray($_POST);
 
  				if($phone->updateDataFromInternalArray($nr)){

@@ -14,7 +14,7 @@
 		<table   cellpadding=0 cellspacing=0 border=0 width=745>
 	<tr  valign="top">
 
-      <td bgcolor="<?php echo $bgc1 ?>">
+      <td bgcolor="<?php echo care2x_h($bgc1) ?>">
 	  <div class="lmargin">
 	  <font size=3 color="#990000" face="arial">
        <?php echo $LDHospitalName ?><br>
@@ -22,7 +22,7 @@
 	   <?php echo $LDRoomNr ?>
 
 	    <?php 
-		   if($read_form) echo stripslashes($stored_request['room_nr']);
+		   if($read_form) echo care2x_h(stripslashes($stored_request['room_nr']));
 
 		?>
 	   <p>
@@ -282,7 +282,7 @@
    <td ><font size=1 face="arial" color= "purple"></td>
    <?php 
 			echo '
-			          <td '.$tdbgcolor.'>';
+			          <td '.care2x_h($tdbgcolor).'>';
 			if($edit) echo '<a href="javascript:setM(\'urgent\')">';
 			if($edit_form||$read_form)
 			{
@@ -303,7 +303,7 @@
 			
 			echo ' border=0 width=18 height=6 id="urgent">';
 
-			if($edit) echo '</a><input type="hidden" name="urgent" value="'.$stored_request['urgent'].'">';	
+			if($edit) echo '</a><input type="hidden" name="urgent" value="'.care2x_h($stored_request['urgent']).'">';	
 			'</td>';
 
    ?>
@@ -315,7 +315,7 @@
 </td>
 
 <!-- Middle block of first row -->
-      <td bgcolor="<?php echo $bgc1 ?>">
+      <td bgcolor="<?php echo care2x_h($bgc1) ?>">
 		 <table border=0 cellpadding=10 bgcolor="#ee6666">
      <tr>
        <td>
@@ -326,7 +326,7 @@
 
  if($read_form)
 {
-    echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid=$sid&lang=$lang&fen='.$full_en.'&en='.$pn.'" width=282 height=178>';
+    echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid=$sid&lang=$lang&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>';
 }
 
 ?>
@@ -336,7 +336,7 @@
 </td>
 
 
-         <td  bgcolor="<?php echo $bgc1 ?>"  align="right">
+         <td  bgcolor="<?php echo care2x_h($bgc1) ?>"  align="right">
 <!--  Block for the casenumber codes -->  
  <table border=0 cellspacing=0 cellpadding=0>
 <?php
@@ -379,7 +379,7 @@ for($n=0;$n<8;$n++)
 	
 	/* Barcode for the batch nr */
 	
-		    echo '<font size=1 color="#990000" face="verdana,arial">'.$batch_nr.'</font>&nbsp;&nbsp;<br>';
+		    echo '<font size=1 color="#990000" face="verdana,arial">'.care2x_h($batch_nr).'</font>&nbsp;&nbsp;<br>';
     /**
 	*  The barcode image is first searched in the cache. If present, it will be displayed.
 	*  Otherwise an image will be generated, stored in the cache and displayed.
@@ -388,20 +388,20 @@ for($n=0;$n<8;$n++)
 	
 	if(!file_exists($root_path.'cache/barcodes/form_'.$batch_nr.'.png'))
 	{
-          echo "<img src='".$root_path."classes/barcode/image.php?code=".$batch_nr."&style=68&type=I25&width=145&height=40&xres=2&font=5&label=1&form_file=1' border=0 width=0 height=0>";
+          echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($batch_nr)))."&style=68&type=I25&width=145&height=40&xres=2&font=5&label=1&form_file=1' border=0 width=0 height=0>";
 	      if(!file_exists($root_path.'cache/barcodes/form_'.$batch_nr.'.png'))
 	     {
-             echo "<img src='".$root_path."classes/barcode/image.php?code=".$batch_nr."&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>";
+             echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($batch_nr)))."&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>";
 			 $in_cache=0;
 		 }
 	}
 
-    if($in_cache)   echo '<img src="'.$root_path.'cache/barcodes/form_'.$batch_nr.'.png"  border=0>';
+    if($in_cache)   echo '<img src="'.$root_path.'cache/barcodes/form_'.care2x_h($batch_nr).'.png"  border=0>';
 	
 	/* Prepare the narrow batch nr barcode for specimen labels */
 	if(!file_exists($root_path.'cache/barcodes/lab_'.$batch_nr.'.png'))
 	{
-          echo "<img src='".$root_path."classes/barcode/image.php?code=".$batch_nr."&style=68&type=I25&width=145&height=60&xres=1&font=5&label=1&form_file=lab' border=0 width=0 height=0>";
+          echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($batch_nr)))."&style=68&type=I25&width=145&height=60&xres=1&font=5&label=1&form_file=lab' border=0 width=0 height=0>";
 	}
 	
 ?>	
@@ -414,9 +414,9 @@ for($n=0;$n<8;$n++)
 
 	</tr>
 <!--  The  row for batch number -->
-	<tr bgcolor="<?php echo $bgc1 ?>">	    
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>">	    
 	<td align="right"  colspan=3>
-	<font size=1 color="purple" face="verdana,arial"><?php echo $LDBatchNumber ?><font color="#000000" size=2> <?php echo $batch_nr ?>
+	<font size=1 color="purple" face="verdana,arial"><?php echo $LDBatchNumber ?><font color="#000000" size=2> <?php echo care2x_h($batch_nr) ?>
 	<?php
 	for($i=0;$i<30;$i++)
 	{
@@ -433,7 +433,7 @@ for($n=0;$n<8;$n++)
 	
 <!--  The test parameters begin  -->
 	
-<table border=0 cellpadding=0 cellspacing=0 width=745 bgcolor="<?php echo $bgc1 ?>">
+<table border=0 cellpadding=0 cellspacing=0 width=745 bgcolor="<?php echo care2x_h($bgc1) ?>">
  <?php
 # Start buffering output
 ob_start();
@@ -447,23 +447,23 @@ for($i=0;$i<=$max_row;$i++) {
 					echo '<td>';
 					if($edit) {
 						if( isset($stored_param[$LD_Elements[$j][$i]['id']]) && !empty($stored_param[$LD_Elements[$j][$i]['id']])) {
-							echo '<input type="hidden" name="'.$LD_Elements[$j][$i]['id'].'" value="1">
-							<a href="javascript:setM(\''.$LD_Elements[$j][$i]['id'].'\')">';
+							echo '<input type="hidden" name="'.care2x_h($LD_Elements[$j][$i]['id']).'" value="1">
+							<a href="javascript:setM('.care2x_h(json_encode($LD_Elements[$j][$i]['id'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 						} else {
-							echo '<input type="hidden" name="'.$LD_Elements[$j][$i]['id'].'" value="0">
-							<a href="javascript:setM(\''.$LD_Elements[$j][$i]['id'].'\')">';
+							echo '<input type="hidden" name="'.care2x_h($LD_Elements[$j][$i]['id']).'" value="0">
+							<a href="javascript:setM('.care2x_h(json_encode($LD_Elements[$j][$i]['id'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 						}
 					}
 					if( isset($stored_param[$LD_Elements[$j][$i]['id']]) && !empty($stored_param[$LD_Elements[$j][$i]['id']])) {
-						echo '<img src="f.gif" border=0 width=18 height=6 id="'.$LD_Elements[$j][$i]['id'].'">';
+						echo '<img src="f.gif" border=0 width=18 height=6 id="'.care2x_h($LD_Elements[$j][$i]['id']).'">';
 					} else {
-						echo '<img src="b.gif" border=0 width=18 height=6 id="'.$LD_Elements[$j][$i]['id'].'">';
+						echo '<img src="b.gif" border=0 width=18 height=6 id="'.care2x_h($LD_Elements[$j][$i]['id']).'">';
 					} 
 					if($edit) {
 						echo '</a>';
 					}
 					echo '</td><td>';
-					if($edit) echo '<a href="javascript:setM(\''.$LD_Elements[$j][$i]['id'].'\')">'.$LD_Elements[$j][$i]['value'].'</a>';
+					if($edit) echo '<a href="javascript:setM('.care2x_h(json_encode($LD_Elements[$j][$i]['id'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">'.$LD_Elements[$j][$i]['value'].'</a>';
 					else echo $LD_Elements[$j][$i]['value'];
 					echo '</td>';
 				} else {
@@ -484,8 +484,8 @@ for($i=0;$i<=$max_row;$i++) {
 ob_end_flush();
 ?>
   <tr>
-    <td colspan=9>&nbsp;<font size=2 face="verdana,arial" color="black"><?php if($stored_request['doctor_sign']) echo stripslashes($stored_request['doctor_sign']); ?></td>
-    <td colspan=11&nbsp;><font size=2 face="verdana,arial" color="black"><?php if($stored_request['notes']) echo stripslashes($stored_request['notes']); ?></td>
+    <td colspan=9>&nbsp;<font size=2 face="verdana,arial" color="black"><?php if($stored_request['doctor_sign']) echo care2x_h(stripslashes($stored_request['doctor_sign'])); ?></td>
+    <td colspan=11&nbsp;><font size=2 face="verdana,arial" color="black"><?php if($stored_request['notes']) echo care2x_h(stripslashes($stored_request['notes'])); ?></td>
   </tr>
   <tr>
     <td colspan=20><font size=2 face="verdana,arial" color="purple">&nbsp;<?php echo $LDEmergencyProgram.' &nbsp;&nbsp;&nbsp;<img '.createComIcon($root_path,'violet_phone.gif','0','absmiddle',TRUE).'> '.$LDPhoneOrder ?></td>

@@ -34,19 +34,21 @@ if(!isset($sickform_style)){
 	$TP_img_4='<img '.createLDImgSrc($root_path,'sickform_data.gif','0').'>';
 
 	$get_nr = $get_nr ?? '';
-	$url_prepend=$thisfile.URL_APPEND."&dept_nr=$dept_nr&get_nr=$get_nr&sickform_style=";
+	$url_prepend=$thisfile.URL_APPEND."&dept_nr=".(int)($dept_nr ?? 0)."&get_nr=".(int)$get_nr."&sickform_style=";
 
-	$TP_href_1=$url_prepend;
-	$TP_href_2=$url_prepend.'_alltext';
-	$TP_href_3=$url_prepend.'_plain';
-	$TP_href_4=$url_prepend.'_data';
+	$TP_href_1=care2x_h($url_prepend);
+	$TP_href_2=care2x_h($url_prepend).'_alltext';
+	$TP_href_3=care2x_h($url_prepend).'_plain';
+	$TP_href_4=care2x_h($url_prepend).'_data';
 
 	$TP_selector=$TP_obj->load('registration_admission/tp_sick_confirm_selectstyle.htm');
-	eval("echo $TP_selector;");
+	care2x_echo_template($TP_selector,get_defined_vars());
 	exit;
 }
 
 //require_once($root_path.'include/core/inc_config_color.php');
+# Allowlist the print style: it becomes part of a template filename
+if(!in_array($sickform_style,array('','_alltext','_plain','_data'),true)) $sickform_style='';
 require_once($root_path.'include/core/inc_date_format_functions.php');
 require_once($root_path.'modules/news/includes/inc_editor_fx.php');
 require_once($root_path.'include/care_api_classes/class_person.php');
@@ -108,8 +110,8 @@ $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 
 $subtitle=$LDSickReport;
 
-$buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
-$norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
+$buffer=str_replace('~tag~',care2x_h($title).' '.care2x_h($name_last),$LDNoRecordFor);
+$norecordyet=str_replace('~obj~',care2x_h(strtolower((string)$subtitle)),$buffer);
 $_SESSION['sess_file_return']=$thisfile;
 
 /* Load all  medical depts info */

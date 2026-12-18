@@ -16,6 +16,9 @@ define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 //define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save','update'));
 /* Create nursing notes object */
 require_once($root_path.'include/care_api_classes/class_yellow_paper.php');
 $report_obj= new YellowPaper;
@@ -40,10 +43,10 @@ if($mode=='save'){
 	}
 	$_POST['location_id']=$station;
 	if($report_obj->saveDailyWardNotes($_POST)){
-		//echo $report_obj->getLastQuery();
+		//echo $LDDbNoSave;
 		header("Location:$thisfile".URL_REDIRECT_APPEND."&pn=$pn&station=$station&dept_nr=$dept_nr&location_nr=$location_nr&saved=1");
 		exit;
-	}else{echo $report_obj->getLastQuery()."<p>$LDDbNoUpdate";}
+	}else{echo "<p>$LDDbNoUpdate";}
 } elseif ($mode=='update') {
 
 	# Know where we are
@@ -57,7 +60,7 @@ if($mode=='save'){
 	if($report_obj->updateDailyWardNotes($_POST)){
 		echo "<html><body><script>javascript:window.close();</script></body></html>";
 		exit;
-	}else{echo $report_obj->getLastQuery()."<p>$LDDbNoUpdate";}
+	}else{echo "<p>$LDDbNoUpdate";}
 }else{
 	if($d_notes=$report_obj->getDailyWardNotes($pn)){
    		include_once($root_path.'modules/news/includes/inc_editor_fx.php');
@@ -77,7 +80,7 @@ if($mode=='save'){
 						$obj= new Ward;
 						$station=$obj->WardName($location_nr);
 		}
-		echo $obj->getLastQuery();
+		echo $LDDbNoSave;
 	}
 }
 
@@ -93,13 +96,13 @@ if($mode=='save'){
  $smarty = new smarty_care('nursing');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle', $LDYellowPaper.' :: '.$station.' ('.formatDate2Local($s_date,$date_format).')');
+ $smarty->assign('sToolbarTitle', $LDYellowPaper.' :: '.care2x_h($station).' ('.care2x_h(formatDate2Local($s_date,$date_format)).')');
 
    # hide back button
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('patient_remarks.php','','','$station','$LDNotes')");
+ $smarty->assign('pbHelp',"javascript:gethelp('patient_remarks.php','','',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($LDNotes,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile','javascript:window.close()');
@@ -112,7 +115,7 @@ if($mode=='save'){
  $smarty->assign('sOnLoadJs','onLoad="'.$sTemp.' if (window.focus) window.focus();"');
 
  # Window bar title
- $smarty->assign('sWindowTitle',$LDYellowPaper.' :: '.$station.' ('.formatDate2Local($s_date,$date_format).')');
+ $smarty->assign('sWindowTitle',$LDYellowPaper.' :: '.care2x_h($station).' ('.care2x_h(formatDate2Local($s_date,$date_format)).')');
 
  # Collect extra javascript code
 
@@ -176,15 +179,15 @@ if($occup){
 
 
   <tr  class="<?php echo $sRowClass ?>"  valign="top">
-    <td><?php if(!empty($row['date'])) echo @formatDate2Local($row['date'],$date_format); ?></td>
-    <td><?php if($row['time']) echo $row['time']; ?></td>
+    <td><?php if(!empty($row['date'])) echo @care2x_h(formatDate2Local($row['date'],$date_format)); ?></td>
+    <td><?php if($row['time']) echo care2x_h($row['time']); ?></td>
     <td><FONT color="#000033">
 	<?php
-		if(!empty($row['notes'])) echo deactivateHotHtml(nl2br($row['notes']));
-		if(!empty($row['short_notes'])) echo '<br>[ '.deactivateHotHtml($row['short_notes']).' ]';
+		if(!empty($row['notes'])) echo nl2br(care2x_h($row['notes']));
+		if(!empty($row['short_notes'])) echo '<br>[ '.care2x_h($row['short_notes']).' ]';
 	?>
 	</td>
-    <td><?php if($row['personell_name']) echo $row['personell_name']; ?></td>
+    <td><?php if($row['personell_name']) echo care2x_h($row['personell_name']); ?></td>
   </tr>
 
 <?php
@@ -214,50 +217,50 @@ if($occup){
   <div class="TabbedPanelsContentGroup">
   <div class="TabbedPanelsContent">
   <form method="post" name=remform action="nursing-yellow-paper.php" onSubmit="return checkForm(this)">
-    <textarea name="sunto_anamnestico" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['sunto_anamnestico'] ?>
+    <textarea name="sunto_anamnestico" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['sunto_anamnestico']) ?>
 </textarea>
     <br>
     <b>Stato attuale</b><br>
     <table>
       <tr>
         <td><i>Altezza:&nbsp;</i></td>
-        <td><input type="text" name="altezza" size=10 maxlength=10 <?php if ($occup) echo "value='".$row['altezza']."'" ?>></td>
+        <td><input type="text" name="altezza" size=10 maxlength=10 <?php if ($occup) echo "value='".care2x_h($row['altezza'])."'" ?>></td>
       </tr>
       <tr>
         <td><i>Peso:&nbsp;</i></td>
-        <td><input type="text" name="peso" size=10 maxlength=10 <?php if ($occup) echo "value='".$row['peso']."'" ?>></td>
+        <td><input type="text" name="peso" size=10 maxlength=10 <?php if ($occup) echo "value='".care2x_h($row['peso'])."'" ?>></td>
       </tr>
       <tr>
         <td><i>Età:&nbsp;</i></td>
-        <td><input type="text" name="norm" size=10 maxlength=10 <?php if ($occup) echo "value='".$row['norm']."'" ?>></td>
+        <td><input type="text" name="norm" size=10 maxlength=10 <?php if ($occup) echo "value='".care2x_h($row['norm'])."'" ?>></td>
       </tr>
     </table>
     <i>Sintomatologia</i><br>
-    <textarea name="stato_presente" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['stato_presente'] ?>
+    <textarea name="stato_presente" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['stato_presente']) ?>
 </textarea>
     <br>
     <b>Dati laboratorio</b><br>
     <table>
       <tr>
         <td><i>Urine</i><br>
-          <textarea name="dati_urine" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['dati_urine'] ?>
+          <textarea name="dati_urine" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['dati_urine']) ?>
 </textarea></td>
         <td><i>Sangue</i><br>
-          <textarea name="dati_sangue" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['dati_sangue'] ?>
+          <textarea name="dati_sangue" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['dati_sangue']) ?>
 </textarea></td>
         <td><i>Altro</i><br>
-          <textarea name="dati_altro" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['dati_altro'] ?>
+          <textarea name="dati_altro" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['dati_altro']) ?>
 </textarea></td>
       </tr>
     </table>
     <table>
       <tr>
         <td><b>Diagnosi</b><br>
-          <textarea name="diagnosi" cols=40 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['diagnosi'] ?>
+          <textarea name="diagnosi" cols=40 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['diagnosi']) ?>
 </textarea>
         </td>
         <td><b>Terapia</b><br>
-          <textarea name="terapia" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['terapia'] ?>
+          <textarea name="terapia" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['terapia']) ?>
 </textarea>
         </td>
       </tr>
@@ -267,24 +270,24 @@ if($occup){
       <table>
         <tr>
           <td><i>Malattie ereditarie </i><br>
-            <textarea name="malattia_ereditarie" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['malattia_ereditarie'] ?>
+            <textarea name="malattia_ereditarie" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['malattia_ereditarie']) ?>
 </textarea></td>
           <td><i>Padre</i><br>
-            <textarea name="padre" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['padre'] ?>
+            <textarea name="padre" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['padre']) ?>
 </textarea></td>
           <td><i>Madre</i><br>
-            <textarea name="madre" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['madre'] ?>
+            <textarea name="madre" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['madre']) ?>
 </textarea></td>
         </tr>
         <tr>
           <td><i>Coniuge, Compagno/a</i><br>
-            <textarea name="coniuge" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['coniuge'] ?>
+            <textarea name="coniuge" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['coniuge']) ?>
 </textarea></td>
           <td><i>Figli</i><br>
-            <textarea name="figli" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['figli'] ?>
+            <textarea name="figli" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['figli']) ?>
 </textarea></td>
           <td><i>Fratelli, Sorelle</i><br>
-            <textarea name="fratelli" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['fratelli'] ?>
+            <textarea name="fratelli" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['fratelli']) ?>
 </textarea></td>
         </tr>
       </table>
@@ -293,35 +296,35 @@ if($occup){
       <table>
         <tr>
           <td><i>Viaggi in paesi extraeuropei?</i><br>
-            <textarea name="paesi_esteri" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['paesi_esteri'] ?>
+            <textarea name="paesi_esteri" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['paesi_esteri']) ?>
 </textarea></td>
           <td><i>Abitazione</i><br>
-            <textarea name="abitazione" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['abitazione'] ?>
+            <textarea name="abitazione" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['abitazione']) ?>
 </textarea></td>
           <td><i>Attività lavorativa passata</i><br>
-            <textarea name="lavoro_pregresso" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['lavoro_pregresso'] ?>
+            <textarea name="lavoro_pregresso" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['lavoro_pregresso']) ?>
 </textarea></td>
         </tr>
         <tr>
           <td><i>Attività lavorativa recente</i><br>
-            <textarea name="lavoro_presente" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['lavoro_presente'] ?>
+            <textarea name="lavoro_presente" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['lavoro_presente']) ?>
 </textarea></td>
           <td><i>Attività lavorativa attuale</i><br>
-            <textarea name="lavoro_attuale" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['lavoro_attuale'] ?>
+            <textarea name="lavoro_attuale" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['lavoro_attuale']) ?>
 </textarea></td>
           <td><i>Ambiente lavorativo</i><br>
-            <textarea name="ambiente_lavoro" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['ambiente_lavoro'] ?>
+            <textarea name="ambiente_lavoro" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['ambiente_lavoro']) ?>
 </textarea></td>
         </tr>
         <tr>
           <td><i>Contatto con gas</i><br>
-            <textarea name="gas_lavoro" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['gas_lavoro'] ?>
+            <textarea name="gas_lavoro" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['gas_lavoro']) ?>
 </textarea></td>
           <td><i>Contatto con sostanze tossiche</i><br>
-            <textarea name="tossiche_lavoro" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['tossiche_lavoro'] ?>
+            <textarea name="tossiche_lavoro" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['tossiche_lavoro']) ?>
 </textarea></td>
           <td><i>Altri agenti tossici</i><br>
-            <textarea name="conviventi" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['conviventi'] ?>
+            <textarea name="conviventi" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['conviventi']) ?>
 </textarea></td>
         </tr>
       </table>
@@ -352,18 +355,18 @@ if($occup){
         </tr>
         <tr>
           <td colspan='4'><i>Mestruazione</i><br>
-            <textarea name="mestruazione" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['mestruazione'] ?>
+            <textarea name="mestruazione" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['mestruazione']) ?>
 </textarea></td>
           <td colspan='4'><i>Gravidanze</i><br>
-            <textarea name="gravidanze" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['gravidanze'] ?>
+            <textarea name="gravidanze" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['gravidanze']) ?>
 </textarea></td>
         </tr>
         <tr>
           <td colspan='4'><i>Servizio Militare</i><br>
-            <textarea name="militare" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['militare'] ?>
+            <textarea name="militare" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['militare']) ?>
 </textarea></td>
           <td colspan='4'><i>Droghe</i><br>
-            <textarea name="droghe" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['droghe'] ?>
+            <textarea name="droghe" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['droghe']) ?>
 </textarea></td>
         </tr>
         <tr>
@@ -411,11 +414,11 @@ if($occup){
       </table>
     </div>
     <div class="TabbedPanelsContent"> <br>
-      <textarea name="anamnesi_remota" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['anamnesi_remota'] ?>
+      <textarea name="anamnesi_remota" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['anamnesi_remota']) ?>
 </textarea>
     </div>
     <div class="TabbedPanelsContent"> <br>
-      <textarea name="anamnesi_prossima" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo $row['anamnesi_prossima'] ?>
+      <textarea name="anamnesi_prossima" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['anamnesi_prossima']) ?>
 </textarea>
     </div>
     </div>
@@ -425,19 +428,19 @@ if($occup){
 var TabbedPanels1 = new Spry.Widget.TabbedPanels("TabbedPanels1");
 
 </script>
-    <input type="text" name="personell_name" size=60 maxlength=60 value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>" readonly>
-    <input type="hidden" name="sid" value="<?php echo $sid ?>">
-    <input type="hidden" name="lang" value="<?php echo $lang ?>">
-    <input type="hidden" name="station" value="<?php echo $station ?>">
-    <input type="hidden" name="location_nr" value="<?php echo $location_nr; ?>">
+    <input type="text" name="personell_name" size=60 maxlength=60 value="<?php echo (care2x_h($_SESSION['sess_user_name'] ?? '')); ?>" readonly>
+    <input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+    <input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+    <input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+    <input type="hidden" name="location_nr" value="<?php echo care2x_h($location_nr); ?>">
     <?php if (isset($occup)) { ?>
     <input type="hidden" name="mode" value="update">
-    <input type="hidden" name="nr" value="<?php echo ($row['nr'] ?? '') ?>">
+    <input type="hidden" name="nr" value="<?php echo (care2x_h($row['nr'] ?? '')) ?>">
     <?php } else { ?>
     <input type="hidden" name="mode" value="save">
     <?php } ?>
-    <input type="hidden" name="pn" value="<?php echo $pn ?>">
-    <input type="hidden" name="dept_nr" value="<?php echo $dept_nr ?>">
+    <input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+    <input type="hidden" name="dept_nr" value="<?php echo care2x_h($dept_nr) ?>">
     <p>
       <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
   </form>

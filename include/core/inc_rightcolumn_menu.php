@@ -33,5 +33,5 @@ $TP_com_img_path=$root_path.'gui/img/common';
 # Load the template
 $tp=$TP_obj->load('tp_rightcolumn_menu.htm');
 # Output display
-eval ("echo $tp;");
+care2x_echo_template($tp,get_defined_vars());
 ?>

@@ -137,12 +137,12 @@ $target = ($_REQUEST['target'] ?? '');
 	$smarty->assign('pbNewSearch',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDNewSearch','New search'),$newsearchfile));
 }
 
-$smarty->assign('pbUpdateData',createCssButton($LDUpdateData,'patient_register.php'.URL_APPEND.'&pid='.$pid.'&update=1',array('title'=>$LDUpdateData)));
+$smarty->assign('pbUpdateData',createCssButton($LDUpdateData,'patient_register.php'.URL_APPEND.'&pid='.(int)($pid).'&update=1',array('title'=>$LDUpdateData)));
 
 # If currently admitted show button link to admission data display
 if($current_encounter){
 
-	$smarty->assign('pbShowAdmData',createCssButton(care2xLangLabel($root_path,$lang,'nursing','LDAdmissionData',$LDAdmission),'aufnahme_daten_zeigen.php'.URL_APPEND.'&encounter_nr='.$current_encounter.'&origin=patreg_reg'));
+	$smarty->assign('pbShowAdmData',createCssButton(care2xLangLabel($root_path,$lang,'nursing','LDAdmissionData',$LDAdmission),'aufnahme_daten_zeigen.php'.URL_APPEND.'&encounter_nr='.(int)($current_encounter).'&origin=patreg_reg'));
 
 }
 # Outpatient appointment scheduling is always available for a living person: an
@@ -151,16 +151,16 @@ if($current_encounter){
 if(!$death_date||$death_date==$dbf_nodate){
 	$open_inpatient=FALSE;
 	global $db;
-	if($buf=$db->Execute("SELECT encounter_nr FROM care_encounter WHERE pid='".intval($pid)."' AND encounter_class_nr=1 AND (is_discharged=0 OR is_discharged='' OR is_discharged IS NULL) AND (encounter_status <> 'cancelled' OR encounter_status IS NULL)")){
+	if($buf=$db->Execute("SELECT encounter_nr FROM care_encounter WHERE pid=? AND encounter_class_nr=1 AND (is_discharged=0 OR is_discharged='' OR is_discharged IS NULL) AND (encounter_status <> 'cancelled' OR encounter_status IS NULL)",array($pid))){
 		$open_inpatient=$buf->RecordCount()>0;
 	}
 	if(!$open_inpatient){
-		$smarty->assign('pbAdmitInpatient',createCssButton($LDAdmit.': '.$LDStationary,'show_appointment.php'.URL_APPEND.'&pid='.$pid.'&target='.($_REQUEST['target'] ?? 'search').'&mode=new&encounter_class_nr=1'));
+		$smarty->assign('pbAdmitInpatient',createCssButton($LDAdmit.': '.$LDStationary,'show_appointment.php'.URL_APPEND.'&pid='.(int)($pid).'&target='.rawurlencode((string)($_REQUEST['target'] ?? 'search')).'&mode=new&encounter_class_nr=1'));
 	}
-	$smarty->assign('pbAdmitOutpatient',createCssButton($LDAdmit.': '.$LDAmbulant,'show_appointment.php'.URL_APPEND.'&pid='.$pid.'&target='.($_REQUEST['target'] ?? 'search').'&mode=new&encounter_class_nr=2'));
+	$smarty->assign('pbAdmitOutpatient',createCssButton($LDAdmit.': '.$LDAmbulant,'show_appointment.php'.URL_APPEND.'&pid='.(int)($pid).'&target='.rawurlencode((string)($_REQUEST['target'] ?? 'search')).'&mode=new&encounter_class_nr=2'));
 }
 //gjergji
-$smarty->assign('pbAdmitPrintout',createCssButton($LDPrintPDFDoc,$root_path.'modules/pdfmaker/registration/regdata_admit.php'.URL_APPEND.'&pid='.$pid,array('target'=>'_blank','title'=>$LDPrintPDFDoc)));
+$smarty->assign('pbAdmitPrintout',createCssButton($LDPrintPDFDoc,$root_path.'modules/pdfmaker/registration/regdata_admit.php'.URL_APPEND.'&pid='.(int)($pid),array('target'=>'_blank','title'=>$LDPrintPDFDoc)));
 //end :  gjergji
 # Create new button to fresh input form
 

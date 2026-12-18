@@ -47,8 +47,8 @@ if($receipt_no==10000000000) $receipt_no="6".$ybr."000000";
 // limit to 10 digit, reset variables
 
 
-$breakfile='patient_payment_links.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
-$returnfile='patient_payment_links.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
+$breakfile='patient_payment_links.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
+$returnfile='patient_payment_links.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
 
 # Start Smarty templating here
  /**
@@ -84,15 +84,15 @@ $returnfile='patient_payment_links.php'.URL_APPEND.'&patientno='.$patientno.'&fu
 <!--
 function submitform() {
 	if(isNaN(document.payment.amtcash.value)) {
-		alert("<?php echo $LDalertEnterNumericValueforCashAmount; ?>");
+		alert(<?php echo json_encode($LDalertEnterNumericValueforCashAmount ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 	} else if(isNaN(document.payment.cdno.value)) {
-		alert("<?php echo $LDalertEnterNumericValueforCreditCardNo; ?>");
+		alert(<?php echo json_encode($LDalertEnterNumericValueforCreditCardNo ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 	} else if(isNaN(document.payment.amtcc.value)) {
-		alert("<?php echo $LDalertEnterNumericValueforCreditCardAmount; ?>");
+		alert(<?php echo json_encode($LDalertEnterNumericValueforCreditCardAmount ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 	} else if(isNaN(document.payment.chkno.value)) {
-		alert("<?php echo $LDalertEnterNumericValueforChequeNo; ?>");
+		alert(<?php echo json_encode($LDalertEnterNumericValueforChequeNo ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 	} else if(isNaN(document.payment.amtcheque.value)) {
-		alert("<?php echo $LDalertEnterNumericValueforChequeAmount; ?>");
+		alert(<?php echo json_encode($LDalertEnterNumericValueforChequeAmount ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 	} else {
 		var sel = new Array(document.payment.elements.length);
 		var temp;
@@ -114,7 +114,7 @@ function submitform() {
 		}
 
 		if(querystr == "confirmpayment.php?") {
-			alert("<?php echo $LDalertPleaseSelectatleastOneModeofPayment; ?>");
+			alert(<?php echo json_encode($LDalertPleaseSelectatleastOneModeofPayment ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 		} else {
 			document.payment.action = querystr;
 			document.payment.submit();
@@ -129,17 +129,17 @@ ob_end_clean();
 
 $smarty->append('JavaScript',$sTemp);
 
-$smarty->assign('FormTitle',$LDPaymentReceipt . ' - ' . $full_en);
+$smarty->assign('FormTitle',$LDPaymentReceipt . ' - ' . care2x_h($full_en ?? ''));
 
 $smarty->assign('sFormTag','<form name="payment" method="POST">');
 
 $smarty->assign('LDGeneralInfo',$LDGeneralInfo);
 $smarty->assign('LDPatientName',$LDPatientName);
-$smarty->assign('LDPatientNameData',($Encounter->encounter['title'] ?? '') . ' - ' . ($Encounter->encounter['name_first'] ?? '').' '.($Encounter->encounter['name_last'] ?? ''));
+$smarty->assign('LDPatientNameData',care2x_h($Encounter->encounter['title'] ?? '') . ' - ' . care2x_h($Encounter->encounter['name_first'] ?? '').' '.care2x_h($Encounter->encounter['name_last'] ?? ''));
 $smarty->assign('LDReceiptNumber',$LDReceiptNumber);
 $smarty->assign('LDReceiptNumberData',$receipt_no);
 $smarty->assign('LDPatientAddress',$LDPatientAddress);
-$smarty->assign('LDPatientAddressData',($Encounter->encounter['addr_str'] ?? '').' '.($Encounter->encounter['addr_str_nr'] ?? '').'<br>'.($Encounter->encounter['addr_zip'] ?? '').' '.($Encounter->encounter['addr_citytown_nr'] ?? ''));
+$smarty->assign('LDPatientAddressData',care2x_h($Encounter->encounter['addr_str'] ?? '').' '.care2x_h($Encounter->encounter['addr_str_nr'] ?? '').'<br>'.care2x_h($Encounter->encounter['addr_zip'] ?? '').' '.care2x_h($Encounter->encounter['addr_citytown_nr'] ?? ''));
 
 $smarty->assign('LDPaymentDate', $LDBillDate);
 
@@ -182,14 +182,14 @@ $smarty->assign('LDCheckNumber', $LDCheckNumber);
 
 $smarty->assign('pbSubmit',createCssPlainButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue'),array('onclick'=>'submitform()')));
 
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
+$smarty->assign('pbCancel','<a href="'.care2x_h($breakfile).'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
-$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'. $patientno .'">
+$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'.care2x_h($patientno).'">
 								<input type="hidden" name="hidden" value="C6#C7#C8#">
-								<input type="hidden" name="receipt_no" value="'. $receipt_no .'">
-								<input type="hidden" name="lang" value="'. $lang .'">
-								<input type="hidden" name="sid" value="'. $sid .'">
-								<input type="hidden" name="full_en" value="'. $full_en .'">');
+								<input type="hidden" name="receipt_no" value="'.care2x_h($receipt_no).'">
+								<input type="hidden" name="lang" value="'.care2x_h($lang).'">
+								<input type="hidden" name="sid" value="'.care2x_h($sid).'">
+								<input type="hidden" name="full_en" value="'.care2x_h($full_en).'">');
 
 /**
 * show Template

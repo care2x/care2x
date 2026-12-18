@@ -41,14 +41,14 @@ require($root_path.'include/core/inc_js_gethelp.php');
 require($root_path.'include/core/inc_css_a_hilitebu.php');
 ?>
 </HEAD>
-<BODY topmargin=0 leftmargin=0 marginheight=0 marginwidth=0 bgcolor=<?php echo $cfg['body_bgcolor'];?>>
+<BODY topmargin=0 leftmargin=0 marginheight=0 marginwidth=0 bgcolor=<?php echo care2x_h($cfg['body_bgcolor'] ?? '');?>>
 <table width=100% border=0 cellspacing=0>
 <tr>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>"><FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial">
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor'] ?? ''); ?>"><FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor'] ?? ''); ?>"  SIZE=+2  FACE="Arial">
 <STRONG> <?php echo $LDAdminIndex ?></STRONG></FONT></td>
 </tr>
 <tr>
-<td bgcolor=<?php echo $cfg['body_bgcolor'];?> colspan=2>
+<td bgcolor=<?php echo care2x_h($cfg['body_bgcolor'] ?? '');?> colspan=2>
 <FONT    SIZE=-1  FACE="Arial">
 <table border=0 cellspacing=1 cellpadding=2>
   <tr>
@@ -69,9 +69,9 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 
   <tr>
 	<td bgcolor="#ffffff">
-		&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><FONT  color="#0000cc" FACE="verdana,arial" size=2><a href="edv_user_access_edit.php?sid=<?php echo $sid."&lang=$lang&src=sysadmin" ?>" target="SYSADMIN_WFRAME"> <?php echo $LDCreateEditLock; ?></a></FONT><br>
-		&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><FONT  color="#0000cc" FACE="verdana,arial" size=2><a href="edv_user_role_edit.php?sid=<?php echo $sid."&lang=$lang&src=sysadmin" ?>" target="SYSADMIN_WFRAME"> <?php echo $LDCreateEditRoles; ?></a></FONT><br>
-		&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><FONT  color="#0000cc" FACE="verdana,arial" size=2><a href="edv_system_timeout.php?sid=<?php echo $sid."&lang=$lang&src=sysadmin" ?>" target="SYSADMIN_WFRAME"> <?php echo $LDTimeOut; ?></a></FONT></td>
+		&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><FONT  color="#0000cc" FACE="verdana,arial" size=2><a href="edv_user_access_edit.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&src=sysadmin" ?>" target="SYSADMIN_WFRAME"> <?php echo $LDCreateEditLock; ?></a></FONT><br>
+		&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><FONT  color="#0000cc" FACE="verdana,arial" size=2><a href="edv_user_role_edit.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&src=sysadmin" ?>" target="SYSADMIN_WFRAME"> <?php echo $LDCreateEditRoles; ?></a></FONT><br>
+		&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><FONT  color="#0000cc" FACE="verdana,arial" size=2><a href="edv_system_timeout.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&src=sysadmin" ?>" target="SYSADMIN_WFRAME"> <?php echo $LDTimeOut; ?></a></FONT></td>
   </tr>
   <tr>
 	<td bgcolor="#e9e9e9" valign="top">
@@ -80,11 +80,11 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   </tr>
   <tr>
 	<td bgcolor="#ffffff"><FONT  color="#0000cc" FACE="verdana,arial" size=2>
-	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><a href="edv_news_display.php?sid=<?php echo $sid."&lang=$lang" ?>" target="SYSADMIN_WFRAME"> <?php echo $LDNewsDisplay ?></a></FONT></td>
+	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><a href="edv_news_display.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>" target="SYSADMIN_WFRAME"> <?php echo $LDNewsDisplay ?></a></FONT></td>
   </tr>
   <tr>
 	<td bgcolor="#ffffff"><FONT  color="#0000cc" FACE="verdana,arial" size=2>
-	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><a href="edv_system_format_date.php?sid=<?php echo $sid."&lang=$lang" ?>" target="SYSADMIN_WFRAME"> <?php echo $LDSetDateFormat ?></a></FONT></td>
+	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>><a href="edv_system_format_date.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>" target="SYSADMIN_WFRAME"> <?php echo $LDSetDateFormat ?></a></FONT></td>
   </tr>
 <!--   <tr>
 	<td bgcolor="#e9e9e9" valign="top">
@@ -95,8 +95,8 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   <tr>
 	<td bgcolor="#ffffff" valign="top">
 	<FONT  color="#0000cc" FACE="verdana,arial" size=2>
-	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_format_currency_set.php?sid=<?php echo $sid."&lang=".$lang."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDSetCurrency ?></a><br>
-	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_format_currency_add.php?sid=<?php echo $sid."&lang=".$lang."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDAddCurrency ?></a>
+	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_format_currency_set.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDSetCurrency ?></a><br>
+	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_format_currency_add.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDAddCurrency ?></a>
 	</td>
   </tr>
 
@@ -108,8 +108,8 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   <tr>
 	<td bgcolor="#ffffff" valign="top">
 	<FONT  color="#0000cc" FACE="verdana,arial" size=2>
-	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_menu_main_set.php?sid=<?php echo $sid."&lang=".$lang."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo  "$LDHideShow, $LDSortOrder" ?></a><br>
-	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_menu_main_display_set.php?sid=<?php echo $sid."&lang=".$lang."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDConfigOptions ?></a><br>
+	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_menu_main_set.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo  "$LDHideShow, $LDSortOrder" ?></a><br>
+	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_menu_main_display_set.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDConfigOptions ?></a><br>
 	</td>
   </tr>
   <tr>
@@ -120,7 +120,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   <tr>
 	<td bgcolor="#ffffff" valign="top">
 	<FONT  color="#0000cc" FACE="verdana,arial" size=2>
-	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_forms_set.php?sid=<?php echo $sid."&lang=".$lang."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDHideShow ?></a><br>
+	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_forms_set.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDHideShow ?></a><br>
 	</td>
   </tr>
  <tr>
@@ -129,7 +129,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   <tr>
 	<td bgcolor="#ffffff" valign="top">
 	<FONT  color="#0000cc" FACE="verdana,arial" size=2>
-	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_controls_theme.php?sid=<?php echo $sid."&lang=".$lang."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDControlButImg ?></a>
+	&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>> <a href="edv_system_controls_theme.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&target=currency_admin"; ?>" target="SYSADMIN_WFRAME"><?php echo $LDControlButImg ?></a>
 	</td>
   </tr>
 
@@ -181,9 +181,9 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   </tr>
   <tr>
  	<td bgcolor="#ffffff"><FONT  color="#0000cc" FACE="verdana,arial" size=2>&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>>
-	<a href="<?php echo $root_path ?>../phpMyAdmin5/" target="_blank"><?php  echo $strDbAdminItem ?>
+	<a href="<?php echo $root_path ?>../phpMyAdmin5/" target="_blank"><?php  echo care2x_h($strDbAdminItem ?? '') ?>
 	</a></FONT></td>
-<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo $sid."&lang=$lang" ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
+<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
  -->
   </tr>
   <tr>
@@ -191,34 +191,34 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   </tr>
   <tr>
  	<td bgcolor="#ffffff"><FONT  color="#0000cc" FACE="verdana,arial" size=2>&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>>
-	<a href="edv_xmlrpc_interface_weberp.php?sid=<?php echo $sid."&lang=".$lang ?>" target="SYSADMIN_WFRAME"><?php  echo 'Configuration';?>
+	<a href="edv_xmlrpc_interface_weberp.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>" target="SYSADMIN_WFRAME"><?php  echo 'Configuration';?>
 	</a></FONT><br>
 	</td>
-<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo $sid."&lang=".$lang ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
+<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
  -->
   </tr>
   <tr>
  	<td bgcolor="#ffffff"><FONT  color="#0000cc" FACE="verdana,arial" size=2>&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>>
-	<a href="edv_kwamoja_stock_types.php?sid=<?php echo $sid."&lang=".$lang ?>" target="SYSADMIN_WFRAME"><?php  echo 'KwaMoja Stock Types';?>
+	<a href="edv_kwamoja_stock_types.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>" target="SYSADMIN_WFRAME"><?php  echo 'KwaMoja Stock Types';?>
 	</a></FONT><br>
 	</td>
-<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo $sid."&lang=".$lang ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
+<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
  -->
   </tr>
   <tr>
  	<td bgcolor="#ffffff"><FONT  color="#0000cc" FACE="verdana,arial" size=2>&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>>
-	<a href="edv_kwamoja_admission_process.php?sid=<?php echo $sid."&lang=".$lang ?>" target="SYSADMIN_WFRAME"><?php  echo 'Registration / Admission Process';?>
+	<a href="edv_kwamoja_admission_process.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>" target="SYSADMIN_WFRAME"><?php  echo 'Registration / Admission Process';?>
 	</a></FONT><br>
 	</td>
-<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo $sid."&lang=".$lang ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
+<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
  -->
   </tr>
   <tr>
  	<td bgcolor="#ffffff"><FONT  color="#0000cc" FACE="verdana,arial" size=2>&nbsp;&nbsp;&nbsp;<img <?php echo createComIcon($root_path,'redpfeil.gif','0','absmiddle') ?>>
-	<a href="edv_kwamoja_default_configs.php?sid=<?php echo $sid."&lang=".$lang ?>" target="SYSADMIN_WFRAME"><?php  echo 'KwaMoja Default Configuration Items';?>
+	<a href="edv_kwamoja_default_configs.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>" target="SYSADMIN_WFRAME"><?php  echo 'KwaMoja Default Configuration Items';?>
 	</a></FONT><br>
 	</td>
-<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo $sid."&lang=".$lang ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
+<!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
  -->
   </tr>
 
@@ -229,7 +229,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   </tr>
    <tr>
 	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><img <?php echo createComIcon($root_path,'update.gif','0','absmiddle') ?>></b> </FONT></td>
-	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="<?php echo $root_path; ?>/modules/news/newscolumns.php?sid=<?php echo $sid."&lang=$lang&target=edp&title=$LDEDP" ?>"><?php echo $LDNewsTxt ?></a></b> </FONT></td>
+	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="<?php echo $root_path; ?>/modules/news/newscolumns.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&target=edp&title=".care2x_h(rawurlencode((string)($LDEDP ?? '' ))) ?>"><?php echo $LDNewsTxt ?></a></b> </FONT></td>
   </tr>
   <tr>
 	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><img <?php echo createComIcon($root_path,'update.gif','0','absmiddle') ?>></b> </FONT></td>

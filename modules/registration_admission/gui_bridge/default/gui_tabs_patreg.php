@@ -46,7 +46,7 @@ if($tab_bot_line) $sDivClass = 'class="reg_div"'; else $sDivClass =  'class="adm
 
 $smarty->assign('sRegDividerClass',$sDivClass);
 
-if(!empty($subtitle)) $smarty->assign('sSubTitle','<font color="#000099" SIZE=3  FACE="verdana,Arial"><b>:: '.$subtitle.'</b></font>');
+if(!empty($subtitle)) $smarty->assign('sSubTitle','<font color="#000099" SIZE=3  FACE="verdana,Arial"><b>:: '.care2x_h($subtitle).'</b></font>');
 
 if(isset($current_encounter) && $current_encounter) $smarty->assign('sWarnText','<font size=2 FACE="verdana,Arial"> <img '.createComIcon($root_path,'warn.gif','0','absmiddle').'> '.$LDPersonIsAdmitted.'</font>');
 ?>

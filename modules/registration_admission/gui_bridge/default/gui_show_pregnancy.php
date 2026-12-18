@@ -36,7 +36,7 @@ if($rows){
 
   	<tr bgcolor="#fefefe">
     <td <?php echo $tbg; ?>><FONT color="#ff0000"><b><?php echo $LDEncounterNr; ?></b></font></td>
-    <td <?php echo $tbg; ?>><FONT color="#ff0000"><?php echo $pregbuf[$show_preg_enc]['encounter_nr'] ?></font></td>
+    <td <?php echo $tbg; ?>><FONT color="#ff0000"><?php echo (int)($pregbuf[$show_preg_enc]['encounter_nr']) ?></font></td>
   	</tr>
 
 <?php
@@ -53,38 +53,38 @@ if($rows){
     <td>
 	<?php
 			switch($x){
-				case 'delivery_date': echo formatDate2Local($pregbuf[$show_preg_enc][$x],$date_format); break;
-				case 'delivery_time': echo convertTimeToLocal($pregbuf[$show_preg_enc][$x]); break;
+				case 'delivery_date': echo care2x_h(formatDate2Local($pregbuf[$show_preg_enc][$x],$date_format)); break;
+				case 'delivery_time': echo care2x_h(convertTimeToLocal($pregbuf[$show_preg_enc][$x])); break;
 				case 'delivery_mode':
 					$buf=$obj->getDeliveryMode($pregbuf[$show_preg_enc]['delivery_mode']);
 					if(isset(${$buf['LD_var']}) && ${$buf['LD_var']}) echo ${$buf['LD_var']};
-						else echo $buf['name'];
+						else echo care2x_h($buf['name']);
 					break;
 				case 'outcome':
 					$buf=$obj->getOutcome($pregbuf[$show_preg_enc]['outcome']);
 					if(isset(${$buf['LD_var']}) && ${$buf['LD_var']}) echo ${$buf['LD_var']};
-						else echo $buf['name'];
+						else echo care2x_h($buf['name']);
 					break;
 				case 'induction_method':
 					$buf=$obj->getInductionMethod($pregbuf[$show_preg_enc][$x]);
 					if(isset(${$buf['LD_var']}) && ${$buf['LD_var']}) echo ${$buf['LD_var']};
-						else echo $buf['name'];
+						else echo care2x_h($buf['name']);
 					break;
 				case 'perineum':
 					$buf=$obj->getPerineum($pregbuf[$show_preg_enc][$x]);
 					if(isset(${$buf['LD_var']}) && ${$buf['LD_var']}) echo ${$buf['LD_var']};
-						else echo $buf['name'];
+						else echo care2x_h($buf['name']);
 					break;
 				case 'anaesth_type_nr':
 					$buf=$obj->getAnaesthesia($pregbuf[$show_preg_enc][$x]);
 					if(isset(${$buf['LD_var']}) && ${$buf['LD_var']}) echo ${$buf['LD_var']};
-						else echo $buf['name'];
+						else echo care2x_h($buf['name']);
 					break;
 				case 'child_encounter_nr':
 					if($pregbuf[$show_preg_enc][$x]){
 						$buf=explode(' ',$pregbuf[$show_preg_enc][$x]);
 						foreach($buf as $q=>$r){
-							 echo'<a href="aufnahme_daten_zeigen.php'.URL_APPEND.'&encounter_nr='.$r.'&origin=admit&target='.$target.'">'.$r.'</a> ';
+							 echo'<a href="aufnahme_daten_zeigen.php'.URL_APPEND.'&encounter_nr='.(int)$r.'&origin=admit&target='.care2x_h(rawurlencode((string)($target ?? ''))).'">'.care2x_h($r).'</a> ';
 						}
 					}
 					break;
@@ -96,7 +96,7 @@ if($rows){
 					if($pregbuf[$show_preg_enc][$x]) echo $LDYes;
 						else echo $LDNo;
 					break;
-				default: echo $pregbuf[$show_preg_enc][$x];
+				default: echo care2x_h($pregbuf[$show_preg_enc][$x]);
 			}
 	?></td>
   </tr>
@@ -118,8 +118,8 @@ if($rows){
     <td colspan=2>&nbsp;<br>
 	<img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
 	<a href="<?php
-		echo$thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='. strtr($target,' ','+').'&mode=new&allow_update='.$allow_update;
-		if($this_enc_preg) echo '&rec_nr='.$pregbuf[$show_preg_enc]['nr'];
+		echo$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='. rawurlencode((string)$target).'&mode=new&allow_update='.(int)$allow_update;
+		if($this_enc_preg) echo '&rec_nr='.(int)($pregbuf[$show_preg_enc]['nr']);
 	 ?>">
 <?php
 		if($no_enc_preg) echo $LDEnterNewRecord;
@@ -163,11 +163,11 @@ if($rows){
 			else echo '&nbsp;';
 ?>
 	</td>
-    <td><a href="<?php echo $thisfile.URL_APPEND.'&target='.$target.'&show_preg_enc='.$v['encounter_nr'] ?>"><?php echo $v['encounter_nr']; ?></a></td>
-    <td><?php echo @formatDate2Local($v['delivery_date'],$date_format); ?></td>
-    <td><?php echo $v['delivery_mode']; ?></td>
-    <td><?php echo $v['outcome']; ?></td>
-    <td><?php echo $v['nr_of_fetuses']; ?></td>
+    <td><a href="<?php echo $thisfile.URL_APPEND.'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&show_preg_enc='.(int)($v['encounter_nr']) ?>"><?php echo (int)($v['encounter_nr']); ?></a></td>
+    <td><?php echo care2x_h(@formatDate2Local($v['delivery_date'],$date_format)); ?></td>
+    <td><?php echo care2x_h($v['delivery_mode']); ?></td>
+    <td><?php echo care2x_h($v['outcome']); ?></td>
+    <td><?php echo care2x_h($v['nr_of_fetuses']); ?></td>
   </tr>
 
 <?php
