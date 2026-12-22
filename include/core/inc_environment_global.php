@@ -144,31 +144,71 @@ if (!ini_get('register_globals')) {
 	# application root. Cookie names that embed a session id are
 	# generalized before logging.
 	$care2x_extract_log=file_exists($root_path.'care2x-extract-log.on');
+	# Gear 2 allowlists: enforcement OFF unless flag file exists.
+	# With only the log flag on, would-drop keys are logged as
+	# dropped=[...] and still extracted (dry run).
+	$care2x_allow_enforce=file_exists($root_path.'care2x-extract-allowlist.on');
+	$care2x_allow=null;
+	$care2x_allowed=null;
+	if($care2x_extract_log||$care2x_allow_enforce){
+		$care2x_allow=require($root_path.'include/core/inc_extract_allowlist.php');
+		$care2x_script_name=isset($_SERVER['SCRIPT_NAME'])?$_SERVER['SCRIPT_NAME']:'';
+		$care2x_module='';
+		if(preg_match('#/modules/([A-Za-z0-9_]+)/#',$care2x_script_name,$care2x_mm)){
+			$care2x_module=$care2x_mm[1];
+		}
+		$care2x_allowed=array_flip($care2x_allow['common']);
+		if($care2x_module!==''&&isset($care2x_allow['modules'][$care2x_module])){
+			foreach($care2x_allow['modules'][$care2x_module] as $care2x_f){
+				$care2x_allowed[$care2x_f]=1;
+			}
+		}else{
+			# Unlisted area: never enforce, denylist only.
+			$care2x_allow_enforce=false;
+			$care2x_allowed=null;
+		}
+	}
 	$care2x_log_parts=array();
 	foreach(array('cookie'=>$_COOKIE,'post'=>$_POST,'get'=>$_GET) as $care2x_src=>$care2x_arr){
 		$care2x_filtered=array();
 		$care2x_seen=array();
 		$care2x_denied=array();
+		$care2x_dropped=array();
 		foreach($care2x_arr as $care2x_k=>$care2x_v){
 			if($care2x_extract_log && count($care2x_seen)<200
 				&& preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/',$care2x_k)){
-				$care2x_logk=$care2x_k;
+				$care2x_logk=preg_replace('/[0-9a-f]{16,}$/','*',$care2x_k);
 				if(strlen($care2x_logk)>40) $care2x_logk=substr($care2x_logk,0,20).'*';
 				$care2x_seen[]=$care2x_logk;
 			}
 			if(care2x_request_var_denied($care2x_k,$care2x_src)){
 				if($care2x_extract_log && count($care2x_denied)<50
 					&& preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/',$care2x_k)){
-					$care2x_denied[]=$care2x_k;
+					$care2x_denied[]=preg_replace('/[0-9a-f]{16,}$/','*',$care2x_k);
 				}
 				continue;
+			}
+			if($care2x_allowed!==null&&!isset($care2x_allowed[$care2x_k])){
+				# Numbered variants of an allowed base (bdata1, tdata2,
+				# row_eyes_1 style suffixes) stay allowed.
+				$care2x_base=preg_replace('/(_?[0-9]+)+$/','',$care2x_k);
+				if(!isset($care2x_allowed[$care2x_base])&&!isset($care2x_allowed[$care2x_base.'_'])
+					&&!preg_match('/^(bdata|tdata|btime|ttime)[0-9]+$/',$care2x_k)){
+					if($care2x_extract_log&&count($care2x_dropped)<50
+						&&preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/',$care2x_k)){
+						$care2x_dropped[]=preg_replace('/[0-9a-f]{16,}$/','*',$care2x_k);
+					}
+					if($care2x_allow_enforce) continue;
+				}
 			}
 			$care2x_filtered[$care2x_k]=$care2x_v;
 		}
 		extract($care2x_filtered, EXTR_SKIP);
 		if($care2x_extract_log){
 			$care2x_log_parts[]=$care2x_src.'=['.implode(',',$care2x_seen).']'
-				.' denied=['.implode(',',$care2x_denied).']';
+				.' denied=['.implode(',',$care2x_denied).']'
+				.' dropped=['.implode(',',$care2x_dropped).']'
+				.($care2x_allow_enforce?' enforce=1':'');
 		}
 	}
 	if($care2x_extract_log){
@@ -178,7 +218,9 @@ if (!ini_get('register_globals')) {
 	}
 	unset($care2x_extract_log,$care2x_log_parts,$care2x_src,$care2x_arr,
 		$care2x_filtered,$care2x_seen,$care2x_denied,$care2x_k,$care2x_v,
-		$care2x_logk,$care2x_script);
+		$care2x_logk,$care2x_script,$care2x_allow_enforce,$care2x_allow,
+		$care2x_allowed,$care2x_script_name,$care2x_module,$care2x_mm,
+		$care2x_f,$care2x_dropped,$care2x_base);
 	# The one bare $_SERVER variable pages rely on.
 	$REMOTE_ADDR=isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']:'';
 	# Explicit request language wins over any stale session value.
