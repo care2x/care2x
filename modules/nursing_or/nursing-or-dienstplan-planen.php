@@ -200,6 +200,7 @@ div.a3 {font-family: arial; font-size: 14; margin-left: 3; margin-right:3; }
   var urlholder;
   var infowinflag=0;
 
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script><script language="javascript">
 function popselect(elem,mode)
 {
 	w=window.screen.width;
@@ -210,7 +211,7 @@ function popselect(elem,mode)
 	var tyear=document.dienstplan.jahr.value;
 	urlholder="nursing-or-dienstplan-poppersonselect.php?elemid="+elem + "&dept_nr=<?php echo care2x_h($dept_nr) ?>&month="+tmonth+"&year="+tyear+ "&mode=" + mode + "&retpath=<?php echo care2x_h($retpath) ?>&user=<?php echo (care2x_h($ck_op_dienstplan_user ?? ''))."&lang=".care2x_h(rawurlencode((string)($lang)))."&sid=".care2x_h(rawurlencode((string)($sid))); ?>";
 
-	popselectwin=window.open(urlholder,"pop","width=" + ww + ",height=" + wh + ",menubar=no,resizable=yes,scrollbars=yes"); if(popselectwin) popselectwin.focus();
+	care2xOpenSearchModal(urlholder,420);
 	
 }
 

@@ -1,0 +1,41 @@
+<?php
+/* 2003-04-27 EL */
+$LDInsuranceCo='Ασφαλιστική εταιρεία';
+$LDInsuranceCoName='Όνομα ασφαλιστικής εταιρείας';
+$LDInsuranceCoID='ID ασφαλιστικής εταιρείας';
+$LDMainPhoneNr='Αρ. τηλεφώνου';
+$LDMainFaxNr='Αρ. φαξ';
+$LDAuxPhoneNr='Αρ. τηλεφώνου (βοηθητικό)';
+$LDAuxFaxNr='Αρ. φαξ (βοηθητικό)';
+$LDAddress='Κύρια διεύθυνση';
+$LDEmailAddress='Διεύθυνση email';
+$LDMailingAddress='Ταχυδρομική διεύθυνση';
+$LDBillingAddress='Διεύθυνση χρέωσης';
+$LDContactPerson='Πρόσωπο επικοινωνίας';
+$LDContactPersonPhoneNr='Αρ. τηλεφώνου προσώπου επικοινωνίας';
+$LDContactPersonFaxNr='Αρ. φαξ προσώπου επικοινωνίας';
+$LDContactPersonEmailAddr='Διεύθυνση email προσώπου επικοινωνίας.';
+$LDPlsEnterInfo='Παρακαλούμε εισαγάγετε τις πληροφορίες';
+$LDAlertFirmID='Λείπει το ID της ασφαλιστικής εταιρείας!';
+$LDAlertFirmName='Λείπει το όνομα της ασφαλιστικής εταιρείας!';
+$LDAlertBillingAddress='Λείπει η διεύθυνση χρέωσης!';
+$LDAlertMailingAddress='Λείπει η ταχυδρομική διεύθυνση!';
+$LDEnterAllFields='Παρακαλούμε συμπληρώστε όλα τα πεδία που σημειώνονται με <font color="red"><b>*</b></font>';
+$LDFirmID='ID εταιρείας';
+$LDNeedEmptyFormPls='Χρειάζομαι μια κενή φόρμα, παρακαλώ.';
+$LDData='Δεδομένα';
+$LDNewData='Νέα δεδομένα';
+$LDUpdateData='Ενημέρωση δεδομένων';
+$LDListAll='Λίστα όλων';
+$LDFirmExists='Το ID της ασφαλιστικής εταιρείας υπάρχει στη βάση δεδομένων.';
+$LDDataNoSave='Τα δεδομένα που εισήχθησαν δεν μπορούν να αποθηκευτούν.';
+$LDPlsChangeFirmID='Παρακαλούμε εισαγάγετε διαφορετικό ID εταιρείας';
+$LDFirmInfoSaved='Τα δεδομένα της εταιρείας αποθηκεύτηκαν επιτυχώς.';
+$LDPlsCheckData='Παρακαλούμε ελέγξτε τα δεδομένα.';
+$LDManager='Διαχείριση';
+$LDNewDataTxt='Εισαγωγή νέων δεδομένων ασφαλιστικής εταιρείας';
+$LDListAllTxt='Λίστα όλων των διαθέσιμων ασφαλιστικών εταιρειών';
+$LDSearch='Αναζήτηση';
+$LDSearchTxt='Αναζήτηση ασφαλιστικής εταιρείας';
+$LDSearchPrompt='Παρακαλούμε εισαγάγετε όνομα, ID ή διεύθυνση email εταιρείας';
+?>

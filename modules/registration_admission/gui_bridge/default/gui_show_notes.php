@@ -19,7 +19,7 @@ if($parent_admit){
 
 # Resolve href for close button
 
-if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfilen = $root_path."main/startframe.php".URL_APPEND;
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfilen = $root_path."main/landing.php".URL_APPEND;
 	else $breakfile = $breakfile.URL_APPEND."&target=entry";
 
 # Start Smarty templating here

@@ -445,24 +445,19 @@ if(!empty($rows) && isset($pagen)){
 <?php echo $LDSearchPrompt ?>
 
 <form action="nursing-patient-such-start.php" method="get" name="suchlogbuch" >
-<table border=0 cellspacing=0 cellpadding=1 bgcolor="#999999">
+<table border=0 cellspacing=0 cellpadding=1 class="care2x-nursing-search-card">
 	<tr>
 		<td>
-			<table border=0 cellspacing=0 cellpadding=5 bgcolor="#eeeeee">
+			<table border=0 cellspacing=0 cellpadding=5>
 			<tr>
-				<td class="prompt"><?php echo $LDSrcKeyword ?>:<br>
-					<input type="text" name="searchkey" size=40 maxlength=100 value="<?php if (isset($srcword) and $srcword!='') echo care2x_h($srcword); ?>">
+				<td class="prompt"><div class="care2x-search-prompt"><?php echo $LDSrcKeyword ?>:</div>
+					<div class="care2x-search-row"><input type="text" name="searchkey" size=40 maxlength=100 value="<?php if (isset($srcword) and $srcword!='') echo care2x_h($srcword); ?>"><?php echo createCssSubmitButton($LDSearch); ?></div>
 					<input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
 					<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
-					<input type="hidden" name="mode" value="such"><br>
-					<font size=2>
+					<input type="hidden" name="mode" value="such">
+					<div class="care2x-search-options"><font size=2>
 					<input type="checkbox" name="arch" value="1" <?php if(isset($arch)) echo "checked"; ?>> <?php echo $LDSearchArchive ?>
-					</font>
-				</td>
-			</tr>
-			<tr>
-				<td align=right>
-				<?php echo createCssSubmitButton($LDSearch); ?>
+					</font></div>
 				</td>
 			</tr>
 			</table>

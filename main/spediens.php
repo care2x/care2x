@@ -13,7 +13,7 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','specials.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-$breakfile='startframe.php'.URL_APPEND;
+$breakfile='landing.php'.URL_APPEND;
 $thisfile=basename(__FILE__);
 
 // reset all 2nd level lock cookies
@@ -67,6 +67,7 @@ $_SESSION['sess_dept_nr']=0; // reset the department number used in the session
 					createComIcon($root_path,'post_discussion.gif','0'),
 					createComIcon($root_path,'calmonth.gif','0'),
 					createComIcon($root_path,'bubble.gif','0'),
+					createComIcon($root_path,'headlines.gif','0'),
 					createComIcon($root_path,'calendar.gif','0'),
 					createComIcon($root_path,'settings_tree.gif','0'),
 					createComIcon($root_path,'padlock.gif','0'),
@@ -86,6 +87,7 @@ $aSubMenuText=array($LDPluginsTxt,
 					$LDStandbyDutyTxt,
 					$LDCalendarTxt,
 					$LDNewsTxt,
+					($LDHeadlinesTxt ?? 'Read the headline news page'),
 					$LDCalcTxt,
 					$LDUserConfigOptTxt,
 					$LDAccessPwTxt,
@@ -105,6 +107,7 @@ $aSubMenuItem=array('LDPlugins' => '<a href="'.$root_path.'plugins/plugins.php'.
 					'LDStandbyDuty' => '<a href="'.$root_path.'main/spediens-bdienst-zeit-erfassung.php'.URL_APPEND.'&retpath=spec">'.$LDStandbyDuty.'</a>',
 					'LDCalendar' => '<a href="'.$root_path.'modules/calendar/calendar.php'.URL_APPEND.'">'. $LDCalendar.'</a>',
 					'LDNews' => '<a href="'.$root_path.'modules/news/editor-pass.php'.URL_APPEND.'&dept_nr=1&title='.$LDEditTitle.'">'.$LDNews.'</a>',
+					'LDHeadlines' => '<a href="'.$root_path.'modules/news/start_page.php'.URL_APPEND.'">'.($LDHeadlines ?? $LDEditTitle ?? 'Headlines').'</a>',
 					'LDCalc' => '<a href="'.$root_path.'modules/tools/calculator.php'.URL_APPEND.'">'. $LDCalc.'</a>',
 					'LDUserConfigOpt' => '<a href="config_options.php'.URL_APPEND.'">'. $LDUserConfigOpt.'</a>',
 					'LDAccessPw' => '<a href="'.$root_path.'modules/myintranet/my-passw-change.php'.URL_APPEND.'">'. $LDAccessPw.'</a>',

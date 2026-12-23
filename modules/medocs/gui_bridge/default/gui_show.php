@@ -66,7 +66,7 @@ else echo (($_SESSION['sess_full_pid'] ?? ''));
 
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align="right">
 <a href="<?php echo $returnfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=show&type_nr='.$type_nr; ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?><a href="javascript:gethelp('admission_how2new.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php 
-if(($_COOKIE["ck_login_logged".$sid] ?? '')) echo "startframe.php?sid=".$sid."&lang=".$lang;
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) echo "../../main/landing.php?sid=".$sid."&lang=".$lang;
 	else echo $breakfile."?sid=$sid&target=entry&lang=$lang"; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </td>
 </tr>
@@ -239,7 +239,7 @@ if($mode=='show'){
 
 <p>
 <a href="
-<?php if(($_COOKIE['ck_login_logged'.$sid] ?? '')) echo 'startframe.php'.URL_APPEND;
+<?php if(($_COOKIE['ck_login_logged'.$sid] ?? '')) echo '../../main/landing.php'.URL_APPEND;
 else echo $breakfile.URL_APPEND;
 ?>
 "><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>

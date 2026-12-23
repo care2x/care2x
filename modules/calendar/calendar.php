@@ -20,7 +20,7 @@ require($root_path.'include/core/inc_2level_reset.php');
 
 require_once($root_path.'include/core/inc_config_color.php');
 
-if($retpath=='home') $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+if($retpath=='home') $breakfile=$root_path.'main/landing.php'.URL_APPEND;
 	else $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
 
 $datum=date('d.m.Y');

@@ -3,8 +3,8 @@ foreach(array('encounter_nr','referrer_diagnosis','referrer_dr','referrer_recom_
 
 # Resolve href for close button
 
-if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfilen = $root_path."main/startframe.php".URL_APPEND;
-	else $breakfile = $breakfile.URL_APPEND."&target=entry";
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfilen = $root_path."main/landing.php".URL_APPEND;
+	else $breakfile = $breakfile.URL_APPEND."&modal=1&target=entry";
 
 //gjergji : new calendar
 /*require_once ('../../../../js/jscalendar/calendar.php');
@@ -65,9 +65,10 @@ ob_start();
 <script  language="javascript">
 <!--
 
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script><script language="javascript"><!--
 function popSearchWin(target,obj_val,obj_name) {
 	urlholder="./data_search.php<?php echo URL_REDIRECT_APPEND; ?>&target="+target+"&obj_val="+obj_val+"&obj_name="+obj_name;
-	DSWIN<?php echo $sid ?>=window.open(urlholder,"wblabel<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");
+	care2xOpenSearchModal(urlholder);
 }
 
 <?php require($root_path.'include/core/inc_checkdate_lang.php'); ?>
@@ -507,7 +508,7 @@ if(!empty($rows)){
 ?>
 
 <p>
-<?php echo createCssButton($LDCancel,((($_COOKIE['ck_login_logged'.$sid] ?? ''))?'startframe.php':'patient.php').URL_APPEND,array('title'=>$LDCancelClose)); ?>
+<?php echo createCssButton($LDCancel,((($_COOKIE['ck_login_logged'.$sid] ?? ''))?'../../main/landing.php':'patient.php').URL_APPEND,array('title'=>$LDCancelClose)); ?>
 
 <p>
 

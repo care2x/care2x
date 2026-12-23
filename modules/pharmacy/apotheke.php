@@ -20,7 +20,7 @@ require($root_path.'include/core/inc_2level_reset.php');
 if(!isset($_SESSION['sess_path_referer'])) $_SESSION['sess_path_referer'] = "";
 if(!isset($_SESSION['sess_user_origin'])) $_SESSION['sess_user_origin'] = "";
 
-$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 
 $_SESSION['sess_path_referer']=$top_dir.basename(__FILE__);
 $_SESSION['sess_user_origin']='pharma';
@@ -69,7 +69,7 @@ if(preg_match("/_a_1_pharmadbadmin/",(string)$access->PermissionAreas()))
 <script language="javascript">
 <!--
 function closewin() {
-	location.href='startframe.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? ''))).'&lang='.care2x_h(rawurlencode((string)($lang ?? '')));?>';
+	location.href='../../main/landing.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? ''))).'&lang='.care2x_h(rawurlencode((string)($lang ?? '')));?>';
 }
 <?php
 

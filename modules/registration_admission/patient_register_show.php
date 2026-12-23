@@ -20,7 +20,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 $thisfile=basename(__FILE__);
 //$breakfile='patient.php';
 
-if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile=$root_path."main/startframe.php".URL_APPEND;
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile=$root_path."main/landing.php".URL_APPEND;
 	else $breakfile="patient.php".URL_APPEND."&target=entry";
 
 $admissionfile='aufnahme_start.php'.URL_APPEND;

@@ -7,7 +7,7 @@
  <meta name="Generator" content="various: Quanta, AceHTML 4 Freeware, NuSphere, PHP Coder">
  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
 
-<link rel="stylesheet" href="../../css/themes/default/default.css" type="text/css">
+<?php require($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 <script language="javascript" src="../../js/hilitebu.js"></script>
 
 <STYLE TYPE="text/css">
@@ -76,7 +76,7 @@ A:visited:hover {color: #cc0033;}
 			</TABLE>
 
 			<p>
-			<a href="../../main/startframe.php?ntid=false&lang=<?php echo care2x_h($lang ?? 'en'); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+			<a href="../../main/landing.php?ntid=false&lang=<?php echo care2x_h($lang ?? 'en'); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 			<p>
 			</blockquote>									

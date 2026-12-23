@@ -13,7 +13,7 @@ if(!empty($pid)){
 	}
 }
 if (!isset($photo_filename) || !is_string($photo_filename) || $photo_filename=='' || $photo_filename=='nopic' || !file_exists($root_path.$photo_path.'/'.$photo_filename)){
-   $img_source=createLDImgSrc($root_path,'x-blank.gif','0');
+   $img_source='src="'.$root_path.'gui/img/common/profile_placeholder.gif" border=0 width=150 height=150';
 }else{
 	# Escape the DB photo filename for the src attribute (Stage 5);
 	# filemtime/GetImageSize below still use the raw filename.

@@ -32,7 +32,7 @@ switch($target)
 {
 	case "headline": $allowedarea[]='headline';
 							$fileforward='headline-edit-select-art.php'.$append;
-							$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+							$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 							break;
 	case "cafenews": $allowedarea[]='cafenews';
 							$fileforward='cafenews-edit-select.php'.$append;
@@ -40,7 +40,7 @@ switch($target)
 							$breakfile="cafenews.php?sid=".$sid."&lang=".$lang;
 							break;
 	case "management": $allowedarea[]="management";
-							$breakfile="startframe.php?sid=$sid&lang=$lang&title=".strtr($title," ","+");
+							$breakfile="landing.php?sid=$sid&lang=$lang&title=".strtr($title," ","+");
 							break;
 	case "healthtips": $allowedarea[]="healthtip";
 							break;

@@ -70,7 +70,7 @@ $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'authors.gif','0'
 # href for the  help button
  $smarty->assign('pbHelp',"javascript:gethelp('login_config.php')");
 
- $smarty->assign('breakfile','startframe.php'.URL_APPEND);
+ $smarty->assign('breakfile','landing.php'.URL_APPEND);
 
  # Window bar title
  $smarty->assign('title',$LDLogin);
@@ -151,8 +151,8 @@ $smarty->assign('sWardSelect',$sTemp);
  #
 
  $smarty->assign('sSubmitFormButton','<input type="submit" value="'.$LDSave.'">');
- $smarty->assign('sNoChangeButton','<input type="button" value="'.$LDNoChange.'" onClick="window.location.href=\'startframe.php'.URL_REDIRECT_APPEND.'\'">');
- $smarty->assign('sCancelButton','<a href="startframe.php'.URL_APPEND.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
+ $smarty->assign('sNoChangeButton','<input type="button" value="'.$LDNoChange.'" onClick="window.location.href=\'landing.php'.URL_REDIRECT_APPEND.'\'">');
+ $smarty->assign('sCancelButton','<a href="landing.php'.URL_APPEND.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
  #
  # Prepare the hidden inputs

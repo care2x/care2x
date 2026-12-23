@@ -13,8 +13,7 @@ function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
 	urlholder="../../main/help-router.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')));?>&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? '')));?>&helpidx="+encodeURIComponent(x)+"&src="+encodeURIComponent(s);
-	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
-	window.helpwin.moveTo(0,0);
+	if(window.care2xOpenHelpModal){care2xOpenHelpModal(urlholder);}else{var _hs=document.createElement('script');_hs.src=(urlholder.indexOf('main/help-router.php')>=0)?urlholder.replace(/main\/help-router\.php.*/,'js/care2x-help-modal.js'):urlholder.replace(/help-router\.php.*/,'../js/care2x-help-modal.js');_hs.onload=function(){care2xOpenHelpModal(urlholder);};_hs.onerror=function(){window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");};document.head.appendChild(_hs);}
 }
 
 function printOut()
@@ -26,7 +25,7 @@ function printOut()
 // -->
 
 </script>
-<link rel="stylesheet" href="../../css/themes/default/default.css" type="text/css">
+<?php require($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 <script language="javascript" src="../../js/hilitebu.js"></script>
 
 <STYLE TYPE="text/css">

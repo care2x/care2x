@@ -40,8 +40,8 @@ switch($target)
 
 
 $thisfile=basename(__FILE__);
-//$breakfile='startframe.php'.URL_APPEND;
-$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+//$breakfile='../../main/landing.php'.URL_APPEND;
+$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 
 $userck='medocs_user';
 

@@ -26,7 +26,7 @@ $subtitle=$LDSubTitle[$target] ?? '';
 
 # Set default values
 $default_editor_script='modules/news/editor-4plus1-select-art.php';
-$default_start_page='main/startframe.php';
+$default_start_page='main/landing.php';
 $thisfile=basename(__FILE__);
 
 $_SESSION['sess_file_break']=$top_dir.$thisfile;

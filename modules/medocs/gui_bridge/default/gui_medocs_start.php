@@ -111,7 +111,7 @@ $entry_body_bgcolor='#ffffff';
   </tr>
 </table>
 
- <table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
+ <table border=0 cellpadding=10 class="care2x-medocs-search-card">
      <tr>
        <td>
 	   <?php

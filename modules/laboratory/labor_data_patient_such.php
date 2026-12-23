@@ -1,11 +1,13 @@
 <?php
-$keyword=$keyword??'';
-$search=$search??'';
-$editmode=$editmode??'';
-$linecount=$linecount??0;
-$datafound=$datafound??0;
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+# Defaults AFTER the environment include: preset before it, EXTR_SKIP
+# extract discards the posted keyword/search/editmode (Display 2 bug).
+if(!isset($keyword)||!is_scalar($keyword)) $keyword='';
+if(!isset($search)||!is_scalar($search)) $search='';
+if(!isset($editmode)||!is_scalar($editmode)) $editmode='';
+if(!isset($linecount)||!is_numeric($linecount)) $linecount=0;
+if(!isset($datafound)||!is_numeric($datafound)) $datafound=0;
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.2 - 2006-07-10

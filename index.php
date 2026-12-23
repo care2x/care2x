@@ -31,14 +31,24 @@ A copy of this notice is also available as file named copy_notice.txt under the 
 
 define('FROM_ROOT',1);
 
-if(!isset($mask)) $mask=false;
-if(!isset($cookie)) $cookie=false;
-if(!isset($_chg_lang_)) $_chg_lang_=false;
-if(!isset($boot)) $boot=false;
+# Do not preset $mask/$cookie/$_chg_lang_/$boot here: the hardened
+# register-globals emulation in inc_environment_global.php extracts
+# request vars with EXTR_SKIP, so preset defaults silently discard
+# ?mask=2 etc. (Display 2 toggle, language change). They are taken
+# explicitly, with validation, right after the include instead.
 if(!isset($sid)) $sid='';
 
 require('./roots.php');
 require('./include/core/inc_environment_global.php');
+
+# Explicit, validated request parameters (see note above).
+$mask_explicit = isset($_GET['mask']) && in_array((string)$_GET['mask'], array('1','2'), true);
+$mask = $mask_explicit ? (string)$_GET['mask'] : false;
+$boot = !empty($_GET['boot']);
+$_chg_lang_ = !empty($_GET['_chg_lang_']) || !empty($_POST['_chg_lang_']);
+$cookie = (isset($_GET['cookie']) && preg_match('/^[A-Za-z0-9_-]*$/', (string)$_GET['cookie']))
+	? (string)$_GET['cookie'] : '';
+$egal = !empty($_GET['egal']) ? '1' : '';
 error_reporting($ErrorLevel);
 //$db->debug=FALSE;
 
@@ -145,7 +155,10 @@ $sid=session_id();
 // include('./counter/count.php');
 
 
-if((isset($boot) && $boot)||!isset($_COOKIE['ck_config'])||empty($_COOKIE['ck_config'])) {
+# Never discard an existing ck_config on boot/display toggle: doing so
+# reset USERCONFIG to defaults (mainmenu_tree lost -> dtree opaque menu,
+# Monterey desktop gone) when returning Display 2 -> Display 1.
+if(!isset($_COOKIE['ck_config'])||empty($_COOKIE['ck_config'])) {
     configNew($bname,$bversion,$user_id,$ip,$cfgid);
 } else {
     $user_id=$_COOKIE['ck_config'];
@@ -164,6 +177,14 @@ if($cfg_obj->exists($user_id)) {
 }else{
 	$cfg_obj->_getDefault();
 	$USERCONFIG=$cfg_obj->buffer;
+}
+
+# No explicit ?mask= : restore the saved display mode so Display 2
+# persists across plain reloads (and a language-change save below
+# does not overwrite it with false).
+if(!$mask_explicit && isset($USERCONFIG['mask'])
+	&& in_array((string)$USERCONFIG['mask'], array('1','2'), true)) {
+	$mask = (string)$USERCONFIG['mask'];
 }
 
 # Load global configurations API
@@ -265,14 +286,9 @@ setcookie($ck_lang_buffer,$lang);*/
 
 /*$_COOKIE[$ck_lang_buffer]=$lang;*/
 	 //echo $mask;
-if((isset($mask) && $mask)||!$config_exists||$savelang) {
-	if(!$config_exists) {
-
-		//$cfg_obj->getConfig('default');
-		//$USERCONFIG=&$cfg_obj->buffer;
-
+if($mask_explicit||!$config_exists||$savelang) {
+	if(!$config_exists && empty($user_id)) {
 		configNew($bname,$bversion,$user_id,$ip,$cfgid);
-
 		$USERCONFIG['bname']=$bname;
 		$USERCONFIG['bversion']=$bversion;
 		$USERCONFIG['cid']=$cfgid;
@@ -291,7 +307,8 @@ if((isset($mask) && $mask)||!$config_exists||$savelang) {
 	// *****************************
 	$mask=$USERCONFIG['mask']; # save mask before serializing
 	$cfg_obj->saveConfig($user_id,$USERCONFIG);
-	setcookie('ck_config',$user_id,time()+(3600*24*365)); # expires after 1 year
+	$ck_path=rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'),'/').'/';
+	setcookie('ck_config',$user_id,time()+(3600*24*365),$ck_path); # expires after 1 year
 }
 
 #
@@ -337,7 +354,9 @@ $smarty->assign('LDNoFrame',$LDNoFrame);
 #
 # Assign the contents frame source
 #
-$smarty->assign('sContentsFrameSource',"src = \"blank.php?lang=$lang&sid=$sid\"");
+# Default landing: plain empty right frame. Menu clicks still load
+# their pages into CONTENTS; Home still opens the news start page.
+$smarty->assign('sContentsFrameSource','src = "main/landing.php?display='.($mask==2?'2':'1').'&v=desktop2"');
 
 #
 # Load the gui template

@@ -2196,14 +2196,14 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
 			<meta name="Generator" content="various: Quanta, AceHTML 4 Freeware, NuSphere, PHP Coder">
 			 <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
 
+			<script language="javascript" src="../../js/care2x-help-modal.js"></script>
 			<script language="javascript" >
 			<!--
 			function gethelp(x,s,x1,x2,x3,x4)
 			{
 			if (!x) x="";
 			urlholder="../../main/help-router.php'.URL_APPEND.'&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
-			helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
-			window.helpwin.moveTo(0,0);
+			if(window.care2xOpenHelpModal){care2xOpenHelpModal(urlholder);}else{window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");}
 			}
 			// -->
 			</script>
@@ -2232,7 +2232,7 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
 			<!--
 			function closewin()
 			{
-				location.href=\'startframe.php?sid='.$sid.'&lang='.$lang.'\';
+				location.href=\'../../main/landing.php?sid='.$sid.'&lang='.$lang.'\';
 			}
 			// -->
 			</script>

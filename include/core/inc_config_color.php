@@ -25,7 +25,7 @@ if(is_object($cfg_obj)) {
 # config may not contain yet (PHP 8 warns on undefined array keys).
 if(!is_array($cfg)) $cfg=array();
 $cfg_defaults=array(
-	'icons'=>'', 'control_buttons'=>'', 'css'=>'', 'mainmenu_tree'=>'',
+	'icons'=>'', 'control_buttons'=>'', 'css'=>'', 'mainmenu_tree'=>'', 'desktop_image'=>'',
 	'mascot'=>'', 'template_smarty'=>'', 'template_theme'=>'',
 	'thispc_dept_nr'=>'', 'thispc_phone'=>'', 'thispc_room_nr'=>'',
 	'dhtml'=>'1', 'mask'=>'1', 'bname'=>'', 'bversion'=>'',

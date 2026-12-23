@@ -1,0 +1,41 @@
+<?php
+/* 2003-04-27 EL */
+$LDInsuranceCo='Companie de asigurări';
+$LDInsuranceCoName='Numele companiei de asigurări';
+$LDInsuranceCoID='ID-ul companiei de asigurări';
+$LDMainPhoneNr='Nr. telefon'; 
+$LDMainFaxNr='Nr. fax';
+$LDAuxPhoneNr='Nr. telefon (auxiliar)'; 
+$LDAuxFaxNr='Nr. fax (auxiliar)';
+$LDAddress='Adresă principală';
+$LDEmailAddress='Adresă de e-mail';
+$LDMailingAddress='Adresă poștală';
+$LDBillingAddress='Adresă de facturare';
+$LDContactPerson='Persoană de contact';
+$LDContactPersonPhoneNr='Nr. de telefon al persoanei de contact';
+$LDContactPersonFaxNr='Nr. de fax al persoanei de contact';
+$LDContactPersonEmailAddr='Adresa de e-mail a persoanei de contact.';
+$LDPlsEnterInfo='Vă rugăm să introduceți informațiile';
+$LDAlertFirmID='Lipsește ID-ul companiei de asigurări!';
+$LDAlertFirmName='Lipsește numele companiei de asigurări!';
+$LDAlertBillingAddress='Lipsește adresa de facturare!';
+$LDAlertMailingAddress='Lipsește adresa poștală!';
+$LDEnterAllFields='Vă rugăm să completați toate câmpurile marcate cu <font color="red"><b>*</b></font>';
+$LDFirmID='ID firmă';
+$LDNeedEmptyFormPls='Am nevoie de un formular gol, vă rog.';
+$LDData='Date';
+$LDNewData='Date noi';
+$LDUpdateData='Actualizează datele';
+$LDListAll='Listează toate';
+$LDFirmExists='ID-ul firmei de asigurări există deja în baza de date.';
+$LDDataNoSave='Datele introduse nu pot fi salvate.';
+$LDPlsChangeFirmID='Vă rugăm să introduceți un alt ID de firmă';
+$LDFirmInfoSaved='Datele firmei au fost salvate cu succes.';
+$LDPlsCheckData='Vă rugăm să verificați datele.';
+$LDManager='Manager';
+$LDNewDataTxt='Introduceți datele unei firme de asigurări noi';
+$LDListAllTxt='Listează toate firmele de asigurări disponibile';
+$LDSearch='Caută';
+$LDSearchTxt='Caută o firmă de asigurări';
+$LDSearchPrompt='Vă rugăm să introduceți numele, ID-ul sau adresa de e-mail a firmei';
+?>

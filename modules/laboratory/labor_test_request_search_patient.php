@@ -145,7 +145,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
  $smarty->assign('pbHelp',"javascript:gethelp('request_search.php')");
 
  # href for close button
- if(($_COOKIE["ck_login_logged".$sid] ?? '')) $smarty->assign('breakfile',$root_path.'main/startframe.php'.URL_APPEND);
+ if(($_COOKIE["ck_login_logged".$sid] ?? '')) $smarty->assign('breakfile',$root_path.'main/landing.php'.URL_APPEND);
 	else  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title

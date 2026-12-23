@@ -1,0 +1,41 @@
+<?php
+/* 2003-04-27 EL */
+$LDInsuranceCo='Kompania e sigurimit';
+$LDInsuranceCoName='Emri i kompanisë së sigurimit';
+$LDInsuranceCoID='ID e kompanisë së sigurimit';
+$LDMainPhoneNr='Nr. i telefonit'; 
+$LDMainFaxNr='Nr. i faksit';
+$LDAuxPhoneNr='Nr. i telefonit (ndihmës)'; 
+$LDAuxFaxNr='Nr. i faksit (ndihmës)';
+$LDAddress='Adresa kryesore';
+$LDEmailAddress='Adresa e email-it';
+$LDMailingAddress='Adresa postare';
+$LDBillingAddress='Adresa e faturimit';
+$LDContactPerson='Personi i kontaktit';
+$LDContactPersonPhoneNr='Nr. i telefonit të personit të kontaktit';
+$LDContactPersonFaxNr='Nr. i faksit të personit të kontaktit';
+$LDContactPersonEmailAddr='Adresa e email-it të personit të kontaktit.';
+$LDPlsEnterInfo='Ju lutemi futni informacionin';
+$LDAlertFirmID='ID e kompanisë së sigurimit mungon!';
+$LDAlertFirmName='Emri i kompanisë së sigurimit mungon!';
+$LDAlertBillingAddress='Adresa e faturimit mungon!';
+$LDAlertMailingAddress='Adresa postare mungon!';
+$LDEnterAllFields='Ju lutemi plotësoni të gjitha fushat e shënuara me <font color="red"><b>*</b></font>';
+$LDFirmID='ID e firmës';
+$LDNeedEmptyFormPls='Më duhet një formular bosh, ju lutem.';
+$LDData='Të dhënat';
+$LDNewData='Të dhëna të reja';
+$LDUpdateData='Përditëso të dhënat';
+$LDListAll='Listo të gjitha';
+$LDFirmExists='ID e firmës së sigurimit ekziston në bazën e të dhënave.';
+$LDDataNoSave='Të dhënat e futura nuk mund të ruhen.';
+$LDPlsChangeFirmID='Ju lutemi futni një ID tjetër firme';
+$LDFirmInfoSaved='Të dhënat e firmës u ruajtën me sukses.';
+$LDPlsCheckData='Ju lutemi kontrolloni të dhënat.';
+$LDManager='Menaxheri';
+$LDNewDataTxt='Futni të dhënat e firmës së re të sigurimit';
+$LDListAllTxt='Listoni të gjitha firmat e disponueshme të sigurimit';
+$LDSearch='Kërko';
+$LDSearchTxt='Kërkoni një firmë sigurimi';
+$LDSearchPrompt='Ju lutemi futni emrin, ID-në ose adresën e email-it të një firme';
+?>

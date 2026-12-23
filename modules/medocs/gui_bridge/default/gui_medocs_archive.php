@@ -27,9 +27,10 @@ echo setCharSet();
 <script  language="javascript">
 <!--
 
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script><script language="javascript"><!--
 function popSearchWin(target,obj_val,obj_name) {
-	urlholder="<?php echo $root_path; ?>modules/registration_admission/data_search.php<?php echo URL_REDIRECT_APPEND; ?>&target="+encodeURIComponent(target)+"&obj_val="+encodeURIComponent(obj_val)+"&obj_name="+encodeURIComponent(obj_name);
-	DSWIN<?php echo $sid ?>=window.open(urlholder,"wblabel<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");
+	urlholder="<?php echo $root_path; ?>modules/registration_admission/data_search.php<?php echo URL_REDIRECT_APPEND; ?>&modal=1&target="+encodeURIComponent(target)+"&obj_val="+encodeURIComponent(obj_val)+"&obj_name="+encodeURIComponent(obj_name);
+	care2xOpenSearchModal(urlholder);
 }
 
 <?php require($root_path.'include/core/inc_checkdate_lang.php'); ?>
@@ -57,7 +58,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 
 <td bgcolor="<?php echo care2x_h($cfg['top_bgcolor'] ?? ''); ?>" align="right">
 <a href="javascript:gethelp('admission_how2new.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php
-if(function_exists('care2x_session_authenticated') && care2x_session_authenticated()) echo care2x_h($root_path.'main/startframe.php'.URL_APPEND);
+if(function_exists('care2x_session_authenticated') && care2x_session_authenticated()) echo care2x_h($root_path.'main/landing.php'.URL_APPEND);
 	else echo care2x_h(($breakfile ?? 'medocs_pass.php').URL_APPEND.'&target=entry'); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </td>
 </tr>
@@ -433,7 +434,7 @@ while(!empty($att_dr_service) && ($buffer=$att_dr_service->FetchRow()))
 
  --><p>
 <a href="
-<?php if(function_exists('care2x_session_authenticated') && care2x_session_authenticated()) echo care2x_h($root_path.'main/startframe.php'.URL_APPEND);
+<?php if(function_exists('care2x_session_authenticated') && care2x_session_authenticated()) echo care2x_h($root_path.'main/landing.php'.URL_APPEND);
 	else echo care2x_h('medocs_pass.php'.URL_APPEND);
 ?>
 "><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>

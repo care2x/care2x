@@ -12,7 +12,7 @@ error_reporting($ErrorLevel);
  require($root_path.'include/core/inc_2level_reset.php');
 
  $toggler=0;
- $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+ $breakfile=$root_path.'main/landing.php'.URL_APPEND;
 ///$db->debug=true;
  require_once($root_path.'include/care_api_classes/class_ward.php');
  // Load the wards info

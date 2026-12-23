@@ -38,7 +38,7 @@ $current_dept_nr = ($_SESSION['department_nr'] ?? '');
 //end: gjergji
 $thisfile=basename(__FILE__);
 if($origin=='patreg_reg') $breakfile = 'patient_register_show.php'.URL_APPEND.'&pid='.$pid;
-elseif(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile = $root_path.'main/startframe.php'.URL_APPEND;
+elseif(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile = $root_path.'main/landing.php'.URL_APPEND;
 elseif(!empty($_SESSION['sess_path_referer'])) $breakfile=$root_path.($_SESSION['sess_path_referer'] ?? '').URL_APPEND.'&pid='.$pid;
 else $breakfile = "aufnahme_pass.php".URL_APPEND."&target=entry";
 

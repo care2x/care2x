@@ -223,7 +223,6 @@ echo '</td></tr></table>';
 <?php echo $LDYear ?><input type="text" name="jahr" size=4 value="<?php echo care2x_h($pyear); ?>" >
 <?php echo createCssPlainButton('+1',array('title'=>($LDPlusYear ?? ''),'onclick'=>"cxjahr('1')")); ?>
 <?php echo createCssPlainButton('-1',array('title'=>($LDMinusYear ?? ''),'onclick'=>"cxjahr('0')")); ?>
-?>
 &nbsp;&nbsp;&nbsp;<?php echo createCssSubmitButton($LDGo); ?>
 <p>
 <input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">

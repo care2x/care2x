@@ -4,7 +4,7 @@ $returnfile=($_SESSION['sess_file_return'] ?? '');
 
 $_SESSION['sess_file_return']=$thisfile;
 
-if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile = $root_path."main/startframe.php".URL_APPEND;
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile = $root_path."main/landing.php".URL_APPEND;
 	else $breakfile = $breakfile.URL_APPEND."&target=entry";
 
 # Start Smarty templating here

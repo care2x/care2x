@@ -21,7 +21,7 @@ require($root_path.'include/core/inc_2level_reset.php');
 
 $fileforward='login-pc-config.php'.URL_REDIRECT_APPEND;
 $thisfile='login.php';
-$breakfile='startframe.php'.URL_APPEND;
+$breakfile='landing.php'.URL_APPEND;
 
 if(!isset($pass)) $pass='';
 if(!isset($keyword)) $keyword='';

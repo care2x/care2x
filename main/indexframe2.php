@@ -38,10 +38,7 @@ if (window.menuwin)  window.menuwin.close();
 </script>
 </HEAD>
 
-<BODY  marginwidth=0 marginheight=0 topmargin=0 leftmargin=0 onUnload="killmenu()" onLoad="if (window.focus) window.focus();
-<?php if($boot) echo 'window.parent.CONTENTS.location.replace(\'startframe.php?sid='.$sid.'&lang='.$lang.'&cookie='.$cookie.'\') ';
-?>
-"
+<BODY  marginwidth=0 marginheight=0 topmargin=0 leftmargin=0 onUnload="killmenu()" onLoad="if (window.focus) window.focus();"
 <?php
 echo 'bgcolor='.$cfg['idx_bgcolor'];
  if(!$cfg['dhtml']) echo ' link='.$cfg['idx_txtcolor'].' vlink='.$cfg['idx_txtcolor'].' alink='.$cfg['idx_alink']; ?> >

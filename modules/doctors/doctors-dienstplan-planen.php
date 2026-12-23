@@ -213,6 +213,7 @@ function makefwdpath($path,$dpt,$mo,$yr,$saved)
   var urlholder;
   var infowinflag=0;
 
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script><script language="javascript">
 function popselect(elem,mode)
 {
 	w=window.screen.width;

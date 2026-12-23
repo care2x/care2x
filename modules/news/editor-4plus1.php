@@ -75,7 +75,7 @@ var _editor_url="<?php echo $root_path.'js/html_editor/'; ?>";
 <table border=0>
   <tr >
 
-    <td valign=top><img <?php echo createLDImgSrc($root_path,'x-blank.gif','0') ?>  id="headpic"><br>
+    <td valign=top><img <?php echo 'src="'.$root_path.'gui/img/common/profile_placeholder.gif" border=0 width=150 height=150'; ?>  id="headpic"><br>
   </td>
 
     <td class="submenu" colspan=2><FONT color="#0000cc" size=3><b><?php echo $LDTitleTag ?>:</b><br>

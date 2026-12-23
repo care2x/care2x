@@ -24,11 +24,11 @@ if (!empty($_SESSION['sess_path_referer'])&&(($_SESSION['sess_path_referer'] ?? 
 		$breakfile=($_SESSION['sess_path_referer'] ?? '');
 	}else {
 		/* default startpage */
-		$breakfile = 'main/startframe.php';
+		$breakfile = 'main/landing.php';
 	}
 } else {
 	/* default startpage */
-	$breakfile = 'main/startframe.php';
+	$breakfile = 'main/landing.php';
 }
 $breakfile=$root_path.$breakfile.URL_APPEND;
 

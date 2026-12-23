@@ -15,12 +15,11 @@ function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
 	urlholder="../../main/help-router.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')))."&lang=".care2x_h(rawurlencode((string)($lang ?? '')));?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
-	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
-	window.helpwin.moveTo(0,0);
+	if(window.care2xOpenHelpModal){care2xOpenHelpModal(urlholder);}else{var _hs=document.createElement('script');_hs.src=(urlholder.indexOf('main/help-router.php')>=0)?urlholder.replace(/main\/help-router\.php.*/,'js/care2x-help-modal.js'):urlholder.replace(/help-router\.php.*/,'../js/care2x-help-modal.js');_hs.onload=function(){care2xOpenHelpModal(urlholder);};_hs.onerror=function(){window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");};document.head.appendChild(_hs);}
 }
 // -->
 </script>
-<link rel="stylesheet" href="../../css/themes/default/default.css" type="text/css">
+<?php require($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 <script language="javascript" src="../../js/hilitebu.js"></script>
 
 <STYLE TYPE="text/css">
@@ -40,7 +39,7 @@ function popPic(pid,nm){
 }
 function closewin()
 {
-	location.href='startframe.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')))."&lang=".care2x_h(rawurlencode((string)($lang ?? '')));?>';
+	location.href='../../main/landing.php?sid=<?php echo care2x_h(rawurlencode((string)($sid ?? '')))."&lang=".care2x_h(rawurlencode((string)($lang ?? '')));?>';
 }
 
 function open_pending_prescriptions(admission_type) {
@@ -71,7 +70,7 @@ function open_pending_prescriptions(admission_type) {
   <td bgcolor="#99ccff" align=right><a
    href="pharmacy_tz.php<?php echo URL_APPEND; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a
    href="javascript:gethelp('pharmacy_menu.php','Pharmacy :: Main Menu')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
-   href="../../modules/news/start_page.php?ntid=false&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>  </td>
+   href="../../main/landing.php?ntid=false&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>  </td>
  </tr>
  </table>		</td>
 	</tr>
@@ -171,7 +170,7 @@ function open_pending_prescriptions(admission_type) {
 			</TABLE>
 
 			<p>
-			<a href="../../main/startframe.php?ntid=false&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+			<a href="../../main/landing.php?ntid=false&lang=<?php echo care2x_h(rawurlencode((string)($lang ?? ''))); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 			<p>
 			</blockquote>

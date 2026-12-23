@@ -23,7 +23,7 @@ if(!isset($_SESSION['sess_file_forward'])) $_SESSION['sess_file_forward'] = "";
 $breakfile=$root_path.($_SESSION['sess_path_referer'] ?? '');
 
 if(!file_exists($breakfile)) {
-    $breakfile=$root_path.'main/startframe.php';
+    $breakfile=$root_path.'main/landing.php';
 }
 
 $breakfile=$breakfile.URL_APPEND;

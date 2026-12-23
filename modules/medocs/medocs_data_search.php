@@ -215,7 +215,7 @@ ob_start();
 ?>
 
 <ul>
-	<table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
+	<table border=0 cellpadding=10 class="care2x-medocs-search-card">
 		<tr>
 			<td>
 				<?php
@@ -232,7 +232,7 @@ ob_start();
 <?php
 if($mode=='search'||$mode=='paginate'){
 
-	if ($linecount) echo '<hr width=80% align=left>'.str_replace("~nr~",(int)$totalcount,$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';
+	if ($linecount) echo '<div class="care2x-medocs-result-card">'.str_replace("~nr~",(int)$totalcount,$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';
 		else echo str_replace('~nr~','0',$LDSearchFound);
 
 	if ($linecount) {
@@ -252,7 +252,7 @@ if($mode=='search'||$mode=='paginate'){
 		$tbg= 'background="'.$root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg.'"';
 
 		echo '
-			<table border=0 cellpadding=2 cellspacing=1>
+			<table border=0 cellpadding=2 cellspacing=1 class="care2x-medocs-result-list">
 			<tr class="adm_list_titlebar">';
 
 ?>
@@ -317,14 +317,14 @@ if($mode=='search'||$mode=='paginate'){
 						<tr><td colspan=5>'.$pagen->makePrevLink($LDPrevious).'</td>
 						<td align=right>'.$pagen->makeNextLink($LDNext).'</td>
 						</tr>
-						</table>';
+						</table></div>';
 					if($linecount>$pagen->MaxCount())
 					{
 					    /* Set the appending nr for the searchform */
 					    $searchform_count=2;
 					?>
 			<p>
-		 <table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
+		 <table border=0 cellpadding=10 class="care2x-medocs-search-card">
      <tr>
        <td>
 	   <?php

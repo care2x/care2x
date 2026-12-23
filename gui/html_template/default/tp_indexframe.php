@@ -24,7 +24,7 @@ function checkIfChanged(lang)
 </HEAD>
 
 <BODY onLoad="if (window.focus) window.focus();
-<?php if($boot) echo 'window.parent.CONTENTS.location.replace(\'startframe.php?sid='.$sid.'&lang='.$lang.'&egal='.$egal.'&cookie='.$cookie.'\');';
+<?php if($boot) echo 'window.parent.CONTENTS.location.replace(\'landing.php?sid='.$sid.'&lang='.$lang.'&egal='.$egal.'&cookie='.$cookie.'\');';
 ?>
 "
 <?php

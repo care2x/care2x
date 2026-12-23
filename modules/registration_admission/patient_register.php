@@ -22,7 +22,7 @@ require($root_path.'include/core/inc_front_chain_lang.php');
 $error=0;
 $error_person_exists=0;
 $thisfile=basename(__FILE__);
-$default_filebreak=$root_path.'main/startframe.php'.URL_APPEND;
+$default_filebreak=$root_path.'main/landing.php'.URL_APPEND;
 
 if(empty($_SESSION['sess_path_referer']) || !file_exists($root_path.($_SESSION['sess_path_referer'] ?? ''))) {
     $breakfile=$default_filebreak;

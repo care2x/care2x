@@ -213,7 +213,7 @@ class smarty_care extends Smarty {
 		$this->assign('pbHelp',"javascript:gethelp()");
 
 		# By default the break/close button points to the main startframe
-		$this->assign('breakfile',$this->root_path.'main/startframe.php'.URL_APPEND);
+		$this->assign('breakfile',$this->root_path.'main/landing.php'.URL_APPEND);
 
 
 		# By default the toolbar title is empty

@@ -14,7 +14,7 @@ define('LANG_FILE','products.php');
 define('NO_2LEVEL_CHK','1');
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 // reset all 2nd level lock cookies
 require($root_path.'include/core/inc_2level_reset.php');
 require ($root_path.'include/care_api_classes/class_access.php');

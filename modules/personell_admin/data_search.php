@@ -49,6 +49,7 @@ $limitselect=FALSE;
 # the form name was moved outside of the sql query because otherwise the element names become too long and get pruned by PostgreSQL
 
 $formname ='aufnahmeform';
+$care2x_modal=!empty($_REQUEST['modal']); if($care2x_modal) $search_script=$thisfile.'?modal=1';
 
 if(isset($target)) {
    switch ($target)
@@ -127,13 +128,14 @@ $entry_body_bgcolor='#ffffff';
 ?><?php html_rtl($lang); ?>
 <head>
 <?php echo setCharSet(); ?>
-<title><?php echo $title ?></title>
+<title><?php echo care2x_h($title ?? '') ?></title>
+<?php include($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 
 
 <script language="javascript">
 <!-- Script Begin
 function setValue(val) {
-	mywin=parent.window.opener;
+	mywin=window.opener||window.parent;
 	var array_val= val.split("|");
 	<?php
 	$var_parent_document=array_keys($sql_value[0]);
@@ -144,7 +146,7 @@ function setValue(val) {
 		$indice++;
 		};
 	?>
-	this.window.close();
+	if(window.opener){this.window.close();}else if(window.parent.care2xCloseSearchModal){window.parent.care2xCloseSearchModal();}
 	mywin.focus();
 }
 
@@ -152,11 +154,11 @@ function setValue(val) {
 //  Script End -->
 </script>
 </head>
-<body><font face=arial>
+<body class="care2x-popup-search<?php echo $care2x_modal?' care2x-modal-search':''; ?>"><font face=arial>
 
 <font size=3><b><?php echo $title ?></b></font>
 
-		 <table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+		 <table border=0 cellpadding=10 class="care2x-popup-search-card">
      <tr>
        <td>
 <?php
@@ -170,9 +172,9 @@ include($root_path.'include/core/inc_patient_searchmask.php');
 <?php
 if($mode=='search')  {
     if(!$linecount) $linecount=0;
-    echo '<hr width=80% align=left>'.str_replace("~nr~",$linecount,$LDSearchFoundData).'<p>';
+    echo ''.str_replace("~nr~",$linecount,$LDSearchFoundData).'<p>';
 } else {
-    echo '<hr width=80% align=left><font size=4 color="#990000">'.$LDTop.' '.$quicklistmaxnr.' '.$LDQuickList.'</font>';
+    
 }
 
     //echo $mode;
@@ -180,8 +182,8 @@ if($mode=='search')  {
 	{
          $count=0;
 	 					echo '
-						<table border=0 cellpadding=2 cellspacing=1>
-						<tr bgcolor="#66ee66" background="'.$root_path.'gui/img/common/default/tableHeaderbg.gif">';
+						<table border=0 cellpadding=2 cellspacing=1 class="care2x-popup-results">
+						<tr class="care2x-popup-results-head">';
 
 						echo'
 						<td><font face=arial size=2 color="#336633"><b>'.$itemname.'</b></td>';
@@ -235,7 +237,7 @@ if($mode=='search')  {
 					{
 ?>
          <p>
-		 <table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+		 <table border=0 cellpadding=10 class="care2x-popup-search-card">
      <tr>
        <td>
 	   <?php

@@ -5,7 +5,7 @@ if(($_SESSION['sess_user_origin'] ?? '')=='admission') {
 }elseif(($_SESSION['sess_user_origin'] ?? '')=='registration'){
 	$breakfile=$root_path.'modules/registration_admission/show_medocs.php'.URL_APPEND.'&pid='.rawurlencode((string)($_SESSION['sess_pid'] ?? ''));
 }elseif(function_exists('care2x_session_authenticated') && care2x_session_authenticated()){
-	$breakfile=$root_path.'main/startframe.php';
+	$breakfile=$root_path.'main/landing.php';
 }else{
 	$breakfile='medocs_pass.php';
 }

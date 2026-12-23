@@ -14,7 +14,7 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','abteilung.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 
 # Start Smarty templating here
  /**

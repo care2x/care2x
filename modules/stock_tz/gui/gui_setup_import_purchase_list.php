@@ -2,7 +2,7 @@
 <head>
 <title>Care2x - Stock</title>
 <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
-<link href="../../css/themes/default/default.css" rel="stylesheet" type="text/css">
+<?php require($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 </head>
 
 <body>
@@ -17,7 +17,7 @@
 	  	<td align="right" width="213"><a href="<?php echo care2x_h($_SESSION['backpath_diag'] ?? 'stock_main_menu.php');?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><?php if(($_SESSION['ispopup'] ?? '')=="true")
 	  		$closelink='javascript:window.close();';
 	  	else
-	  		$closelink='../../main/startframe.php?ntid=false&lang='.(isset($lang)?$lang:'en');
+	  		$closelink='../../main/landing.php?ntid=false&lang='.(isset($lang)?$lang:'en');
 	  	?><a href="<?php echo care2x_h($closelink); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 	  	</td>
 	  </tr>

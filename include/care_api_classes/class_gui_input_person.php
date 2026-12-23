@@ -649,6 +649,7 @@ class GuiInputPerson {
 		$sTemp='';
 		ob_start();
 ?>
+		<script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script>
 		<script  language="javascript">
 
 		function forceSave(){
@@ -661,8 +662,8 @@ class GuiInputPerson {
 		}
 
 		function popSearchWin(target,obj_val,obj_name){
-			urlholder="./data_search.php<?php echo URL_REDIRECT_APPEND; ?>&target="+target+"&obj_val="+obj_val+"&obj_name="+obj_name;
-			DSWIN<?php echo $sid ?>=window.open(urlholder,"wblabel<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");
+			urlholder="./data_search.php<?php echo URL_REDIRECT_APPEND; ?>&modal=1&target="+target+"&obj_val="+obj_val+"&obj_name="+obj_name;
+			care2xOpenSearchModal(urlholder);
 		}
 
 		function chkform(d) {

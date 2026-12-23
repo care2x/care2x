@@ -36,7 +36,7 @@ switch($target){
 
 
 $thisfile=basename(__FILE__);
-//$breakfile='startframe.php'.URL_APPEND;
+//$breakfile='../../main/landing.php'.URL_APPEND;
 $breakfile='radiolog.php'.URL_APPEND;
 
 $userck='ck_radio_user';

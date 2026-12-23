@@ -21,7 +21,7 @@ if(isset($_SESSION['sess_personell_nr']) && ($_SESSION['sess_user_origin'] ?? ''
 }elseif(file_exists($root_path.($_SESSION['sess_path_referer'] ?? ''))){
 	$breakfile=$root_path.($_SESSION['sess_path_referer'] ?? '').URL_APPEND;
 }else{
-	$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+	$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 }
 
 //$db->debug=1;
@@ -148,7 +148,7 @@ if ($linecount>0) {
 						<input type="hidden" name="lang" value="'.$lang.'">
 						</FORM>
 						<p>
-						<FORM action="startframe.php" >
+						<FORM action="../../main/landing.php" >
 						<input type="hidden" name="sid" value="'.$sid.'">
 						<input type="hidden" name="lang" value="'.$lang.'">
 

@@ -61,6 +61,12 @@ $limitselect = FALSE;
 
 
 $formname = 'aufnahmeform';
+# In-page modal mode (2026-12-23): loaded in a <dialog> iframe by
+# popSearchWin; setValue() then writes to window.parent and closes
+# the dialog instead of a popup window. Keep modal=1 through the
+# search form POST by pointing its action back here with the flag.
+$care2x_modal = !empty($_REQUEST['modal']);
+if($care2x_modal) $search_script = $thisfile.'?modal=1';
 
 if (isset ( $target )) {
 	switch ($target) {
@@ -161,12 +167,13 @@ echo setCharSet ();
 <title><?php
 $title = $title ?? '';
 echo care2x_h($title)?></title>
+<?php include($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 
 
 <script language="javascript">
 <!-- Script Begin
 function setValue(val) {
-	mywin=parent.window.opener;
+	mywin=window.opener||window.parent;
 	var array_val= val.split("|");
 	<?php
 	$sql_value = $sql_value ?? array();
@@ -183,7 +190,8 @@ function setValue(val) {
 	}
 	;
 	?>
-	this.window.close();
+	if(window.opener){ this.window.close(); }
+	else if(window.parent.care2xCloseSearchModal){ window.parent.care2xCloseSearchModal(); }
 	mywin.focus();
 }
 
@@ -191,13 +199,11 @@ function setValue(val) {
 //  Script End -->
 </script>
 </head>
-<body>
+<body class="care2x-popup-search<?php echo $care2x_modal ? ' care2x-modal-search' : ''; ?>">
 <font face=arial> <font size=3><b><?php
 echo care2x_h($title)?></b></font>
 
-<table border=0 cellpadding=10
-	bgcolor="<?php
-	echo $entry_border_bgcolor?>">
+<table border=0 cellpadding=10 class="care2x-popup-search-card">
 	<tr>
 		<td>
 <?php
@@ -212,17 +218,15 @@ include ($root_path . 'include/core/inc_patient_searchmask.php');
 if ($mode == 'search') {
 	if (! $linecount)
 		$linecount = 0;
-	echo '<hr width=80% align=left>' . str_replace ( "~nr~", $linecount, $LDSearchFoundData ) . '<p>';
-} else {
-	echo '<hr width=80% align=left><font size=4 color="#990000">' . $LDTop . ' ' . $quicklistmaxnr . ' ' . $LDQuickList . '</font>';
+	echo str_replace ( "~nr~", $linecount, $LDSearchFoundData ) . '<p>';
 }
 
 //echo $mode;
 if ($linecount) {
 	$count = 0;
 	echo '
-						<table border=0 cellpadding=2 cellspacing=1>
-						<tr bgcolor="#66ee66" background="' . $root_path . 'gui/img/common/default/tableHeaderbg.gif">';
+						<table border=0 cellpadding=2 cellspacing=1 class="care2x-popup-results">
+						<tr class="care2x-popup-results-head">';
 
 	echo '
 						<td><font face=arial size=2 color="#336633"><b>' . care2x_h($itemname) . '</b></td>';
@@ -291,9 +295,7 @@ if ($linecount) {
          <p>
 
 
-<table border=0 cellpadding=10
-	bgcolor="<?php
-		echo $entry_border_bgcolor?>">
+<table border=0 cellpadding=10 class="care2x-popup-search-card">
 	<tr>
 		<td>
 	   <?php

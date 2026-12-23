@@ -13,7 +13,7 @@ $error = $error ?? '';
  <TITLE>Manage Dealers</TITLE>
  <meta name="Description" content="Hospital and Healthcare Integrated Information System - CARE2x">
  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
-<link rel="stylesheet" href="../../css/themes/default/default.css" type="text/css">
+<?php require($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 <script language="javascript" src="../../js/hilitebu.js"></script>
 <STYLE TYPE="text/css">
 A:link  {color: #000066;}

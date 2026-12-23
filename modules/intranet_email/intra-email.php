@@ -440,16 +440,17 @@ function chkCompose(d)
 		eval("document.mailform."+feld+".focus()");
 	}
 
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script><script language="javascript"><!--
 function showAll()
 {
 	url="intra-email-showaddr.php?sid=<?php echo "$sid&lang=$lang&mode=$mode&folder=$folder&l2h=$l2h" ?>";
 	//window.location.href=url;
-	addrwin=window.open(url,"addrwin","width=600,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	care2xOpenSearchModal(url,640);
 }
 function chgQuickAddr()
 {
 	url="intra-email-chgQaddr.php?sid=<?php echo "$sid&lang=$lang&eadd=".($_COOKIE[$local_user.$sid] ?? '') ?>";
-	addrwin=window.open(url,"addrwin","width=600,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	care2xOpenSearchModal(url,640);
 }
 <?php endif; ?>
 // -->

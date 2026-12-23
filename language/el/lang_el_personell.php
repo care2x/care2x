@@ -1,0 +1,42 @@
+<?php
+$LDPlsFindPersonFirst='Παρακαλούμε βρείτε πρώτα το πρόσωπο';
+$LDSearchPersonell='Αναζήτηση υπαλλήλου';
+$LDPersonRegister='Εγγραφή προσώπου';
+$LDShortID='Σύντομο ID';
+$LDJobNr='Αρ. εργασίας';
+$LDJobFunction='Θέση εργασίας';
+$LDDateJoin='Ημερομηνία πρόσληψης';
+$LDDateExit='Ημερομηνία αποχώρησης';
+$LDContractClass='Τύπος σύμβασης';
+$LDContractStart='Έναρξη σύμβασης';
+$LDContractEnd='Λήξη σύμβασης';
+$LDPayClass='Κατηγορία αμοιβής';
+$LDPaySubClass='Υποκατηγορία αμοιβής';
+$LDLocalPremiumID='Κατηγορία τοπικού επιδόματος';
+$LDTaxAccountNr='Αρ. φορολογικού λογαριασμού';
+$LDInternalRevenueCode='Κωδικός εσωτερικών εσόδων';
+$LDNrWorkDay='Αρ. εργάσιμων ημερών';
+$LDNrWeekHour='Αρ. ωρών εβδομάδας';
+$LDNrVacationDay='Αρ. ημερών άδειας';
+$LDMultipleEmployer='Πολλαπλή απασχόληση;';
+$LDPersonellNr='Αρ. υπαλλήλου';
+$LDPersonCurrentlyEmployed='Το πρόσωπο εργάζεται αυτή τη στιγμή';
+$LDRecordedBy='Καταχωρήθηκε από';
+$LDNrDependent='Αρ. εξαρτώμενων μελών';
+$LDPersonellData='Δεδομένα υπαλλήλου';
+$LDEnterNewEmployment='Εισαγωγή δεδομένων νέου υπαλλήλου';
+$LDRegNewPerson='Εγγραφή βασικών δεδομένων νέου προσώπου';
+$LDFindPersonell='Εύρεση υπαλλήλου';
+$LDPersonalID='Προσωπικό ID';
+$LDAssignDoctorDept='Ανάθεση ως ΓΙΑΤΡΟΥ σε τμήμα';
+$LDAssignNurseDept='Ανάθεση ως ΝΟΣΗΛΕΥΤΗ σε τμήμα';
+$LDAddPhoneInfo='Προσθήκη πληροφοριών τηλεφώνου/βομβητή';
+$LDOptions4Employee='Επιλογές για αυτόν τον υπάλληλο';
+$LDPayrollOptions='Επιλογές μισθοδοσίας';
+$LDLegalDocuments='Νομικά έγγραφα';
+$LDShowPersonalData='Εμφάνιση προσωπικών δεδομένων';
+/* 2003-05-17 EL */
+$LDEnterEmployeeSearchKey='Εισαγάγετε λέξη-κλειδί αναζήτησης: π.χ. αρ. υπαλλήλου, όνομα ή επώνυμο.';
+$LDPersonnelManagement='Διαχείριση προσωπικού';
+$LDNewEmployee='Νέος υπάλληλος';
+?>

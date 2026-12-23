@@ -16,7 +16,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 require($root_path.'include/core/inc_2level_reset.php');
 
 if(!isset($_SESSION['sess_path_referer'])) $_SESSION['sess_path_referer'] = "";
-$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 
 $_SESSION['sess_path_referer']=$top_dir.basename(__FILE__);
 # Erase the cookie

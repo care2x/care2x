@@ -81,9 +81,9 @@ class GuiSearchPerson {
 	# Tipps tricks flag
 	var $showtips = TRUE;
 
-	var $closefile='main/startframe.php';
+	var $closefile='main/landing.php';
 	var $thisfile ='' ;
-	var $cancelfile = 'main/startframe.php';
+	var $cancelfile = 'main/landing.php';
 	var $targetfile = '';
 	var $searchfile = '';
 

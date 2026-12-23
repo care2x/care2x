@@ -6,12 +6,15 @@ Care2X is an integrated, open-source hospital information system (HIS). It bring
 
 ## Current status
 
-Care2X is being revived on modern PHP. The current code (commit `8c4e7334`)
-runs on **PHP 8.3.36 with MySQL 5.7.44**, with CSS capsule buttons replacing
-the old image buttons, **10 languages** (Arabic, German, English, Spanish,
-French, Italian, Portuguese, Swahili, Vietnamese, and Simplified Chinese),
-and the Tanzania modules (Pharmacy TZ, Stock TZ, prescription) restored
-beside the originals.
+**Version 3.0.1** (2026-12-23) is the current revival package. It runs on
+**PHP 8.3 with MySQL 5.7**, with security hardening, a centralized CSS
+design system (Mac/Capsule menu styles, desktop gallery, frosted cards,
+modal search/help), CSS capsule buttons replacing the old image buttons,
+**13 languages** (Albanian, Arabic, German, Greek, English, Spanish,
+French, Italian, Portuguese, Romanian, Swahili, Vietnamese, and
+Simplified Chinese), and the Tanzania modules (Pharmacy TZ, Stock TZ,
+prescription) restored beside the originals. Original workflow charts
+and ER diagrams are recovered under `docs/`.
 
 **This is not considered a stable release yet.** A stable release is coming
 later. Testing and feedback are welcome; please do not deploy this in
@@ -43,7 +46,7 @@ It can run on a single computer, a hospital intranet, or a wider network of hosp
 - Smart data validation that corrects common entry errors, especially dates and times, and checks clinical consistency, such as a single primary surgeon.
 - Explicit, password-protected access rights, with logging of access attempts. Viewing or changing patient data requires the appropriate rights.
 - Configurable colors and display modes, plus a workstation identity that can pre-fill location-specific fields.
-- Multilingual interface in 10 languages: Arabic (with right-to-left layout), German, English, Spanish, French, Italian, Portuguese, Swahili, Vietnamese, and Simplified Chinese. Newer translations are machine-produced and await native-speaker review before clinical use.
+- Multilingual interface in 13 languages: Albanian, Arabic (with right-to-left layout), German, Greek, English, Spanish, French, Italian, Portuguese, Romanian, Swahili, Vietnamese, and Simplified Chinese. Newer translations are machine-produced and await native-speaker review before clinical use.
 - Shortcuts, frequency-sorted "quick lists," and online editors for news and similar content.
 
 ## Architecture

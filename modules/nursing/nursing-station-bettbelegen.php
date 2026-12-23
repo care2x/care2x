@@ -151,21 +151,19 @@ ob_start();
 
  <form action="nursing-station-bettbelegen.php" method="post" name="psearch" onSubmit="return pruf(this)">
  <div class="prompt"><?php echo $LDSearchPatient; ?></div>
- <table border=0 cellspacing=0 cellpadding=1>
+ <table border=0 cellspacing=0 cellpadding=1 class="care2x-nursing-search-card">
    <tr>
-     <td bgcolor=#0>
+     <td>
 
-	 <table border=0 bgcolor=#ffffcc cellspacing=0 cellpadding=10>
+	 <table border=0 cellspacing=0 cellpadding=10>
 		<tr>
 		    <td colspan=2><font face=verdana,arial size=2><?php echo $LDSearchPrompt ?></td>
 		</tr>
 		<tr>
-			<td><input type="text" name="searchkey" size=40 maxlength=40 value=<?php echo care2x_h($searchkey); ?>></td>
-			<td>&nbsp;</td>
+			<td colspan=2><div class="care2x-search-row"><input type="text" name="searchkey" size=40 maxlength=40 value="<?php echo care2x_h($searchkey); ?>"><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?></div></td>
 		</tr>
 		<tr>
-			<td><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?> </td>
-			<td> <a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a></td>
+			<td colspan=2> <a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a></td>
 		</tr>
 	</table>
 

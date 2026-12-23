@@ -21,26 +21,25 @@ if(!isset($searchform_count) || !$searchform_count){
 }
 ?>
 
-	<table border=0 cellspacing=5 cellpadding=5>
+	<table border=0 cellspacing=5 cellpadding=5 class="care2x-searchmask">
 		<tr bgcolor="<?php if($searchmask_bgcolor)  echo care2x_h($searchmask_bgcolor); else echo "#ffffff"; ?>">
 			<td>
 
 			<form	method="post" name="searchform<?php if($searchform_count) echo "_".$searchform_count; ?>" onSubmit="return chkSearch(this)"
 				<?php if(isset($search_script) && $search_script!='') echo 'action="'.care2x_h($search_script).'"'; ?>
 			>
-				&nbsp;
-				<br>
-				<?php echo $searchprompt ?>:
-				<br>
-				<input type="text" name="searchkey" size=40 maxlength=80><p>
+				<div class="care2x-search-prompt"><?php echo $searchprompt ?>:</div>
+				<div class="care2x-search-row">
+				<input type="text" name="searchkey" size=40 maxlength=80>
+				<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>
+				</div>
 <?php
 				if(defined('SHOW_FIRSTNAME_CONTROLLER')&&SHOW_FIRSTNAME_CONTROLLER){
 ?>
-				<input type="checkbox" name="firstname_too" <?php if(isset($firstname_too) && $firstname_too) echo 'checked'; ?>> <?php echo $LDIncludeFirstName; ?><p>
+				<div class="care2x-search-options"><input type="checkbox" name="firstname_too" <?php if(isset($firstname_too) && $firstname_too) echo 'checked'; ?>> <?php echo $LDIncludeFirstName; ?></div>
 <?php
 }
 ?>
-				<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>
 				<input type="hidden" name="sid" value="<?php echo care2x_h($sid ?? ''); ?>">
 				<input type="hidden" name="lang" value="<?php echo care2x_h($lang ?? ''); ?>">
 				<input type="hidden" name="noresize" value="<?php echo care2x_h($noresize ?? ''); ?>">

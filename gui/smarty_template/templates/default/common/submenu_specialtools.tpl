@@ -27,6 +27,8 @@
 					{{include file='common/submenu_row_spacer.tpl'}}
 					{{$LDNews}}
 					{{include file='common/submenu_row_spacer.tpl'}}
+					{{$LDHeadlines}}
+					{{include file='common/submenu_row_spacer.tpl'}}
 					{{$LDCalc}}
 					{{include file='common/submenu_row_spacer.tpl'}}
 
