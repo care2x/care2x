@@ -6,7 +6,7 @@ Care2X is an integrated, open-source hospital information system (HIS). It bring
 
 ## Current status
 
-**Version 3.0.1** (2026-12-23) is the current revival package. It runs on
+**Version 3.0.1 beta** (2026-12-23) is the current revival package. It runs on
 **PHP 8.3 with MySQL 5.7**, with security hardening, a centralized CSS
 design system (Mac/Capsule menu styles, desktop gallery, frosted cards,
 modal search/help), CSS capsule buttons replacing the old image buttons,
@@ -16,9 +16,9 @@ Simplified Chinese), and the Tanzania modules (Pharmacy TZ, Stock TZ,
 prescription) restored beside the originals. Original workflow charts
 and ER diagrams are recovered under `docs/`.
 
-**This is not considered a stable release yet.** A stable release is coming
-later. Testing and feedback are welcome; please do not deploy this in
-production yet.
+**This beta is not considered a stable release yet.** A stable release is
+coming later. Testing and feedback are welcome; please do not deploy this
+in production yet.
 
 ## Mission and vision
 
