@@ -7,7 +7,7 @@
 		$ttf_render = $ttf_render ?? '';
 		$arial = $arial ?? (($root_path ?? '').'main/imgcreator/ARIAL.TTF');
 		$date_format = $date_format ?? 'yyyy-mm-dd';
-		foreach(array('LDAdmitDate','LDAdmitDiagnosis','LDAdmitTime','LDAdmitType','LDBday','LDBillInfo','LDCaseNr','LDCivilStat','LDDept','LDDiagnosis','LDInfo','LDInsurance','LDInsuranceNr','LDNameAddr','LDPhone','LDPrintDate','LDRecBy','LDReligion','LDRoomNr','LDServiceType','LDSex','LDSpecials','LDTherapy','LDTherapyOpt','LDTherapyType') as $ldk) if(!isset($$ldk)) $$ldk='';
+		foreach(array('LDAdmitDate','LDAdmitDiagnosis','LDAdmitTime','LDAdmitType','LDBday','LDBillInfo','LDCaseNr','LDCivilStat','LDDept','LDDiagnosis','LDInfo','LDInfo2','LDInsurance','LDInsuranceNr','LDNameAddr','LDPhone','LDPrintDate','LDRecBy','LDReligion','LDRoomNr','LDServiceType','LDSex','LDSpecials','LDTherapy','LDTherapyOpt','LDTherapyType') as $ldk) if(!isset($$ldk)) $$ldk='';
 		$result = (isset($result) && is_array($result)) ? $result : array();
 		foreach(array('addr_str','addr_str_nr','addr_zip','blood_group','civil_status','contact_person','current_dept','current_room','date_birth','encounter_date','encounter_type','insurance_class_nr','insurance_co_id','insurance_firm_id','insurance_nr','name','name_first','name_last','payer_other','referrer','referrer_diagnosis','referrer_notes','referrer_recom_therapy','religion','service_type','sex','therapy_option','therapy_type') as $rk) if(!isset($result[$rk]) || $result[$rk]===NULL) $result[$rk]='';
 		$firm_name = (isset($ins_obj) && is_object($ins_obj) && method_exists($ins_obj,'getFirmName')) ? (string)($ins_obj->getFirmName($result['insurance_firm_id']) ?: '') : '';
@@ -27,8 +27,24 @@
     $full_en = $full_en ?? '';
     $root_path = $root_path ?? '';
     $bc_file=$root_path.'cache/barcodes/en_'.$full_en.'.png';
-    if(file_exists($bc_file)) { $bc = @ImageCreateFrompng($bc_file); if(!$bc) { $bc = ImageCreate(180,50); $bcw=ImageColorAllocate($bc,255,255,255); $bcb=ImageColorAllocate($bc,0,0,0); ImageString($bc,5,10,15,(string)$full_en,$bcb); } }
-    else { $bc = ImageCreate(180,50); $bcw=ImageColorAllocate($bc,255,255,255); $bcb=ImageColorAllocate($bc,0,0,0); ImageString($bc,5,10,15,(string)$full_en,$bcb); }
+    $bc = file_exists($bc_file) ? @ImageCreateFrompng($bc_file) : FALSE;
+    if(!$bc) {
+        # Cache miss (hidden preload img may never have run): generate the
+        # I25 barcode in-process instead of falling back to text only.
+        $bc_code = preg_replace('/\D/','',(string)$full_en);
+        if(strlen($bc_code)%2) $bc_code = '0'.$bc_code; // I25 needs even length
+        if($bc_code!=='' && file_exists($root_path.'classes/barcode/i25object.php')) {
+            if(!defined('__TRACE_ENABLED__')) define('__TRACE_ENABLED__', false);
+            if(!defined('__DEBUG_ENABLED__')) define('__DEBUG_ENABLED__', false);
+            if(!class_exists('BarcodeObject')) require_once($root_path.'classes/barcode/barcode.php');
+            if(!class_exists('I25Object')) require_once($root_path.'classes/barcode/i25object.php');
+            $bc_obj = new I25Object(180,50,68,$bc_code); // style 68 = PNG + align center, as image.php
+            $bc_obj->SetFont(5);
+            $bc_obj->DrawObject(2);
+            $bc = $bc_obj->mImg;
+        }
+    }
+    if(!$bc) { $bc = ImageCreate(180,50); $bcw=ImageColorAllocate($bc,255,255,255); $bcb=ImageColorAllocate($bc,0,0,0); ImageString($bc,5,10,15,(string)$full_en,$bcb); }
     foreach(array('encounter_date','date_birth','name_last','name_first','addr_str','addr_str_nr','addr_zip','name','sex','civil_status','phone_1_nr','insurance_co_id','insurance_nr','insurance_firm_id','blood_group','referrer_diagnosis','referrer','referrer_notes','info2','religion','therapy_type','therapy_option','service_type','current_dept','current_room','encounter_type') as $k) if(!isset($result[$k])) $result[$k]='';
 
     $w=745;  // The width of the image = equal to the width of DIN-A4 paper

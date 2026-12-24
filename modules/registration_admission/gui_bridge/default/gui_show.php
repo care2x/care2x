@@ -72,6 +72,9 @@ $sTemp = ob_get_contents();
 ob_end_clean();
 $smarty->append('JavaScript',$sTemp);
 
+# Options AJAX, person + admission (menu clicks load contents card only)
+$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/care2x-options-ajax.js?v='.@filemtime($root_path.'js/care2x-options-ajax.js').'"></script>');
+
 /* Load the tabs */
 if($parent_admit) {
 	$tab_bot_line='#66ee66';
@@ -106,6 +109,7 @@ if($parent_admit) $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_en'
 	else $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_pid'] ?? '')));
 
 $smarty->assign('img_source',"<img $img_source>");
+$smarty->assign('bPhotoAbove',TRUE);
 
 $smarty->assign('LDTitle',$LDTitle);
 $title = $title ?? '';
@@ -193,6 +197,10 @@ ob_end_clean();
 
 $smarty->assign('sOptionsMenu',$sTemp);
 
+# Inner card header title = the selected menu item name ($subtitle is set
+# by each show_*.php to its menu label, e.g. $LDImmunization)
+$smarty->assign('sCardTitle',care2x_h($subtitle ?? ''));
+
 # If mode = show then display data
 
 if($mode=='show'){
@@ -219,8 +227,8 @@ if($mode=='show'){
 		$smarty->assign('norecordyet',$norecordyet);
 
 		if($parent_admit && !$is_discharged && $thisfile!='show_diagnostics_result.php'){
-			$smarty->assign('sPromptIcon','<img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle',TRUE).'>');
-			$smarty->assign('sPromptLink','<a href="'.$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=new">'.$LDEnterNewRecord.'</a>');
+			$smarty->assign('sPromptIcon','');
+			$smarty->assign('sPromptLink',createCssButton($LDEnterNewRecord,$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.rawurlencode((string)($target ?? '')).'&mode=new',array('class'=>'care2x-option-ajax-link')));
  		}else{
 			$smarty->assign('sPromptIcon','');
 			$smarty->assign('sPromptLink','');
@@ -270,6 +278,17 @@ $smarty->assign('sArchiveLink','');
 
 $smarty->assign('sMainBlockIncludeFile','registration_admission/common_option.tpl');
 
-$smarty->display('common/mainframe.tpl');
+# AJAX option load: contents-card fragment only (session/auth already
+# enforced upstream; GET only, entry forms POST normally with CSRF
+# field injected by the output filter). JS falls back to the plain
+# link if this fragment is absent (e.g. session expired -> login).
+if(($_SERVER['REQUEST_METHOD'] ?? 'GET')==='GET' && !empty($_GET['care2x_ajax'])){
+	if(!headers_sent()) header('Content-Type: text/html; charset=UTF-8');
+	echo '<div class="care2x-option-ajax-fragment">';
+	$smarty->display('registration_admission/option_result_fragment.tpl');
+	echo '</div>';
+} else {
+	$smarty->display('common/mainframe.tpl');
+}
 
 ?>

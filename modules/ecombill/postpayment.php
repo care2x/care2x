@@ -24,8 +24,10 @@ $presdatetime=date("Y-m-d G:i:s");
 
 $amtcash = $amtcash ?? '';
 if($amtcash=="") $amtcash=0;
-$cdno = $cdno ?? '';
-if($cdno=="") $cdno=0;
+# Stage 5: only an exact 4-digit last4 is stored; a full card
+# number submitted here is discarded, never truncated or saved.
+$card_last4 = (isset($card_last4) && preg_match('/^[0-9]{4}$/', (string)$card_last4)) ? (string)$card_last4 : null;
+$card_brand = in_array(($R1 ?? ''), array('Mastercard','Visa','American Express'), true) ? $R1 : null;
 $amtcc = $amtcc ?? '';
 if($amtcc=="") $amtcc=0;
 $chkno = $chkno ?? '';
@@ -36,7 +38,7 @@ if($amtcheque=="") $amtcheque=0;
 $totalamount=$amtcash+$amtcc+$amtcheque;
 $patientno = $patientno ?? '';
 $receipt_no = $receipt_no ?? '';
-$eComBill->createPaymentItem($patientno,$receipt_no,$presdatetime,$amtcash,$chkno,$amtcheque,$cdno,$amtcc,$totalamount);
+$eComBill->createPaymentItem($patientno,$receipt_no,$presdatetime,$amtcash,$chkno,$amtcheque,$card_last4,$amtcc,$totalamount,$card_brand);
 
 $patmenu="patient_payment_links.php".URL_REDIRECT_APPEND."&patientno=".rawurlencode((string)$patientno)."&full_en=".rawurlencode((string)($full_en ?? ''));
 header('Location:'.care2x_safe_redirect($patmenu,'billingmenu.php'.URL_REDIRECT_APPEND));

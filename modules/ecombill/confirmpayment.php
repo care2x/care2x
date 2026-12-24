@@ -123,11 +123,16 @@ if(strstr((string)getenv('QUERY_STRING'),"mode1")!="") {
 	$smarty->assign('PaymentCreditCard', TRUE);
 	$smarty->assign('LDSelecttheModeofCurrentPayment', $LDModeofPayment);
 	$smarty->assign('LDCreditCard', $LDCreditCard);
-	$smarty->assign('LDCardNumber', $LDCardNumber);
-	$smarty->assign('LDCardNumberData', $cdno ?? '');
+	$smarty->assign('LDCardNumber', $LDCardNumber . ' (last 4)');
+	# Stage 5: never carry a full card number. Only an exact 4-digit
+	# last4 survives; anything longer is discarded, not truncated.
+	$card_last4 = (isset($card_last4) && preg_match('/^[0-9]{4}$/', (string)$card_last4)) ? (string)$card_last4 : '';
+	$card_brand = in_array(($R1 ?? ''), array('Mastercard','Visa','American Express'), true) ? $R1 : '';
+	$smarty->assign('LDCardNumberData', trim($card_brand . ' ' . ($card_last4 !== '' ? '•••• ' . $card_last4 : '')));
 	$smarty->assign('LDAmount', $LDAmount);
 	$smarty->assign('LDAmountData', $amtcc ?? '');
-	$smarty->assign('cdno', $cdno ?? '');
+	$smarty->assign('card_last4', $card_last4);
+	$smarty->assign('card_brand', $card_brand);
 	$smarty->assign('amtcc', $amtcc ?? '');
 } else if(strstr((string)getenv('QUERY_STRING'),"mode3")!="") {
 	$smarty->assign('PaymentCheck', TRUE);

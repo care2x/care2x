@@ -32,7 +32,15 @@ if(empty($mode)){
 	$_POST['modify_time']=date('YmdHis'); # Create own timestamp for cross db compatibility
 	if(($_POST['docu_by'] ?? '')) $_POST['modify_id']=($_POST['docu_by'] ?? '');
 		else $_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
-	if(empty($_POST['delivery_date'])) $_POST['delivery_date']=date('Y-m-d');
+	if(empty($_POST['delivery_date'])||!preg_match('/^\d{4}-\d{2}-\d{2}$/',$_POST['delivery_date'])) $_POST['delivery_date']=date('Y-m-d');
+	# Empty numeric form fields must not reach int/float columns as ''
+	# (rejected under strict sql_mode; silently 0 otherwise).
+	foreach(array('parent_encounter_nr','delivery_nr','delivery_rank','apgar_1_min','apgar_5_min','apgar_10_min','time_to_spont_resp','disease_category') as $f){
+		if(isset($_POST[$f])&&$_POST[$f]==='') $_POST[$f]=0;
+	}
+	foreach(array('weight','length','head_circumference','scored_gestational_age') as $f){
+		if(isset($_POST[$f])&&$_POST[$f]==='') $_POST[$f]=null;
+	}
 		//else $_POST['delivery_date']=@formatDate2STD($_POST['delivery_date'],$date_format);
 
 	# Update child encounter to parent encounter
@@ -40,7 +48,7 @@ if(empty($mode)){
 	//echo $obj->getLastQuery();
 
 	if($allow_update){
-		$obj->setWhereCondition('pid=?',array(($_POST['pid'] ?? '')));
+		$obj->setWhereCondition('pid=? AND status NOT IN ('.$obj->dead_stat.')',array(($_POST['pid'] ?? '')));
 		$obj->setDataArray($_POST);
 
 		if($obj->updateDataFromInternalArray(($_POST['pid'] ?? ''))) {
@@ -52,6 +60,7 @@ if(empty($mode)){
 		# Deactivate the old record first if exists
 		$obj->deactivateBirthDetails(($_SESSION['sess_pid'] ?? ''));
 
+		$_POST['status']='normal';
 		$_POST['history']="Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 		if(($_POST['docu_by'] ?? '')) $_POST['create_id']=($_POST['docu_by'] ?? '');
 			else $_POST['create_id']=($_SESSION['sess_user_name'] ?? '');

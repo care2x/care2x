@@ -250,7 +250,7 @@ if(!empty($rows)){
 ?>
 
 <form method="post" action="<?php echo $thisfile; ?>" name="aufnahmeform">
-
+<div class="care2x-archive-card">
 <table border=0 cellspacing=1 cellpadding=0>
 
 <?php
@@ -500,7 +500,7 @@ if(!empty($rows)){
 <input type="hidden" name="mode" value="search">
 <input type="hidden" name="addr_citytown_nr">
 <?php echo createCssSubmitButton($LDSearch); ?>
-
+</div>
 </form>
 
 <?php

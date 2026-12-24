@@ -71,8 +71,7 @@ echo '
 urlholder="nursing-station-transfer-save.php?mode=transferward&care2x_csrf_token='.care2x_csrf_token().'&sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&pyear='.care2x_h(rawurlencode((string)($pyear))).'&pmonth='.care2x_h(rawurlencode((string)($pmonth))).'&pday='.care2x_h(rawurlencode((string)($pday))).'&pn='.care2x_h(rawurlencode((string)($pn))).'&station='.care2x_h(rawurlencode((string)($station))).'&ward_nr='.care2x_h(rawurlencode((string)($ward_nr))).'&trwd="+wd;
 ';
 ?>
-window.opener.location.replace(urlholder);
-window.close();
+if(window.opener&&window.opener.location){window.opener.location.replace(urlholder);window.close();}else{window.location.replace(urlholder);}
 }
 // -->
 </script>

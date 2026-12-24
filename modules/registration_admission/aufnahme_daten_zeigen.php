@@ -122,19 +122,20 @@ $dbtable='care_encounter';
 			$enc_status=$stat->FetchRow();
 		}
 
-		# Get ward or department infos
-		if($encounter_class_nr==1){
-			# Get ward name
+		# Get ward and department infos (PDF shows department for every
+		# encounter class; the card must too, not only outpatients)
+		$current_ward_name='';
+		$current_dept_name='';
+		$current_dept_LDvar='';
+		if(!empty($current_ward_nr)){
 			include_once($root_path.'include/care_api_classes/class_ward.php');
 			$ward_obj=new Ward;
 			$current_ward_name=$ward_obj->WardName($current_ward_nr);
-		}elseif($encounter_class_nr==2){
-			# Get ward name
+		}
+		if(!empty($current_dept_nr)){
 			include_once($root_path.'include/care_api_classes/class_department.php');
 			$dept_obj=new Department;
-			//$current_dept_name=$dept_obj->FormalName($current_dept_nr);
 			$current_dept_LDvar=$dept_obj->LDvar($current_dept_nr);
-
 			if(!empty($current_dept_LDvar) && isset(${$current_dept_LDvar}) && !empty(${$current_dept_LDvar})) $current_dept_name=${$current_dept_LDvar};
 				else $current_dept_name=$dept_obj->FormalName($current_dept_nr);
 		}
@@ -217,6 +218,8 @@ $sTemp = ob_get_contents();
 ob_end_clean();
 
 $smarty->append('JavaScript',$sTemp);
+# Admission options AJAX (menu clicks load contents card only)
+$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/care2x-options-ajax.js?v='.@filemtime($root_path.'js/care2x-options-ajax.js').'"></script>');
 
 if(($_GET['sem'] ?? '')==='isadmitted'){
 	/* Diagnostic (ids only, no names): why Admit landed here. */
@@ -374,21 +377,25 @@ if($encounter_class_nr==1){
 
 $smarty->assign('sAdmitClassInput',"<font color=".care2x_h($fcolor).">$eclass</font>");
 
-if($encounter_class_nr==1){
-
-	$smarty->assign('LDDepartment',"");
+# Ward row only when a ward is set; Clinic/Department row whenever a
+# department is set (previously the department link was assigned to
+# sWardInput while LDWard was blanked, so the row never rendered and
+# sDeptInput stayed empty -- PDF, which prints it unconditionally, was right)
+if(!empty($current_ward_nr) && !empty($current_ward_name)){
 	$smarty->assign('LDWard',$LDWard);
-
 	$smarty->assign('sWardInput','<a href="'.$root_path.'modules/nursing/'.strtr('nursing-station-pass.php'.URL_APPEND.'&rt=pflege&edit=1&station='.rawurlencode((string)$current_ward_name).'&location_id='.rawurlencode((string)$current_ward_name).'&ward_nr='.(int)($current_ward_nr),' ',' ').'">'.care2x_h($current_ward_name).'</a>');
-
-}elseif($encounter_class_nr==2){
-
-	$smarty->assign('LDDepartment',"$LDClinic/$LDDepartment");
+}else{
 	$smarty->assign('LDWard',"");
-
+	$smarty->assign('sWardInput',"");
+}
+if(!empty($current_dept_nr)){
+	$smarty->assign('LDDepartment',"$LDClinic/$LDDepartment");
 	$dept_label=(!empty($current_dept_LDvar) && isset(${$current_dept_LDvar})) ? ${$current_dept_LDvar} : ($current_dept_name ?? '');
-	$smarty->assign('sWardInput','<a href="'.$root_path.'modules/ambulatory/'.strtr('amb_clinic_patients_pass.php'.URL_APPEND.'&rt=pflege&edit=1&dept='.rawurlencode((string)$dept_label).'&location_id='.rawurlencode((string)$dept_label).'&dept_nr='.(int)($current_dept_nr),' ',' ').'">'.care2x_h($current_dept_name).'</a>');
-
+	$dept_display=!empty($current_dept_name) ? $current_dept_name : (string)(int)$current_dept_nr;
+	$smarty->assign('sDeptInput','<a href="'.$root_path.'modules/ambulatory/'.strtr('amb_clinic_patients_pass.php'.URL_APPEND.'&rt=pflege&edit=1&dept='.rawurlencode((string)$dept_label).'&location_id='.rawurlencode((string)$dept_label).'&dept_nr='.(int)($current_dept_nr),' ',' ').'">'.care2x_h($dept_display).'</a>');
+}else{
+	$smarty->assign('LDDepartment',"");
+	$smarty->assign('sDeptInput',"");
 }
 
 $smarty->assign('LDDiagnosis',$LDDiagnosis);

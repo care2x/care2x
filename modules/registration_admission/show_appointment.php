@@ -50,7 +50,7 @@ if(empty($mode)){
 	}
 
 	if($mode=='create'||$mode=='update') {
-
+		if(empty($_POST['to_staff_name']) && !empty($_POST['to_personell_name'])) $_POST['to_staff_name']=$_POST['to_personell_name'];
 		$_POST['time']=@convertTimeToStandard(($_POST['time'] ?? ''));
 		if($mode=='update'){
 			if(!isset($_POST['remind_mail'])) $_POST['remind_mail']='0';

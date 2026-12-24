@@ -14,22 +14,21 @@
 		{{/if}}
 
 		<table border=0 cellspacing=0 cellpadding=0 {{$sFormWidth}}>
+{{if $bPhotoAbove}}<tr><td colspan="3" align="center" class="photo_id care2x-photo-above"><a href="#" onClick="showpic(document.aufnahmeform.photo_filename)"><img {{$img_source}} name="headpic"></a><br>{{$LDPhoto}}<br>{{$sFileBrowserInput}}</td></tr>{{/if}}
 				<tr>
 					<td class="reg_item">
 						{{$LDRegistryNr}}
 					</td>
 					<td class="reg_input">
 						{{$pid|h}}
-						<br>
-						{{$sBarcodeImg}}
 					</td>
-					<td {{$sPicTdRowSpan}} class="photo_id" align="center">
+{{if !$bPhotoAbove}}					<td {{$sPicTdRowSpan}} class="photo_id" align="center">
 						<a href="#"  onClick="showpic(document.aufnahmeform.photo_filename)"><img {{$img_source}} name="headpic"></a>
 						<br>
 						{{$LDPhoto}}
 						<br>
 						{{$sFileBrowserInput}}
-					</td>
+					</td>{{/if}}
 				</tr>
 
 				<tr>
@@ -67,11 +66,17 @@
 					<td class="reg_input_must">
 						{{$LDBday}}
 					</td>
-					<td class="reg_input_must">
+					<td colspan=2 class="reg_input_must">
 						{{$sBdayInput}}&nbsp;{{$sCrossImg}} {{$sDeathDate}}
 					</td>
+				</tr>
+
+				<tr>
 					<td class="reg_input_must">
-						{{$LDSex}} {{$sSexM}} {{$LDMale}}&nbsp;&nbsp; {{$sSexF}} {{$LDFemale}}
+						{{$LDSex}}
+					</td>
+					<td colspan=2 class="reg_input_must">
+						{{$sSexM}} {{$LDMale}}&nbsp;&nbsp; {{$sSexF}} {{$LDFemale}}
 					</td>
 				</tr>
 
@@ -111,11 +116,17 @@
 					<td class="reg_input_must">
 						{{$LDStreet}}
 					</td>
-					<td class="reg_input_must">
+					<td colspan=2 class="reg_input_must">
 						{{$sStreetInput}}
 					</td>
+				</tr>
+
+				<tr>
 					<td class="reg_input_must">
-						{{$LDStreetNr}} &nbsp;&nbsp; {{$sStreetNrInput}}
+						{{$LDStreetNr}}
+					</td>
+					<td colspan=2 class="reg_input_must">
+						{{$sStreetNrInput}}
 					</td>
 				</tr>
 
@@ -123,11 +134,17 @@
 					<td class="reg_input_must">
 						{{$LDTownCity}}
 					</td>
-					<td class="reg_input_must">
-						{{$sTownCityInput}} 
+					<td colspan=2 class="reg_input_must">
+						{{$sTownCityInput}}
 					</td>
+				</tr>
+
+				<tr>
 					<td class="reg_input_must">
-						{{$LDZipCode}} &nbsp;&nbsp; {{$sZipCodeInput}}
+						{{$LDZipCode}}
+					</td>
+					<td colspan=2 class="reg_input_must">
+						{{$sZipCodeInput}}
 					</td>
 				</tr>
 

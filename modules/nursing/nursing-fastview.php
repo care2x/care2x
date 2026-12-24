@@ -93,10 +93,10 @@ $dbtable='care_ward';
      LEFT JOIN care_encounter_location AS l ON l.group_nr=w.nr AND l.type_nr=5 ";
   $sql_params=array();
   if($is_today){
-   $sql.=" AND ?>=l.date_from AND l.date_to = ?";
+   $sql.=" AND ?>=l.date_from AND (l.date_to IS NULL OR l.date_to = ?)";
    $sql_params=array($s_date,$dbf_nodate);
   }else{
-   $sql.=" AND ?>= l.date_from AND ? <='".date('Y-m-d')."' AND (?<=l.date_to OR l.date_to = ?)";
+   $sql.=" AND ?>= l.date_from AND ? <='".date('Y-m-d')."' AND (?<=l.date_to OR l.date_to = ? OR l.date_to IS NULL)";
    $sql_params=array($s_date,$s_date,$s_date,$dbf_nodate);
   }
   $sql.=" WHERE  w.is_temp_closed IN('',0) AND w.status NOT IN ('hide','delete','void','inactive')   AND w.date_create<=? ";

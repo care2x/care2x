@@ -10,7 +10,6 @@ CREATE TABLE IF NOT EXISTS `care_accesslog` (
   `lognote` text collate utf8_unicode_ci NOT NULL,
   `userid` varchar(255) collate utf8_unicode_ci NOT NULL,
   `username` varchar(255) collate utf8_unicode_ci NOT NULL,
-  `password` varchar(255) collate utf8_unicode_ci NOT NULL,
   `thisfile` text collate utf8_unicode_ci NOT NULL,
   `fileforward` text collate utf8_unicode_ci NOT NULL,
   `login_success` int(1) NOT NULL default '1',
@@ -108,7 +107,8 @@ CREATE TABLE IF NOT EXISTS `care_billing_archive` (
   `payment_date_time` datetime NOT NULL default '0000-00-00 00:00:00',
   `payment_mode` text collate latin1_general_ci NOT NULL,
   `cheque_no` varchar(10) collate latin1_general_ci NOT NULL default '0',
-  `creditcard_no` varchar(10) collate latin1_general_ci NOT NULL default '0',
+  `card_last4` char(4) default NULL,
+  `card_token` varchar(64) default NULL,
   `paid_by` varchar(15) collate latin1_general_ci NOT NULL default '0',
   PRIMARY KEY  (`bill_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ;
@@ -225,7 +225,9 @@ CREATE TABLE IF NOT EXISTS `care_billing_payment` (
   `payment_cash_amount` float(10,2) default '0.00',
   `payment_cheque_no` int(11) default '0',
   `payment_cheque_amount` float(10,2) default '0.00',
-  `payment_creditcard_no` int(25) default '0',
+  `payment_card_last4` char(4) default NULL,
+  `payment_card_token` varchar(64) default NULL,
+  `payment_card_brand` varchar(20) default NULL,
   `payment_creditcard_amount` float(10,2) default '0.00',
   `payment_amount_total` float(10,2) default '0.00',
   PRIMARY KEY  (`payment_id`),
@@ -3036,7 +3038,8 @@ CREATE TABLE IF NOT EXISTS `care_target_test` (
   `rettale` varchar(255) collate latin1_general_ci default NULL,
   `reperti_addome` varchar(255) collate latin1_general_ci default NULL,
   PRIMARY KEY  (`nr`),
-  UNIQUE KEY `nr` (`nr`)
+  UNIQUE KEY `nr` (`nr`),
+  KEY `idx_encounter_nr` (`encounter_nr`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ;
 
 --
@@ -4560,7 +4563,8 @@ CREATE TABLE IF NOT EXISTS `care_yellow_paper` (
   `modify_id` text collate latin1_general_ci,
   `modify_time` timestamp NOT NULL default '0000-00-00 00:00:00',
   PRIMARY KEY  (`nr`),
-  UNIQUE KEY `nr` (`nr`)
+  UNIQUE KEY `nr` (`nr`),
+  KEY `idx_encounter_nr` (`encounter_nr`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ;
 
 

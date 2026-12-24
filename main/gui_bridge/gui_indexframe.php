@@ -285,5 +285,6 @@ echo $sTemp;
 </tr>
 </form>
 </TABLE>
+<script src="<?php echo $root_path; ?>js/care2x-menu-grip.js?v=<?php echo @filemtime($root_path.'js/care2x-menu-grip.js'); ?>"></script>
 </BODY>
 </HTML>

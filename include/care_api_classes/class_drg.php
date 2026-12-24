@@ -689,7 +689,7 @@ class DRG extends Encounter{
 			}
 			default: return FALSE;
 		}
-		$this->sql="SELECT $cond WHERE q.dept_nr=? AND q.qlist_type=? ORDER BY q.rank DESC";
+		$this->sql="SELECT $cond WHERE q.dept_nr=? AND q.qlist_type=? ORDER BY q.`rank` DESC";
 		if($this->result=$db->SelectLimit($this->sql,(int)$this->sel_limit,0,array((int)$this->dept_nr,(string)$type))) {
 		    if($this->rec_count=$this->result->RecordCount()){
 				return $this->result;
@@ -720,7 +720,7 @@ class DRG extends Encounter{
 	*/
 	function upRankQuickCode($code=0,$step=1){
 		if(!$code) return FALSE;
-		$this->sql="UPDATE $this->tb_qlist SET rank=(rank+?) WHERE code=?";
+		$this->sql="UPDATE $this->tb_qlist SET `rank`=(`rank`+?) WHERE code=?";
 		return $this->Transact($this->sql,array((int)$step,(string)$code));
 	}
 	/**
@@ -740,7 +740,7 @@ class DRG extends Encounter{
 			return $this->upRankQuickCode($data['code']);
 		}else{
 			$user=(string)($_SESSION['sess_user_name'] ?? '');
-			$this->sql="INSERT INTO $this->tb_qlist (code,code_parent,dept_nr,qlist_type,rank,history,create_id,create_time) VALUES (?,?,1,?,1,?,?,?)";
+			$this->sql="INSERT INTO $this->tb_qlist (code,code_parent,dept_nr,qlist_type,`rank`,history,create_id,create_time) VALUES (?,?,1,?,1,?,?,?)";
 			return $this->Transact($this->sql,array((string)$data['code'],(string)($data['code_parent'] ?? ''),(string)($data['qlist_type'] ?? ''),'Create '.date('Y-m-d H:i:s').' '.$user,$user,date('YmdHis')));
 		}
 	}
@@ -773,7 +773,7 @@ class DRG extends Encounter{
 	*/
 	function upRankDRGRelatedCode($group_nr=0,$relcode=0,$code_type=0,$step=1){
 		if(!($relcode&&$group_nr&&$code_type)) return FALSE;
-		$this->sql="UPDATE $this->tb_related SET rank=(rank+?) WHERE group_nr=? AND code=? AND code_type=?";
+		$this->sql="UPDATE $this->tb_related SET `rank`=(`rank`+?) WHERE group_nr=? AND code=? AND code_type=?";
 		return $this->Transact($this->sql,array((int)$step,(int)$group_nr,(string)$relcode,(string)$code_type));
 	}
 	/**
@@ -793,7 +793,7 @@ class DRG extends Encounter{
 			return $this->upRankDRGRelatedCode($data['group_nr'],$data['code'],$data['code_type']);
 		}else{
 			$user=(string)($_SESSION['sess_user_name'] ?? '');
-			$this->sql="INSERT INTO $this->tb_related (group_nr,code,code_parent,code_type,rank,history,create_id,create_time) VALUES (?,?,?,?,1,?,?,?)";
+			$this->sql="INSERT INTO $this->tb_related (group_nr,code,code_parent,code_type,`rank`,history,create_id,create_time) VALUES (?,?,?,?,1,?,?,?)";
 			return $this->Transact($this->sql,array((int)($data['group_nr'] ?? 0),(string)$data['code'],(string)($data['code_parent'] ?? ''),(string)($data['code_type'] ?? ''),'Create '.date('Y-m-d H:i:s').' '.$user,$user,date('YmdHis')));
 		}
 	}
@@ -813,7 +813,7 @@ class DRG extends Encounter{
 							 WHERE c.group_nr=?
 									AND c.code_type='diagnosis'
 									AND c.status NOT IN ($this->dead_stat)
-							ORDER BY c.rank DESC";
+							ORDER BY c.`rank` DESC";
 		if($this->result=$db->SelectLimit($this->sql,(int)$this->sel_limit,0,array((int)$group_nr))) {
 		    if($this->rec_count=$this->result->RecordCount()){
 				return $this->result;
@@ -836,7 +836,7 @@ class DRG extends Encounter{
 							 WHERE c.group_nr=?
 									AND c.code_type='procedure'
 									AND c.status NOT IN ($this->dead_stat)
-							ORDER BY c.rank DESC";
+							ORDER BY c.`rank` DESC";
 		if($this->result=$db->SelectLimit($this->sql,(int)$this->sel_limit,0,array((int)$group_nr))) {
 		    if($this->rec_count=$this->result->RecordCount()){
 				return $this->result;

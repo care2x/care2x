@@ -61,7 +61,7 @@ if(!is_object($chkfinalresult)) {
 	$eComBill->createFinalBill($patientno, $final_bill_no, $presdate, $totalbill,$discount, $paidamt,$amtdue,$currentamt);
 }
 
-$eComBill->createPaymentItem($patientno,$receipt_no,$presdatetime,$currentamt,'0','0','0','0',$currentamt);
+$eComBill->createPaymentItem($patientno,$receipt_no,$presdatetime,$currentamt,'0','0',null,'0',$currentamt);
 
 $service = $service ?? '';
 $patmenu="patientbill.php".URL_REDIRECT_APPEND."&patnum=".rawurlencode((string)$patientno)."&full_en=".rawurlencode((string)($full_en ?? ''))."&service=".rawurlencode((string)$service);

@@ -1,4 +1,4 @@
-<table border=0 cellpadding=1 cellspacing=1 width=100% class="frame">
+<table border=0 cellpadding=1 cellspacing=1 width=100% class="frame care2x-birthdetail-table">
 <?php
 if($rows){
 	# Get the field names
@@ -66,13 +66,8 @@ if($rows){
 <?php
 if($parent_admit&&$edit) {
 ?>
-<p>
-<img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
-<a href="<?php echo $thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=new&allow_update='.(int)$allow_update; ?>">
-<?php
-if($rows) echo $LD['update_bd'];
-	else echo $LDEnterNewRecord; ?>
-</a>
+<p class="care2x-birthdetail-actions">
+<?php echo createCssButton($rows ? $LD['update_bd'] : $LDEnterNewRecord,$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.rawurlencode((string)($target ?? '')).'&mode=new&allow_update='.(int)$allow_update,array('class'=>'care2x-option-ajax-link')); ?>
 <?php
 }
 ?>

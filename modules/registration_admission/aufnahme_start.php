@@ -34,7 +34,16 @@ $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 $glob_obj->getConfig('kwamoja%');
 
 //gjergji
-$current_dept_nr = ($_SESSION['department_nr'] ?? '');
+# Preselect the user's own department only when nothing was posted.
+# $_SESSION['department_nr'] is an ARRAY of the user's departments
+# (set at login); assigning it unconditionally overwrote the posted
+# current_dept_nr and made the select comparison meaningless.
+if(empty($current_dept_nr) || is_array($current_dept_nr)){
+	$care2x_sess_depts=$_SESSION['department_nr'] ?? '';
+	$current_dept_nr=is_array($care2x_sess_depts)
+		? (count($care2x_sess_depts)==1 ? (int)reset($care2x_sess_depts) : '')
+		: $care2x_sess_depts;
+}
 //end: gjergji
 $thisfile=basename(__FILE__);
 if($origin=='patreg_reg') $breakfile = 'patient_register_show.php'.URL_APPEND.'&pid='.$pid;
@@ -267,9 +276,9 @@ if($pid!='' || $encounter_nr!=''){
 					$itemno=$itemname;
 					$_POST['modify_id']=$encoder;
 					if(($_POST['encounter_class_nr'] ?? '')=='1'){
-						$_POST['status']='in_ward'; $_POST['in_ward']=1; $_POST['in_dept']=0;
+						$_POST['status']='in_ward'; unset($_POST['in_ward']); $_POST['in_dept']=0; $_POST['current_dept_nr']=0; /* preserve in_ward: 1=bed assigned, 0=waiting */
 					}elseif(($_POST['encounter_class_nr'] ?? '')=='2'){
-						$_POST['status']='in_dept'; $_POST['in_ward']=0; $_POST['in_dept']=1;
+						$_POST['status']='in_dept'; $_POST['in_ward']=0; $_POST['in_dept']=1; $_POST['current_ward_nr']=0; $_POST['current_room_nr']=0;
 					}
 					$_POST['history']=SqlExpr::concatSelf('history',"\n Update: ".date('Y-m-d H:i:s')." = $encoder");
 					if(isset($_POST['encounter_nr'])) unset($_POST['encounter_nr']);
@@ -317,12 +326,15 @@ if($pid!='' || $encounter_nr!=''){
 					   by those checks. Class 1=inpatient, 2=outpatient. */
 					if(($_POST['encounter_class_nr'] ?? '')=='1') {
 						$_POST['status']='in_ward';
-						$_POST['in_ward']=1;
+						$_POST['in_ward']=0 /* waiting for bed; 1 only when nursing assigns bed */;
 						$_POST['in_dept']=0;
+						$_POST['current_dept_nr']=0;
 					} else {
 						$_POST['status']='in_dept';
 						$_POST['in_ward']=0;
 						$_POST['in_dept']=1;
+						$_POST['current_ward_nr']=0;
+						$_POST['current_room_nr']=0;
 					}
 					$_POST['encounter_status']='disallow_cancel';
 
@@ -760,11 +772,11 @@ if(!isset($pid) || !$pid){
 				}
 			}
 		}else{
-			$sTemp = $sTemp.'<select name="current_ward_nr">';
+			$sTemp = $sTemp.'<select name="current_ward_nr"><option value=""></option>';
 			if(!empty($ward_info) && $ward_info->RecordCount()){
 				while($station=$ward_info->FetchRow()){
 					//if(in_array($station['dept_nr'],$current_dept_nr)) {
-						$sTemp = $sTemp.'<option value="'.(int)($station['nr']).'"  selected >' . care2x_h($station['name']).'</option>';
+						$sTemp = $sTemp.'<option value="'.(int)($station['nr']).'"'.((isset($current_ward_nr) && (int)$current_ward_nr==(int)$station['nr']) ? ' selected' : '').'>' . care2x_h($station['name']).'</option>';
 					//}
 				}
 			}
@@ -787,13 +799,13 @@ if(!isset($pid) || !$pid){
 				}
 			}
 		}else{
-			$sTemp = $sTemp.'<select name="current_dept_nr">';
+			$sTemp = $sTemp.'<select name="current_dept_nr"><option value=""></option>';
 
 			if(is_object($all_meds)){
 				while($deptrow=$all_meds->FetchRow()){
 
 					//if(in_array($deptrow['nr'],$current_dept_nr)) {
-						$sTemp = $sTemp.'<option value="'.(int)($deptrow['nr']).'" selected >';
+						$sTemp = $sTemp.'<option value="'.(int)($deptrow['nr']).'"'.((isset($current_dept_nr) && !is_array($current_dept_nr) && (int)$current_dept_nr==(int)$deptrow['nr']) ? ' selected' : '').'>';
 						if($deptrow['LD_var']!='') $sTemp = $sTemp.${$deptrow['LD_var']};
 						else $sTemp = $sTemp.$deptrow['name_formal'];
 						$sTemp = $sTemp.'</option>';

@@ -31,7 +31,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 </TITLE>
 </HEAD>
 
-<frameset rows="25%,*">
+<frameset rows="130,*">
   <frame name="INTERN" src="drg-ops-intern.php?sid=<?php echo $targetbuf ?>" frameborder="yes">
 
  <frameset rows="52%,*">

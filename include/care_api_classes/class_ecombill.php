@@ -160,10 +160,16 @@ class eComBill extends Core {
 		return true;
 	}
 
-	function createPaymentItem($patientno,$receipt_no,$presdatetime,$amtcash,$chkno,$amtcheque,$cdno,$amtcc,$totalamount){
-		$this->sql = "INSERT INTO $this->billPayment (payment_encounter_nr,payment_receipt_no,payment_date,payment_cash_amount,payment_cheque_no,payment_cheque_amount,payment_creditcard_no,payment_creditcard_amount,payment_amount_total)
-						VALUES(?,?,?,?,?,?,?,?,?)";
-		if(!$this->Transact($this->sql,array($patientno,$receipt_no,$presdatetime,$amtcash,$chkno,$amtcheque,$cdno,$amtcc,$totalamount))) return false;
+	# Stage 5: card payments store last4 + brand + processor token only,
+	# never a full card number. $card_token is for a future payment
+	# processor callback (server-side), not a browser-submitted field.
+	function createPaymentItem($patientno,$receipt_no,$presdatetime,$amtcash,$chkno,$amtcheque,$card_last4,$amtcc,$totalamount,$card_brand=null,$card_token=null){
+		if(!is_string($card_last4) || !preg_match('/^[0-9]{4}$/',$card_last4)) $card_last4=null;
+		if(!in_array($card_brand,array('Mastercard','Visa','American Express'),true)) $card_brand=null;
+		if(!is_string($card_token) || $card_token==='' || strlen($card_token)>64) $card_token=null;
+		$this->sql = "INSERT INTO $this->billPayment (payment_encounter_nr,payment_receipt_no,payment_date,payment_cash_amount,payment_cheque_no,payment_cheque_amount,payment_card_last4,payment_card_brand,payment_card_token,payment_creditcard_amount,payment_amount_total)
+						VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+		if(!$this->Transact($this->sql,array($patientno,$receipt_no,$presdatetime,$amtcash,$chkno,$amtcheque,$card_last4,$card_brand,$card_token,$amtcc,$totalamount))) return false;
 		return true;
 	}
 

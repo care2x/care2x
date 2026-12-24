@@ -346,7 +346,7 @@ class Ward extends Encounter {
 																								AND	b.type_nr=5
 																								AND b.status NOT IN (?,'closed',$this->dead_stat)
 																								AND b.date_from<=?
-										 														AND (?<=b.date_to OR b.date_to =?)
+										 														AND (?<=b.date_to OR b.date_to =? OR b.date_to IS NULL)
 																								)
 									LEFT JOIN $this->tb_enc AS e ON b.encounter_nr=e.encounter_nr
 									LEFT JOIN $this->tb_person AS p ON e.pid=p.pid
@@ -355,7 +355,7 @@ class Ward extends Encounter {
 							WHERE  r.group_nr=?
 											AND	r.type_nr=4
 											AND r.status NOT IN (?,'closed',$this->dead_stat)
-										 	AND (?<=r.date_to OR r.date_to =?)
+										 	AND (?<=r.date_to OR r.date_to =? OR r.date_to IS NULL)
 							/*GROUP BY r.location_nr*/
 							ORDER BY r.location_nr,b.location_nr";
 		if($this->result=$db->Execute($this->sql,array($pstat,$date,$date,$dbf_nodate,$ward_nr,$pstat,$date,$dbf_nodate))){
@@ -504,8 +504,8 @@ class Ward extends Encounter {
 		$this->sql="SELECT nr FROM $this->tb_location
 						WHERE type_nr=4
 							AND group_nr=?
-							AND date_from NOT  IN  ('0000-00-00','')
-							AND date_to  IN  ('0000-00-00','')
+							AND date_from IS NOT NULL AND date_from NOT IN ('0000-00-00','')
+							AND (date_to IS NULL OR date_to IN ('0000-00-00',''))
 							AND status NOT IN ('closed','inactive','void','hidden','deleted')";
 		if($this->result=$db->Execute($this->sql,array($nr))){
 			if($this->result->RecordCount()){

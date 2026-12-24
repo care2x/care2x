@@ -20,7 +20,6 @@ class AccessLog {
 	private $LG = "LOGNOTE";
 	private $UI = "USERID";
 	private $UN = "USERNAME";
-	private $PA = "PASSWORD";
 	private $TF = "THISFILE";
 	private $FF = "FILEFORWARD";
 	private $LS = "LOGIN_SUCCESS";
@@ -53,8 +52,9 @@ class AccessLog {
 	 * writes a log line
 	 *
 	 * The $password parameter is kept only so existing callers do not
-	 * break: attempted passwords are never written to the log. The
-	 * PASSWORD column is always stored empty (schema unchanged).
+	 * break (positional arguments): attempted passwords are never
+	 * written to the log, and the PASSWORD column is not referenced
+	 * at all (Stage 5c drops it).
 	 * All values are bound as parameters.
 	 */
 	public function writeline( $datetime = '', $ip = '', $lognote = '',
@@ -77,11 +77,10 @@ class AccessLog {
 				. $this->LG . ", "
 				. $this->UI . ", "
 				. $this->UN . ", "
-				. $this->PA . ", "
 				. $this->TF . ", "
 				. $this->FF . ", "
 				. $this->LS . " )
-				VALUES (?, ?, ?, ?, ?, '', ?, ?, ?)",
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
 			array(
 				(string)$datetime,
 				(string)$ip,

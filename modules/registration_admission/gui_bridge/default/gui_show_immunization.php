@@ -1,9 +1,14 @@
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-notes-modal.js"></script>
 <script  language="javascript">
-<!-- 
+<!--
 function popImmNotes(nr) {
-	urlholder="./immunization_notes.php<?php echo URL_REDIRECT_APPEND; ?>&nr="+nr;
-	IMMWIN<?php echo $sid ?>=window.open(urlholder,"histwin<?php echo $sid ?>","menubar=no,width=400,height=300,resizable=yes,scrollbars=yes");
+	var urlholder="./immunization_notes.php<?php echo URL_REDIRECT_APPEND; ?>&nr="+encodeURIComponent(nr);
+	if (window.care2xOpenNotesModal) {
+		window.care2xOpenNotesModal(urlholder, <?php echo json_encode($LDImmunization.' '.$LDNotes); ?>);
+	} else {
+		window.open(urlholder,"histwin<?php echo $sid ?>","menubar=no,width=400,height=300,resizable=yes,scrollbars=yes");
+	}
 }
 -->
 </script>
@@ -60,10 +65,7 @@ while($row=$result->FetchRow()){
 if($parent_admit&&!$is_discharged) {
 ?>
 <p>
-<img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
-<a href="<?php echo $thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=new'; ?>"> 
-<?php echo $LDEnterNewRecord; ?>
-</a>
+<?php echo createCssButton($LDEnterNewRecord,$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.rawurlencode((string)($target ?? '')).'&mode=new',array('class'=>'care2x-option-ajax-link')); ?>
 <?php
 }
 ?>

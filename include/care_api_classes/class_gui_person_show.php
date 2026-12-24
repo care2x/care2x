@@ -57,6 +57,7 @@ class GuiPersonShow {
 
 	# Flag if the data is to be returned only as string
 	var $bReturnOnly = FALSE;
+	var $bPhotoAbove = FALSE;
 
 	# Internal smarty object
 	var $smarty;
@@ -281,6 +282,7 @@ class GuiPersonShow {
 		$this->smarty->assign('sRegFormJavaScript','');
 
 		$this->smarty->assign('img_source',$img_source);
+		$this->smarty->assign('bPhotoAbove',$this->bPhotoAbove);
 
 		//gjergji
 		if ($photo_filename=='' || $photo_filename=='nopic' || !file_exists($root_path.$photo_path.'/'.$photo_filename)){
@@ -369,7 +371,8 @@ class GuiPersonShow {
 			$this->smarty->assign('LDMale','');
 		}
 
-		if (!$GLOBAL_CONFIG['person_bloodgroup_hide'] && trim($blood_group)) {
+		if (!$GLOBAL_CONFIG['person_bloodgroup_hide'] && trim((string)($blood_group ?? ''))) {
+			$blood_group=strtoupper(trim((string)$blood_group));
 			// KB: make blood group hideable
 			$this->smarty->assign('LDBloodGroup',$LDBloodGroup);
 			$this->smarty->assign('LDA','');
@@ -395,14 +398,14 @@ class GuiPersonShow {
 					$this->smarty->assign('sBGABInput',$LDAB);
 					$this->smarty->assign('sBGOInput','');
 					break;
-				case 'o':
+				case 'O':
 					$this->smarty->assign('sBGAInput','');
 					$this->smarty->assign('sBGBInput','');
 					$this->smarty->assign('sBGABInput','');
 					$this->smarty->assign('sBGOInput',$LDO);
 					break;
 				default:
-					$this->smarty->assign('sBGAInput','');
+					$this->smarty->assign('sBGAInput',care2x_h($blood_group));
 					$this->smarty->assign('sBGBInput','');
 					$this->smarty->assign('sBGABInput','');
 					$this->smarty->assign('sBGOInput','');

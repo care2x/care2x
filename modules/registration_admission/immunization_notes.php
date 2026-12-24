@@ -28,13 +28,13 @@ if($result=$db->Execute($sql,array($nr))){
 
 
 </head>
-<body onBlur="window.close()"><font face=arial>
+<body style="margin:0;padding:14px;background:transparent;font-family:-apple-system,'SF Pro Text',Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"><div style="background:rgba(255,255,255,.55);border:1px solid rgba(13,92,99,.22);border-radius:14px;padding:16px;backdrop-filter:blur(8px)">
 
  <font size=3 color="#000099"><b><?php echo (care2x_h($_SESSION['sess_full_en'] ?? '')); ?></b></font><br>
  <font size=2 color="#000099"><b><?php echo care2x_h(@formatDate2Local($imm['date'],$date_format)); ?></b></font>
 
 
-<table border=0 cellpadding=0 cellspacing=0 bgcolor="#efefef">
+<table border=0 cellpadding=0 cellspacing=0 width="100%">
   <tr>
     <td>
 
@@ -69,6 +69,6 @@ if($result=$db->Execute($sql,array($nr))){
 </table>
 
 
-</font>
+</div>
 </body>
 </html>

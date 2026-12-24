@@ -188,6 +188,7 @@ if(($mode=='')||($mode=='fresh')){
  ob_start();
 
 ?>
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script>
   var urlholder;
 
@@ -200,7 +201,7 @@ function getinfo(pn){
 	echo "&pday=".care2x_h(rawurlencode((string)($pday)))."&pmonth=".care2x_h(rawurlencode((string)($pmonth)))."&pyear=".care2x_h(rawurlencode((string)($pyear)))."&edit=".care2x_h(rawurlencode((string)($edit)))."&station=".(care2x_h($ward_info['name'] ?? ''))."&dept_nr=".(isset($ward_info['dept_nr']) ? (care2x_h($ward_info['dept_nr'] ?? '')) : 0);
 	echo '";';
 	echo '
-	patientwin=window.open(urlholder,pn,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,\'Charts and records\');}else{patientwin=window.open(urlholder,pn,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 	';
 	}
 	/*else echo '
@@ -210,27 +211,27 @@ function getinfo(pn){
 	}
 function getrem(pn){
 	urlholder="nursing-station-remarks.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=".care2x_h(rawurlencode((string)($ward_nr)))."&location_nr=".care2x_h(rawurlencode((string)($ward_nr)))."&pday=".care2x_h(rawurlencode((string)($pday)))."&pmonth=".care2x_h(rawurlencode((string)($pmonth)))."&pyear=".care2x_h(rawurlencode((string)($pyear)))."&station=".care2x_h(rawurlencode((string)($station))); ?>";
-	patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Remarks','compact');}else{patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 
 // Codice aggiunto per il foglio di anamnesi
 function yellow(pn){
 	urlholder="nursing-yellow-paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=".care2x_h(rawurlencode((string)($ward_nr)))."&location_nr=".care2x_h(rawurlencode((string)($ward_nr)))."&pday=".care2x_h(rawurlencode((string)($pday)))."&pmonth=".care2x_h(rawurlencode((string)($pmonth)))."&pyear=".care2x_h(rawurlencode((string)($pyear)))."&station=".care2x_h(rawurlencode((string)($station))); ?>";
-	patientwin=window.open(urlholder,pn,"width=1000,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDYellowPaper ?? 'Yellow paper',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>);}else{patientwin=window.open(urlholder,pn,"width=1000,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 //
 
 // Codice aggiunto per il foglio di esame obiettivo
 function target(pn){
 	urlholder="nursing-target-paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=".care2x_h(rawurlencode((string)($ward_nr)))."&location_nr=".care2x_h(rawurlencode((string)($ward_nr)))."&pday=".care2x_h(rawurlencode((string)($pday)))."&pmonth=".care2x_h(rawurlencode((string)($pmonth)))."&pyear=".care2x_h(rawurlencode((string)($pyear)))."&station=".care2x_h(rawurlencode((string)($station))); ?>";
-	patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDTarget ?? 'Target',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>);}else{patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 //
 
 window.indata = function(room,bed)
 {
 	urlholder="nursing-station-bettbelegen.php<?php echo URL_REDIRECT_APPEND; ?>&rm="+room+"&bd="+bed+"<?php echo "&py=".care2x_h(rawurlencode((string)($pyear)))."&pm=".care2x_h(rawurlencode((string)($pmonth)))."&pd=".care2x_h(rawurlencode((string)($pday)))."&tb=".str_replace("#","",care2x_h($cfg['top_bgcolor']))."&tt=".str_replace("#","",care2x_h($cfg['top_txtcolor']))."&bb=".str_replace("#","",care2x_h($cfg['body_bgcolor']))."&d=".care2x_h(rawurlencode((string)($cfg['dhtml']))); ?>&s=<?php echo care2x_h($station); ?>&wnr=<?php echo care2x_h($ward_nr); ?>";
-	indatawin=window.open(urlholder,"bedroom","width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Bed','compact');}else{indatawin=window.open(urlholder,"bedroom","width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");}
 }
 function release(room,bed,pid)
 {
@@ -255,20 +256,18 @@ function unlock(b,r)
 function popinfo(l,d)
 {
 	urlholder="<?php echo $root_path ?>modules/doctors/doctors-dienstplan-popinfo.php<?php echo URL_REDIRECT_APPEND ?>&nr="+l+"&dept_nr="+d+"&user=<?php echo isset($aufnahme_user) ? care2x_h($aufnahme_user) : '' ?>";
-	infowin=window.open(urlholder,"dienstinfo","width=400,height=450,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Duty info','compact');}else{infowin=window.open(urlholder,"dienstinfo","width=400,height=450,menubar=no,resizable=yes,scrollbars=yes");}
 }
 function assignWaiting(pn,pw)
 {
 	urlholder="nursing-station-assignwaiting.php<?php echo URL_REDIRECT_APPEND ?>&pn="+pn+"&pat_station="+pw+"&ward_nr=<?php echo care2x_h($ward_nr) ?>&station=<?php echo care2x_h($station) ?>";
-	asswin<?php echo care2x_h($sid) ?>=window.open(urlholder,"asswind<?php echo care2x_h($sid) ?>","width=650,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDAssignOcc ?? 'Assign occupant',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>,'compact');}else{asswin<?php echo care2x_h($sid) ?>=window.open(urlholder,"asswind<?php echo care2x_h($sid) ?>","width=650,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 
 }
 function Transfer(pn,pw)
 {
-	if(confirm("<?php echo $LDSureTransferPatient ?>")){
-		urlholder="nursing-station-transfer-select.php<?php echo URL_REDIRECT_APPEND ?>&pn="+pn+"&pat_station="+pw+"&ward_nr=<?php echo care2x_h($ward_nr) ?>&station=<?php echo care2x_h($station) ?>";
-		transwin<?php echo care2x_h($sid) ?>=window.open(urlholder,"transwin<?php echo care2x_h($sid) ?>","width=650,height=600,menubar=no,resizable=yes,scrollbars=yes");
-	}
+			urlholder="nursing-station-transfer-select.php<?php echo URL_REDIRECT_APPEND ?>&pn="+encodeURIComponent(pn)+"&pat_station="+encodeURIComponent(pw||<?php echo json_encode($station ?? '',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>)+"&ward_nr=<?php echo care2x_h($ward_nr) ?>&station=<?php echo care2x_h($station) ?>";
+		if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDTransferPatient ?? 'Transfer patient',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>,'compact');}else{transwin<?php echo care2x_h($sid) ?>=window.open(urlholder,"transwin<?php echo care2x_h($sid) ?>","width=650,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 }
 <?php
 require($root_path.'include/core/inc_checkdate_lang.php');

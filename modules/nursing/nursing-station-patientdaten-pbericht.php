@@ -155,6 +155,7 @@ div.fva2_ml3 {font-size: 12; margin-left: 3; }
 div.fa2_ml3 {font-size: 12; margin-left: 3; }
 </style>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script language="javascript">
 <!--
   var urlholder;
@@ -189,7 +190,7 @@ function select_this(formtag){
 
 function getinfo(patientID){
 	urlholder="nursing-station.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&route=validroute&patient=" + patientID + "&user=<?php echo (care2x_h($_COOKIE[$local_user.$sid] ?? '')).'"' ?>;
-	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Charts and records');}else{patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 function sethilite(d){
 	d.focus();

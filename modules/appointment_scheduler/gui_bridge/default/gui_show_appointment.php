@@ -7,7 +7,10 @@ $tbg= 'background="'.$root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg.'"'
 function cancelAppointment(nr) {
 	if(confirm('<?php echo $LDSureCancelAppt; ?>')){
 		if(reason=prompt('<?php echo $LDEnterCancelReason; ?>','')){
-			window.location.href="<?php echo $thisfile.URL_REDIRECT_APPEND."&currYear=$currYear&currMonth=$currMonth&currDay=$currDay&target=$target&mode=appt_cancel&nr="; ?>"+nr+"&reason="+reason;
+			var f=document.createElement('form');f.method='post';f.action='<?php echo $thisfile.URL_REDIRECT_APPEND; ?>';
+			var fields={mode:'appt_cancel',nr:nr,reason:reason,pid:'<?php echo (int)($_SESSION['sess_pid'] ?? 0); ?>',target:'<?php echo care2x_h((string)($target ?? '')); ?>',currYear:'<?php echo care2x_h((string)($currYear ?? '')); ?>',currMonth:'<?php echo care2x_h((string)($currMonth ?? '')); ?>',currDay:'<?php echo care2x_h((string)($currDay ?? '')); ?>',care2x_csrf_token:'<?php echo care2x_csrf_token(); ?>'};
+			for(var k in fields){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=fields[k];f.appendChild(i);}
+			document.body.appendChild(f);f.submit();
 		}
 	}
 }
@@ -107,6 +110,7 @@ while($row=$result->FetchRow()){
 		<input type="hidden" name="pid" value="<?php echo (int)$row['pid'] ?>">
 		<input type="hidden" name="origin" value="patreg_reg">
 		<input type="hidden" name="encounter_class_nr" value="<?php echo (int)$row['encounter_class_nr'] ?>">
+		<input type="hidden" name="current_dept_nr" value="<?php echo (int)($row['to_dept_nr'] ?? 0) ?>">
 		<input type="hidden" name="appt_nr" value="<?php echo (int)$row['nr'] ?>">
 		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit')); ?>
 		</form> <br>

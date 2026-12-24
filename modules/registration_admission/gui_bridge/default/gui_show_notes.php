@@ -79,6 +79,8 @@ ob_start();
 
 ?>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-notes-modal.js"></script>
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-notes-ajax.js?v=<?php echo @filemtime($root_path.'js/care2x-notes-ajax.js'); ?>"></script>
 <script  language="javascript">
 <!--
 
@@ -87,8 +89,8 @@ function popRecordHistory(table,pid) {
 	HISTWIN<?php echo $sid ?>=window.open(urlholder,"histwin<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");
 }
 function popNotesDetails(n,t) {
-	urlholder="./show_notes_details.php<?php echo URL_REDIRECT_APPEND; ?>&nr="+n+"&title="+t+"&ln=<?php echo care2x_h(rawurlencode((string)($name_last ?? ''))) ?>&fn=<?php echo care2x_h(rawurlencode((string)($name_first ?? ''))) ?>&bd=<?php echo care2x_h(rawurlencode((string)($date_birth ?? ''))) ?>";
-	HISTWIN<?php echo $sid ?>=window.open(urlholder,"histwin<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");
+	urlholder="./show_notes_details.php<?php echo URL_REDIRECT_APPEND; ?>&nr="+n+"&title="+encodeURIComponent(t)+"&ln=<?php echo care2x_h(rawurlencode((string)($name_last ?? ''))) ?>&fn=<?php echo care2x_h(rawurlencode((string)($name_first ?? ''))) ?>&bd=<?php echo care2x_h(rawurlencode((string)($date_birth ?? ''))) ?>";
+	if(window.care2xOpenNotesModal){care2xOpenNotesModal(urlholder,t);}else{HISTWIN<?php echo $sid ?>=window.open(urlholder,"histwin<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");}
 }
 
 
@@ -162,6 +164,7 @@ if($parent_admit) $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_en'
 	else $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_pid'] ?? '')));
 
 $smarty->assign('img_source',"<img $img_source>");
+$smarty->assign('bPhotoAbove',TRUE);
 
 $smarty->assign('LDTitle',$LDTitle);
 $title = $title ?? '';
@@ -397,10 +400,10 @@ $smarty->assign('sBackLink','<a href="'.$returnfile.URL_APPEND.$buf.'&target='.c
 # Type nr 3 = discharge summary/notes
 # Type nr 99 = auxilliary notes
 
-if($parent_admit&&(!$is_discharged||$type_nr==3||$type_nr==99)) {
+if($parent_admit&&(!$is_discharged||$type_nr==3||$type_nr==99)&&($mode??'')=='show') {
 
-	$smarty->assign('sNewRecIcon','<img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle').'>');
-	$smarty->assign('sNewRecLink','<a href="'.$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=new&type_nr='.(int)($type_nr).'">'.$LDEnterNewRecord.'</a>');
+	$smarty->assign('sNewRecIcon','');
+	$smarty->assign('sNewRecLink',createCssButton($LDEnterNewRecord,$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.rawurlencode((string)($target ?? '')).'&mode=new&type_nr='.(int)($type_nr),array('class'=>'care2x-notes-ajax-link')));
 } else {
 	$smarty->assign('sNewRecIcon','');
 	$smarty->assign('sNewRecLink','');
@@ -414,9 +417,8 @@ ob_start();
 		<!-- Column for the options table -->
 		<!-- Load the options table  -->
 
+			<div class="care2x-options-card">
 			<div class="vi_data">
-				<img <?php echo createComIcon($root_path,'angle_left_s.gif',0); ?>>
-				<br>
 				<?php if (!isset($LDTypes)) $LDTypes=''; ?>
 				<?php echo "$LDNotes $LDAndSym $LDReports $LDTypes" ?>
 			</div>
@@ -429,34 +431,14 @@ ob_start();
 					<TD>
 						<TABLE cellSpacing=1 cellPadding=2 border=0>
 						<TBODY class="submenu" >
-<tr>
-	<td><img <?php echo createComIcon($root_path,'comments.gif','0'); ?>></td>
-	<td vAlign=top>
-		<a href="javascript:yellow(<?php echo ((int)($_SESSION['sess_en'] ?? '')) ?>)"><?php echo isset($LDYellowPaper) ? $LDYellowPaper : ''; ?></a>
-	</td>
-</tr>
-<tr>
-	<td><img <?php echo createComIcon($root_path,'comments.gif','0'); ?>></td>
-	<td vAlign=top>
-		<a href="javascript:target(<?php echo ((int)($_SESSION['sess_en'] ?? '')) ?>)"><?php echo isset($LDTarget)?$LDTarget:''; ?></a>
-	</td>
-</tr>
+<?php if(!empty($LDYellowPaper)){ ?><tr><td vAlign=top><a href="javascript:yellow(<?php echo ((int)($_SESSION['sess_en'] ?? '')) ?>)"><?php echo $LDYellowPaper; ?></a></td></tr><?php } ?>
+<?php if(!empty($LDTarget)){ ?><tr><td vAlign=top><a href="javascript:target(<?php echo ((int)($_SESSION['sess_en'] ?? '')) ?>)"><?php echo $LDTarget; ?></a></td></tr><?php } ?>
 <?php
 						foreach($types as $x=>$v){
 ?>
 							<TR>
-								<td align=center>
-									<img
-									<?php
-										# Type nr 3 = discharge summary/notes
-										# Type nr 99 = auxilliary notes
-
-										if($parent_admit&&(!$is_discharged||$v['nr']==3||$v['nr']==99)) echo createComIcon($root_path,'comments.gif','0');
-											else  echo createComIcon($root_path,'docu_unrd.gif','0');
-									?>>
-								</td>
 								<TD vAlign=top >
-									<a href="show_notes.php<?php echo URL_APPEND ?>&pid=<?php echo (int)($pid) ?>&target=<?php echo care2x_h(rawurlencode((string)($target ?? ''))) ?>&type_nr=<?php echo (int)($v['nr']) ?>">
+									<a class="care2x-notes-ajax-link<?php echo ((int)($v['nr'])===(int)($type_nr)) ? ' care2x-notes-active' : ''; ?>" data-type-nr="<?php echo (int)($v['nr']) ?>"<?php echo ((int)($v['nr'])===(int)($type_nr)) ? ' aria-current="true"' : ''; ?> href="show_notes.php<?php echo URL_APPEND ?>&pid=<?php echo (int)($pid) ?>&target=<?php echo care2x_h(rawurlencode((string)($target ?? ''))) ?>&type_nr=<?php echo (int)($v['nr']) ?>">
 <?php
 									if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']}; else echo care2x_h($v['name'])
 ?>
@@ -468,9 +450,6 @@ ob_start();
 						if($parent_admit){
 ?>
 							<TR>
-								<td align=center>
-								<img <?php echo createComIcon($root_path,'icon_acro.gif','0');?>>
-								</TD>
 								<TD vAlign=top >
 									<a href="<?php echo $root_path."modules/pdfmaker/emr_generic/report_all.php".URL_APPEND."&enc=".((int)($_SESSION['sess_en'] ?? '')); ?>" target=_blank>
 <?php
@@ -488,9 +467,7 @@ ob_start();
 				</TR>
 			</TBODY>
 			</TABLE>
-		</td>
-	</tr>
-</table>
+			</div>
 
 <!-- End of main data block table -->
 
@@ -502,6 +479,9 @@ $sTemp = ob_get_contents();
 ob_end_clean();
 
 $smarty->assign('sOptionsMenu',$sTemp);
+
+# Inner card header title = selected notes menu item name
+$smarty->assign('sCardTitle',care2x_h($subtitle ?? ''));
 
 # Now buffer the bottom controls
 
@@ -535,6 +515,17 @@ $smarty->assign('pbCancel',createCssButton($LDCancel,$returnfile.URL_APPEND.$buf
 
 $smarty->assign('sMainBlockIncludeFile','registration_admission/common_report.tpl');
 
-$smarty->display('common/mainframe.tpl');
+# AJAX menu load: contents-card fragment only (session/auth already
+# enforced upstream; GET only, entry form POSTs normally with CSRF field
+# injected by the output filter). JS falls back to the plain link if
+# this fragment is absent (e.g. session expired -> login page).
+if(($_SERVER['REQUEST_METHOD'] ?? 'GET')==='GET' && !empty($_GET['care2x_ajax'])){
+	if(!headers_sent()) header('Content-Type: text/html; charset=UTF-8');
+	echo '<div class="care2x-notes-ajax-fragment">';
+	$smarty->display('registration_admission/notes_result_fragment.tpl');
+	echo '</div>';
+} else {
+	$smarty->display('common/mainframe.tpl');
+}
 
 ?>

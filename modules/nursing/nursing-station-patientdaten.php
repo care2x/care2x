@@ -223,6 +223,7 @@ ob_start();
 
 ?>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script language="javascript">
 <!--
   var urlholder;
@@ -235,7 +236,7 @@ function initwindow(){
 
 function getinfo(patientID){
 	urlholder="nursing-station.php?route=validroute&patient=" + patientID + "&user=<?php echo care2x_h($aufnahme_user).'"' ?>;
-	patientwin=window.open(urlholder,patientID,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Charts and records');}else{patientwin=window.open(urlholder,patientID,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 }
 
 function enlargewin(){
@@ -350,8 +351,9 @@ function openDRGComposite(){
 			h=650;';
 ?>
 
-	drgcomp_<?php echo (care2x_h($_SESSION['sess_full_en'] ?? ''))."_".care2x_h($op_nr)."_".care2x_h($dept_nr)."_".care2x_h($saal) ?>=window.open("<?php echo $root_path ?>modules/drg/drg-composite-start.php<?php echo URL_REDIRECT_APPEND."&display=composite&pn=".care2x_h(rawurlencode((string)($pn)))."&edit=".care2x_h(rawurlencode((string)($edit)))."&ln=".care2x_h(rawurlencode((string)($name_last)))."&fn=".care2x_h(rawurlencode((string)($name_first)))."&bd=".care2x_h(rawurlencode((string)($date_birth)))."&dept_nr=".care2x_h(rawurlencode((string)($dept_nr)))."&oprm=".care2x_h(rawurlencode((string)($saal))); ?>","drgcomp_<?php echo care2x_h($encounter_nr)."_".care2x_h($op_nr)."_".care2x_h($dept_nr)."_".care2x_h($saal) ?>","menubar=no,resizable=yes,scrollbars=yes, width=" + (w-15) + ", height=" + (h-60));
-	window.drgcomp_<?php echo (care2x_h($_SESSION['sess_full_en'] ?? ''))."_".care2x_h($op_nr)."_".care2x_h($dept_nr)."_".care2x_h($saal) ?>.moveTo(0,0);
+	drgurl="<?php echo $root_path ?>modules/drg/drg-composite-start.php<?php echo URL_REDIRECT_APPEND."&display=composite&pn=".care2x_h(rawurlencode((string)($pn)))."&edit=".care2x_h(rawurlencode((string)($edit)))."&ln=".care2x_h(rawurlencode((string)($name_last)))."&fn=".care2x_h(rawurlencode((string)($name_first)))."&bd=".care2x_h(rawurlencode((string)($date_birth)))."&dept_nr=".care2x_h(rawurlencode((string)($dept_nr)))."&oprm=".care2x_h(rawurlencode((string)($saal))); ?>";
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(drgurl,'DRG (composite)');}
+	else{window.open(drgurl,"drgcomp","menubar=no,resizable=yes,scrollbars=yes,width="+(w-15)+",height="+(h-60));}
 }
 
 //-->

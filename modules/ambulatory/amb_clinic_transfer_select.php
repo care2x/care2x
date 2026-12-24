@@ -69,8 +69,7 @@ echo '
 urlholder="amb_clinic_transfer_save.php?mode=transferdept&sid='.$sid.'&lang='.$lang.'&pyear='.$pyear.'&pmonth='.$pmonth.'&pday='.$pday.'&pn='.$pn.'&station='.$station.'&dept_nr='.$dept_nr.'&tgt_nr="+dn;
 ';
 ?>
-window.opener.location.replace(urlholder);
-window.close();
+if(window.opener&&window.opener.location){window.opener.location.replace(urlholder);window.close();}else{window.location.replace(urlholder);}
 }
 // -->
 </script>

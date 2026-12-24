@@ -17,7 +17,7 @@ class Obstetrics extends Core {
 	* Database table for the neonatal data.
 	* @var string
 	*/
-	var $tb_neonatal='care_encounter_neonatal';
+	var $tb_neonatal='care_neonatal';
 	/**
 	* Database table for the person registration data.
 	* @var string
@@ -52,7 +52,7 @@ class Obstetrics extends Core {
 	* Database table for the pregnancy data
 	* @var string
 	*/
-	var $tb_preg='care_encounter_pregnancy';
+	var $tb_preg='care_pregnancy';
 	/**
 	* Database table for induction methods
 	* @var string
@@ -163,8 +163,32 @@ class Obstetrics extends Core {
 	*/
 	function __construct($nr=0){
 		if($nr) $this->enc_nr=$nr;
+		# Installer schema names are care_neonatal / care_pregnancy;
+		# very old databases may still carry the care_encounter_*
+		# names this class originally pointed at (which made every
+		# birth-details / pregnancy query fail on a standard install).
+		# Resolve to whichever table actually exists.
+		$this->tb_neonatal=$this->_resolveTable('care_neonatal','care_encounter_neonatal');
+		$this->tb_preg=$this->_resolveTable('care_pregnancy','care_encounter_pregnancy');
 		$this->coretable=$this->tb_neonatal;
 		$this->ref_array=$this->fld_neonatal;
+	}
+	/** Installed table name if present, else legacy name if present. */
+	function _resolveTable($installed,$legacy){
+		static $cache=array();
+		if(isset($cache[$installed])) return $cache[$installed];
+		$found=$installed;
+		global $db;
+		if(isset($db)&&$db){
+			try {
+				foreach(array($installed,$legacy) as $t){
+					$res=$db->Execute("SHOW TABLES LIKE ?",array($t));
+					if(is_object($res)&&$res->RecordCount()){ $found=$t; break; }
+				}
+			} catch(Throwable $ignored){}
+		}
+		$cache[$installed]=$found;
+		return $found;
 	}
 	/**
 	* Gets all birth data based on the PID number.

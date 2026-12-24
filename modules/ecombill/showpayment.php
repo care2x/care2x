@@ -105,7 +105,8 @@ if(($payment['payment_cash_amount'] ?? '')!=0)  {
 	$smarty->assign('LDAmountData', ($payment['payment_cash_amount'] ?? ''));
 } else if(($payment['payment_creditcard_amount'] ?? '') !=0) {
 	$smarty->assign('LDModeofPaymentData', $LDCreditCard);
-	$smarty->assign('LDAmountData', care2x_h($payment['payment_creditcard_no'] ?? '') . '<br>' . care2x_h($payment['payment_creditcard_amount'] ?? ''));
+	$card_label = trim(($payment['payment_card_brand'] ?? '') . ' ' . (!empty($payment['payment_card_last4']) ? '•••• ' . $payment['payment_card_last4'] : ''));
+	$smarty->assign('LDAmountData', ($card_label !== '' ? care2x_h($card_label) . '<br>' : '') . care2x_h($payment['payment_creditcard_amount'] ?? ''));
 } else if(($payment['payment_cheque_amount'] ?? '') !=0) {
 	$smarty->assign('LDModeofPaymentData', $LDCheck . ' / ' . $LDCheckNumber);
 	$smarty->assign('LDAmountData', care2x_h($payment['payment_cheque_no'] ?? '') . '<br>' . care2x_h($payment['payment_cheque_amount'] ?? ''));

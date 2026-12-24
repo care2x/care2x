@@ -116,16 +116,11 @@ if($rows){
 ?>
   <tr valign="top">
     <td colspan=2>&nbsp;<br>
-	<img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
-	<a href="<?php
-		echo$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='. rawurlencode((string)$target).'&mode=new&allow_update='.(int)$allow_update;
-		if($this_enc_preg) echo '&rec_nr='.(int)($pregbuf[$show_preg_enc]['nr']);
-	 ?>">
 <?php
-		if($no_enc_preg) echo $LDEnterNewRecord;
-			else echo $LD['update_preg_details'];
-?>
-	</a>&nbsp;<p>
+		$preg_url=$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.rawurlencode((string)($target ?? '')).'&mode=new&allow_update='.(int)$allow_update;
+		if($this_enc_preg) $preg_url.='&rec_nr='.(int)($pregbuf[$show_preg_enc]['nr']);
+		echo createCssButton($no_enc_preg ? $LDEnterNewRecord : $LD['update_preg_details'],$preg_url,array('class'=>'care2x-option-ajax-link'));
+?>&nbsp;<p>
 	</td>
 	</tr>
 <?php

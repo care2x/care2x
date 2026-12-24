@@ -100,11 +100,19 @@ function popPic(pid,nm){
  while ($Result && $Database=$Result->FetchRow()) {
 	$Database=array_values($Database);
 	if(!preg_match('/^[A-Za-z0-9_]+$/',(string)($Database[0] ?? ''))) continue;
-	$sql = "SHOW TABLES IN `" . $Database[0] . "` LIKE '%insurance%'";
+	# KwaMoja-medical databases carry insuranceco; upstream webERP
+	# (the sidecar) does not, but has stockmaster. Accept either,
+	# otherwise the dropdown is empty and the other KwaMoja pages
+	# can never be configured.
+	$sql = "SHOW TABLES IN `" . $Database[0] . "` LIKE 'insuranceco'";
 	$TableResult = $db->Execute($sql);
 	$Tables=$TableResult ? $TableResult->FetchRow() : false;
-	if($Tables) $Tables=array_values($Tables);
-	if ($Tables && ($Tables[0] ?? '') == 'insuranceco')
+	if(!$Tables){
+		$sql = "SHOW TABLES IN `" . $Database[0] . "` LIKE 'stockmaster'";
+		$TableResult = $db->Execute($sql);
+		$Tables=$TableResult ? $TableResult->FetchRow() : false;
+	}
+	if ($Tables)
 		$AllDatabases[] = $Database[0];
  }
 
@@ -127,6 +135,7 @@ function popPic(pid,nm){
 	}
 	?>
 	</select>
+	<?php if(!$AllDatabases) echo '<br><font color="#FF0000"><b>No KwaMoja/webERP database found on this MySQL server. Install webERP first, then select its database here.</b></font>'; ?>
 	</td>
 	</tr>
 		<td colspan="2" align="middle">

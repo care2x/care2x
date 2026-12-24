@@ -85,7 +85,7 @@ $returnfile='patient_payment_links.php'.URL_APPEND.'&patientno='.rawurlencode((s
 function submitform() {
 	if(isNaN(document.payment.amtcash.value)) {
 		alert(<?php echo json_encode($LDalertEnterNumericValueforCashAmount ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
-	} else if(isNaN(document.payment.cdno.value)) {
+	} else if(!/^[0-9]{4}$/.test(document.payment.card_last4.value) && (document.payment.C7.checked || document.payment.card_last4.value !== "")) {
 		alert(<?php echo json_encode($LDalertEnterNumericValueforCreditCardNo ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 	} else if(isNaN(document.payment.amtcc.value)) {
 		alert(<?php echo json_encode($LDalertEnterNumericValueforCreditCardAmount ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
@@ -175,7 +175,7 @@ $smarty->assign('LDSelecttheModeofCurrentPayment', $LDSelecttheModeofCurrentPaym
 $smarty->assign('LDCash', $LDCash);
 $smarty->assign('LDAmount', $LDAmount);
 $smarty->assign('LDCreditCard', $LDCreditCard);
-$smarty->assign('LDCardNumber', $LDCardNumber);
+$smarty->assign('LDCardNumber', $LDCardNumber . ' (last 4)');
 $smarty->assign('LDCCType', $LDCCType);
 $smarty->assign('LDCheck', $LDCheck);
 $smarty->assign('LDCheckNumber', $LDCheckNumber);

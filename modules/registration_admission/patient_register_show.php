@@ -40,6 +40,7 @@ $_SESSION['sess_en']=0;
 # Create the person show GUI
 require_once($root_path.'include/care_api_classes/class_gui_person_show.php');
 $person = new GuiPersonShow;
+$person->bPhotoAbove=TRUE;
 
 # Set PID to load the data
 $person->setPID($pid);
@@ -109,6 +110,9 @@ ob_end_clean();
 
 # Append the extra javascript to JavaScript block
 $smarty->append('JavaScript',$sTemp);
+
+# Person-registration options AJAX (menu clicks load contents card only)
+$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/care2x-options-ajax.js?v='.@filemtime($root_path.'js/care2x-options-ajax.js').'"></script>');
 
 # Load the tabs
 $tab_bot_line='#66ee66';

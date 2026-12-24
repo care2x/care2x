@@ -90,10 +90,10 @@ error_reporting($ErrorLevel);
      LEFT JOIN care_encounter_location AS l ON l.group_nr=w.nr AND l.type_nr=5 ";
   $snippet_params=array();
   if($is_today){
-   $sqlSnippet.=" AND ?>=l.date_from AND l.date_to = ?";
+   $sqlSnippet.=" AND ?>=l.date_from AND (l.date_to IS NULL OR l.date_to = ?)";
    $snippet_params=array($s_date,$dbf_nodate);
   }else{
-   $sqlSnippet.=" AND ?>= l.date_from AND ? <='".date('Y-m-d')."' AND (?<=l.date_to OR l.date_to = ?)";
+   $sqlSnippet.=" AND ?>= l.date_from AND ? <='".date('Y-m-d')."' AND (?<=l.date_to OR l.date_to = ? OR l.date_to IS NULL)";
    $snippet_params=array($s_date,$s_date,$s_date,$dbf_nodate);
   }
   $sqlSnippet.=" LEFT JOIN care_encounter ce ON l.encounter_nr = ce.encounter_nr ";

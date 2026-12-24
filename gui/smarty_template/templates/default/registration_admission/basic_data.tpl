@@ -17,6 +17,7 @@
 				</tr>
 		{{/if}}
 
+{{if $bPhotoAbove}}<tr><td colspan="3" align="center" class="photo_id care2x-photo-above">{{$img_source}}</td></tr>{{/if}}
 				<tr>
 					<td  {{$sClassItem}}>
 						{{$LDCaseNr}}
@@ -24,9 +25,7 @@
 					<td {{$sClassInput}}>
 						{{$sEncNrPID}}
 					</td>
-					<td {{$sRowSpan}} align="center" class="photo_id">
-						{{$img_source}}
-					</td>
+{{if !$bPhotoAbove}}<td {{$sRowSpan}} align="center" class="photo_id">{{$img_source}}</td>{{/if}}
 				</tr>
 
 				<tr>

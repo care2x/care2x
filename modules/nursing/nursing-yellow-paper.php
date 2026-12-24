@@ -96,7 +96,7 @@ if($mode=='save'){
  $smarty = new smarty_care('nursing');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle', $LDYellowPaper.' :: '.care2x_h($station).' ('.care2x_h(formatDate2Local($s_date,$date_format)).')');
+ $smarty->assign('sToolbarTitle', care2x_h($station).' ('.care2x_h(formatDate2Local($s_date,$date_format)).')');
 
    # hide back button
  $smarty->assign('pbBack',FALSE);
@@ -198,7 +198,7 @@ if($occup){
 }
 */
 ?>
-<ul>
+<div class="care2x-clinical-form">
   <?php
  	$occup = $occup ?? '';
  	if ($occup) {
@@ -207,60 +207,57 @@ if($occup){
  ?>
   <div id="TabbedPanels1" class="TabbedPanels">
   <ul class="TabbedPanelsTabGroup">
-    <li class="TabbedPanelsTab" tabindex="0"><b>Quadro anamnestico</b></li>
-    <li class="TabbedPanelsTab" tabindex="0"><b>Anamnesi familiare</b></li>
-    <li class="TabbedPanelsTab" tabindex="0"><b>Anamnesi socio-ambientale</b></li>
-    <li class="TabbedPanelsTab" tabindex="0"><b>Anamnesi fisiologica</b></li>
-    <li class="TabbedPanelsTab" tabindex="0"><b>Anamnesi patologica prossima</b></li>
-    <li class="TabbedPanelsTab" tabindex="0"><b>Anamnesi patologica remota</b></li>
+    <li class="TabbedPanelsTab" tabindex="0"><b><?php echo $LDClinicalHistorySummary; ?></b></li>
+    <li class="TabbedPanelsTab" tabindex="0"><b><?php echo $LDClinicalFamilyHistory; ?></b></li>
+    <li class="TabbedPanelsTab" tabindex="0"><b><?php echo $LDClinicalSocialHistory; ?></b></li>
+    <li class="TabbedPanelsTab" tabindex="0"><b><?php echo $LDClinicalPhysiologicalHistory; ?></b></li>
+    <li class="TabbedPanelsTab" tabindex="0"><b><?php echo $LDClinicalRecentHistory; ?></b></li>
+    <li class="TabbedPanelsTab" tabindex="0"><b><?php echo $LDClinicalPastHistory; ?></b></li>
   </ul>
   <div class="TabbedPanelsContentGroup">
   <div class="TabbedPanelsContent">
-  <form method="post" name=remform action="nursing-yellow-paper.php" onSubmit="return checkForm(this)">
-    <textarea name="sunto_anamnestico" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['sunto_anamnestico']) ?>
+  <form class="care2x-clinical-form-inner" method="post" name=remform action="nursing-yellow-paper.php" onSubmit="return checkForm(this)">
+    <textarea class="care2x-clinical-textarea" name="sunto_anamnestico" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['sunto_anamnestico']) ?>
 </textarea>
     <br>
-    <b>Stato attuale</b><br>
+    <b><?php echo $LDClinicalCurrentState; ?></b><br>
     <table>
       <tr>
-        <td><i>Altezza:&nbsp;</i></td>
+        <td><i><?php echo $LDClinicalHeight; ?>:&nbsp;</i></td>
         <td><input type="text" name="altezza" size=10 maxlength=10 <?php if ($occup) echo "value='".care2x_h($row['altezza'])."'" ?>></td>
       </tr>
       <tr>
-        <td><i>Peso:&nbsp;</i></td>
+        <td><i><?php echo $LDClinicalWeight; ?>:&nbsp;</i></td>
         <td><input type="text" name="peso" size=10 maxlength=10 <?php if ($occup) echo "value='".care2x_h($row['peso'])."'" ?>></td>
       </tr>
       <tr>
-        <td><i>Età:&nbsp;</i></td>
+        <td><i><?php echo $LDClinicalAge; ?>:&nbsp;</i></td>
         <td><input type="text" name="norm" size=10 maxlength=10 <?php if ($occup) echo "value='".care2x_h($row['norm'])."'" ?>></td>
       </tr>
     </table>
-    <i>Sintomatologia</i><br>
-    <textarea name="stato_presente" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['stato_presente']) ?>
+    <i><?php echo $LDClinicalSymptoms; ?></i><br>
+    <textarea class="care2x-clinical-textarea" name="stato_presente" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['stato_presente']) ?>
 </textarea>
     <br>
-    <b>Dati laboratorio</b><br>
+    <b><?php echo $LDClinicalLabData; ?></b><br>
     <table>
       <tr>
-        <td><i>Urine</i><br>
-          <textarea name="dati_urine" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['dati_urine']) ?>
-</textarea></td>
-        <td><i>Sangue</i><br>
-          <textarea name="dati_sangue" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['dati_sangue']) ?>
-</textarea></td>
-        <td><i>Altro</i><br>
-          <textarea name="dati_altro" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['dati_altro']) ?>
-</textarea></td>
+        <td><i><?php echo $LDClinicalUrine; ?></i><br>
+          <input type="text" class="care2x-clinical-input" name="dati_urine" value="<?php if ($occup) echo care2x_h($row['dati_urine'] ?? '') ?>" onKeyup="setChg()"></td>
+        <td><i><?php echo $LDClinicalBlood; ?></i><br>
+          <input type="text" class="care2x-clinical-input" name="dati_sangue" value="<?php if ($occup) echo care2x_h($row['dati_sangue'] ?? '') ?>" onKeyup="setChg()"></td>
+        <td><i><?php echo $LDClinicalOther; ?></i><br>
+          <input type="text" class="care2x-clinical-input" name="dati_altro" value="<?php if ($occup) echo care2x_h($row['dati_altro'] ?? '') ?>" onKeyup="setChg()"></td>
       </tr>
     </table>
     <table>
       <tr>
-        <td><b>Diagnosi</b><br>
-          <textarea name="diagnosi" cols=40 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['diagnosi']) ?>
+        <td><b><?php echo $LDClinicalDiagnosis; ?></b><br>
+          <textarea class="care2x-clinical-textarea" name="diagnosi" cols=40 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['diagnosi']) ?>
 </textarea>
         </td>
-        <td><b>Terapia</b><br>
-          <textarea name="terapia" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['terapia']) ?>
+        <td><b><?php echo $LDClinicalTherapy; ?></b><br>
+          <textarea class="care2x-clinical-textarea" name="terapia" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['terapia']) ?>
 </textarea>
         </td>
       </tr>
@@ -269,156 +266,137 @@ if($occup){
     <div class="TabbedPanelsContent"> <br>
       <table>
         <tr>
-          <td><i>Malattie ereditarie </i><br>
-            <textarea name="malattia_ereditarie" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['malattia_ereditarie']) ?>
-</textarea></td>
-          <td><i>Padre</i><br>
-            <textarea name="padre" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['padre']) ?>
-</textarea></td>
-          <td><i>Madre</i><br>
-            <textarea name="madre" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['madre']) ?>
-</textarea></td>
+          <td><i><?php echo $LDClinicalHereditaryDiseases; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="malattia_ereditarie" value="<?php if ($occup) echo care2x_h($row['malattia_ereditarie'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalFather; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="padre" value="<?php if ($occup) echo care2x_h($row['padre'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalMother; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="madre" value="<?php if ($occup) echo care2x_h($row['madre'] ?? '') ?>" onKeyup="setChg()"></td>
         </tr>
         <tr>
-          <td><i>Coniuge, Compagno/a</i><br>
-            <textarea name="coniuge" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['coniuge']) ?>
-</textarea></td>
-          <td><i>Figli</i><br>
-            <textarea name="figli" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['figli']) ?>
-</textarea></td>
-          <td><i>Fratelli, Sorelle</i><br>
-            <textarea name="fratelli" cols=30 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['fratelli']) ?>
-</textarea></td>
+          <td><i><?php echo $LDClinicalSpousePartner; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="coniuge" value="<?php if ($occup) echo care2x_h($row['coniuge'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalChildren; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="figli" value="<?php if ($occup) echo care2x_h($row['figli'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalSiblings; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="fratelli" value="<?php if ($occup) echo care2x_h($row['fratelli'] ?? '') ?>" onKeyup="setChg()"></td>
         </tr>
       </table>
     </div>
     <div class="TabbedPanelsContent"> <br>
       <table>
         <tr>
-          <td><i>Viaggi in paesi extraeuropei?</i><br>
-            <textarea name="paesi_esteri" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['paesi_esteri']) ?>
-</textarea></td>
-          <td><i>Abitazione</i><br>
-            <textarea name="abitazione" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['abitazione']) ?>
-</textarea></td>
-          <td><i>Attività lavorativa passata</i><br>
-            <textarea name="lavoro_pregresso" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['lavoro_pregresso']) ?>
-</textarea></td>
+          <td><i><?php echo $LDClinicalTravelOutsideEurope; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="paesi_esteri" value="<?php if ($occup) echo care2x_h($row['paesi_esteri'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalHousing; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="abitazione" value="<?php if ($occup) echo care2x_h($row['abitazione'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalPastWork; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="lavoro_pregresso" value="<?php if ($occup) echo care2x_h($row['lavoro_pregresso'] ?? '') ?>" onKeyup="setChg()"></td>
         </tr>
         <tr>
-          <td><i>Attività lavorativa recente</i><br>
-            <textarea name="lavoro_presente" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['lavoro_presente']) ?>
-</textarea></td>
-          <td><i>Attività lavorativa attuale</i><br>
-            <textarea name="lavoro_attuale" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['lavoro_attuale']) ?>
-</textarea></td>
-          <td><i>Ambiente lavorativo</i><br>
-            <textarea name="ambiente_lavoro" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['ambiente_lavoro']) ?>
-</textarea></td>
+          <td><i><?php echo $LDClinicalRecentWork; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="lavoro_presente" value="<?php if ($occup) echo care2x_h($row['lavoro_presente'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalCurrentWork; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="lavoro_attuale" value="<?php if ($occup) echo care2x_h($row['lavoro_attuale'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalWorkEnvironment; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="ambiente_lavoro" value="<?php if ($occup) echo care2x_h($row['ambiente_lavoro'] ?? '') ?>" onKeyup="setChg()"></td>
         </tr>
         <tr>
-          <td><i>Contatto con gas</i><br>
-            <textarea name="gas_lavoro" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['gas_lavoro']) ?>
-</textarea></td>
-          <td><i>Contatto con sostanze tossiche</i><br>
-            <textarea name="tossiche_lavoro" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['tossiche_lavoro']) ?>
-</textarea></td>
-          <td><i>Altri agenti tossici</i><br>
-            <textarea name="conviventi" cols=30 rows=2 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['conviventi']) ?>
-</textarea></td>
+          <td><i><?php echo $LDClinicalGasContact; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="gas_lavoro" value="<?php if ($occup) echo care2x_h($row['gas_lavoro'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalToxicContact; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="tossiche_lavoro" value="<?php if ($occup) echo care2x_h($row['tossiche_lavoro'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td><i><?php echo $LDClinicalOtherToxicAgents; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="conviventi" value="<?php if ($occup) echo care2x_h($row['conviventi'] ?? '') ?>" onKeyup="setChg()"></td>
         </tr>
       </table>
     </div>
     <div class="TabbedPanelsContent"> <br>
       <table>
         <tr>
-          <td>Nato prematuro?</td>
+          <td><?php echo $LDClinicalBornPremature; ?></td>
           <td><select name='prematuro'>
-              <option name='Jo'<?php if (($occup)&&($row['prematuro']=="Jo")) echo "selected"; ?>>Si</option>
-              <option name='Po' <?php if (($occup)&&($row['prematuro']=="Po")) echo "selected"; ?>>No</option>
+              <option value='Si'<?php if (($occup)&&($row['prematuro']=="Si")) echo "selected"; ?>><?php echo $LDClinicalYes; ?></option>
+              <option value='No' <?php if (($occup)&&($row['prematuro']=="No")) echo "selected"; ?>><?php echo $LDClinicalNo; ?></option>
             </select></td>
-          <td>Parto eutocico</td>
+          <td><?php echo $LDClinicalNormalDelivery; ?></td>
           <td><select name='eutocico'>
-              <option name='Jo' <?php if (($occup)&&($row['eutocico']=="Jo")) echo "selected"; ?>>Si</option>
-              <option name='Po' <?php if (($occup)&&($row['eutocico']=="Po")) echo "selected"; ?>>No</option>
+              <option value='Si' <?php if (($occup)&&($row['eutocico']=="Si")) echo "selected"; ?>><?php echo $LDClinicalYes; ?></option>
+              <option value='No' <?php if (($occup)&&($row['eutocico']=="No")) echo "selected"; ?>><?php echo $LDClinicalNo; ?></option>
             </select></td>
-          <td>Sviluppo neonatale normale</td>
+          <td><?php echo $LDClinicalNormalNeonatalDevelopment; ?></td>
           <td><select name='fisiologici_normali'>
-              <option name='Jo' <?php if (($occup)&&($row['fisiologici_normali']=="Jo")) echo "selected"; ?>>Si</option>
-              <option name='Po' <?php if (($occup)&&($row['fisiologici_normali']=="Po")) echo "selected"; ?>>No</option>
+              <option value='Si' <?php if (($occup)&&($row['fisiologici_normali']=="Si")) echo "selected"; ?>><?php echo $LDClinicalYes; ?></option>
+              <option value='No' <?php if (($occup)&&($row['fisiologici_normali']=="No")) echo "selected"; ?>><?php echo $LDClinicalNo; ?></option>
             </select></td>
-          <td>Sviluppo tardivo</td>
+          <td><?php echo $LDClinicalDelayedDevelopment; ?></td>
           <td><select name='fisiologici_tardivi'>
-              <option name='Jo' <?php if (($occup)&&($row['fisiologici_tardivi']=="Jo")) echo "selected"; ?>>Si</option>
-              <option name='Po' <?php if (($occup)&&($row['fisiologici_tardivi']=="Po")) echo "selected"; ?>>No</option>
+              <option value='Si' <?php if (($occup)&&($row['fisiologici_tardivi']=="Si")) echo "selected"; ?>><?php echo $LDClinicalYes; ?></option>
+              <option value='No' <?php if (($occup)&&($row['fisiologici_tardivi']=="No")) echo "selected"; ?>><?php echo $LDClinicalNo; ?></option>
             </select></td>
         </tr>
         <tr>
-          <td colspan='4'><i>Mestruazione</i><br>
-            <textarea name="mestruazione" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['mestruazione']) ?>
-</textarea></td>
-          <td colspan='4'><i>Gravidanze</i><br>
-            <textarea name="gravidanze" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['gravidanze']) ?>
-</textarea></td>
+          <td colspan='4'><i><?php echo $LDClinicalMenstruation; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="mestruazione" value="<?php if ($occup) echo care2x_h($row['mestruazione'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td colspan='4'><i><?php echo $LDClinicalPregnancies; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="gravidanze" value="<?php if ($occup) echo care2x_h($row['gravidanze'] ?? '') ?>" onKeyup="setChg()"></td>
         </tr>
         <tr>
-          <td colspan='4'><i>Servizio Militare</i><br>
-            <textarea name="militare" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['militare']) ?>
-</textarea></td>
-          <td colspan='4'><i>Droghe</i><br>
-            <textarea name="droghe" cols=30 rows=4 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['droghe']) ?>
-</textarea></td>
+          <td colspan='4'><i><?php echo $LDClinicalMilitaryService; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="militare" value="<?php if ($occup) echo care2x_h($row['militare'] ?? '') ?>" onKeyup="setChg()"></td>
+          <td colspan='4'><i><?php echo $LDClinicalDrugs; ?></i><br>
+            <input type="text" class="care2x-clinical-input" name="droghe" value="<?php if ($occup) echo care2x_h($row['droghe'] ?? '') ?>" onKeyup="setChg()"></td>
         </tr>
         <tr>
-          <td>Alcool</td>
+          <td><?php echo $LDClinicalAlcohol; ?></td>
           <td><select name='alcolici'>
-              <option name='Astemio' <?php if (($occup)&&($row['alcolici']=="Astemio")) echo "selected"; ?>>Astemio</option>
-              <option name='Medio bevitore' <?php if (($occup)&&($row['alcolici']=="Medio bevitore")) echo "selected"; ?>>Medio bevitore</option>
-              <option name='Forte bevitore' <?php if (($occup)&&($row['alcolici']=="Forte bevitore")) echo "selected"; ?>>Forte bevitore</option>
+              <option value='Astemio' <?php if (($occup)&&($row['alcolici']=="Astemio")) echo "selected"; ?>><?php echo $LDClinicalTeetotal; ?></option>
+              <option value='Medio bevitore' <?php if (($occup)&&($row['alcolici']=="Medio bevitore")) echo "selected"; ?>><?php echo $LDClinicalModerateDrinker; ?></option>
+              <option value='Forte bevitore' <?php if (($occup)&&($row['alcolici']=="Forte bevitore")) echo "selected"; ?>><?php echo $LDClinicalHeavyDrinker; ?></option>
             </select></td>
-          <td>Caffè Tè</td>
+          <td><?php echo $LDClinicalCoffeeTea; ?></td>
           <td><select name='caffe'>
-              <option name='Non bevitore' <?php if (($occup)&&($row['caffe']=="Non bevitore")) echo "selected"; ?>>Non bevitore</option>
-              <option name='Medio bevitore' <?php if (($occup)&&($row['caffe']=="Medio bevitore")) echo "selected"; ?>>Medio bevitore</option>
-              <option name='Forte bevitore' <?php if (($occup)&&($row['caffe']=="Forte bevitore")) echo "selected"; ?>>Forte bevitore</option>
+              <option value='Non bevitore' <?php if (($occup)&&($row['caffe']=="Non bevitore")) echo "selected"; ?>><?php echo $LDClinicalNonDrinker; ?></option>
+              <option value='Medio bevitore' <?php if (($occup)&&($row['caffe']=="Medio bevitore")) echo "selected"; ?>><?php echo $LDClinicalModerateDrinker; ?></option>
+              <option value='Forte bevitore' <?php if (($occup)&&($row['caffe']=="Forte bevitore")) echo "selected"; ?>><?php echo $LDClinicalHeavyDrinker; ?></option>
             </select></td>
-          <td>Fumo</td>
+          <td><?php echo $LDClinicalSmoking; ?></td>
           <td><select name='fumo'>
-              <option name='Non fumatore' <?php if (($occup)&&($row['fumo']=="Non fumatore")) echo "selected"; ?>>Non fumatore</option>
-              <option name='Medio fumatore' <?php if (($occup)&&($row['fumo']=="Medio fumatore")) echo "selected"; ?>>Medio fumatore</option>
-              <option name='Forte fumatore' <?php if (($occup)&&($row['fumo']=="Forte fumatore")) echo "selected"; ?>>Forte fumatore</option>
-              <option name='Ex fumatore' <?php if (($occup)&&($row['fumo']=="Ex fumatore")) echo "selected"; ?>>Ex fumatore</option>
+              <option value='Non fumatore' <?php if (($occup)&&($row['fumo']=="Non fumatore")) echo "selected"; ?>><?php echo $LDClinicalNonSmoker; ?></option>
+              <option value='Medio fumatore' <?php if (($occup)&&($row['fumo']=="Medio fumatore")) echo "selected"; ?>><?php echo $LDClinicalModerateSmoker; ?></option>
+              <option value='Forte fumatore' <?php if (($occup)&&($row['fumo']=="Forte fumatore")) echo "selected"; ?>><?php echo $LDClinicalHeavySmoker; ?></option>
+              <option value='Ex fumatore' <?php if (($occup)&&($row['fumo']=="Ex fumatore")) echo "selected"; ?>><?php echo $LDClinicalExSmoker; ?></option>
             </select></td>
         </tr>
         <tr>
-          <td>Sete</td>
+          <td><?php echo $LDClinicalThirst; ?></td>
           <td><select name='sete'>
-              <option name='Normale' <?php if (($occup)&&($row['sete']=="Normale")) echo "selected"; ?>>Normale</option>
-              <option name='Ridotta' <?php if (($occup)&&($row['sete']=="Ridotta")) echo "selected"; ?>>Ridotta</option>
-              <option name='Aumentata' <?php if (($occup)&&($row['sete']=="Aumentata")) echo "selected"; ?>>Aumentata</option>
+              <option value='Normale' <?php if (($occup)&&($row['sete']=="Normale")) echo "selected"; ?>><?php echo $LDClinicalNormal; ?></option>
+              <option value='Ridotta' <?php if (($occup)&&($row['sete']=="Ridotta")) echo "selected"; ?>><?php echo $LDClinicalReduced; ?></option>
+              <option value='Aumentata' <?php if (($occup)&&($row['sete']=="Aumentata")) echo "selected"; ?>><?php echo $LDClinicalIncreased; ?></option>
             </select></td>
-          <td>Alvo</td>
+          <td><?php echo $LDClinicalBowelHabit; ?></td>
           <td><select name='alvo'>
-              <option name='Normale' <?php if (($occup)&&($row['alvo']=="Normale")) echo "selected"; ?>>Normale</option>
-              <option name='Diarroico'<?php if (($occup)&&($row['alvo']=="Diarroico")) echo "selected"; ?>>Diarroico</option>
-              <option name='Stitico'<?php if (($occup)&&($row['alvo']=="Stitico")) echo "selected"; ?>>Stitico</option>
-              <option name='Tenesmo' <?php if (($occup)&&($row['alvo']=="Tenesmo")) echo "selected"; ?>>Tenesmo</option>
+              <option value='Normale' <?php if (($occup)&&($row['alvo']=="Normale")) echo "selected"; ?>><?php echo $LDClinicalNormal; ?></option>
+              <option value='Diarroico'<?php if (($occup)&&($row['alvo']=="Diarroico")) echo "selected"; ?>><?php echo $LDClinicalDiarrhoeal; ?></option>
+              <option value='Stitico'<?php if (($occup)&&($row['alvo']=="Stitico")) echo "selected"; ?>><?php echo $LDClinicalConstipated; ?></option>
+              <option value='Tenesmo' <?php if (($occup)&&($row['alvo']=="Tenesmo")) echo "selected"; ?>><?php echo $LDClinicalTenesmus; ?></option>
             </select></td>
-          <td>Diuresi</td>
+          <td><?php echo $LDClinicalDiuresis; ?></td>
           <td><select name='diuresi'>
-              <option name='Normale' <?php if (($occup)&&($row['diuresi']=="Normale")) echo "selected"; ?>>Normale</option>
-              <option name='Scarsa' <?php if (($occup)&&($row['diuresi']=="Scarsa")) echo "selected"; ?>>Scarsa</option>
-              <option name='Abbondante' <?php if (($occup)&&($row['diuresi']=="Abbondante")) echo "selected"; ?>>Abbondante</option>
+              <option value='Normale' <?php if (($occup)&&($row['diuresi']=="Normale")) echo "selected"; ?>><?php echo $LDClinicalNormal; ?></option>
+              <option value='Scarsa' <?php if (($occup)&&($row['diuresi']=="Scarsa")) echo "selected"; ?>><?php echo $LDClinicalScanty; ?></option>
+              <option value='Abbondante' <?php if (($occup)&&($row['diuresi']=="Abbondante")) echo "selected"; ?>><?php echo $LDClinicalAbundant; ?></option>
             </select></td>
         </tr>
       </table>
     </div>
     <div class="TabbedPanelsContent"> <br>
-      <textarea name="anamnesi_remota" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['anamnesi_remota']) ?>
+      <textarea class="care2x-clinical-textarea" name="anamnesi_remota" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['anamnesi_remota']) ?>
 </textarea>
     </div>
     <div class="TabbedPanelsContent"> <br>
-      <textarea name="anamnesi_prossima" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['anamnesi_prossima']) ?>
+      <textarea class="care2x-clinical-textarea" name="anamnesi_prossima" cols=60 rows=5 wrap="physical" onKeyup="setChg()"><?php if ($occup) echo care2x_h($row['anamnesi_prossima']) ?>
 </textarea>
     </div>
     </div>
@@ -445,7 +423,7 @@ var TabbedPanels1 = new Spry.Widget.TabbedPanels("TabbedPanels1");
       <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
   </form>
   <p> <a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
-</ul>
+</div>
 <?php
 
 $sTemp = ob_get_contents();

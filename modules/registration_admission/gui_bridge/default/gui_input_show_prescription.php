@@ -35,7 +35,7 @@ function chkform(d) {
 //  Script End -->
 </script>
 
-<form method="post" name="reportform" onSubmit="return chkform(this)">
+<form method="post" name="reportform" action="<?php echo care2x_h($thisfile.URL_APPEND); ?>" onSubmit="return chkform(this)">
  <table border=0 cellpadding=2 width=100%>
    <tr bgcolor="#f6f6f6">
      <td><FONT SIZE=-1  FACE="Arial" color="#000066"><?php echo $LDDate; ?></td>

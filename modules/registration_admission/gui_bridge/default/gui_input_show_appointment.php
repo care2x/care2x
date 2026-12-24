@@ -95,7 +95,7 @@ if($bPastDateError) echo '<font class="warnprompt">'.$LDInvalidDate.' '.$LDNoPas
 
    <tr bgcolor="#f6f6f6">
      <td><font color="red"><b>*</b><FONT SIZE=-1  FACE="Arial" color="#000066"><?php echo "$LDPhysician/$LDClinician"; ?></td>
-     <td><input type="text" name="to_personell_name" size=50 maxlength=60  value="<?php if(isset($to_staff_name)) echo care2x_h($to_personell_name); ?>"></td>
+     <td><input type="text" name="to_staff_name" size=50 maxlength=60  value="<?php if(isset($to_staff_name)) echo care2x_h($to_staff_name); ?>"></td>
    </tr>
 
    <tr bgcolor="#f6f6f6">

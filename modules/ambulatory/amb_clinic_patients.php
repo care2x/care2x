@@ -153,6 +153,7 @@ if(($mode=='')||($mode=='fresh')){
  ob_start();
 ?>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script language="javascript">
 <!--
   var urlholder;
@@ -165,7 +166,7 @@ function getinfo(pn){
 	echo "&pday=$pday&pmonth=$pmonth&pyear=$pyear&edit=$edit&station=$station";
 	echo '";';
 	echo '
-	patientwin=window.open(urlholder,pn,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,\'Charts and records\');}else{patientwin=window.open(urlholder,pn,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 	';
 	}
 	/*else echo '
@@ -174,7 +175,7 @@ function getinfo(pn){
 	}
 function getrem(pn){
 	urlholder="<?php echo $root_path ?>modules/nursing/nursing-station-remarks.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=$dept_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear"; ?>";
-	patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Remarks','compact');}else{patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 function release(nr)
 {
@@ -186,14 +187,14 @@ function release(nr)
 // Codice aggiunto per il foglio di anamnesi
 function yellow(pn){
 	urlholder="amb_yellow_paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=$ward_nr&location_nr=$ward_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&station=$station"; ?>";
-	patientwin=window.open(urlholder,pn,"width=1000,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDYellowPaper ?? 'Yellow paper',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>);}else{patientwin=window.open(urlholder,pn,"width=1000,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 //
 
 // Codice aggiunto per il foglio di esame obiettivo
 function target(pn){
 	urlholder="amb_target_paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=$ward_nr&location_nr=$ward_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&station=$station"; ?>";
-	patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDTarget ?? 'Target',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>);}else{patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 //
 
@@ -202,21 +203,19 @@ function popinfo(l,d)
 {
 	urlholder="<?php echo $root_path ?>modules/doctors/doctors-dienstplan-popinfo.php<?php echo URL_REDIRECT_APPEND ?>&nr="+l+"&dept_nr="+d+"&user=<?php echo $aufnahme_user.'"' ?>;
 
-	infowin=window.open(urlholder,"dienstinfo","width=400,height=450,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Duty info','compact');}else{infowin=window.open(urlholder,"dienstinfo","width=400,height=450,menubar=no,resizable=yes,scrollbars=yes");}
 
 }
 function assignWaiting(pn,pw)
 {
 	urlholder="amb_clinic_assignwaiting.php<?php echo URL_REDIRECT_APPEND ?>&pn="+pn+"&pdept="+pw+"&dept_nr=<?php echo $dept_nr ?>&station=<?php echo $station ?>";
-	asswin<?php echo $sid ?>=window.open(urlholder,"asswind<?php echo $sid ?>","width=650,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDAssignOcc ?? 'Assign occupant',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>,'compact');}else{asswin<?php echo $sid ?>=window.open(urlholder,"asswind<?php echo $sid ?>","width=650,height=500,menubar=no,resizable=yes,scrollbars=yes");}
 
 }
 function Transfer(pn,pw)
 {
-	if(confirm("<?php echo $LDSureTransferPatient ?>")){
-		urlholder="amb_clinic_transfer_select.php<?php echo URL_REDIRECT_APPEND ?>&pn="+pn+"&pat_station="+pw+"&dept_nr=<?php echo $dept_nr ?>&station=<?php echo $station ?>";
-		transwin<?php echo $sid ?>=window.open(urlholder,"transwin<?php echo $sid ?>","width=550,height=620,menubar=no,resizable=yes,scrollbars=yes");
-	}
+			urlholder="amb_clinic_transfer_select.php<?php echo URL_REDIRECT_APPEND ?>&pn="+encodeURIComponent(pn)+"&pat_station="+encodeURIComponent(pw||<?php echo json_encode($station ?? '',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>)+"&dept_nr=<?php echo $dept_nr ?>&station=<?php echo $station ?>";
+		if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDTransferPatient ?? 'Transfer patient',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>,'compact');}else{transwin<?php echo $sid ?>=window.open(urlholder,"transwin<?php echo $sid ?>","width=550,height=620,menubar=no,resizable=yes,scrollbars=yes");}
 }
 
 function billinfo(patnum)

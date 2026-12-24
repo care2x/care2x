@@ -975,3 +975,235 @@ body.care2x-popup-search input[name="searchkey"]:focus,
 html.care2x-contents table.care2x-nursing-search-card{background:var(--c2x-search-card-bg)!important;border:1px solid var(--c2x-search-card-border);border-radius:var(--c2x-search-card-radius);box-shadow:var(--c2x-search-card-shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-collapse:separate;border-spacing:0;overflow:hidden}
 html.care2x-contents table.care2x-nursing-search-card>tbody>tr,html.care2x-contents table.care2x-nursing-search-card>tbody>tr>td,html.care2x-contents table.care2x-nursing-search-card table,html.care2x-contents table.care2x-nursing-search-card table tr{background:transparent!important;border:none!important;border-radius:var(--c2x-search-card-radius)}
 @media print{html.care2x-contents table.care2x-nursing-search-card{background:#fff!important;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Admission options list as card (2026-12-23), red angle arrow removed */
+html.care2x-contents .care2x-options-card{background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px;margin:8px}
+html.care2x-contents .care2x-options-card table,html.care2x-contents .care2x-options-card tr,html.care2x-contents .care2x-options-card td{background:transparent!important;border:none!important}
+@media print{html.care2x-contents .care2x-options-card{background:#fff;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Admission archive form as card (2026-12-23) */
+html.care2x-contents .care2x-archive-card{background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:14px;margin:8px;width:fit-content;max-width:100%}
+html.care2x-contents .care2x-archive-card table,html.care2x-contents .care2x-archive-card tr,html.care2x-contents .care2x-archive-card td{background:transparent!important;background-image:none!important;border:none!important}
+@media print{html.care2x-contents .care2x-archive-card{background:#fff;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Notes & Reports 3 columns: patient tight left | menu | contents card inside notes card */
+html.care2x-contents .care2x-notes-layout{display:flex;gap:8px;align-items:stretch;width:100%;box-sizing:border-box}
+html.care2x-contents .care2x-notes-patient{flex:0 0 240px;min-width:0}
+html.care2x-contents .care2x-notes-patient table{width:100%}
+html.care2x-contents .care2x-notes-card{flex:1 1 0;min-width:0;width:100%;box-sizing:border-box;display:flex;gap:8px;align-items:stretch;background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px}
+html.care2x-contents .care2x-notes-menu{flex:0 0 180px;min-width:0}
+html.care2x-contents .care2x-notes-menu td{padding-left:4px;padding-right:4px}
+html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form>table{width:100%}
+html.care2x-contents .care2x-notes-menu table{width:100%}
+html.care2x-contents .care2x-notes-card .care2x-options-card{background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;margin:0}
+html.care2x-contents .care2x-notes-result-card{flex:1 1 0;min-width:0;box-sizing:border-box;background:rgba(255,255,255,.55);border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:8px}
+html.care2x-contents .care2x-photo-above{padding:8px}
+@media(max-width:1100px){html.care2x-contents .care2x-notes-card{flex-direction:column}html.care2x-contents .care2x-notes-menu{flex:auto;width:100%}html.care2x-contents .care2x-notes-result-card{width:100%;box-sizing:border-box}}
+@media(max-width:760px){html.care2x-contents .care2x-notes-layout{flex-direction:column}html.care2x-contents .care2x-notes-patient{flex:auto;width:100%}}
+@media print{html.care2x-contents .care2x-notes-card,html.care2x-contents .care2x-notes-result-card{background:#fff;border:none;box-shadow:none}}
+
+/* Notes tables rounded corners (2026-12-23): patient strip + results
+   table. Results header row carries adm_item on <tr>, not cells, so
+   the form-card :has(td.adm_item) rule missed it. Corner cells carry
+   radius; table clips. */
+html.care2x-contents .care2x-notes-patient>table,
+html.care2x-contents .care2x-notes-result-card>table,
+html.care2x-contents .care2x-notes-result-card>form>table{border:1px solid var(--c2x-form-card-border,rgba(13,92,99,.28));border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:var(--c2x-form-card-shadow,0 4px 18px rgba(16,51,58,.18))}
+html.care2x-contents .care2x-notes-patient>table>tbody>tr:first-child>td:first-child,
+html.care2x-contents .care2x-notes-result-card>table>tbody>tr:first-child>td:first-child,
+html.care2x-contents .care2x-notes-result-card>form>table>tbody>tr:first-child>td:first-child{border-top-left-radius:14px}
+html.care2x-contents .care2x-notes-patient>table>tbody>tr:first-child>td:last-child,
+html.care2x-contents .care2x-notes-result-card>table>tbody>tr:first-child>td:last-child,
+html.care2x-contents .care2x-notes-result-card>form>table>tbody>tr:first-child>td:last-child{border-top-right-radius:14px}
+html.care2x-contents .care2x-notes-patient>table>tbody>tr:last-child>td:first-child,
+html.care2x-contents .care2x-notes-result-card>table>tbody>tr:last-child>td:first-child,
+html.care2x-contents .care2x-notes-result-card>form>table>tbody>tr:last-child>td:first-child{border-bottom-left-radius:14px}
+html.care2x-contents .care2x-notes-patient>table>tbody>tr:last-child>td:last-child,
+html.care2x-contents .care2x-notes-result-card>table>tbody>tr:last-child>td:last-child,
+html.care2x-contents .care2x-notes-result-card>form>table>tbody>tr:last-child>td:last-child{border-bottom-right-radius:14px}
+@media print{html.care2x-contents .care2x-notes-patient>table,html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form>table{border:none;box-shadow:none;border-radius:0}}
+
+html.care2x-contents .care2x-notes-back{margin:8px 0 0;text-align:left}
+
+html.care2x-contents .care2x-notes-result-card>form>table td:first-child{width:1%;white-space:nowrap}
+html.care2x-contents .care2x-notes-result-card textarea[name="notes"]{width:100%;box-sizing:border-box;resize:vertical}
+html.care2x-contents .care2x-notes-newrec{margin:10px 0 0}
+/* Notes AJAX (2026-12-23): active menu item + loading fade */
+html.care2x-contents .care2x-notes-menu a.care2x-notes-active{display:block;font-weight:700;color:rgba(13,92,99,.95);background:rgba(13,92,99,.12);border-radius:8px;padding:2px 6px;margin:-2px -6px}
+html.care2x-contents .care2x-notes-result-card{transition:opacity .15s ease}
+html.care2x-contents .care2x-notes-result-card.care2x-notes-loading{opacity:.45;pointer-events:none}
+
+/* Person registration like Notes (2026-12-23): patient card tight fixed left,
+   options card right fills, no icons/red arrow, rounded table */
+html.care2x-contents .care2x-reg-layout{display:flex;gap:8px;align-items:stretch;width:100%;box-sizing:border-box}
+html.care2x-contents .care2x-reg-patient{flex:0 0 380px;width:380px;max-width:380px;min-width:0;box-sizing:border-box;background:rgba(255,255,255,.55);border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:8px}
+html.care2x-contents .care2x-reg-options{flex:0 0 auto;width:fit-content;max-width:260px}
+html.care2x-contents .care2x-reg-options .care2x-options-card{margin:0;height:100%;box-sizing:border-box;padding:8px 10px;width:fit-content}
+html.care2x-contents .care2x-reg-options td{padding-left:4px;padding-right:4px}
+html.care2x-contents .care2x-reg-patient>form>table{width:100%;border:1px solid var(--c2x-form-card-border,rgba(13,92,99,.28));border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:var(--c2x-form-card-shadow,0 4px 18px rgba(16,51,58,.18))}
+html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:first-child>td:first-child{border-top-left-radius:14px}
+html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:first-child>td:last-child{border-top-right-radius:14px}
+html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:last-child>td:first-child{border-bottom-left-radius:14px}
+html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:last-child>td:last-child{border-bottom-right-radius:14px}
+@media(max-width:900px){html.care2x-contents .care2x-reg-layout{flex-direction:column}html.care2x-contents .care2x-reg-patient{flex:auto;width:100%;max-width:none}html.care2x-contents .care2x-reg-options{flex:auto;width:100%}}
+@media print{html.care2x-contents .care2x-reg-patient{background:#fff;border:none;box-shadow:none}html.care2x-contents .care2x-reg-patient>form>table{border:none;box-shadow:none;border-radius:0}}
+html.care2x-contents .care2x-admit-options-cell{width:100%}
+html.care2x-contents .care2x-admit-options-cell .care2x-options-card{margin:0 0 0 8px;width:auto;box-sizing:border-box}
+/* Admission: card right of patient/menu fills available space (2026-12-23) */
+html.care2x-contents .care2x-admit-options-cell{width:100%;height:100%}
+html.care2x-contents .care2x-admit-options-cell .care2x-options-card{width:calc(100% - 8px);height:100%;min-height:100%;box-sizing:border-box}
+html.care2x-contents .care2x-admit-options-cell .care2x-options-card>table{width:100%}
+html.care2x-contents .care2x-notes-layout .care2x-notes-result-card{flex:1 1 auto;width:auto}
+
+/* Inner contents card fills available space (2026-12-23): outer table
+   auto-layout sized the flex row to content, so result card never grew.
+   Fixed layout + full-width cell gives flex row the real available width. */
+html.care2x-contents .care2x-option-frame{width:100%;table-layout:fixed}
+html.care2x-contents .care2x-option-frame>tbody>tr>td{width:100%;min-width:0}
+html.care2x-contents .care2x-notes-layout{width:100%;min-width:0}
+html.care2x-contents .care2x-notes-card{flex:1 1 0;min-width:0;align-items:stretch}
+html.care2x-contents .care2x-notes-menu{flex:0 0 180px}
+html.care2x-contents .care2x-notes-result-card{flex:1 1 0;min-width:0;width:auto;align-self:stretch;height:auto}
+html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form,html.care2x-contents .care2x-notes-result-card>form>table{width:100%}
+
+/* Inner card fill all options (2026-12-23): short contents (diagnostic,
+   medocs, prescription, immunization, measurements, birth) stretched to
+   menu height; inner tables full width/height; no-record prompt full. */
+html.care2x-contents .care2x-notes-layout{align-items:stretch}
+html.care2x-contents .care2x-notes-card{align-self:stretch;min-height:100%}
+html.care2x-contents .care2x-notes-result-card{display:flex;flex-direction:column;align-self:stretch;min-height:100%}
+html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form{flex:1 1 auto;width:100%;height:100%}
+html.care2x-contents .care2x-notes-result-card table{width:100%}
+html.care2x-contents .care2x-reg-options{flex:1 1 0;min-width:0;max-width:none}
+html.care2x-contents .care2x-reg-options .care2x-options-card{width:100%;height:100%;box-sizing:border-box}
+html.care2x-contents .care2x-admit-layout{display:flex;gap:8px;align-items:stretch;width:100%;box-sizing:border-box}
+html.care2x-contents .care2x-admit-patient{flex:0 1 auto;min-width:0}
+html.care2x-contents .care2x-admit-options-cell{flex:1 1 0;min-width:0;width:auto}
+html.care2x-contents .care2x-admit-options-cell .care2x-options-card{width:100%;height:100%;margin:0;box-sizing:border-box}
+@media(max-width:900px){html.care2x-contents .care2x-admit-layout{flex-direction:column}}
+
+/* Width fill only (2026-12-23): grid columns are deterministic where
+   nested flex sized result card to content (immunization/prescription/
+   birth inner ~41-47%, measurements wrapper short). No height stretch. */
+html.care2x-contents .care2x-notes-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px;align-items:start;width:100%}
+html.care2x-contents .care2x-notes-patient{width:240px;min-width:0}
+html.care2x-contents .care2x-notes-card{display:grid;grid-template-columns:180px minmax(0,1fr);gap:8px;align-items:start;width:100%;min-width:0;min-height:0}
+html.care2x-contents .care2x-notes-menu{width:180px;min-width:0}
+html.care2x-contents .care2x-notes-result-card{display:block;width:100%;max-width:none;min-width:0;min-height:0;align-self:start;box-sizing:border-box}
+html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form,html.care2x-contents .care2x-notes-result-card>form>table,html.care2x-contents .care2x-notes-result-card table.frame{width:100%!important;max-width:none;height:auto}
+@media(max-width:1100px){html.care2x-contents .care2x-notes-card{grid-template-columns:minmax(0,1fr)}html.care2x-contents .care2x-notes-menu{width:100%}}
+@media(max-width:760px){html.care2x-contents .care2x-notes-layout{grid-template-columns:minmax(0,1fr)}html.care2x-contents .care2x-notes-patient{width:100%}}
+
+/* Birth details card padding (2026-12-23) */
+html.care2x-contents .care2x-notes-result-card:has(>table.care2x-birthdetail-table){padding:20px}
+html.care2x-contents table.care2x-birthdetail-table td{padding:8px 12px}
+html.care2x-contents .care2x-birthdetail-actions{margin:16px 0 4px}
+
+/* Inner card header title = menu item name (2026-12-23) */
+html.care2x-contents .care2x-card-title{font-size:15px;font-weight:600;color:rgba(13,92,99,.92);padding:2px 2px 8px;margin:0 0 10px}
+@media print{html.care2x-contents .care2x-card-title{color:#000}}
+
+/* Person-registration options AJAX (2026-12-23) */
+html.care2x-contents .care2x-notes-menu a.care2x-option-active{display:block;font-weight:700;color:rgba(13,92,99,.95);background:rgba(13,92,99,.12);border-radius:8px;padding:2px 6px;margin:-2px -6px}
+html.care2x-contents .care2x-reg-options .care2x-notes-card{height:100%;box-sizing:border-box}
+html.care2x-contents .care2x-reg-options .care2x-notes-result-card{min-height:120px}
+
+/* Person data card tightened (2026-12-23): sex/nr/zip own rows in reg_form.tpl */
+html.care2x-contents .care2x-reg-patient td.reg_item,html.care2x-contents .care2x-reg-patient td.reg_input_must:first-child{width:38%;padding:3px 6px}
+html.care2x-contents .care2x-reg-patient td.reg_input,html.care2x-contents .care2x-reg-patient td.reg_input_must{padding:3px 6px}
+html.care2x-contents .care2x-reg-patient input[type="text"],html.care2x-contents .care2x-reg-patient input[type="file"]{max-width:100%;box-sizing:border-box}
+
+/* Person card narrowest no-clip (2026-12-23): barcode removed from
+   reg_form.tpl (PID kept); 380px -> 290px, values wrap anywhere,
+   inputs/photo capped to card so nothing clips. */
+html.care2x-contents .care2x-reg-patient{flex:0 0 290px;width:290px;max-width:min(290px,94vw);padding:6px}
+html.care2x-contents .care2x-reg-patient td{overflow-wrap:anywhere}
+html.care2x-contents .care2x-reg-patient input,html.care2x-contents .care2x-reg-patient select,html.care2x-contents .care2x-reg-patient textarea{max-width:100%;box-sizing:border-box}
+html.care2x-contents .care2x-reg-patient img[name="headpic"]{max-width:100%;height:auto}
+@media(max-width:900px){html.care2x-contents .care2x-reg-patient{flex:auto;width:100%;max-width:none}}
+
+/* Admission page options AJAX: menu + contents card inside options cell */
+html.care2x-contents .care2x-admit-options-cell .care2x-notes-card{height:100%;box-sizing:border-box}
+html.care2x-contents .care2x-admit-options-cell .care2x-notes-card .care2x-options-card{background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;margin:0;width:auto;height:auto;min-height:0}
+html.care2x-contents .care2x-admit-options-cell .care2x-notes-result-card{min-height:120px}
+
+/* Admission left card narrowest no-clip (2026-12-23): photo top,
+   sex/triage own rows, no 3rd column/barcode in admit_form.tpl;
+   320px -> 260px, fixed table layout so long labels/values wrap
+   inside the card instead of widening/clipping it, controls and
+   bottom capsule buttons capped/wrapped. */
+html.care2x-contents .care2x-admit-patient{flex:0 0 260px;width:260px;max-width:min(260px,94vw);min-width:0;box-sizing:border-box}
+html.care2x-contents .care2x-admit-patient table{width:100%;table-layout:fixed}
+html.care2x-contents .care2x-admit-patient td{padding:3px 5px;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+html.care2x-contents .care2x-admit-patient td.adm_item{width:38%}
+html.care2x-contents .care2x-admit-patient input,html.care2x-contents .care2x-admit-patient select,html.care2x-contents .care2x-admit-patient textarea{max-width:100%;min-width:0;box-sizing:border-box}
+html.care2x-contents .care2x-admit-patient img{max-width:100%;height:auto}
+html.care2x-contents .care2x-admit-patient .care2x-btn{display:inline-block;margin:2px 0;max-width:100%;box-sizing:border-box}
+@media(max-width:900px){html.care2x-contents .care2x-admit-patient{flex:auto;width:100%;max-width:none}}
+
+/* Ward bed table card + full available width (2026-12-23):
+   bed list in frosted card, grid gives it every pixel left of the
+   quick-info/waiting-list submenu; table itself width:100% with
+   the patient-name column absorbing the extra space. */
+.care2x-ward-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;width:100%;box-sizing:border-box}
+.care2x-ward-bed-card{min-width:0;width:100%;box-sizing:border-box;background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px;overflow:hidden}
+.care2x-ward-bed-table{width:100%;max-width:none;border-collapse:separate;border-spacing:0}
+.care2x-ward-bed-table td{padding:4px 6px}
+.care2x-ward-bed-table td.wardlisttitlerow{font-weight:600;white-space:nowrap}
+.care2x-ward-bed-table td.wardlisttitlerow{background:rgba(13,92,99,.20);color:#0b4f55;padding:7px 6px}
+.care2x-ward-bed-table td.care2x-ward-options{white-space:nowrap;vertical-align:middle}
+.care2x-ward-bed-table td.care2x-ward-options a{display:inline-block;vertical-align:middle;margin-right:2px}
+.care2x-ward-bed-table td.care2x-ward-options img{vertical-align:middle}
+.care2x-ward-submenu{background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px;box-sizing:border-box}
+.care2x-ward-submenu table{border:none;background:transparent}
+.care2x-ward-submenu .submenu3_body{background:transparent;color:inherit}
+.care2x-ward-submenu .submenu3_titlebar{background:rgba(13,92,99,.20);color:#0b4f55;font-weight:600;border-radius:8px;padding:5px 8px}
+.care2x-ward-bed-table tr>td:nth-child(1),.care2x-ward-bed-table tr>td:nth-child(2),.care2x-ward-bed-table tr>td:nth-child(3),.care2x-ward-bed-table tr>td:nth-child(5),.care2x-ward-bed-table tr>td:nth-child(6),.care2x-ward-bed-table tr>td:nth-child(7),.care2x-ward-bed-table tr>td:nth-child(8){width:1%;white-space:nowrap}
+.care2x-ward-bed-table tr>td:nth-child(4){width:auto}
+.care2x-ward-bed-table tr>td.thinrow_vspacer{width:auto;height:1px;padding:0;background:rgba(13,92,99,.18)}
+.care2x-ward-submenu{min-width:0}
+@media(max-width:900px){.care2x-ward-layout{grid-template-columns:minmax(0,1fr)}}
+@media print{.care2x-ward-submenu{background:#fff;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}.care2x-ward-bed-card{background:#fff;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}}
+
+/* Clinical exam forms (2026-12-23): simple entries are single-line
+   inputs filling their cell; only true narrative fields stay
+   textareas, also full cell width. */
+.care2x-clinical-input{width:100%;max-width:100%;box-sizing:border-box;padding:5px 8px}
+.care2x-clinical-textarea{width:100%;max-width:100%;box-sizing:border-box;padding:6px 8px}
+/* Clinical forms expand to modal width (2026-12-23): no fixed-width
+   tables/ul indent; every table, tab panel and field stretches. */
+.care2x-clinical-form,.care2x-clinical-form-inner{width:100%;max-width:100%;box-sizing:border-box}
+.care2x-clinical-form table{width:100%;max-width:100%;box-sizing:border-box}
+.care2x-clinical-form table:has(.care2x-clinical-input),.care2x-clinical-form table:has(.care2x-clinical-textarea){table-layout:fixed}
+.care2x-clinical-form td{vertical-align:top;overflow-wrap:anywhere}
+.care2x-clinical-form input,.care2x-clinical-form select,.care2x-clinical-form textarea{max-width:100%;box-sizing:border-box}
+.care2x-clinical-form .TabbedPanels,.care2x-clinical-form .TabbedPanelsContentGroup,.care2x-clinical-form .TabbedPanelsContent{width:100%;max-width:100%;box-sizing:border-box}
+.care2x-clinical-form .TabbedPanelsTabGroup{display:flex;flex-wrap:wrap;width:100%;box-sizing:border-box}
+
+/* Clinical forms must never exceed modal (2026-12-23): outer mainframe
+   table and every inner table use fixed layout, so min-content of
+   many-column select rows cannot push the form wider than the iframe.
+   Selects/inputs shrink to their cell instead of intrinsic width. */
+body:has(.care2x-clinical-form)>table{table-layout:fixed;width:100%;max-width:100%}
+body:has(.care2x-clinical-form)>table td{min-width:0}
+.care2x-clinical-form{min-width:0;overflow-x:hidden;padding:2px 6px 8px}
+body:has(.care2x-clinical-form){box-sizing:border-box}
+.care2x-clinical-form .care2x-btn{box-sizing:border-box;max-width:calc(100% - 6px)}
+.care2x-clinical-form table{table-layout:fixed}
+.care2x-clinical-form td,.care2x-clinical-form th{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.care2x-clinical-form select{width:100%;min-width:0}
+.care2x-clinical-form input,.care2x-clinical-form textarea{min-width:0}
+.care2x-clinical-form .TabbedPanels{float:none}
+.care2x-clinical-form .TabbedPanelsTabGroup{margin:0;padding:0}
+.care2x-clinical-form .TabbedPanelsTab{float:none;min-width:0;overflow-wrap:anywhere}
+
+/* Clinical modal header (2026-12-23): in-page title removed in the
+   form scripts (department + date remain, Help/Close untouched);
+   the modal iframe is not .care2x-contents, so repeat the titlebar
+   cleanup here scoped to clinical forms — no bgcolor, no border. */
+body:has(.care2x-clinical-form) table.titlebar,
+body:has(.care2x-clinical-form) tr.titlebar,
+body:has(.care2x-clinical-form) .titlebar{background-color:transparent !important;background-image:none !important;border:none !important;border-bottom:none !important;height:auto;margin:0}
+body:has(.care2x-clinical-form) table.titlebar td{background-color:transparent !important;background-image:none !important;border:none !important;border-bottom:none !important;padding-top:0;padding-bottom:2px}
+body:has(.care2x-clinical-form) table.titlebar td:first-child img{display:none !important}
+body:has(.care2x-clinical-form)>table>tbody.main>tr:first-child>td{height:auto !important;padding:0}

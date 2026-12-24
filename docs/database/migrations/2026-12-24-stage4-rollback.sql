@@ -1,0 +1,52 @@
+-- Stage 4 rollback: drops tranche-1 FKs + CHECK. Key widening (4b) is
+-- harmless and NOT reverted (narrowing could truncate). Sentinel NULLs:
+-- appointment.encounter_nr / insurance ids stay NULL (code treats as none).
+-- If 4c stopped part-way, delete lines for FKs that were never applied.
+ALTER TABLE `care_ward` DROP FOREIGN KEY `fk_ward_dept_nr`;
+ALTER TABLE `care_encounter_prescription_notes` DROP FOREIGN KEY `fk_encounter_prescription_notes_prescription_nr`;
+ALTER TABLE `care_person_other_number` DROP FOREIGN KEY `fk_person_other_number_pid`;
+ALTER TABLE `care_person_insurance` DROP FOREIGN KEY `fk_person_insurance_pid`;
+ALTER TABLE `care_img_diagnostic` DROP FOREIGN KEY `fk_img_diagnostic_pid`;
+ALTER TABLE `care_billing_bill_item` DROP FOREIGN KEY `fk_billing_bill_item_pid`;
+ALTER TABLE `care_encounter_appointment` DROP FOREIGN KEY `fk_encounter_appointment_pid`;
+ALTER TABLE `care_yellow_paper` DROP FOREIGN KEY `fk_yellow_paper_encounter_nr`;
+ALTER TABLE `care_test_request_radio` DROP FOREIGN KEY `fk_test_request_radio_encounter_nr`;
+ALTER TABLE `care_test_request_patho` DROP FOREIGN KEY `fk_test_request_patho_encounter_nr`;
+ALTER TABLE `care_test_request_generic` DROP FOREIGN KEY `fk_test_request_generic_encounter_nr`;
+ALTER TABLE `care_test_request_chemlabor_sub` DROP FOREIGN KEY `fk_test_request_chemlabor_sub_encounter_nr`;
+ALTER TABLE `care_test_request_chemlabor` DROP FOREIGN KEY `fk_test_request_chemlabor_encounter_nr`;
+ALTER TABLE `care_test_request_blood` DROP FOREIGN KEY `fk_test_request_blood_encounter_nr`;
+ALTER TABLE `care_test_request_baclabor_sub` DROP FOREIGN KEY `fk_test_request_baclabor_sub_encounter_nr`;
+ALTER TABLE `care_test_request_baclabor` DROP FOREIGN KEY `fk_test_request_baclabor_encounter_nr`;
+ALTER TABLE `care_test_findings_radio` DROP FOREIGN KEY `fk_test_findings_radio_encounter_nr`;
+ALTER TABLE `care_test_findings_patho` DROP FOREIGN KEY `fk_test_findings_patho_encounter_nr`;
+ALTER TABLE `care_test_findings_chemlabor_sub` DROP FOREIGN KEY `fk_test_findings_chemlabor_sub_encounter_nr`;
+ALTER TABLE `care_test_findings_chemlab` DROP FOREIGN KEY `fk_test_findings_chemlab_encounter_nr`;
+ALTER TABLE `care_test_findings_baclabor_sub` DROP FOREIGN KEY `fk_test_findings_baclabor_sub_encounter_nr`;
+ALTER TABLE `care_test_findings_baclabor` DROP FOREIGN KEY `fk_test_findings_baclabor_encounter_nr`;
+ALTER TABLE `care_target_test` DROP FOREIGN KEY `fk_target_test_encounter_nr`;
+ALTER TABLE `care_pregnancy` DROP FOREIGN KEY `fk_pregnancy_encounter_nr`;
+ALTER TABLE `care_op_med_doc` DROP FOREIGN KEY `fk_op_med_doc_encounter_nr`;
+ALTER TABLE `care_neonatal` DROP FOREIGN KEY `fk_neonatal_encounter_nr`;
+ALTER TABLE `care_img_diagnostic` DROP FOREIGN KEY `fk_img_diagnostic_encounter_nr`;
+ALTER TABLE `care_encounter_sickconfirm` DROP FOREIGN KEY `fk_encounter_sickconfirm_encounter_nr`;
+ALTER TABLE `care_encounter_procedure` DROP FOREIGN KEY `fk_encounter_procedure_encounter_nr`;
+ALTER TABLE `care_encounter_prescription` DROP FOREIGN KEY `fk_encounter_prescription_encounter_nr`;
+ALTER TABLE `care_encounter_op` DROP FOREIGN KEY `fk_encounter_op_encounter_nr`;
+ALTER TABLE `care_encounter_notes` DROP FOREIGN KEY `fk_encounter_notes_encounter_nr`;
+ALTER TABLE `care_encounter_measurement` DROP FOREIGN KEY `fk_encounter_measurement_encounter_nr`;
+ALTER TABLE `care_encounter_location` DROP FOREIGN KEY `fk_encounter_location_encounter_nr`;
+ALTER TABLE `care_encounter_immunization` DROP FOREIGN KEY `fk_encounter_immunization_encounter_nr`;
+ALTER TABLE `care_encounter_image` DROP FOREIGN KEY `fk_encounter_image_encounter_nr`;
+ALTER TABLE `care_encounter_financial_class` DROP FOREIGN KEY `fk_encounter_financial_class_encounter_nr`;
+ALTER TABLE `care_encounter_event_signaller` DROP FOREIGN KEY `fk_encounter_event_signaller_encounter_nr`;
+ALTER TABLE `care_encounter_drg_intern` DROP FOREIGN KEY `fk_encounter_drg_intern_encounter_nr`;
+ALTER TABLE `care_encounter_diagnostics_report` DROP FOREIGN KEY `fk_encounter_diagnostics_report_encounter_nr`;
+ALTER TABLE `care_encounter_diagnosis` DROP FOREIGN KEY `fk_encounter_diagnosis_encounter_nr`;
+ALTER TABLE `care_encounter_custom_tc` DROP FOREIGN KEY `fk_encounter_custom_tc_encounter_nr`;
+ALTER TABLE `care_encounter_custom_noc` DROP FOREIGN KEY `fk_encounter_custom_noc_encounter_nr`;
+ALTER TABLE `care_encounter_custom_inout` DROP FOREIGN KEY `fk_encounter_custom_inout_encounter_nr`;
+ALTER TABLE `care_encounter_custom_ddc` DROP FOREIGN KEY `fk_encounter_custom_ddc_encounter_nr`;
+ALTER TABLE `care_encounter_appointment` DROP FOREIGN KEY `fk_encounter_appointment_encounter_nr`;
+ALTER TABLE `care_billing_archive` DROP FOREIGN KEY `fk_billing_archive_encounter_nr`;
+ALTER TABLE `care_encounter` DROP CONSTRAINT `chk_encounter_discharge_date`;

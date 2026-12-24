@@ -1,5 +1,6 @@
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js"></script>
 <script language="javascript" >
-<!-- 
+<!--
 function openDRGComposite(){
 <?php if($cfg['dhtml'])
 	echo '
@@ -11,8 +12,9 @@ function openDRGComposite(){
 			h=650;';
 ?>
 	
-	drgcomp_<?php echo (care2x_h($_SESSION['sess_full_en'] ?? ''))."_".$op_nr."_".(int)($dept_nr)."_".$saal ?>=window.open("<?php echo $root_path ?>modules/drg/drg-composite-start.php<?php echo URL_REDIRECT_APPEND."&display=composite&pn=".(care2x_h($_SESSION['sess_full_en'] ?? ''))."&edit=".care2x_h(rawurlencode((string)($edit ?? '')))."&is_discharged=$is_discharged&ln=".care2x_h(rawurlencode((string)($name_last ?? '')))."&fn=".care2x_h(rawurlencode((string)($name_first ?? '')))."&bd=".care2x_h(rawurlencode((string)($date_birth ?? '')))."&dept_nr=".(int)($dept_nr)."&oprm=$saal"; ?>","drgcomp_<?php echo (int)($encounter_nr)."_".$op_nr."_".(int)($dept_nr)."_".$saal ?>","menubar=no,resizable=yes,scrollbars=yes, width=" + (w-15) + ", height=" + (h-60));
-	window.drgcomp_<?php echo (care2x_h($_SESSION['sess_full_en'] ?? ''))."_".$op_nr."_".(int)($dept_nr)."_".$saal ?>.moveTo(0,0);
+	drgurl="<?php echo $root_path ?>modules/drg/drg-composite-start.php<?php echo URL_REDIRECT_APPEND."&display=composite&pn=".(care2x_h($_SESSION['sess_full_en'] ?? ''))."&edit=".care2x_h(rawurlencode((string)($edit ?? '')))."&is_discharged=$is_discharged&ln=".care2x_h(rawurlencode((string)($name_last ?? '')))."&fn=".care2x_h(rawurlencode((string)($name_first ?? '')))."&bd=".care2x_h(rawurlencode((string)($date_birth ?? '')))."&dept_nr=".(int)($dept_nr)."&oprm=$saal"; ?>";
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(drgurl,'DRG (composite)');}
+	else{window.open(drgurl,"drgcomp","menubar=no,resizable=yes,scrollbars=yes,width="+(w-15)+",height="+(h-60));}
 } 
 
 function getinfo(pn){
@@ -23,7 +25,8 @@ function getinfo(pn){
 	echo "&pday=".(int)($pday)."&pmonth=".(int)($pmonth)."&pyear=".(int)($pyear)."&edit=".care2x_h(rawurlencode((string)($edit ?? '')))."&station=".care2x_h(rawurlencode((string)($station ?? ''))); 
 	echo '";';
 	echo '
-	patientwin=window.open(urlholder,pn,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,\'Charts and records\');}
+	else{patientwin=window.open(urlholder,pn,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 	';
 	}
 	/*else echo '
@@ -45,6 +48,17 @@ function cancelEnc(){
 </script>
 <?php
 // Let us detect if data entry is allowed
+
+/* If caller forced admission context without loading status
+   (show_prescription.php does), load it here. */
+if((!isset($enc_status)||!is_array($enc_status)) && ($_SESSION['sess_en'] ?? '')){
+	include_once($root_path.'include/care_api_classes/class_encounter.php');
+	$care2x_enc_obj=new Encounter;
+	if($care2x_stat=$care2x_enc_obj->AllStatus($_SESSION['sess_en'])){
+		$enc_status=$care2x_stat->FetchRow();
+		if(is_array($enc_status)) $is_discharged=!empty($enc_status['is_discharged']);
+	}
+}
 
 /* data_entry: encounter is open and located. in_ward/in_dept flags
    were not set by older admission saves (only status='in_ward'/
@@ -103,25 +117,25 @@ if(isset($cfg['icons']) && $cfg['icons'] != 'no_icon'){
 
 $TP_href_1="show_sick_confirm.php".URL_APPEND ."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')));
 if($data_entry){
-	$TP_SICKCONFIRM="<a href=\"show_sick_confirm.php".URL_APPEND ."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDSickReport</a>";
+	$TP_SICKCONFIRM="<a class=\"care2x-option-ajax-link\" href=\"show_sick_confirm.php".URL_APPEND ."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDSickReport</a>";
 }else{
 	$TP_SICKCONFIRM="<font color='#333333'>$LDSickReport</font>";
 }
 
 if($data_entry){
-	$TP_DIAGXRESULTS="<a href=\"show_diagnostics_result.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDDiagXResults</a>";
+	$TP_DIAGXRESULTS="<a class=\"care2x-option-ajax-link\" href=\"show_diagnostics_result.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDDiagXResults</a>";
 }else{
 	$TP_DIAGXRESULTS="<font color='#333333'>$LDDiagXResults</font>";
 }
 
 if($data_entry){
-	$TP_DIAGNOSES="<a href=\"show_diagnosis.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDDiagnoses</a>";
+	$TP_DIAGNOSES="<a class=\"care2x-option-ajax-link\" href=\"show_diagnosis.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDDiagnoses</a>";
 }else{
 	$TP_DIAGNOSES="<font color='#333333'>$LDDiagnoses</font>";
 }
 
 if($data_entry){
-	$TP_PROCEDURES="<a href=\"show_procedure.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDProcedures</a>";
+	$TP_PROCEDURES="<a class=\"care2x-option-ajax-link\" href=\"show_procedure.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDProcedures</a>";
 }else{
 	$TP_PROCEDURES="<font color='#333333'>$LDProcedures</font>";
 }
@@ -133,7 +147,7 @@ if($data_entry){
 }
 
 if($data_entry){
-	$TP_PRESCRIPTIONS="<a href=\"show_prescription.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDPrescriptions</a>";
+	$TP_PRESCRIPTIONS="<a class=\"care2x-option-ajax-link\" href=\"show_prescription.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDPrescriptions</a>";
 }else{
 	$TP_PRESCRIPTIONS="<font color='#333333'>$LDPrescriptions</font>";
 }
@@ -145,26 +159,26 @@ if($data_entry){
 }
 $TP_href_11="show_immunization.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')));
 if($data_entry){
-	$TP_IMMUNIZATION="<a href=\"show_immunization.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDImmunization</a>";
+	$TP_IMMUNIZATION="<a class=\"care2x-option-ajax-link\" href=\"show_immunization.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDImmunization</a>";
 }else{
 	$TP_IMMUNIZATION="<font color='#333333'>$LDImmunization</font>";
 }
 
 if($data_entry){
-	$TP_MSRMNTS="<a href=\"show_weight_height.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDMeasurements</a>";
+	$TP_MSRMNTS="<a class=\"care2x-option-ajax-link\" href=\"show_weight_height.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDMeasurements</a>";
 }else{
 	$TP_MSRMNTS="<font color='#333333'>$LDMeasurements</font>";
 }
 
 # If the sex is female, show the pregnancies option link
 if($data_entry&&$sex=='f') {
-	$TP_preg_BLK="<a href=\"show_pregnancy.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDPregnancies</a>";
+	$TP_preg_BLK="<a class=\"care2x-option-ajax-link\" href=\"show_pregnancy.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDPregnancies</a>";
 }else{
 	$TP_preg_BLK="<font color='#333333'>$LDPregnancies</font>";
 }
 				  
 if($data_entry){
-	$TP_BIRTHDX="<a href=\"show_birthdetail.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDBirthDetails</a>";
+	$TP_BIRTHDX="<a class=\"care2x-option-ajax-link\" href=\"show_birthdetail.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDBirthDetails</a>";
 }else{
 	$TP_BIRTHDX="<font color='#333333'>$LDBirthDetails</font>";
 }
@@ -182,7 +196,7 @@ $TP_PATREGUPDATE="<a href=\"patient_register.php".URL_APPEND."&pid=".(int)($pid)
 
 # Links to medocs module
 if($data_entry){
-	$TP_MEDOCS="<a href=\"".$root_path."modules/medocs/show_medocs.php".URL_APPEND."&encounter_nr=".((int)($_SESSION['sess_en'] ?? ''))."&edit=".care2x_h(rawurlencode((string)($edit ?? '')))."&from=".care2x_h(rawurlencode((string)($from ?? '')))."&is_discharged=$is_discharged&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDMedocs</a>";
+	$TP_MEDOCS="<a class=\"care2x-option-ajax-link\" href=\"show_medocs.php".URL_APPEND."&pid=".(int)($pid)."&target=".care2x_h(rawurlencode((string)($target ?? '')))."\">$LDMedocs</a>";
 }else{
 	$TP_MEDOCS="<font color='#333333'>$LDMedocs</font>";
 }

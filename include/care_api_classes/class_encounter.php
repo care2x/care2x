@@ -1514,7 +1514,7 @@ class Encounter extends Notes {
 	*/
 	function _InLocation($type_nr){
 		global $db;
-		if($this->result=$db->Execute("SELECT nr FROM $this->tb_location WHERE encounter_nr=? AND type_nr=? AND location_nr=? AND date_to='0000-00-00'",array((int)$this->enc_nr,(int)$type_nr,(int)$this->loc_nr))){
+		if($this->result=$db->Execute("SELECT nr FROM $this->tb_location WHERE encounter_nr=? AND type_nr=? AND location_nr=? AND (date_to IS NULL OR date_to='0000-00-00')",array((int)$this->enc_nr,(int)$type_nr,(int)$this->loc_nr))){
 			if($this->result->RecordCount()){
 				$row=$this->result->FetchRow();
 				return is_array($row) ? ($row['nr'] ?? FALSE) : FALSE;
@@ -1947,7 +1947,7 @@ class Encounter extends Notes {
 		$types=array_values(array_filter(array_map('intval',explode(',',str_replace("'",'',(string)$loc_types)))));
 		if(!$types) return FALSE;
 		$user=(string)($_SESSION['sess_user_name'] ?? '');
-		$this->sql="UPDATE $this->tb_location SET discharge_type_nr=?,date_to=?,time_to=?,status='discharged',history=CONCAT(history,?),modify_id=? WHERE encounter_nr=? AND type_nr IN (".implode(',',array_fill(0,count($types),'?')).") AND date_to=?";
+		$this->sql="UPDATE $this->tb_location SET discharge_type_nr=?,date_to=?,time_to=?,status='discharged',history=CONCAT(history,?),modify_id=? WHERE encounter_nr=? AND type_nr IN (".implode(',',array_fill(0,count($types),'?')).") AND (date_to IS NULL OR date_to=?)";
 		$params=array_merge(array((int)$d_type_nr,(string)$date,(string)$time,"Update (discharged): ".date('Y-m-d H:i:s')." ".$user."\n",$user,(int)$enr),$types,array((string)$dbf_nodate));
 		return $this->Transact($this->sql,$params);
 	}

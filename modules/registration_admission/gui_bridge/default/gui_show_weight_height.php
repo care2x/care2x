@@ -69,10 +69,7 @@ foreach($msr_comp as $x=>$row){
 if($parent_admit&&!$is_discharged) {
 ?>
 <p>
-<img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
-<a href="<?php echo $thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=new'; ?>"> 
-<?php echo $LDEnterNewRecord; ?>
-</a>
+<?php echo createCssButton($LDEnterNewRecord,$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.rawurlencode((string)($target ?? '')).'&mode=new',array('class'=>'care2x-option-ajax-link')); ?>
 <?php
 }
 ?>

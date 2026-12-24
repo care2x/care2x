@@ -186,6 +186,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
  -->
   </tr>
+<?php if(false): /* KwaMoja ERP Interface hidden 2026-12-23: pages expect Tim's KwaMoja fork tables, not upstream webERP. Set true to restore. */ ?>
   <tr>
 	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><?php echo 'KwaMoja ERP Interface'; ?></b> </FONT></td>
   </tr>
@@ -221,6 +222,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <!--  	<td bgcolor="#e9e9e9"><FONT  color="#0000cc" FACE="verdana,arial" size=2><b><a href="phpmyadmin-start.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang)) ?>"><?php echo $LDMySQLManage ?></a></b> </FONT></td>
  -->
   </tr>
+<?php endif; /* end hidden KwaMoja ERP Interface */ ?>
 
 <!--
   <tr>

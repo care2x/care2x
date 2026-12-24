@@ -84,7 +84,8 @@ if($ergebnis=$db->Execute($sql)){
 
  <script language=javascript src="<?php echo $root_path; ?>js/syncdeptsaal.js"></script>
 
- <script language=javascript>
+ <script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
+<script language=javascript>
  <!--
  function pruf(d)
 {
@@ -94,7 +95,7 @@ if($ergebnis=$db->Execute($sql)){
 }
 function getinfo(pid,pdata){
 	urlholder="<?php echo $root_path; ?>modules/nursing/nursing-station-patientdaten.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pid+"&patient=" + pdata + "&dept_nr=<?php echo "$dept_nr&pday=".(isset($pday)?$pday:'')."&pmonth=".(isset($pmonth)?$pmonth:'')."&pyear=".(isset($pyear)?$pyear:'')."&op_shortcut=".(isset($_COOKIE['ck_op_pflegelogbuch_user'.$sid])?($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? ''):''); ?>";
-	patientwin=window.open(urlholder,pid,"width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Charts and records');}else{patientwin=window.open(urlholder,pid,"width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");}
 	}
  function initall(){
 	d=window.parent.LOGINPUT.document.oppflegepatinfo.xx2;

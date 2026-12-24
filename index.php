@@ -379,7 +379,11 @@ if($mask == 2){
 	#
 	# Assign frame dimensions
 	#
-	$smarty->assign('gui_frame_left_nav_width',$GLOBALCONFIG['gui_frame_left_nav_width']);
+	# Dragged menu width (js/care2x-menu-grip.js) persists in a cookie.
+	$care2xMenuWidth = isset($_COOKIE['care2x_menu_width']) ? (int)$_COOKIE['care2x_menu_width'] : 0;
+	$smarty->assign('gui_frame_left_nav_width',
+		($care2xMenuWidth >= 80 && $care2xMenuWidth <= 520)
+			? $care2xMenuWidth : $GLOBALCONFIG['gui_frame_left_nav_width']);
 	$smarty->assign('gui_frame_left_nav_border',$GLOBALCONFIG['gui_frame_left_nav_border']);
 
 	if($lang=='ar'||$lang=='fa') {

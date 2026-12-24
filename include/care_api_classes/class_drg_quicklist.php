@@ -98,7 +98,7 @@ class Quicklist extends DRG{
 			}
 			default: return false;
 		}
-		$this->sql="SELECT q.code,q.code_parent $cond WHERE q.dept_nr=? AND q.qlist_type=? ORDER BY q.rank DESC";
+		$this->sql="SELECT q.code,q.code_parent $cond WHERE q.dept_nr=? AND q.qlist_type=? ORDER BY q.`rank` DESC";
 		if($this->result=$db->Execute($this->sql,array((int)$this->dept_nr,(string)$type))) {
 		    if($this->result->RecordCount()){
 				return $this->result;
@@ -131,7 +131,7 @@ class Quicklist extends DRG{
 	*/
 	function upRank($code=0,$step=1){
 		if(!$code) return false;
-		$this->sql="UPDATE $this->tb_qlist SET rank=(rank+?) WHERE code=?";
+		$this->sql="UPDATE $this->tb_qlist SET `rank`=(`rank`+?) WHERE code=?";
 		return $this->Transact($this->sql,array((int)$step,(string)$code));
 	}
 }

@@ -57,7 +57,7 @@ if($insurance){
 }
 
 
-$TP_dept_sigstamp=nl2br(care2x_h($dept_sigstamp));
+$TP_dept_sigstamp=nl2br(care2x_h($dept_sigstamp ?? ''));
 $TP_care_logo=createLogo($root_path,'care_logo.gif','0','right');
 $TP_date_birth=care2x_h(formatDate2Local($date_birth,$date_format));
 
@@ -74,10 +74,13 @@ $TP_date_confirm= $calendar->show_calendar($calendar,$date_format,'date_confirm'
 $TP_diagnosis='<textarea name="diagnosis" cols=40 rows=5 wrap="physical"></textarea>';
 
 # Signature stamp of the department
-$TP_dept_sigstamp=nl2br(care2x_h($dept['sig_stamp']));
+# $dept is only the department record in mode=new; on the no-record
+# path it may be the language $dept array or a string, so guard it.
+$sick_dept=(isset($dept)&&is_array($dept)&&array_key_exists('sig_stamp',$dept))?$dept:array();
+$TP_dept_sigstamp=nl2br(care2x_h($sick_dept['sig_stamp'] ?? ''));
 
 # Logo of the department
-$logobuff=$root_path.'uploads/logos_dept/dept_'.$dept_nr.'.'.$dept['logo_mime_type'];
+$logobuff=$root_path.'uploads/logos_dept/dept_'.(int)($dept_nr ?? 0).'.'.($sick_dept['logo_mime_type'] ?? '');
 if(file_exists($logobuff)){
 	$TP_dept_logo=care2x_h($logobuff);
 	# Check the logo dimensions

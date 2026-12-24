@@ -148,6 +148,7 @@ div.fa2_ml3 {font-family: arial; font-size: 12; margin-left: 3; }
 .fva2b_ml10 {font-family: verdana,arial; font-size: 12; margin-left: 10; color:#000000;}
 </style>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script language="javascript">
 <!--
   var urlholder;
@@ -187,7 +188,7 @@ function select_this(formtag){
 
 function getinfo(patientID){
 	urlholder="nursing-station.php?route=validroute&patient=" + patientID + "&user=<?php echo care2x_h($aufnahme_user).'"' ?>;
-	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Charts and records');}else{patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 function sethilite(d){
 	d.focus();
