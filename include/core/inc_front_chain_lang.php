@@ -6,12 +6,13 @@ if (stristr($_SERVER['SCRIPT_NAME'],'inc_front_chain_lang.php'))
 die('<meta http-equiv="refresh" content="0; url=../">');
 #------end-----
 
-# Set  to TRUE if you want to disable the time-out feature,
-# Once this value is taken from the database, this will be used as the last resort default value
-$TIME_OUT_INACTIVE=TRUE;
-# Set for  the time out value. The format is MinutesSeconds, e.g.  530 = 5 minutes, 20 seconds or e.g. 2000 = 20 minutes, 00 seconds
-# Once the time-out value is taken from the database, this will be used as the last resort default value
-$TIME_OUT_TIME=1500;
+# Last-resort defaults, used only when the database has no
+# timeout rows. The database values (System Admin > Timeout)
+# always win when present, including timeout_inactive='0'
+# (timeout active). $TIME_OUT_TIME format is MinutesSeconds,
+# e.g. 3000 = 30 minutes, 00 seconds.
+$TIME_OUT_INACTIVE=FALSE;
+$TIME_OUT_TIME=3000;
 
 # Establish db connection
 require_once($root_path.'include/core/inc_db_makelink.php');
@@ -93,44 +94,34 @@ if(!$care2x_chain_no_chain && !$care2x_chain_pre_auth){
 		care2x_auth_deny($root_path,$care2x_chain_options,false);
 	}
 
-	# Idle timeout, based on the session's last activity. The
-	# configuration semantics are preserved exactly as the chain
-	# code had them: $TIME_OUT_INACTIVE defaults to TRUE above
-	# (timeout disabled) and the database value only ever replaces
-	# it when truthy, so with the seeded timeout_inactive='0' the
-	# timeout has in fact never fired. Changing that default
-	# would suddenly expire every install's sessions after
-	# $TIME_OUT_TIME, so it stays a deliberate, separate decision;
-	# the mechanism below is correct once enabled.
-	if($care2x_chain_script!=='edv_system_timeout.php'){
-		include_once($root_path.'include/care_api_classes/class_globalconfig.php');
-		if(!isset($GLOBAL_CONFIG) || !is_array($GLOBAL_CONFIG)) $GLOBAL_CONFIG=array();
-		$gc_obj=new GlobalConfig($GLOBAL_CONFIG);
-		$gc_obj->getConfig('timeout_%');
-		if(!empty($GLOBAL_CONFIG['timeout_inactive']))
-			$TIME_OUT_INACTIVE=$GLOBAL_CONFIG['timeout_inactive'];
-		if(!empty($GLOBAL_CONFIG['timeout_time'])
-			&& (int)$GLOBAL_CONFIG['timeout_time'])
-			$TIME_OUT_TIME=(int)$GLOBAL_CONFIG['timeout_time'];
-
-		if(!$TIME_OUT_INACTIVE){
-			# $TIME_OUT_TIME is HHMMSS when saved by the timeout
-			# admin page (e.g. 001500) and MMSS as the file default
-			# (1500 = 15 minutes). Normalize to seconds.
-			$care2x_timeout_seconds=$TIME_OUT_TIME>=10000
-				? (int)($TIME_OUT_TIME/10000)*3600
-					+ (int)(($TIME_OUT_TIME%10000)/100)*60
-					+ ($TIME_OUT_TIME%100)
-				: (int)($TIME_OUT_TIME/100)*60 + ($TIME_OUT_TIME%100);
-			$care2x_last_activity=isset($_SESSION['sess_last_activity'])
-				? (int)$_SESSION['sess_last_activity'] : 0;
-			if($care2x_last_activity>0 && $care2x_timeout_seconds>0
-				&& (time()-$care2x_last_activity)>=$care2x_timeout_seconds){
-				care2x_clear_session_auth();
-				include($root_path.'include/core/inc_session_timeout_warning.php');
-				exit;
-			}
-		}
+	# Idle + absolute session timeout. Policy comes from
+	# care_config_global (System Admin > Timeout):
+	# timeout_inactive '0' = active, '1' = off; timeout_time is
+	# HHMMSS idle limit; optional timeout_absolute HHMMSS caps
+	# total session age ('000000' disables the cap). Missing rows
+	# fall back to 30 minutes idle / 12 hours absolute. The
+	# policy is cached in the session so require_login /
+	# require_area AJAX guards enforce the same limits without a
+	# config query. Expired HTML requests land on the login page
+	# with a notice; AJAX gets a bare 401 before any save code
+	# runs. The timeout admin page itself is exempt from expiry
+	# (still requires login) so a too-short setting can always
+	# be corrected - no lockout dead end.
+	include_once($root_path.'include/care_api_classes/class_globalconfig.php');
+	if(!isset($GLOBAL_CONFIG) || !is_array($GLOBAL_CONFIG)) $GLOBAL_CONFIG=array();
+	$gc_obj=new GlobalConfig($GLOBAL_CONFIG);
+	$gc_obj->getConfig('timeout_%');
+	if(function_exists('care2x_session_timeout_apply_config')){
+		$care2x_timeout_policy=
+			care2x_session_timeout_apply_config($GLOBAL_CONFIG);
+		$TIME_OUT_INACTIVE=empty($care2x_timeout_policy['enabled']);
+		$TIME_OUT_TIME=(int)($care2x_timeout_policy['idle']/60)*100
+			+ ($care2x_timeout_policy['idle']%60);
+		unset($care2x_timeout_policy);
+	}
+	if($care2x_chain_script!=='edv_system_timeout.php'
+		&& function_exists('care2x_session_timeout_check')){
+		care2x_session_timeout_check($root_path);
 	}
 	$_SESSION['sess_last_activity']=time();
 	$_SESSION['sess_tos']=date('His');

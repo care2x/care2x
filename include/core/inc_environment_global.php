@@ -193,7 +193,10 @@ if (!ini_get('register_globals')) {
 				# row_eyes_1 style suffixes) stay allowed.
 				$care2x_base=preg_replace('/(_?[0-9]+)+$/','',$care2x_k);
 				if(!isset($care2x_allowed[$care2x_base])&&!isset($care2x_allowed[$care2x_base.'_'])
-					&&!preg_match('/^(bdata|tdata|btime|ttime)[0-9]+$/',$care2x_k)){
+					&&!preg_match('/^(bdata|tdata|btime|ttime)[0-9]+$/',$care2x_k)
+					# Chain cookie aufnahme_user<sid> (dry-run log 2026-12-24:
+					# only would-drop left). Sid suffix is alphanumeric.
+					&&!preg_match('/^aufnahme_user[A-Za-z0-9]{16,}$/',$care2x_k)){
 					if($care2x_extract_log&&count($care2x_dropped)<50
 						&&preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/',$care2x_k)){
 						$care2x_dropped[]=preg_replace('/[0-9a-f]{16,}$/','*',$care2x_k);

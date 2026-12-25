@@ -84,6 +84,17 @@ if (isset($pass)&&($pass=='check')&&($passtag)){
 
 	$smarty->assign('sMascotImg','<img '.createMascot($root_path,'mascot1_r.gif','0').'>');
 	$smarty->assign('sErrorMsg',$err_msg);
+} elseif(!empty($care2x_timeout_notice)) {
+	# Session expired: same prompt area, clear reason, form below
+	# is ready for a fresh login. Unsaved work was not saved.
+	$care2x_expired_msg=care2xLangLabel($root_path,$lang,'stdpass',
+		'LDSessionExpired',
+		'Your session expired. Please log in again. Any unsaved changes were not saved.');
+	$smarty->assign('bShowErrorPrompt',TRUE);
+	$smarty->assign('sMascotImg','<img '.createMascot($root_path,'mascot1_r.gif','0').'>');
+	$smarty->assign('sErrorMsg','<div class="warnprompt">'
+		.care2x_h($care2x_expired_msg).'</div>');
+	unset($care2x_expired_msg);
 } else {
 	$smarty->assign('bShowErrorPrompt',FALSE);
 }
@@ -140,6 +151,7 @@ if(isset($c_flag) && $c_flag) {
 
 $smarty->assign('sPassHiddenInputs',$sHiddenTemp);
 
+$smarty->assign('bCleanLogin',!empty($care2x_clean_login));
 $smarty->assign('sPassSubmitButton',createCssSubmitButton(care2xLangLabel($root_path,$lang,'specials','LDLogIn','Log in')));
 $smarty->assign('sCancelButton','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'</a>');
 

@@ -98,37 +98,23 @@ if ((($pass=='check')&&($keyword!=''))&&($userid!=''))
 
 $errbuf='Log in';
 $minimal=1;
+# Arrived here because the session timed out (idle/absolute):
+# show a clear notice above the login form. A wrong-password
+# error on submit takes precedence in the mask.
+$care2x_timeout_notice=!empty($_GET['timeout']);
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
 
 <?php echo setCharSet(); ?>
 
-<BODY onLoad="<?php if(isset($is_logged_out) && $is_logged_out) echo "window.parent.STARTPAGE.location.href='indexframe.php?sid=$sid&lang=$lang';"; ?>document.passwindow.userid.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
+<BODY class="care2x-login-page" onLoad="<?php if(isset($is_logged_out) && $is_logged_out) echo "window.parent.STARTPAGE.location.href='indexframe.php?sid=$sid&lang=$lang';"; ?>document.passwindow.userid.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
 <?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
-&nbsp;
-<p>
-<?php
-if(isset($is_logged_out) && $is_logged_out) {
-	echo '<div align="center"><FONT  FACE="Arial" SIZE=+4 ><b>'.$LDLoggedOut.'</b></FONT><p><font size=4>'.$LDNewLogin.':</font></p></div>';
-}
-?>
-<p>
-<table width=100% border=0 cellpadding="0" cellspacing="0">
-<tr>
-<td colspan=3><img <?php echo createLDImgSrc($root_path,'login-b.gif') ?>></td>
-</tr>
+<?php $care2x_clean_login=TRUE; require($root_path.'include/core/inc_passcheck_mask.php') ?>
 
-<?php require($root_path.'include/core/inc_passcheck_mask.php') ?>
-
-<p><!--
-<img src="../img/small_help.gif" > <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>">Was ist login?</a><br>
-<img src="../img/small_help.gif" > <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>">Wieso soll ich mich einloggen?</a><br>
-<img src="../img/small_help.gif" > <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>">Was bewirkt das einloggen?</a><br>
- -->
-<p>
+<div class="care2x-login-credits">
 <?php
 require($root_path.'include/core/inc_load_copyrite.php');
 ?>
-</FONT>
+</div>
 </BODY>
 </HTML>

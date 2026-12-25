@@ -121,6 +121,17 @@ if(!function_exists('care2x_establish_session_auth')){
 		if(!empty($dept)) $_SESSION['department_nr']=$dept;
 		$_SESSION['sess_auth_time']=time();
 		$_SESSION['sess_last_activity']=time();
+		# Timeout policy cached in the session so guards that run
+		# without a database config read (require_login/require_area
+		# AJAX endpoints) enforce the same limits as the chain gate.
+		# Defaults until the chain gate refreshes them from
+		# care_config_global: 30 minutes idle, 12 hours absolute.
+		if(!isset($_SESSION['sess_timeout_idle']))
+			$_SESSION['sess_timeout_idle']=1800;
+		if(!isset($_SESSION['sess_timeout_absolute']))
+			$_SESSION['sess_timeout_absolute']=43200;
+		if(!isset($_SESSION['sess_timeout_enabled']))
+			$_SESSION['sess_timeout_enabled']=1;
 	}
 }
 
@@ -134,9 +145,157 @@ if(!function_exists('care2x_clear_session_auth')){
 			'sess_login_authenticated','sess_login_pw','sess_user_name',
 			'sess_permission','sess_permission_tokens',
 			'sess_permission_time','sess_dept_nr','department_nr',
-			'sess_auth_time','sess_last_activity') as $key){
+			'sess_auth_time','sess_last_activity',
+			'sess_timeout_idle','sess_timeout_absolute',
+			'sess_timeout_enabled') as $key){
 			unset($_SESSION[$key]);
 		}
+	}
+}
+
+if(!function_exists('care2x_session_timeout_parse_his')){
+	# Parse a timeout config value to seconds. The timeout admin
+	# page stores HHMMSS (003000 = 30 minutes); the old file
+	# default was MMSS (1500 = 15 minutes). Returns 0 when the
+	# value is empty/invalid so callers can apply their default.
+	function care2x_session_timeout_parse_his($value){
+		if($value===null || $value==='' || !is_numeric($value)) return 0;
+		$value=(int)$value;
+		if($value<=0) return 0;
+		if($value>=10000){
+			return (int)($value/10000)*3600
+				+ (int)(($value%10000)/100)*60 + ($value%100);
+		}
+		return (int)($value/100)*60 + ($value%100);
+	}
+}
+
+if(!function_exists('care2x_session_timeout_apply_config')){
+	# Cache the timeout policy from care_config_global values into
+	# the session. Config semantics (System Admin > Timeout):
+	# timeout_inactive '0' = timeout active, '1' = timeout off.
+	# Missing rows fall back to 30 minutes idle / 12 hours
+	# absolute, enabled. timeout_absolute is optional HHMMSS;
+	# '000000' disables the absolute cap only.
+	function care2x_session_timeout_apply_config($global_config){
+		if(!is_array($global_config)) $global_config=array();
+		$enabled=1;
+		if(array_key_exists('timeout_inactive',$global_config)
+			&& !empty($global_config['timeout_inactive'])){
+			$enabled=0;
+		}
+		$idle=1800;
+		if(array_key_exists('timeout_time',$global_config)){
+			$parsed=care2x_session_timeout_parse_his(
+				$global_config['timeout_time']);
+			if($parsed>0) $idle=$parsed;
+		}
+		# Never expire faster than a minute, whatever was saved.
+		if($idle<60) $idle=60;
+		if($idle>86400) $idle=86400;
+		$absolute=43200;
+		if(array_key_exists('timeout_absolute',$global_config)){
+			if((string)$global_config['timeout_absolute']==='000000'
+				|| (string)$global_config['timeout_absolute']==='0'){
+				$absolute=0;
+			}else{
+				$parsed=care2x_session_timeout_parse_his(
+					$global_config['timeout_absolute']);
+				if($parsed>0) $absolute=$parsed;
+			}
+		}
+		if($absolute>0 && $absolute<$idle) $absolute=$idle;
+		$_SESSION['sess_timeout_enabled']=$enabled;
+		$_SESSION['sess_timeout_idle']=$idle;
+		$_SESSION['sess_timeout_absolute']=$absolute;
+		return array('enabled'=>$enabled,'idle'=>$idle,
+			'absolute'=>$absolute);
+	}
+}
+
+if(!function_exists('care2x_session_expired')){
+	# True when the authenticated session has passed its idle or
+	# absolute limit. Sessions that predate the timestamps (legacy
+	# marker conversion) are stamped now instead of being thrown
+	# out by the upgrade.
+	function care2x_session_expired($now=null){
+		if(!function_exists('care2x_session_authenticated')
+			|| !care2x_session_authenticated()) return false;
+		if(isset($_SESSION['sess_timeout_enabled'])
+			&& empty($_SESSION['sess_timeout_enabled'])) return false;
+		if($now===null) $now=time();
+		$idle=isset($_SESSION['sess_timeout_idle'])
+			? (int)$_SESSION['sess_timeout_idle'] : 1800;
+		$absolute=isset($_SESSION['sess_timeout_absolute'])
+			? (int)$_SESSION['sess_timeout_absolute'] : 43200;
+		if(empty($_SESSION['sess_last_activity']))
+			$_SESSION['sess_last_activity']=$now;
+		if(empty($_SESSION['sess_auth_time']))
+			$_SESSION['sess_auth_time']=$now;
+		if($idle>0
+			&& ($now-(int)$_SESSION['sess_last_activity'])>=$idle){
+			return true;
+		}
+		if($absolute>0
+			&& ($now-(int)$_SESSION['sess_auth_time'])>=$absolute){
+			return true;
+		}
+		return false;
+	}
+}
+
+if(!function_exists('care2x_session_timeout_deny')){
+	# End an expired request. Auth state is cleared and the session
+	# id rotated, so the old id cannot be reused. AJAX callers get
+	# a bare 401 (never login HTML inside a fragment, and the check
+	# runs before page/save code, so nothing is silently saved);
+	# normal pages land on the clean login page with a clear
+	# "session expired" notice. Never a dead end.
+	function care2x_session_timeout_deny($root_path){
+		care2x_clear_session_auth();
+		if(session_status()===PHP_SESSION_ACTIVE){
+			session_regenerate_id(true);
+		}
+		$is_ajax=(isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+			&& strtolower($_SERVER['HTTP_X_REQUESTED_WITH'])
+				==='xmlhttprequest')
+			|| !empty($_GET['care2x_ajax'])
+			|| !empty($_POST['care2x_ajax']);
+		if($is_ajax){
+			header('HTTP/1.1 401 Unauthorized');
+			header('Content-Type: text/plain; charset=utf-8');
+			echo 'Session expired. Please log in again.';
+			exit;
+		}
+		$lang='en';
+		if(isset($GLOBALS['lang']) && is_string($GLOBALS['lang'])){
+			$lang=$GLOBALS['lang'];
+		}
+		if(!preg_match('/^[a-z]{2}$/',$lang)
+			|| ($root_path && !is_dir($root_path.'language/'.$lang))){
+			$lang='en';
+		}
+		header('Location: '.$root_path.'main/login.php?sid='
+			.session_id().'&lang='.$lang.'&timeout=1');
+		exit;
+	}
+}
+
+if(!function_exists('care2x_session_timeout_check')){
+	# Enforce idle/absolute limits, then stamp activity. Called by
+	# the chain gate on every gated page and by the require_*
+	# guards, so an AJAX save after expiry is refused the same way
+	# as a page load. Returns true when the session may proceed.
+	function care2x_session_timeout_check($root_path){
+		if(care2x_session_expired()){
+			care2x_session_timeout_deny($root_path);
+			return false;
+		}
+		if(function_exists('care2x_session_authenticated')
+			&& care2x_session_authenticated()){
+			$_SESSION['sess_last_activity']=time();
+		}
+		return true;
 	}
 }
 
@@ -194,8 +353,13 @@ if(!function_exists('care2x_refresh_session_permission')){
 			return false;
 		}
 		$auth_time=isset($_SESSION['sess_auth_time']) ? $_SESSION['sess_auth_time'] : time();
+		$last_activity=isset($_SESSION['sess_last_activity'])
+			? $_SESSION['sess_last_activity'] : time();
 		care2x_establish_session_auth($row);
 		$_SESSION['sess_auth_time']=$auth_time;
+		# A permission refresh is not user activity: keep the
+		# original stamp so idle expiry still fires afterwards.
+		$_SESSION['sess_last_activity']=$last_activity;
 		return true;
 	}
 }
@@ -266,7 +430,9 @@ if(!function_exists('care2x_require_login')){
 		care2x_auth_bootstrap_session();
 		if(function_exists('care2x_session_authenticated')
 			&& care2x_session_authenticated()){
-			$_SESSION['sess_last_activity']=time();
+			# Idle/absolute expiry applies here too: an AJAX save
+			# after expiry gets a 401, not a silent write.
+			care2x_session_timeout_check($root_path);
 			return true;
 		}
 		care2x_auth_deny($root_path,$options,false);
@@ -308,7 +474,7 @@ if(!function_exists('care2x_require_area')){
 			? $options['permit_type_all'] : 1;
 		if(care2x_permission_allows(
 			care2x_session_permission_tokens(),$allowedarea,$permit_type_all)){
-			$_SESSION['sess_last_activity']=time();
+			care2x_session_timeout_check($root_path);
 			return true;
 		}
 		care2x_auth_deny($root_path,$options,true);

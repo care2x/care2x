@@ -60,6 +60,14 @@ if($ergebnis=$db->Execute($sql,array((string)$userid)))
 	if(isset($checkintern) && $checkintern)
 	{
 		$session_auth=care2x_session_authenticated($userid);
+		# An idle/absolute-expired session must not walk straight
+		# through a pass page: fall back to the password prompt
+		# (typed password re-authenticates and restarts the timers).
+		if($session_auth && function_exists('care2x_session_expired')
+			&& care2x_session_expired()){
+			care2x_clear_session_auth();
+			$session_auth=false;
+		}
 		if(!$session_auth) $checkintern=false;
 	}else{
 		$checkintern=false;
