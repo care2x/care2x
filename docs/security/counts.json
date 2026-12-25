@@ -1,0 +1,5542 @@
+{
+ "categories": [
+  "interpolated_sql",
+  "concatenated_sql",
+  "execute_total",
+  "execute_no_params",
+  "selectlimit_no_params",
+  "addslashes",
+  "echo_var",
+  "superglobal_echo",
+  "forms_total",
+  "post_forms",
+  "get_action_links",
+  "get_action_handlers",
+  "unserialize_total",
+  "unserialize_no_allowed_classes",
+  "weak_rand",
+  "makerand",
+  "extract_calls",
+  "htmlspecialchars",
+  "header_location_var",
+  "php_eval",
+  "md5_calls",
+  "move_uploaded_file",
+  "javascript_href",
+  "builder_calls",
+  "where_assignments"
+ ],
+ "files_scanned": 1150,
+ "per_file": {
+  "blank.php": {
+   "echo_var": 1
+  },
+  "chklang.php": {
+   "echo_var": 1
+  },
+  "cookies.php": {
+   "echo_var": 6
+  },
+  "gui/html_template/default/tp_index.php": {
+   "echo_var": 7
+  },
+  "gui/html_template/default/tp_indexframe.php": {
+   "echo_var": 21,
+   "forms_total": 1,
+   "superglobal_echo": 1
+  },
+  "gui/html_template/righttoliftdefault/tp_index.php": {
+   "echo_var": 4
+  },
+  "gui/smarty_template/smarty_care.class.php": {
+   "echo_var": 4,
+   "htmlspecialchars": 3,
+   "javascript_href": 2
+  },
+  "gui/smarty_template/templates/default/ambulatory/submenu_generic.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/appointment/appt_list.tpl": {
+   "forms_total": 2
+  },
+  "gui/smarty_template/templates/default/cafeteria/cafenews.tpl": {
+   "javascript_href": 1
+  },
+  "gui/smarty_template/templates/default/common/duty_plan_entry_frame.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/laboratory/chemlab_data_results.tpl": {
+   "forms_total": 2,
+   "post_forms": 2
+  },
+  "gui/smarty_template/templates/default/laboratory/chemlab_data_results_show.tpl": {
+   "javascript_href": 3
+  },
+  "gui/smarty_template/templates/default/laboratory/test_params.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/main/login_config.tpl": {
+   "forms_total": 3
+  },
+  "gui/smarty_template/templates/default/main/login_configu.tpl": {
+   "forms_total": 3
+  },
+  "gui/smarty_template/templates/default/main/passcheck_entry_mask.tpl": {
+   "forms_total": 4
+  },
+  "gui/smarty_template/templates/default/medocs/form.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/nursing/discharge_patient_form.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/nursing/ward_create_form.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/pharmacy/module_prescription_headline.tpl": {
+   "javascript_href": 1
+  },
+  "gui/smarty_template/templates/default/pharmacy/module_prescription_parameterisation.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/pharmacy/prescription_preselection.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/registration_admission/admit_form.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/registration_admission/admit_search_main.tpl": {
+   "forms_total": 2
+  },
+  "gui/smarty_template/templates/default/registration_admission/reg_form.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/registration_admission/reg_search_main.tpl": {
+   "forms_total": 2
+  },
+  "gui/smarty_template/templates/default/registration_admission/report_input_form.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/system_admin/quick_informer.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "gui/smarty_template/templates/default/tech/inquiry_listbox.tpl": {
+   "forms_total": 1
+  },
+  "include/care_api_classes/class_access.php": {
+   "execute_no_params": 1,
+   "execute_total": 7,
+   "interpolated_sql": 6
+  },
+  "include/care_api_classes/class_address.php": {
+   "builder_calls": 2,
+   "execute_no_params": 2,
+   "execute_total": 6,
+   "interpolated_sql": 8,
+   "selectlimit_no_params": 1,
+   "where_assignments": 1
+  },
+  "include/care_api_classes/class_appointment.php": {
+   "builder_calls": 1,
+   "echo_var": 5,
+   "execute_total": 3,
+   "interpolated_sql": 4
+  },
+  "include/care_api_classes/class_charts.php": {
+   "builder_calls": 7,
+   "echo_var": 3,
+   "execute_total": 6,
+   "interpolated_sql": 6
+  },
+  "include/care_api_classes/class_comm.php": {
+   "execute_total": 2,
+   "interpolated_sql": 3
+  },
+  "include/care_api_classes/class_core.php": {
+   "builder_calls": 7,
+   "concatenated_sql": 1,
+   "echo_var": 1,
+   "execute_no_params": 5,
+   "execute_total": 9,
+   "interpolated_sql": 11,
+   "where_assignments": 3
+  },
+  "include/care_api_classes/class_department.php": {
+   "execute_no_params": 3,
+   "execute_total": 13,
+   "interpolated_sql": 11
+  },
+  "include/care_api_classes/class_drg.php": {
+   "echo_var": 1,
+   "execute_no_params": 3,
+   "execute_total": 16,
+   "interpolated_sql": 21
+  },
+  "include/care_api_classes/class_drg_quicklist.php": {
+   "execute_total": 2,
+   "interpolated_sql": 1
+  },
+  "include/care_api_classes/class_ecombill.php": {
+   "execute_no_params": 4,
+   "execute_total": 17,
+   "interpolated_sql": 22
+  },
+  "include/care_api_classes/class_encounter.php": {
+   "builder_calls": 2,
+   "concatenated_sql": 3,
+   "echo_var": 7,
+   "execute_no_params": 3,
+   "execute_total": 22,
+   "interpolated_sql": 25
+  },
+  "include/care_api_classes/class_globalconfig.php": {
+   "execute_total": 3,
+   "interpolated_sql": 3
+  },
+  "include/care_api_classes/class_gui_input_person.php": {
+   "builder_calls": 5,
+   "echo_var": 26,
+   "execute_no_params": 2,
+   "execute_total": 11,
+   "extract_calls": 4,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 7,
+   "javascript_href": 3
+  },
+  "include/care_api_classes/class_gui_person_show.php": {
+   "extract_calls": 3
+  },
+  "include/care_api_classes/class_gui_search_person.php": {
+   "concatenated_sql": 2,
+   "echo_var": 1,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "include/care_api_classes/class_image.php": {
+   "builder_calls": 3,
+   "execute_total": 6,
+   "interpolated_sql": 10,
+   "move_uploaded_file": 1
+  },
+  "include/care_api_classes/class_immunization.php": {
+   "builder_calls": 2,
+   "execute_no_params": 3,
+   "execute_total": 8,
+   "interpolated_sql": 10,
+   "selectlimit_no_params": 1
+  },
+  "include/care_api_classes/class_insurance.php": {
+   "builder_calls": 4,
+   "concatenated_sql": 1,
+   "execute_no_params": 4,
+   "execute_total": 12,
+   "interpolated_sql": 16,
+   "selectlimit_no_params": 1
+  },
+  "include/care_api_classes/class_lab.php": {
+   "execute_total": 18,
+   "interpolated_sql": 24
+  },
+  "include/care_api_classes/class_measurement.php": {
+   "echo_var": 1,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "interpolated_sql": 2
+  },
+  "include/care_api_classes/class_medocs.php": {
+   "execute_total": 2,
+   "interpolated_sql": 3
+  },
+  "include/care_api_classes/class_multi.php": {
+   "concatenated_sql": 46,
+   "echo_var": 1,
+   "execute_no_params": 4,
+   "execute_total": 31,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 2
+  },
+  "include/care_api_classes/class_news.php": {
+   "execute_total": 6,
+   "interpolated_sql": 7
+  },
+  "include/care_api_classes/class_notes.php": {
+   "builder_calls": 3,
+   "execute_no_params": 2,
+   "execute_total": 5,
+   "interpolated_sql": 3
+  },
+  "include/care_api_classes/class_notes_doctors.php": {
+   "execute_total": 1
+  },
+  "include/care_api_classes/class_notes_nursing.php": {
+   "execute_total": 1
+  },
+  "include/care_api_classes/class_obstetrics.php": {
+   "echo_var": 1,
+   "execute_no_params": 7,
+   "execute_total": 21,
+   "interpolated_sql": 22
+  },
+  "include/care_api_classes/class_oproom.php": {
+   "execute_total": 3,
+   "interpolated_sql": 4
+  },
+  "include/care_api_classes/class_person.php": {
+   "builder_calls": 4,
+   "concatenated_sql": 3,
+   "echo_var": 1,
+   "execute_no_params": 3,
+   "execute_total": 18,
+   "interpolated_sql": 18
+  },
+  "include/care_api_classes/class_personell.php": {
+   "concatenated_sql": 1,
+   "echo_var": 2,
+   "execute_total": 10,
+   "interpolated_sql": 11
+  },
+  "include/care_api_classes/class_prescription.php": {
+   "echo_var": 2,
+   "execute_no_params": 2,
+   "execute_total": 5,
+   "interpolated_sql": 5
+  },
+  "include/care_api_classes/class_product.php": {
+   "builder_calls": 2,
+   "execute_no_params": 1,
+   "execute_total": 15,
+   "interpolated_sql": 11
+  },
+  "include/care_api_classes/class_registry.php": {
+   "execute_total": 1,
+   "interpolated_sql": 1
+  },
+  "include/care_api_classes/class_report.php": {
+   "echo_var": 4,
+   "execute_no_params": 6,
+   "execute_total": 6,
+   "interpolated_sql": 5
+  },
+  "include/care_api_classes/class_supplier.php": {
+   "builder_calls": 1,
+   "execute_total": 4,
+   "interpolated_sql": 2
+  },
+  "include/care_api_classes/class_target.php": {
+   "builder_calls": 3,
+   "execute_no_params": 2,
+   "execute_total": 4,
+   "interpolated_sql": 1
+  },
+  "include/care_api_classes/class_template.php": {
+   "echo_var": 1,
+   "htmlspecialchars": 5
+  },
+  "include/care_api_classes/class_tz_diagnostics.php": {
+   "concatenated_sql": 12,
+   "echo_var": 26,
+   "execute_no_params": 6,
+   "execute_total": 25,
+   "forms_total": 2,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 13,
+   "javascript_href": 2,
+   "post_forms": 2
+  },
+  "include/care_api_classes/class_tz_insurance.php": {
+   "concatenated_sql": 55,
+   "echo_var": 57,
+   "execute_no_params": 64,
+   "execute_total": 64,
+   "interpolated_sql": 28,
+   "javascript_href": 12
+  },
+  "include/care_api_classes/class_tz_pharmacy.php": {
+   "builder_calls": 2,
+   "concatenated_sql": 14,
+   "echo_var": 14,
+   "execute_no_params": 5,
+   "execute_total": 28,
+   "interpolated_sql": 2
+  },
+  "include/care_api_classes/class_tz_reporting.php": {
+   "concatenated_sql": 86,
+   "echo_var": 286,
+   "execute_no_params": 158,
+   "execute_total": 158,
+   "interpolated_sql": 275,
+   "superglobal_echo": 1
+  },
+  "include/care_api_classes/class_tz_stock.php": {
+   "concatenated_sql": 4,
+   "execute_no_params": 7,
+   "execute_total": 23,
+   "interpolated_sql": 1
+  },
+  "include/care_api_classes/class_userconfig.php": {
+   "execute_total": 3,
+   "interpolated_sql": 3
+  },
+  "include/care_api_classes/class_ward.php": {
+   "builder_calls": 5,
+   "echo_var": 6,
+   "execute_no_params": 4,
+   "execute_total": 19,
+   "interpolated_sql": 20,
+   "where_assignments": 3
+  },
+  "include/care_api_classes/class_yellow_paper.php": {
+   "builder_calls": 3,
+   "execute_no_params": 2,
+   "execute_total": 4,
+   "interpolated_sql": 1
+  },
+  "include/core/AdodbPdoShim.php": {
+   "execute_total": 2
+  },
+  "include/core/access_log.php": {
+   "concatenated_sql": 2,
+   "execute_total": 2
+  },
+  "include/core/inc_accessplan_areas_functions.php": {
+   "echo_var": 3
+  },
+  "include/core/inc_auth_hardening.php": {
+   "execute_total": 1,
+   "md5_calls": 1
+  },
+  "include/core/inc_checkdate_lang.php": {
+   "echo_var": 26
+  },
+  "include/core/inc_csrf.php": {
+   "forms_total": 3,
+   "get_action_links": 4,
+   "htmlspecialchars": 6,
+   "post_forms": 1
+  },
+  "include/core/inc_css_a_hilitebu.php": {
+   "echo_var": 6
+  },
+  "include/core/inc_css_a_sublinker_d.php": {
+   "echo_var": 1
+  },
+  "include/core/inc_date_format_functions.php": {
+   "execute_no_params": 1,
+   "execute_total": 1
+  },
+  "include/core/inc_environment_global.php": {
+   "echo_var": 1,
+   "extract_calls": 1,
+   "unserialize_no_allowed_classes": 1,
+   "unserialize_total": 1
+  },
+  "include/core/inc_escape.php": {
+   "echo_var": 2,
+   "htmlspecialchars": 1,
+   "javascript_href": 1,
+   "php_eval": 2
+  },
+  "include/core/inc_get_global_config.php": {
+   "echo_var": 1,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "interpolated_sql": 1
+  },
+  "include/core/inc_img_fx.php": {
+   "htmlspecialchars": 14,
+   "javascript_href": 1
+  },
+  "include/core/inc_installer_warning.php": {
+   "echo_var": 3
+  },
+  "include/core/inc_js_gethelp.php": {
+   "echo_var": 2
+  },
+  "include/core/inc_passcheck.php": {
+   "echo_var": 1,
+   "execute_total": 1,
+   "header_location_var": 1
+  },
+  "include/core/inc_passcheck_mask.php": {
+   "echo_var": 3
+  },
+  "include/core/inc_patient_searchmask.php": {
+   "echo_var": 14,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "include/core/inc_rightcolumn_menu.php": {
+   "echo_var": 1,
+   "javascript_href": 2
+  },
+  "include/core/inc_searchmask.php": {
+   "echo_var": 12,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "include/core/inc_serial_json.php": {
+   "unserialize_no_allowed_classes": 4,
+   "unserialize_total": 5
+  },
+  "include/core/inc_session_auth.php": {
+   "echo_var": 1,
+   "execute_total": 1,
+   "header_location_var": 2,
+   "htmlspecialchars": 1,
+   "javascript_href": 1
+  },
+  "include/core/inc_session_timeout_warning.php": {
+   "echo_var": 3
+  },
+  "include/core/inc_visual_signalling_fx.php": {
+   "concatenated_sql": 1,
+   "echo_var": 4,
+   "execute_no_params": 4,
+   "execute_total": 4,
+   "interpolated_sql": 3
+  },
+  "include/inc_billing_pending_lister_fx.php": {
+   "echo_var": 15,
+   "execute_no_params": 1,
+   "execute_total": 1
+  },
+  "include/inc_pharmacy_pending_lister_fx.php": {
+   "echo_var": 17
+  },
+  "include/inc_ward_lister.php": {
+   "echo_var": 3,
+   "execute_no_params": 2,
+   "execute_total": 2
+  },
+  "index.php": {
+   "echo_var": 5
+  },
+  "installer/Installer.php": {
+   "echo_var": 3
+  },
+  "installer/actions/CSVOptions.php": {
+   "concatenated_sql": 1,
+   "execute_total": 1
+  },
+  "installer/actions/CreateAdmin.php": {
+   "concatenated_sql": 1,
+   "execute_no_params": 1,
+   "execute_total": 1
+  },
+  "installer/actions/SQLFile.php": {
+   "echo_var": 4,
+   "execute_no_params": 1,
+   "execute_total": 1
+  },
+  "installer/actions/SQLOptions.php": {
+   "execute_no_params": 1,
+   "execute_total": 1
+  },
+  "installer/helpers/TimeZoneHelper.php": {
+   "extract_calls": 1
+  },
+  "installer/install_old.php": {
+   "echo_var": 1
+  },
+  "installer/templates/actions.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "installer/templates/collect_data.tpl": {
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "installer/versions.php": {
+   "weak_rand": 2
+  },
+  "js/jscalendar/calendar.php": {
+   "echo_var": 1,
+   "htmlspecialchars": 1
+  },
+  "main/barcode-labels.php": {
+   "echo_var": 2,
+   "htmlspecialchars": 1,
+   "javascript_href": 1
+  },
+  "main/barcode-wristbands.php": {
+   "echo_var": 3,
+   "javascript_href": 2
+  },
+  "main/chg-color.php": {
+   "echo_var": 12,
+   "javascript_href": 1
+  },
+  "main/clock.php": {
+   "echo_var": 12,
+   "javascript_href": 2
+  },
+  "main/colorchg.php": {
+   "echo_var": 20,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 2,
+   "javascript_href": 1
+  },
+  "main/config_options.php": {
+   "javascript_href": 1
+  },
+  "main/config_options_control_buttons.php": {
+   "echo_var": 17,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "main/config_options_css.php": {
+   "echo_var": 14,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "main/config_options_desktop.php": {
+   "echo_var": 10,
+   "forms_total": 1,
+   "htmlspecialchars": 5,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "main/config_options_gui_template.php": {
+   "echo_var": 11,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "main/config_options_icons.php": {
+   "echo_var": 21,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "main/config_options_mainmenu_tree.php": {
+   "echo_var": 17,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "main/config_options_mascot.php": {
+   "echo_var": 15,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "main/config_options_smarty.php": {
+   "echo_var": 14,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "main/diagnostics-report-head.php": {
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "main/diagnostics-report-index.php": {
+   "echo_var": 10,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 1
+  },
+  "main/diagnostics-report-start.php": {
+   "echo_var": 7,
+   "superglobal_echo": 1
+  },
+  "main/editor-pass.php": {
+   "echo_var": 5
+  },
+  "main/edv.php": {
+   "header_location_var": 1
+  },
+  "main/excolorchg.php": {
+   "echo_var": 19,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 2,
+   "javascript_href": 1
+  },
+  "main/gui_bridge/gui_indexframe.php": {
+   "echo_var": 29,
+   "forms_total": 2,
+   "htmlspecialchars": 4,
+   "superglobal_echo": 1
+  },
+  "main/help-index.php": {
+   "echo_var": 1
+  },
+  "main/help-info.php": {
+   "echo_var": 1,
+   "javascript_href": 1
+  },
+  "main/help-router.php": {
+   "echo_var": 4
+  },
+  "main/imgcreator/barcode-etik.php": {
+   "echo_var": 1,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "interpolated_sql": 1
+  },
+  "main/imgcreator/barcode_img_wristbands.php": {
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "interpolated_sql": 1
+  },
+  "main/imgcreator/barcode_label_single_large.php": {
+   "concatenated_sql": 2,
+   "execute_no_params": 2,
+   "execute_total": 2
+  },
+  "main/imgcreator/datacurve.php": {
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "interpolated_sql": 2
+  },
+  "main/imgcreator/imgcreate_colorbar_small.php": {
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "interpolated_sql": 1
+  },
+  "main/imgcreator/inc_js_barcode_wristband_popwin.php": {
+   "echo_var": 5
+  },
+  "main/imgcreator/log-timebar.php": {
+   "echo_var": 1,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "interpolated_sql": 1
+  },
+  "main/indexframe.php": {
+   "echo_var": 1,
+   "header_location_var": 1,
+   "superglobal_echo": 1
+  },
+  "main/indexframe2.php": {
+   "echo_var": 3,
+   "javascript_href": 2
+  },
+  "main/landing.php": {
+   "echo_var": 3
+  },
+  "main/login-pc-config.php": {
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "main/login.php": {
+   "echo_var": 2,
+   "execute_total": 1,
+   "header_location_var": 1
+  },
+  "main/logout.php": {
+   "header_location_var": 2
+  },
+  "main/logout_confirm.php": {
+   "echo_var": 5,
+   "forms_total": 1,
+   "htmlspecialchars": 5,
+   "javascript_href": 1
+  },
+  "main/makeperson.php": {
+   "concatenated_sql": 1,
+   "echo_var": 8,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "header_location_var": 1,
+   "interpolated_sql": 1
+  },
+  "main/menu/big_icon/mainmenu.inc.php": {
+   "echo_var": 6,
+   "execute_no_params": 1,
+   "execute_total": 1
+  },
+  "main/menu/capsule_style/mainmenu.inc.php": {
+   "echo_var": 1,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "htmlspecialchars": 2
+  },
+  "main/menu/default/mainmenu.inc.php": {
+   "concatenated_sql": 2,
+   "echo_var": 1,
+   "execute_no_params": 3,
+   "execute_total": 3
+  },
+  "main/menu/dtree/mainmenu.inc.php": {
+   "concatenated_sql": 1,
+   "echo_var": 5,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "javascript_href": 2
+  },
+  "main/menu/mac_style/mainmenu.inc.php": {
+   "echo_var": 4,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "htmlspecialchars": 4
+  },
+  "main/menubar2.php": {
+   "echo_var": 1
+  },
+  "main/op-doku.php": {
+   "javascript_href": 1
+  },
+  "main/pharmaindex.php": {
+   "echo_var": 1
+  },
+  "main/phpmyadmin-start.php": {
+   "echo_var": 8,
+   "forms_total": 2,
+   "post_forms": 1
+  },
+  "main/pop_reg_pic.php": {
+   "echo_var": 4
+  },
+  "main/spediens-ado-bundy.php": {
+   "echo_var": 21,
+   "javascript_href": 2
+  },
+  "main/spediens-ado-dutyplanner.php": {
+   "echo_var": 21,
+   "javascript_href": 2
+  },
+  "main/spediens-ado.php": {
+   "echo_var": 16,
+   "forms_total": 1,
+   "javascript_href": 2
+  },
+  "main/spediens-bdienst-zeit-erfassung.php": {
+   "concatenated_sql": 2,
+   "echo_var": 31,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "htmlspecialchars": 3,
+   "interpolated_sql": 4,
+   "javascript_href": 2,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "main/spediens.php": {
+   "javascript_href": 1
+  },
+  "main/startframe.php": {
+   "header_location_var": 1
+  },
+  "main/ucons.php": {
+   "echo_var": 1,
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/address/address_manage.php": {
+   "echo_var": 10,
+   "javascript_href": 1
+  },
+  "modules/address/address_manage_pass.php": {
+   "echo_var": 6
+  },
+  "modules/address/citytown_info.php": {
+   "echo_var": 24,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/address/citytown_list.php": {
+   "echo_var": 17,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/address/citytown_new.php": {
+   "echo_var": 30,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/address/citytown_search.php": {
+   "echo_var": 16,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/address/citytown_update.php": {
+   "echo_var": 29,
+   "extract_calls": 1,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/ambulatory/amb_clinic_assignwaiting.php": {
+   "echo_var": 10,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 4,
+   "post_forms": 1
+  },
+  "modules/ambulatory/amb_clinic_discharge.php": {
+   "echo_var": 5,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/ambulatory/amb_clinic_patients.php": {
+   "echo_var": 19,
+   "javascript_href": 19
+  },
+  "modules/ambulatory/amb_clinic_patients_pass.php": {
+   "echo_var": 2
+  },
+  "modules/ambulatory/amb_clinic_transfer_save.php": {
+   "echo_var": 4
+  },
+  "modules/ambulatory/amb_clinic_transfer_select.php": {
+   "echo_var": 5,
+   "javascript_href": 3
+  },
+  "modules/ambulatory/amb_target_paper.php": {
+   "echo_var": 147,
+   "forms_total": 1,
+   "get_action_handlers": 3,
+   "header_location_var": 2,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/ambulatory/amb_yellow_paper.php": {
+   "echo_var": 130,
+   "forms_total": 1,
+   "get_action_handlers": 3,
+   "header_location_var": 2,
+   "javascript_href": 4,
+   "post_forms": 1
+  },
+  "modules/ambulatory/ambulatory.php": {
+   "javascript_href": 5
+  },
+  "modules/appointment_scheduler/appt_main_pass.php": {
+   "echo_var": 2
+  },
+  "modules/appointment_scheduler/appt_show.php": {
+   "echo_var": 3,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/appointment_scheduler/gui_bridge/default/gui_show_appointment.php": {
+   "echo_var": 49,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/cafeteria/cafenews-edit-menu-select-week.php": {
+   "echo_var": 12,
+   "forms_total": 1
+  },
+  "modules/cafeteria/cafenews-edit-menu.php": {
+   "concatenated_sql": 4,
+   "echo_var": 29,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 4,
+   "post_forms": 1
+  },
+  "modules/cafeteria/cafenews-edit-pass.php": {
+   "echo_var": 4
+  },
+  "modules/cafeteria/cafenews-edit-price-currency-set.php": {
+   "echo_var": 2,
+   "javascript_href": 1
+  },
+  "modules/cafeteria/cafenews-edit-price-newgroup.php": {
+   "echo_var": 10,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 1
+  },
+  "modules/cafeteria/cafenews-edit-price-select.php": {
+   "echo_var": 16,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 1
+  },
+  "modules/cafeteria/cafenews-edit-price.php": {
+   "concatenated_sql": 3,
+   "echo_var": 19,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 4,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/cafeteria/cafenews-edit-save.php": {
+   "get_action_handlers": 1
+  },
+  "modules/cafeteria/cafenews-edit-select-art.php": {
+   "echo_var": 15,
+   "forms_total": 1
+  },
+  "modules/cafeteria/cafenews-edit-select.php": {
+   "echo_var": 12,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/cafeteria/cafenews-edit.php": {
+   "echo_var": 26,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/cafeteria/cafenews-menu.php": {
+   "concatenated_sql": 1,
+   "echo_var": 22,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/cafeteria/cafenews-prices.php": {
+   "echo_var": 9,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "interpolated_sql": 1,
+   "javascript_href": 1
+  },
+  "modules/cafeteria/cafenews-read.php": {
+   "echo_var": 2
+  },
+  "modules/cafeteria/cafenews.php": {
+   "echo_var": 2
+  },
+  "modules/cafeteria/includes/inc_cafe_get_menu.php": {
+   "concatenated_sql": 2,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "interpolated_sql": 2
+  },
+  "modules/cafeteria/includes/inc_currency_set.php": {
+   "concatenated_sql": 1,
+   "echo_var": 2,
+   "execute_no_params": 1,
+   "execute_total": 4,
+   "get_action_handlers": 2
+  },
+  "modules/cafeteria/includes/inc_currency_set_gui.php": {
+   "concatenated_sql": 1,
+   "echo_var": 20,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "get_action_links": 2,
+   "javascript_href": 2
+  },
+  "modules/calendar/calendar-options.php": {
+   "echo_var": 18,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/calendar/calendar.php": {
+   "echo_var": 14,
+   "forms_total": 1,
+   "javascript_href": 5
+  },
+  "modules/dept_admin/dept_info.php": {
+   "echo_var": 68,
+   "forms_total": 1,
+   "htmlspecialchars": 1,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/dept_admin/dept_list.php": {
+   "echo_var": 8,
+   "javascript_href": 2
+  },
+  "modules/dept_admin/dept_list_config.php": {
+   "echo_var": 14,
+   "javascript_href": 1
+  },
+  "modules/dept_admin/dept_manage.php": {
+   "echo_var": 22,
+   "javascript_href": 2
+  },
+  "modules/dept_admin/dept_new.php": {
+   "builder_calls": 5,
+   "echo_var": 73,
+   "extract_calls": 2,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 2,
+   "move_uploaded_file": 2,
+   "post_forms": 1
+  },
+  "modules/dept_admin/dept_status.php": {
+   "concatenated_sql": 2,
+   "execute_no_params": 1,
+   "execute_total": 1
+  },
+  "modules/dept_admin/dept_status_config.php": {
+   "builder_calls": 1,
+   "echo_var": 21,
+   "extract_calls": 1,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/doctors/doctors-dienst-personalliste.php": {
+   "echo_var": 49,
+   "forms_total": 3,
+   "header_location_var": 1,
+   "javascript_href": 4,
+   "post_forms": 2
+  },
+  "modules/doctors/doctors-dienstplan-planen.php": {
+   "builder_calls": 2,
+   "echo_var": 15,
+   "get_action_handlers": 1,
+   "header_location_var": 3,
+   "javascript_href": 4
+  },
+  "modules/doctors/doctors-dienstplan-popinfo.php": {
+   "echo_var": 12,
+   "javascript_href": 1
+  },
+  "modules/doctors/doctors-dienstplan-poppersonselect.php": {
+   "echo_var": 10,
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/doctors/doctors-dienstplan.php": {
+   "echo_var": 2,
+   "javascript_href": 3
+  },
+  "modules/doctors/doctors-list-add.php": {
+   "builder_calls": 3,
+   "execute_total": 1,
+   "get_action_handlers": 3,
+   "header_location_var": 1
+  },
+  "modules/doctors/doctors-main-pass.php": {
+   "echo_var": 6,
+   "header_location_var": 1
+  },
+  "modules/doctors/doctors-select-dept.php": {
+   "echo_var": 3,
+   "javascript_href": 1
+  },
+  "modules/doctors/doctors-shift-fastview.php": {
+   "echo_var": 6,
+   "javascript_href": 4
+  },
+  "modules/doctors/doctors.php": {
+   "javascript_href": 1
+  },
+  "modules/drg/drg-composite-start.php": {
+   "echo_var": 7
+  },
+  "modules/drg/drg-icd10-search.php": {
+   "echo_var": 76,
+   "forms_total": 3,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 4,
+   "javascript_href": 13,
+   "post_forms": 2
+  },
+  "modules/drg/drg-icd10.php": {
+   "echo_var": 68,
+   "forms_total": 2,
+   "get_action_handlers": 1,
+   "htmlspecialchars": 1,
+   "javascript_href": 8
+  },
+  "modules/drg/drg-intern-create.php": {
+   "builder_calls": 2,
+   "echo_var": 23,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "javascript_href": 1
+  },
+  "modules/drg/drg-ops-intern-search.php": {
+   "echo_var": 68,
+   "forms_total": 3,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 9
+  },
+  "modules/drg/drg-ops-intern.php": {
+   "addslashes": 1,
+   "echo_var": 53,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "get_action_links": 2,
+   "header_location_var": 2,
+   "javascript_href": 7,
+   "post_forms": 1
+  },
+  "modules/drg/drg-ops301-search.php": {
+   "echo_var": 76,
+   "forms_total": 3,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 3,
+   "javascript_href": 11,
+   "post_forms": 2
+  },
+  "modules/drg/drg-ops301.php": {
+   "echo_var": 68,
+   "forms_total": 2,
+   "get_action_handlers": 1,
+   "htmlspecialchars": 1,
+   "javascript_href": 9
+  },
+  "modules/drg/drg-quicklist.php": {
+   "echo_var": 31,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 3,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/drg/drg-related-codes.php": {
+   "echo_var": 35,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/drg/includes/inc_drg_entry_save.php": {
+   "builder_calls": 2,
+   "echo_var": 5
+  },
+  "modules/ecombill/billingmenu.php": {
+   "javascript_href": 1
+  },
+  "modules/ecombill/confirmLabtests.php": {
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/confirmfinalbill.php": {
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/confirmpayment.php": {
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/credits.php": {
+   "echo_var": 1
+  },
+  "modules/ecombill/ecombill_pass.php": {
+   "echo_var": 5
+  },
+  "modules/ecombill/edit_hospital_services.php": {
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/enter_hospital_services.php": {
+   "echo_var": 6,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/enter_laboratory_tests.php": {
+   "echo_var": 6,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/final_bill.php": {
+   "echo_var": 4,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 2,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/ecombill/patient_bill_links.php": {
+   "forms_total": 1,
+   "javascript_href": 4,
+   "post_forms": 1
+  },
+  "modules/ecombill/patient_due_first.php": {
+   "execute_total": 3,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/patient_payment.php": {
+   "echo_var": 6,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/patient_payment_links.php": {
+   "forms_total": 1,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/ecombill/patientbill.php": {
+   "forms_total": 1,
+   "javascript_href": 7,
+   "post_forms": 1
+  },
+  "modules/ecombill/patientbill_printsave.php": {
+   "header_location_var": 1
+  },
+  "modules/ecombill/post_service_entry.php": {
+   "header_location_var": 1
+  },
+  "modules/ecombill/postconfirmlab.php": {
+   "header_location_var": 1
+  },
+  "modules/ecombill/posteditservice.php": {
+   "header_location_var": 1
+  },
+  "modules/ecombill/postfinalbill.php": {
+   "header_location_var": 1
+  },
+  "modules/ecombill/postpayment.php": {
+   "header_location_var": 1
+  },
+  "modules/ecombill/search.php": {
+   "echo_var": 18,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/ecombill/select_services.php": {
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/showfinalbill.php": {
+   "echo_var": 33,
+   "execute_total": 3,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/ecombill/showpayment.php": {
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/fotolab/fotolab-dir-select.php": {
+   "echo_var": 24,
+   "forms_total": 2,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/fotolab/fotolab-maindata.php": {
+   "addslashes": 1,
+   "echo_var": 24,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "javascript_href": 2
+  },
+  "modules/fotolab/fotolab-parentframe.php": {
+   "echo_var": 4
+  },
+  "modules/fotolab/fotolab-pic-save.php": {
+   "echo_var": 26,
+   "forms_total": 2,
+   "header_location_var": 1,
+   "javascript_href": 3,
+   "php_eval": 1,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/fotolab/fotolab_pass.php": {
+   "echo_var": 6
+  },
+  "modules/fotolab/fotos-index.php": {
+   "echo_var": 14,
+   "javascript_href": 4
+  },
+  "modules/fotolab/fotos-preview.php": {
+   "echo_var": 23,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "htmlspecialchars": 1,
+   "post_forms": 1
+  },
+  "modules/fotolab/fotos-start.php": {
+   "echo_var": 5
+  },
+  "modules/fotolab/ijapplet_launcher.php": {
+   "echo_var": 1,
+   "javascript_href": 1
+  },
+  "modules/fotolab/upload_search_patient.php": {
+   "echo_var": 16,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/fotolab/uploadfoto.php": {
+   "addslashes": 1,
+   "concatenated_sql": 5,
+   "echo_var": 8,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 1,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/hxp/class/xmlrpc/ixr_library.inc.php": {
+   "echo_var": 4,
+   "htmlspecialchars": 3
+  },
+  "modules/hxp/encounter.php": {
+   "builder_calls": 1
+  },
+  "modules/hxp/person.php": {
+   "builder_calls": 1
+  },
+  "modules/hxp/server.php": {
+   "builder_calls": 4,
+   "concatenated_sql": 2,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "interpolated_sql": 4
+  },
+  "modules/immunization/immunization_info.php": {
+   "echo_var": 28,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/immunization/immunization_list.php": {
+   "echo_var": 17,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/immunization/immunization_manage.php": {
+   "echo_var": 7,
+   "javascript_href": 1
+  },
+  "modules/immunization/immunization_manage_pass.php": {
+   "echo_var": 6
+  },
+  "modules/immunization/immunization_new.php": {
+   "echo_var": 35,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1
+  },
+  "modules/immunization/immunization_search.php": {
+   "echo_var": 21,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/immunization/immunization_update.php": {
+   "echo_var": 39,
+   "extract_calls": 1,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/insurance_co/insurance_co_info.php": {
+   "echo_var": 36,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/insurance_co/insurance_co_list.php": {
+   "echo_var": 17,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/insurance_co/insurance_co_manage.php": {
+   "echo_var": 7,
+   "javascript_href": 1
+  },
+  "modules/insurance_co/insurance_co_manage_pass.php": {
+   "echo_var": 6
+  },
+  "modules/insurance_co/insurance_co_new.php": {
+   "echo_var": 43,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/insurance_co/insurance_co_search.php": {
+   "echo_var": 21,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/insurance_co/insurance_co_update.php": {
+   "echo_var": 44,
+   "extract_calls": 1,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/intranet_email/intra-email-addrbook.php": {
+   "concatenated_sql": 3,
+   "echo_var": 31,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 2,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "interpolated_sql": 3,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/intranet_email/intra-email-chgQaddr.php": {
+   "addslashes": 3,
+   "concatenated_sql": 5,
+   "echo_var": 21,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/intranet_email/intra-email-delete.php": {
+   "concatenated_sql": 4,
+   "echo_var": 9,
+   "execute_no_params": 4,
+   "execute_total": 4,
+   "header_location_var": 1,
+   "interpolated_sql": 4
+  },
+  "modules/intranet_email/intra-email-options.php": {
+   "echo_var": 25,
+   "javascript_href": 4
+  },
+  "modules/intranet_email/intra-email-pass.php": {
+   "concatenated_sql": 1,
+   "echo_var": 29,
+   "execute_no_params": 3,
+   "execute_total": 4,
+   "forms_total": 2,
+   "header_location_var": 2,
+   "interpolated_sql": 4,
+   "javascript_href": 1
+  },
+  "modules/intranet_email/intra-email-printer.php": {
+   "echo_var": 17,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "interpolated_sql": 3,
+   "javascript_href": 2
+  },
+  "modules/intranet_email/intra-email-read.php": {
+   "concatenated_sql": 2,
+   "echo_var": 18,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 1,
+   "interpolated_sql": 5,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/intranet_email/intra-email-showaddr.php": {
+   "concatenated_sql": 1,
+   "echo_var": 10,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/intranet_email/intra-email.php": {
+   "addslashes": 1,
+   "concatenated_sql": 8,
+   "echo_var": 62,
+   "execute_no_params": 9,
+   "execute_total": 9,
+   "forms_total": 2,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 8,
+   "javascript_href": 4,
+   "post_forms": 2,
+   "superglobal_echo": 1
+  },
+  "modules/laboratory/diagnostics-report-none.php": {
+   "echo_var": 3
+  },
+  "modules/laboratory/includes/inc_diagnostics_report_fx.php": {
+   "echo_var": 2,
+   "execute_total": 1,
+   "interpolated_sql": 3
+  },
+  "modules/laboratory/includes/inc_test_findings_form_baclabor.php": {
+   "echo_var": 109,
+   "javascript_href": 29
+  },
+  "modules/laboratory/includes/inc_test_findings_form_patho.php": {
+   "echo_var": 27
+  },
+  "modules/laboratory/includes/inc_test_findings_form_radio.php": {
+   "echo_var": 20
+  },
+  "modules/laboratory/includes/inc_test_request_controls.php": {
+   "echo_var": 5,
+   "javascript_href": 2
+  },
+  "modules/laboratory/includes/inc_test_request_hiddenvars.php": {
+   "echo_var": 15
+  },
+  "modules/laboratory/includes/inc_test_request_lister_fx.php": {
+   "echo_var": 11
+  },
+  "modules/laboratory/includes/inc_test_request_printout_chemlabor.php": {
+   "echo_var": 33,
+   "javascript_href": 4
+  },
+  "modules/laboratory/includes/inc_test_request_printout_fx.php": {
+   "echo_var": 9
+  },
+  "modules/laboratory/includes/inc_test_request_searchmask.php": {
+   "echo_var": 10,
+   "forms_total": 1
+  },
+  "modules/laboratory/labor-data-makegraph.php": {
+   "echo_var": 13,
+   "forms_total": 1,
+   "header_location_var": 4,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/laboratory/labor-nodatafound.php": {
+   "echo_var": 4
+  },
+  "modules/laboratory/labor.php": {
+   "javascript_href": 1
+  },
+  "modules/laboratory/labor_data_check_arch.php": {
+   "echo_var": 15,
+   "forms_total": 1,
+   "header_location_var": 2
+  },
+  "modules/laboratory/labor_data_patient_such.php": {
+   "echo_var": 25,
+   "forms_total": 2,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/laboratory/labor_datainput.php": {
+   "builder_calls": 3,
+   "echo_var": 30,
+   "get_action_handlers": 2,
+   "header_location_var": 3,
+   "javascript_href": 7
+  },
+  "modules/laboratory/labor_datainput_pass.php": {
+   "echo_var": 2
+  },
+  "modules/laboratory/labor_datalist_noedit.php": {
+   "echo_var": 7,
+   "forms_total": 1,
+   "header_location_var": 4,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/laboratory/labor_datasearch_pass.php": {
+   "echo_var": 2,
+   "javascript_href": 1
+  },
+  "modules/laboratory/labor_test_findings_printpop.php": {
+   "concatenated_sql": 5,
+   "echo_var": 4,
+   "execute_total": 2,
+   "javascript_href": 2
+  },
+  "modules/laboratory/labor_test_group_admin.php": {
+   "echo_var": 10,
+   "forms_total": 1,
+   "javascript_href": 5,
+   "post_forms": 1
+  },
+  "modules/laboratory/labor_test_group_edit.php": {
+   "builder_calls": 2,
+   "echo_var": 20,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 2
+  },
+  "modules/laboratory/labor_test_group_edit_pass.php": {
+   "echo_var": 1,
+   "javascript_href": 1
+  },
+  "modules/laboratory/labor_test_param_admin.php": {
+   "echo_var": 9,
+   "javascript_href": 3
+  },
+  "modules/laboratory/labor_test_param_edit.php": {
+   "builder_calls": 2,
+   "echo_var": 23,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 2
+  },
+  "modules/laboratory/labor_test_param_edit_pass.php": {
+   "echo_var": 1,
+   "javascript_href": 1
+  },
+  "modules/laboratory/labor_test_request_admin_chemlabor.php": {
+   "concatenated_sql": 4,
+   "echo_var": 26,
+   "execute_total": 2,
+   "header_location_var": 1,
+   "javascript_href": 3
+  },
+  "modules/laboratory/labor_test_request_admin_generic.php": {
+   "concatenated_sql": 6,
+   "echo_var": 17,
+   "execute_total": 2,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/laboratory/labor_test_request_aftersave.php": {
+   "concatenated_sql": 2,
+   "echo_var": 10,
+   "execute_total": 1,
+   "htmlspecialchars": 3,
+   "javascript_href": 3
+  },
+  "modules/laboratory/labor_test_request_pass.php": {
+   "echo_var": 2
+  },
+  "modules/laboratory/labor_test_request_printpop.php": {
+   "concatenated_sql": 5,
+   "echo_var": 4,
+   "execute_total": 1,
+   "javascript_href": 2
+  },
+  "modules/laboratory/labor_test_request_search_patient.php": {
+   "echo_var": 25,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/med_depot/medlager-bestellbot-pass.php": {
+   "echo_var": 5
+  },
+  "modules/med_depot/medlager-datenbank-functions.php": {
+   "echo_var": 29,
+   "javascript_href": 2
+  },
+  "modules/med_depot/medlager-pass.php": {
+   "echo_var": 4,
+   "get_action_handlers": 1
+  },
+  "modules/med_depot/medlager-report.php": {
+   "concatenated_sql": 1,
+   "echo_var": 29,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 1,
+   "superglobal_echo": 1
+  },
+  "modules/med_depot/medlager.php": {
+   "get_action_links": 1,
+   "javascript_href": 2
+  },
+  "modules/medocs/gui_bridge/default/gui_medocs_archive.php": {
+   "echo_var": 61,
+   "forms_total": 2,
+   "javascript_href": 1,
+   "post_forms": 2
+  },
+  "modules/medocs/gui_bridge/default/gui_medocs_start.php": {
+   "echo_var": 4,
+   "javascript_href": 2
+  },
+  "modules/medocs/gui_bridge/default/gui_show.php": {
+   "echo_var": 36,
+   "javascript_href": 1
+  },
+  "modules/medocs/gui_bridge/default/gui_show_medocs.php": {
+   "echo_var": 14,
+   "javascript_href": 2
+  },
+  "modules/medocs/gui_bridge/default/gui_tabs_medocs.php": {
+   "echo_var": 1
+  },
+  "modules/medocs/include/init_show.php": {
+   "execute_total": 1
+  },
+  "modules/medocs/include/save_admission_data.inc.php": {
+   "builder_calls": 2,
+   "echo_var": 2,
+   "get_action_handlers": 1,
+   "header_location_var": 2
+  },
+  "modules/medocs/medocs_archive.php": {
+   "concatenated_sql": 1,
+   "echo_var": 2,
+   "execute_total": 1,
+   "header_location_var": 1
+  },
+  "modules/medocs/medocs_data_search.php": {
+   "echo_var": 15,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "javascript_href": 2
+  },
+  "modules/medocs/medocs_pass.php": {
+   "echo_var": 6
+  },
+  "modules/medocs/show_medocs.php": {
+   "echo_var": 2,
+   "execute_total": 2,
+   "get_action_handlers": 1,
+   "header_location_var": 1
+  },
+  "modules/myintranet/my-passw-change-update.php": {
+   "addslashes": 1,
+   "concatenated_sql": 1,
+   "echo_var": 1,
+   "header_location_var": 2
+  },
+  "modules/myintranet/my-passw-change.php": {
+   "echo_var": 21,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/news/departments.php": {
+   "echo_var": 7,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "javascript_href": 1
+  },
+  "modules/news/editor-4plus1-read.php": {
+   "javascript_href": 1
+  },
+  "modules/news/editor-4plus1-save.php": {
+   "get_action_handlers": 1
+  },
+  "modules/news/editor-4plus1-select-art.php": {
+   "echo_var": 18,
+   "forms_total": 1
+  },
+  "modules/news/editor-4plus1.php": {
+   "echo_var": 26,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/news/editor-pass.php": {
+   "echo_var": 5
+  },
+  "modules/news/headline-edit-save.php": {
+   "get_action_handlers": 1
+  },
+  "modules/news/headline-edit-select-art.php": {
+   "echo_var": 15,
+   "forms_total": 1
+  },
+  "modules/news/headline-edit.php": {
+   "echo_var": 29,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/news/includes/inc_editor_fx.php": {
+   "echo_var": 2,
+   "forms_total": 1
+  },
+  "modules/news/includes/inc_js_editor_chkform.php": {
+   "echo_var": 4
+  },
+  "modules/news/includes/inc_news_get_one.php": {
+   "concatenated_sql": 1,
+   "execute_no_params": 1,
+   "execute_total": 1
+  },
+  "modules/news/includes/inc_news_save.php": {
+   "echo_var": 1,
+   "header_location_var": 1
+  },
+  "modules/news/newscolumns.php": {
+   "echo_var": 3,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "interpolated_sql": 2,
+   "javascript_href": 1
+  },
+  "modules/news/open-time.php": {
+   "javascript_href": 1
+  },
+  "modules/news/start_page.php": {
+   "header_location_var": 1
+  },
+  "modules/nursing/include/inc_check_quantity.php": {
+   "execute_total": 2,
+   "extract_calls": 1
+  },
+  "modules/nursing/include/inc_search_medicaments.php": {
+   "echo_var": 2,
+   "execute_total": 1,
+   "extract_calls": 1,
+   "interpolated_sql": 1
+  },
+  "modules/nursing/nursing-fastview.php": {
+   "echo_var": 10,
+   "execute_total": 3,
+   "interpolated_sql": 3,
+   "javascript_href": 5
+  },
+  "modules/nursing/nursing-getdailybp_t.php": {
+   "echo_var": 44,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 5
+  },
+  "modules/nursing/nursing-getdailyinfo.php": {
+   "echo_var": 39,
+   "forms_total": 1,
+   "get_action_handlers": 3,
+   "header_location_var": 1,
+   "javascript_href": 6
+  },
+  "modules/nursing/nursing-getdailymedx.php": {
+   "echo_var": 28,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 5
+  },
+  "modules/nursing/nursing-getmedx.php": {
+   "builder_calls": 4,
+   "echo_var": 63,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "javascript_href": 12
+  },
+  "modules/nursing/nursing-patient-such-start.php": {
+   "echo_var": 30,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 3
+  },
+  "modules/nursing/nursing-popgetinfo.php": {
+   "echo_var": 33,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 6
+  },
+  "modules/nursing/nursing-schnellsicht.php": {
+   "echo_var": 10,
+   "execute_total": 3,
+   "interpolated_sql": 2,
+   "javascript_href": 5
+  },
+  "modules/nursing/nursing-station-archiv.php": {
+   "echo_var": 20,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing-station-assignwaiting.php": {
+   "echo_var": 8,
+   "javascript_href": 6
+  },
+  "modules/nursing/nursing-station-bettbelegen.php": {
+   "echo_var": 30,
+   "execute_total": 1,
+   "forms_total": 1,
+   "javascript_href": 5,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing-station-info.php": {
+   "echo_var": 26,
+   "extract_calls": 2,
+   "forms_total": 2,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "javascript_href": 1,
+   "post_forms": 2
+  },
+  "modules/nursing/nursing-station-manage-pass.php": {
+   "echo_var": 6
+  },
+  "modules/nursing/nursing-station-manage.php": {
+   "echo_var": 10,
+   "javascript_href": 1
+  },
+  "modules/nursing/nursing-station-new-createbeds.php": {
+   "echo_var": 22,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 2,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing-station-new.php": {
+   "echo_var": 5,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/nursing/nursing-station-noclose.php": {
+   "echo_var": 6
+  },
+  "modules/nursing/nursing-station-pass.php": {
+   "echo_var": 5
+  },
+  "modules/nursing/nursing-station-patient-release.php": {
+   "echo_var": 7,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-custom-ddc.php": {
+   "echo_var": 38,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "superglobal_echo": 6
+  },
+  "modules/nursing/nursing-station-patientdaten-custom-inout.php": {
+   "echo_var": 56,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "superglobal_echo": 11
+  },
+  "modules/nursing/nursing-station-patientdaten-custom-noc.php": {
+   "echo_var": 39,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-custom-tc.php": {
+   "echo_var": 29,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 2,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-doconsil-baclabor.php": {
+   "builder_calls": 6,
+   "concatenated_sql": 2,
+   "echo_var": 48,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 5,
+   "post_forms": 1,
+   "selectlimit_no_params": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-doconsil-blood.php": {
+   "concatenated_sql": 5,
+   "echo_var": 144,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "selectlimit_no_params": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-doconsil-chemlabor.php": {
+   "builder_calls": 4,
+   "concatenated_sql": 2,
+   "echo_var": 64,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 13,
+   "post_forms": 1,
+   "selectlimit_no_params": 1,
+   "superglobal_echo": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-doconsil-patho.php": {
+   "concatenated_sql": 5,
+   "echo_var": 13,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "selectlimit_no_params": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-doconsil-radio.php": {
+   "concatenated_sql": 5,
+   "echo_var": 62,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "selectlimit_no_params": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-doconsil-router.php": {
+   "header_location_var": 2
+  },
+  "modules/nursing/nursing-station-patientdaten-kurve.php": {
+   "echo_var": 43,
+   "forms_total": 1,
+   "javascript_href": 14
+  },
+  "modules/nursing/nursing-station-patientdaten-nolabreport.php": {
+   "forms_total": 1,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-pbericht.php": {
+   "echo_var": 48,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 9,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-rootinfo.php": {
+   "echo_var": 26,
+   "execute_total": 5,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "interpolated_sql": 5,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-setstartdate.php": {
+   "echo_var": 12,
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/nursing/nursing-station-patientdaten-todo.php": {
+   "echo_var": 50,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 10,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/nursing/nursing-station-patientdaten.php": {
+   "concatenated_sql": 2,
+   "echo_var": 96,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 2,
+   "javascript_href": 19,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing-station-remarks.php": {
+   "echo_var": 22,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 1,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing-station-transfer-save.php": {
+   "echo_var": 4
+  },
+  "modules/nursing/nursing-station-transfer-select.php": {
+   "echo_var": 12,
+   "forms_total": 1,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing-station.php": {
+   "echo_var": 19,
+   "forms_total": 2,
+   "header_location_var": 3,
+   "javascript_href": 14,
+   "post_forms": 2
+  },
+  "modules/nursing/nursing-target-paper.php": {
+   "echo_var": 157,
+   "forms_total": 1,
+   "get_action_handlers": 3,
+   "header_location_var": 2,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing-yellow-paper.php": {
+   "echo_var": 129,
+   "forms_total": 1,
+   "get_action_handlers": 3,
+   "header_location_var": 1,
+   "javascript_href": 4,
+   "post_forms": 1
+  },
+  "modules/nursing/nursing.php": {
+   "javascript_href": 1
+  },
+  "modules/nursing_or/nursing-or-dienst-personalliste.php": {
+   "echo_var": 46,
+   "forms_total": 1,
+   "get_action_links": 2,
+   "header_location_var": 1,
+   "javascript_href": 4
+  },
+  "modules/nursing_or/nursing-or-dienstplan-day.php": {
+   "echo_var": 28,
+   "execute_total": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 1
+  },
+  "modules/nursing_or/nursing-or-dienstplan-planen.php": {
+   "builder_calls": 2,
+   "echo_var": 18,
+   "get_action_handlers": 1,
+   "header_location_var": 3,
+   "javascript_href": 4
+  },
+  "modules/nursing_or/nursing-or-dienstplan-popinfo.php": {
+   "echo_var": 12,
+   "javascript_href": 1
+  },
+  "modules/nursing_or/nursing-or-dienstplan-poppersonselect.php": {
+   "echo_var": 10,
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/nursing_or/nursing-or-dienstplan.php": {
+   "echo_var": 4,
+   "javascript_href": 3
+  },
+  "modules/nursing_or/nursing-or-list-add.php": {
+   "builder_calls": 3,
+   "echo_var": 3,
+   "get_action_handlers": 3,
+   "header_location_var": 1
+  },
+  "modules/nursing_or/nursing-or-main-pass.php": {
+   "echo_var": 6,
+   "header_location_var": 1
+  },
+  "modules/nursing_or/nursing-or-select-dept.php": {
+   "echo_var": 3,
+   "javascript_href": 1
+  },
+  "modules/nursing_or/nursing-or-shift-fastview.php": {
+   "echo_var": 6,
+   "javascript_href": 4
+  },
+  "modules/op_document/gui_tabs_op_doku.php": {
+   "echo_var": 6
+  },
+  "modules/op_document/op-doku-archiv.php": {
+   "addslashes": 10,
+   "concatenated_sql": 5,
+   "echo_var": 85,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "forms_total": 2,
+   "header_location_var": 1,
+   "interpolated_sql": 9,
+   "javascript_href": 2,
+   "post_forms": 2,
+   "selectlimit_no_params": 2
+  },
+  "modules/op_document/op-doku-javastart.php": {
+   "echo_var": 2
+  },
+  "modules/op_document/op-doku-pass.php": {
+   "echo_var": 12
+  },
+  "modules/op_document/op-doku-search.php": {
+   "addslashes": 1,
+   "concatenated_sql": 1,
+   "echo_var": 84,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "forms_total": 2,
+   "get_action_links": 1,
+   "interpolated_sql": 2,
+   "javascript_href": 1,
+   "post_forms": 2,
+   "selectlimit_no_params": 2
+  },
+  "modules/op_document/op-doku-select-dept.php": {
+   "echo_var": 4,
+   "javascript_href": 1
+  },
+  "modules/op_document/op-doku-start.php": {
+   "concatenated_sql": 2,
+   "echo_var": 103,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "forms_total": 1,
+   "get_action_handlers": 4,
+   "header_location_var": 4,
+   "htmlspecialchars": 4,
+   "interpolated_sql": 4,
+   "javascript_href": 2,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/or_admin/or_info.php": {
+   "echo_var": 26,
+   "forms_total": 1,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/or_admin/or_list_config.php": {
+   "echo_var": 23,
+   "javascript_href": 1
+  },
+  "modules/or_admin/or_new.php": {
+   "builder_calls": 2,
+   "echo_var": 39,
+   "extract_calls": 1,
+   "forms_total": 1,
+   "get_action_handlers": 4,
+   "header_location_var": 2,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/or_logbook/op-logbuch-container-entry-manual.php": {
+   "echo_var": 22,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 2,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/or_logbook/op-logbuch-container-input.php": {
+   "echo_var": 4,
+   "forms_total": 1
+  },
+  "modules/or_logbook/op-logbuch-container-list.php": {
+   "echo_var": 21,
+   "execute_no_params": 5,
+   "execute_total": 5,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "get_action_links": 1,
+   "header_location_var": 3,
+   "interpolated_sql": 6,
+   "javascript_href": 5,
+   "post_forms": 1
+  },
+  "modules/or_logbook/op-logbuch-material-entry-manual.php": {
+   "concatenated_sql": 1,
+   "echo_var": 17,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 2,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/or_logbook/op-logbuch-material-input.php": {
+   "echo_var": 4,
+   "forms_total": 1
+  },
+  "modules/or_logbook/op-logbuch-material-list.php": {
+   "concatenated_sql": 2,
+   "echo_var": 20,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "get_action_links": 1,
+   "header_location_var": 3,
+   "interpolated_sql": 6,
+   "javascript_href": 5,
+   "post_forms": 1
+  },
+  "modules/or_logbook/op-logbuch-material-parentframe.php": {
+   "echo_var": 4
+  },
+  "modules/or_logbook/op-nursing-select-dept.php": {
+   "echo_var": 22,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/or_logbook/op-pflege-graph-getinfo.php": {
+   "concatenated_sql": 1,
+   "echo_var": 33,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 3,
+   "javascript_href": 3
+  },
+  "modules/or_logbook/op-pflege-graph-getwaittime.php": {
+   "concatenated_sql": 1,
+   "echo_var": 30,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 3,
+   "javascript_href": 3
+  },
+  "modules/or_logbook/op-pflege-log-getinfo.php": {
+   "concatenated_sql": 2,
+   "echo_var": 56,
+   "execute_no_params": 4,
+   "execute_total": 4,
+   "forms_total": 2,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 4,
+   "javascript_href": 6,
+   "post_forms": 1,
+   "superglobal_echo": 2
+  },
+  "modules/or_logbook/op-pflege-log-getpersonell.php": {
+   "echo_var": 31,
+   "forms_total": 1,
+   "get_action_links": 1,
+   "header_location_var": 1,
+   "javascript_href": 5,
+   "post_forms": 1
+  },
+  "modules/or_logbook/op-pflege-logbuch-arch-edit.php": {
+   "echo_var": 32,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "get_action_links": 1,
+   "post_forms": 1
+  },
+  "modules/or_logbook/op-pflege-logbuch-arch-javastart.php": {
+   "echo_var": 2,
+   "header_location_var": 1
+  },
+  "modules/or_logbook/op-pflege-logbuch-arch-start.php": {
+   "concatenated_sql": 1,
+   "echo_var": 34,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 5,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/or_logbook/op-pflege-logbuch-javastart.php": {
+   "echo_var": 2,
+   "header_location_var": 2
+  },
+  "modules/or_logbook/op-pflege-logbuch-pass.php": {
+   "echo_var": 12
+  },
+  "modules/or_logbook/op-pflege-logbuch-start.php": {
+   "echo_var": 4,
+   "header_location_var": 1
+  },
+  "modules/or_logbook/op-pflege-logbuch-such-javastart.php": {
+   "echo_var": 3,
+   "header_location_var": 1
+  },
+  "modules/or_logbook/op-pflege-logbuch-xtsuch-start.php": {
+   "concatenated_sql": 4,
+   "echo_var": 61,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 6,
+   "javascript_href": 4,
+   "selectlimit_no_params": 2,
+   "superglobal_echo": 1
+  },
+  "modules/or_logbook/opfclic.php": {
+   "concatenated_sql": 2,
+   "echo_var": 12,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "header_location_var": 4,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 2
+  },
+  "modules/or_logbook/oploginput.php": {
+   "concatenated_sql": 3,
+   "echo_var": 96,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "get_action_links": 1,
+   "header_location_var": 4,
+   "htmlspecialchars": 7,
+   "interpolated_sql": 5,
+   "javascript_href": 7,
+   "post_forms": 1,
+   "superglobal_echo": 2
+  },
+  "modules/or_logbook/oplogmain.php": {
+   "echo_var": 34,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 2,
+   "header_location_var": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 2,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/or_logbook/oplogtime.php": {
+   "echo_var": 7,
+   "header_location_var": 1
+  },
+  "modules/or_logbook/oplogtimebar.php": {
+   "echo_var": 9,
+   "javascript_href": 2
+  },
+  "modules/pdfmaker/admission/admitdata.php": {
+   "extract_calls": 1
+  },
+  "modules/pdfmaker/emr_generic/report.php": {
+   "extract_calls": 1
+  },
+  "modules/pdfmaker/emr_generic/report_all.php": {
+   "concatenated_sql": 2,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "extract_calls": 2
+  },
+  "modules/pdfmaker/laboratory/report.php": {
+   "extract_calls": 1
+  },
+  "modules/pdfmaker/medocs/report.php": {
+   "extract_calls": 1
+  },
+  "modules/pdfmaker/prescription/report.php": {
+   "extract_calls": 1
+  },
+  "modules/pdfmaker/prescription/report_all.php": {
+   "echo_var": 1,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "interpolated_sql": 1
+  },
+  "modules/pdfmaker/registration/regdata.php": {
+   "extract_calls": 2
+  },
+  "modules/pdfmaker/registration/regdata_admit.php": {
+   "extract_calls": 1
+  },
+  "modules/personell_admin/data_search.php": {
+   "echo_var": 8,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "javascript_href": 1,
+   "selectlimit_no_params": 1
+  },
+  "modules/personell_admin/gui_bridge/default/gui_options_personell_register_show.php": {
+   "echo_var": 15,
+   "javascript_href": 3
+  },
+  "modules/personell_admin/gui_bridge/default/gui_personell_register.php": {
+   "echo_var": 96,
+   "forms_total": 2,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/personell_admin/gui_bridge/default/gui_personell_register_show.php": {
+   "echo_var": 65,
+   "javascript_href": 1
+  },
+  "modules/personell_admin/gui_bridge/default/gui_tabs_personell_reg.php": {
+   "echo_var": 9
+  },
+  "modules/personell_admin/include/js_poprecordhistorywindow.inc.php": {
+   "echo_var": 1
+  },
+  "modules/personell_admin/include/js_popsearchwindow.inc.php": {
+   "echo_var": 1
+  },
+  "modules/personell_admin/person_register.php": {
+   "echo_var": 1,
+   "javascript_href": 1
+  },
+  "modules/personell_admin/person_register_show.php": {
+   "echo_var": 8,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/personell_admin/personell_admin_pass.php": {
+   "echo_var": 11
+  },
+  "modules/personell_admin/personell_listall.php": {
+   "echo_var": 14,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "javascript_href": 2,
+   "selectlimit_no_params": 1
+  },
+  "modules/personell_admin/personell_register.php": {
+   "builder_calls": 2,
+   "echo_var": 1,
+   "extract_calls": 3,
+   "get_action_handlers": 1,
+   "header_location_var": 4
+  },
+  "modules/personell_admin/personell_register_search.php": {
+   "echo_var": 3,
+   "javascript_href": 1
+  },
+  "modules/personell_admin/personell_register_show.php": {
+   "extract_calls": 1
+  },
+  "modules/personell_admin/personell_search.php": {
+   "echo_var": 18,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 3,
+   "javascript_href": 2,
+   "selectlimit_no_params": 1
+  },
+  "modules/pharmacy/apotheke-bestellbot-pass.php": {
+   "echo_var": 5
+  },
+  "modules/pharmacy/apotheke-datenbank-functions.php": {
+   "javascript_href": 1
+  },
+  "modules/pharmacy/apotheke-pass.php": {
+   "echo_var": 5,
+   "get_action_handlers": 1,
+   "header_location_var": 1
+  },
+  "modules/pharmacy/apotheke.php": {
+   "echo_var": 1,
+   "get_action_links": 1,
+   "javascript_href": 2
+  },
+  "modules/pharmacy_tz/apotheke-bestellbot-pass.php": {
+   "echo_var": 5
+  },
+  "modules/pharmacy_tz/apotheke-datenbank-functions.php": {
+   "javascript_href": 1
+  },
+  "modules/pharmacy_tz/apotheke-pass.php": {
+   "echo_var": 5,
+   "get_action_handlers": 1,
+   "header_location_var": 1
+  },
+  "modules/pharmacy_tz/apotheke.php": {
+   "echo_var": 1,
+   "get_action_links": 1,
+   "javascript_href": 2
+  },
+  "modules/pharmacy_tz/billing_tz_pending.php": {
+   "echo_var": 6,
+   "execute_no_params": 5,
+   "execute_total": 8
+  },
+  "modules/pharmacy_tz/edit_pricesettings.php": {
+   "execute_total": 1
+  },
+  "modules/pharmacy_tz/gui/gui_billing_tz.php": {
+   "echo_var": 9,
+   "javascript_href": 2
+  },
+  "modules/pharmacy_tz/gui/gui_billing_tz_pending.php": {
+   "echo_var": 9,
+   "javascript_href": 2
+  },
+  "modules/pharmacy_tz/gui/gui_edit_pricesettings.php": {
+   "echo_var": 40,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/pharmacy_tz/gui/gui_manage_pricelist.php": {
+   "echo_var": 23,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/pharmacy_tz/gui/gui_pharmacy_tz.php": {
+   "echo_var": 29,
+   "get_action_links": 1,
+   "javascript_href": 6,
+   "superglobal_echo": 1
+  },
+  "modules/pharmacy_tz/gui/gui_pharmacy_tz_new_product.php": {
+   "echo_var": 57,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/pharmacy_tz/gui/gui_pharmacy_tz_pending_prescriptions.php": {
+   "echo_var": 11,
+   "javascript_href": 2
+  },
+  "modules/pharmacy_tz/gui/gui_pharmacy_tz_product_catalog.php": {
+   "echo_var": 17,
+   "javascript_href": 2
+  },
+  "modules/pharmacy_tz/gui/gui_pharmacy_tz_search.php": {
+   "echo_var": 25,
+   "forms_total": 2,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/pharmacy_tz/gui/gui_pharmacy_tz_show_prescr.php": {
+   "concatenated_sql": 1,
+   "echo_var": 37,
+   "execute_no_params": 1,
+   "execute_total": 3,
+   "forms_total": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 3
+  },
+  "modules/pharmacy_tz/magage_pricelist.php": {
+   "echo_var": 10,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "superglobal_echo": 1
+  },
+  "modules/pharmacy_tz/pharmacy_tz_item_swapper.php": {
+   "echo_var": 1,
+   "execute_total": 1
+  },
+  "modules/pharmacy_tz/pharmacy_tz_new_product.php": {
+   "builder_calls": 1,
+   "echo_var": 1,
+   "get_action_handlers": 4,
+   "header_location_var": 3
+  },
+  "modules/pharmacy_tz/pharmacy_tz_pass.php": {
+   "echo_var": 2
+  },
+  "modules/pharmacy_tz/pharmacy_tz_pending_prescriptions.php": {
+   "echo_var": 10,
+   "execute_no_params": 1,
+   "execute_total": 2,
+   "header_location_var": 1,
+   "interpolated_sql": 1
+  },
+  "modules/pharmacy_tz/pharmacy_tz_search.php": {
+   "echo_var": 1
+  },
+  "modules/pharmacy_tz/pharmacy_tz_show_prescr.php": {
+   "concatenated_sql": 6,
+   "execute_no_params": 2,
+   "execute_total": 7
+  },
+  "modules/pharmacy_tz/prescription-pass.php": {
+   "echo_var": 5,
+   "get_action_handlers": 1,
+   "header_location_var": 1
+  },
+  "modules/phone_directory/include/bottom_controls_admission.inc.php": {
+   "echo_var": 3,
+   "javascript_href": 2
+  },
+  "modules/phone_directory/include/bottom_controls_admission_options.inc.php": {
+   "echo_var": 3,
+   "javascript_href": 2
+  },
+  "modules/phone_directory/include/bottom_controls_registration.inc.php": {
+   "echo_var": 6,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/phone_directory/include/bottom_controls_registration_options.inc.php": {
+   "echo_var": 8,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/phone_directory/include/init_show.php": {
+   "echo_var": 1,
+   "extract_calls": 1
+  },
+  "modules/phone_directory/include/js_poprecordhistorywindow.inc.php": {
+   "echo_var": 1
+  },
+  "modules/phone_directory/include/js_popsearchwindow.inc.php": {
+   "echo_var": 1
+  },
+  "modules/phone_directory/include/save_admission_data.inc.php": {
+   "builder_calls": 2,
+   "echo_var": 4,
+   "get_action_handlers": 1,
+   "header_location_var": 2
+  },
+  "modules/phone_directory/include/save_immunization.inc.php": {
+   "builder_calls": 2,
+   "echo_var": 2,
+   "get_action_handlers": 1,
+   "header_location_var": 2
+  },
+  "modules/phone_directory/include/save_prescription.inc.php": {
+   "builder_calls": 2,
+   "echo_var": 3,
+   "get_action_handlers": 1,
+   "header_location_var": 2
+  },
+  "modules/phone_directory/phone.php": {
+   "echo_var": 21,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 3,
+   "interpolated_sql": 1,
+   "javascript_href": 3,
+   "post_forms": 2
+  },
+  "modules/phone_directory/phone_edit.php": {
+   "builder_calls": 2,
+   "echo_var": 58,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 2,
+   "get_action_handlers": 4,
+   "header_location_var": 1,
+   "post_forms": 2,
+   "superglobal_echo": 1
+  },
+  "modules/phone_directory/phone_edit_pass.php": {
+   "echo_var": 8,
+   "javascript_href": 3
+  },
+  "modules/phone_directory/phone_entry_delete.php": {
+   "echo_var": 30,
+   "forms_total": 2,
+   "header_location_var": 1,
+   "post_forms": 1
+  },
+  "modules/phone_directory/phone_entry_update.php": {
+   "builder_calls": 1,
+   "echo_var": 52,
+   "forms_total": 2,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "post_forms": 2
+  },
+  "modules/phone_directory/phone_list.php": {
+   "echo_var": 26,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 2,
+   "htmlspecialchars": 2,
+   "post_forms": 2
+  },
+  "modules/prescription_tz/model/class_prescription_module.php": {
+   "concatenated_sql": 3,
+   "echo_var": 12,
+   "execute_total": 8,
+   "forms_total": 3,
+   "javascript_href": 4,
+   "post_forms": 2
+  },
+  "modules/prescription_tz/prescription.php": {
+   "get_action_handlers": 4,
+   "header_location_var": 1
+  },
+  "modules/products/includes/inc_js_products.php": {
+   "echo_var": 8
+  },
+  "modules/products/includes/inc_products_archive_search_form.php": {
+   "echo_var": 14,
+   "forms_total": 1
+  },
+  "modules/products/includes/inc_products_db_save_mod.php": {
+   "builder_calls": 1,
+   "echo_var": 2,
+   "get_action_handlers": 1,
+   "interpolated_sql": 1,
+   "move_uploaded_file": 1
+  },
+  "modules/products/includes/inc_products_ordercatalog_show.php": {
+   "get_action_links": 1,
+   "javascript_href": 1
+  },
+  "modules/products/includes/inc_products_search_mod.php": {
+   "addslashes": 1,
+   "echo_var": 1,
+   "execute_no_params": 6,
+   "execute_total": 6,
+   "interpolated_sql": 6
+  },
+  "modules/products/includes/inc_products_search_mod_datenbank.php": {
+   "addslashes": 1,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "interpolated_sql": 3
+  },
+  "modules/products/includes/inc_products_search_result_mod.php": {
+   "echo_var": 6,
+   "get_action_links": 1
+  },
+  "modules/products/products-archive-orderlist-showcontent.php": {
+   "echo_var": 8,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 2
+  },
+  "modules/products/products-archive.php": {
+   "concatenated_sql": 1,
+   "echo_var": 20,
+   "forms_total": 3,
+   "header_location_var": 3,
+   "interpolated_sql": 3,
+   "javascript_href": 2,
+   "post_forms": 3,
+   "selectlimit_no_params": 2,
+   "superglobal_echo": 1
+  },
+  "modules/products/products-bestell-hf.php": {
+   "echo_var": 2,
+   "javascript_href": 2
+  },
+  "modules/products/products-bestellbot-print.php": {
+   "concatenated_sql": 7,
+   "echo_var": 23,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 4,
+   "get_action_handlers": 1,
+   "get_action_links": 1,
+   "header_location_var": 2,
+   "interpolated_sql": 8,
+   "post_forms": 2
+  },
+  "modules/products/products-bestellbot.php": {
+   "echo_var": 21,
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/products/products-bestellkatalog-edit.php": {
+   "echo_var": 9,
+   "forms_total": 2,
+   "get_action_handlers": 2,
+   "header_location_var": 2,
+   "javascript_href": 1
+  },
+  "modules/products/products-bestellkatalog-popinfo.php": {
+   "javascript_href": 4
+  },
+  "modules/products/products-bestellkatalog.php": {
+   "echo_var": 35,
+   "forms_total": 2,
+   "get_action_handlers": 2,
+   "get_action_links": 3,
+   "javascript_href": 6
+  },
+  "modules/products/products-bestellkorb.php": {
+   "echo_var": 7,
+   "forms_total": 1,
+   "get_action_links": 1,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/products/products-bestellung.php": {
+   "echo_var": 1
+  },
+  "modules/products/products-datenbank-functions-datadelete.php": {
+   "echo_var": 2,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 2,
+   "interpolated_sql": 1,
+   "javascript_href": 1
+  },
+  "modules/products/products-datenbank-functions-eingabe.php": {
+   "echo_var": 8,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/products/products-datenbank-functions-manage.php": {
+   "echo_var": 11,
+   "forms_total": 3,
+   "get_action_handlers": 2,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/products/products-datenbank-functions-such.php": {
+   "echo_var": 15,
+   "forms_total": 3,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/products/products-orderlist-final.php": {
+   "concatenated_sql": 1,
+   "echo_var": 18,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "interpolated_sql": 3,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/products/select_dept.php": {
+   "echo_var": 3,
+   "javascript_href": 1
+  },
+  "modules/radiology/dicom_launch.php": {
+   "echo_var": 9,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/radiology/dicom_launch_single.php": {
+   "echo_var": 7,
+   "header_location_var": 2,
+   "javascript_href": 1
+  },
+  "modules/radiology/dicom_viewer_select.php": {
+   "echo_var": 11,
+   "forms_total": 1,
+   "get_action_handlers": 2
+  },
+  "modules/radiology/gui_bridge/default/gui_show_upload.php": {
+   "echo_var": 41,
+   "forms_total": 2,
+   "javascript_href": 5,
+   "post_forms": 1
+  },
+  "modules/radiology/gui_bridge/default/gui_tabs_upload.php": {
+   "echo_var": 1
+  },
+  "modules/radiology/gui_bridge/default/gui_upload_input.php": {
+   "echo_var": 58,
+   "forms_total": 1,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/radiology/include/init_show.php": {
+   "extract_calls": 1
+  },
+  "modules/radiology/radio_pass.php": {
+   "echo_var": 2
+  },
+  "modules/radiology/radiolog-xray-diagnosis-write-pass.php": {
+   "echo_var": 14,
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/radiology/radiolog-xray-diagnosis-write.php": {
+   "echo_var": 8,
+   "forms_total": 1,
+   "javascript_href": 2
+  },
+  "modules/radiology/radiolog-xray-diagnosis.php": {
+   "echo_var": 4,
+   "forms_total": 1
+  },
+  "modules/radiology/radiolog-xray-display-controlframe.php": {
+   "echo_var": 7,
+   "forms_total": 1
+  },
+  "modules/radiology/radiolog-xray-display-film.php": {
+   "echo_var": 3,
+   "forms_total": 1
+  },
+  "modules/radiology/radiolog-xray-javastart.php": {
+   "echo_var": 6
+  },
+  "modules/radiology/radiolog-xray-pat-list.php": {
+   "echo_var": 13,
+   "forms_total": 1,
+   "javascript_href": 4
+  },
+  "modules/radiology/radiolog-xray-pat-search.php": {
+   "echo_var": 13,
+   "forms_total": 1,
+   "javascript_href": 3
+  },
+  "modules/radiology/radiolog.php": {
+   "echo_var": 2,
+   "javascript_href": 2
+  },
+  "modules/radiology/upload.php": {
+   "echo_var": 9,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "superglobal_echo": 1
+  },
+  "modules/radiology/upload_person_search.php": {
+   "javascript_href": 1
+  },
+  "modules/radiology/view_image_notes.php": {
+   "echo_var": 4,
+   "forms_total": 1
+  },
+  "modules/radiology/view_person_search.php": {
+   "echo_var": 41,
+   "forms_total": 1,
+   "javascript_href": 11
+  },
+  "modules/registration_admission/aufnahme_cancel.php": {
+   "echo_var": 14,
+   "forms_total": 2,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "post_forms": 2
+  },
+  "modules/registration_admission/aufnahme_daten_such.php": {
+   "echo_var": 2,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 2,
+   "javascript_href": 1
+  },
+  "modules/registration_admission/aufnahme_daten_zeigen.php": {
+   "extract_calls": 5,
+   "javascript_href": 2
+  },
+  "modules/registration_admission/aufnahme_list.php": {
+   "echo_var": 2,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 1
+  },
+  "modules/registration_admission/aufnahme_pass.php": {
+   "echo_var": 14,
+   "javascript_href": 3
+  },
+  "modules/registration_admission/aufnahme_start.php": {
+   "builder_calls": 1,
+   "echo_var": 15,
+   "extract_calls": 6,
+   "forms_total": 1,
+   "get_action_handlers": 3,
+   "get_action_links": 1,
+   "header_location_var": 3,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/registration_admission/data_search.php": {
+   "concatenated_sql": 1,
+   "echo_var": 8,
+   "execute_total": 1,
+   "javascript_href": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_aufnahme_list.php": {
+   "echo_var": 48,
+   "forms_total": 2,
+   "javascript_href": 1,
+   "post_forms": 2,
+   "superglobal_echo": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_appointment.php": {
+   "echo_var": 9
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_show_appointment.php": {
+   "echo_var": 35,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_show_birthdetail.php": {
+   "echo_var": 21,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_show_immunization.php": {
+   "echo_var": 31,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_show_notes.php": {
+   "echo_var": 16,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_show_notes_development.php": {
+   "echo_var": 13,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_show_pregnancy.php": {
+   "echo_var": 19,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_show_prescription.php": {
+   "echo_var": 30,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_show_sick_confirm.php": {
+   "echo_var": 24,
+   "forms_total": 2,
+   "post_forms": 2
+  },
+  "modules/registration_admission/gui_bridge/default/gui_input_show_weight_height.php": {
+   "echo_var": 43,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_patient_encounter_showdata_options.php": {
+   "echo_var": 6,
+   "get_action_links": 1,
+   "javascript_href": 5
+  },
+  "modules/registration_admission/gui_bridge/default/gui_patient_reg_options.php": {
+   "echo_var": 19,
+   "javascript_href": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_person_reg_archive.php": {
+   "echo_var": 50,
+   "forms_total": 2,
+   "javascript_href": 1,
+   "post_forms": 2
+  },
+  "modules/registration_admission/gui_bridge/default/gui_person_reg_showdetail.php": {
+   "echo_var": 9,
+   "javascript_href": 3
+  },
+  "modules/registration_admission/gui_bridge/default/gui_print_sick_confirm.php": {
+   "echo_var": 3
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show.php": {
+   "echo_var": 1,
+   "javascript_href": 2
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_appointment.php": {
+   "echo_var": 42,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_birthdetail.php": {
+   "echo_var": 21,
+   "header_location_var": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_diagnosis.php": {
+   "echo_var": 10
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_diagnostics_result.php": {
+   "echo_var": 14
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_drg.php": {
+   "echo_var": 10,
+   "javascript_href": 2
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_encounter_list.php": {
+   "echo_var": 12
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_immunization.php": {
+   "echo_var": 24,
+   "javascript_href": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_medocs.php": {
+   "echo_var": 10
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_notes.php": {
+   "echo_var": 19,
+   "javascript_href": 4
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_notes2.php": {
+   "echo_var": 12
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_notes_development.php": {
+   "echo_var": 12
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_pregnancy.php": {
+   "echo_var": 35
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_prescription.php": {
+   "echo_var": 22
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_procedure.php": {
+   "echo_var": 10
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_sick_confirm.php": {
+   "echo_var": 16,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/gui_bridge/default/gui_show_weight_height.php": {
+   "echo_var": 23,
+   "javascript_href": 3
+  },
+  "modules/registration_admission/immunization_notes.php": {
+   "echo_var": 6,
+   "execute_total": 1
+  },
+  "modules/registration_admission/include/bottom_controls_admission.inc.php": {
+   "echo_var": 3,
+   "javascript_href": 2
+  },
+  "modules/registration_admission/include/bottom_controls_admission_options.inc.php": {
+   "echo_var": 3,
+   "javascript_href": 2
+  },
+  "modules/registration_admission/include/bottom_controls_registration.inc.php": {
+   "echo_var": 6,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/include/bottom_controls_registration_options.inc.php": {
+   "echo_var": 7,
+   "forms_total": 1,
+   "post_forms": 1
+  },
+  "modules/registration_admission/include/init_show.php": {
+   "echo_var": 1,
+   "extract_calls": 1
+  },
+  "modules/registration_admission/include/js_poprecordhistorywindow.inc.php": {
+   "echo_var": 1
+  },
+  "modules/registration_admission/include/js_popsearchwindow.inc.php": {
+   "echo_var": 1
+  },
+  "modules/registration_admission/include/save_admission_data.inc.php": {
+   "builder_calls": 2,
+   "echo_var": 4,
+   "get_action_handlers": 1,
+   "header_location_var": 2
+  },
+  "modules/registration_admission/include/save_immunization.inc.php": {
+   "builder_calls": 2,
+   "echo_var": 2,
+   "get_action_handlers": 1,
+   "header_location_var": 2
+  },
+  "modules/registration_admission/include/save_prescription.inc.php": {
+   "builder_calls": 3,
+   "echo_var": 4,
+   "get_action_handlers": 1,
+   "header_location_var": 2
+  },
+  "modules/registration_admission/neonatal_classifications.php": {
+   "echo_var": 8,
+   "forms_total": 1
+  },
+  "modules/registration_admission/patient.php": {
+   "javascript_href": 1
+  },
+  "modules/registration_admission/patient_register.php": {
+   "javascript_href": 2
+  },
+  "modules/registration_admission/patient_register_archive.php": {
+   "concatenated_sql": 1,
+   "echo_var": 1,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "interpolated_sql": 2,
+   "javascript_href": 2
+  },
+  "modules/registration_admission/patient_register_pass.php": {
+   "echo_var": 14,
+   "javascript_href": 3
+  },
+  "modules/registration_admission/patient_register_search.php": {
+   "echo_var": 6,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/registration_admission/patient_register_show.php": {
+   "echo_var": 1,
+   "execute_total": 1,
+   "javascript_href": 2
+  },
+  "modules/registration_admission/person_reg_showdetail.php": {
+   "echo_var": 9,
+   "javascript_href": 3
+  },
+  "modules/registration_admission/print_sick_confirm.php": {
+   "extract_calls": 1
+  },
+  "modules/registration_admission/record_history.php": {
+   "echo_var": 5,
+   "execute_total": 1
+  },
+  "modules/registration_admission/show_appointment.php": {
+   "extract_calls": 1,
+   "get_action_handlers": 3
+  },
+  "modules/registration_admission/show_birthdetail.php": {
+   "builder_calls": 2,
+   "echo_var": 3,
+   "header_location_var": 1
+  },
+  "modules/registration_admission/show_diagnosis.php": {
+   "concatenated_sql": 2,
+   "execute_total": 1,
+   "get_action_handlers": 1,
+   "interpolated_sql": 1
+  },
+  "modules/registration_admission/show_diagnostics_result.php": {
+   "execute_total": 1,
+   "get_action_handlers": 1
+  },
+  "modules/registration_admission/show_drg.php": {
+   "echo_var": 1
+  },
+  "modules/registration_admission/show_encounter_list.php": {
+   "echo_var": 1
+  },
+  "modules/registration_admission/show_immunization.php": {
+   "execute_total": 1,
+   "get_action_handlers": 1
+  },
+  "modules/registration_admission/show_notes.php": {
+   "execute_total": 1,
+   "get_action_handlers": 1
+  },
+  "modules/registration_admission/show_notes_details.php": {
+   "javascript_href": 1
+  },
+  "modules/registration_admission/show_pregnancy.php": {
+   "builder_calls": 2,
+   "echo_var": 2,
+   "header_location_var": 1
+  },
+  "modules/registration_admission/show_prescription.php": {
+   "execute_total": 1,
+   "get_action_handlers": 1,
+   "interpolated_sql": 2
+  },
+  "modules/registration_admission/show_procedure.php": {
+   "execute_total": 1
+  },
+  "modules/registration_admission/show_sick_confirm.php": {
+   "echo_var": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1
+  },
+  "modules/registration_admission/show_weight_height.php": {
+   "execute_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1
+  },
+  "modules/stock_tz/assignments_step1.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/assignments_step2.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/gui/gui_assignments_step1.php": {
+   "echo_var": 11,
+   "forms_total": 1,
+   "javascript_href": 8,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_assignments_step2.php": {
+   "echo_var": 7,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_assignments_step3.php": {
+   "echo_var": 3,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_manage_dealers.php": {
+   "echo_var": 17,
+   "forms_total": 2,
+   "post_forms": 2
+  },
+  "modules/stock_tz/gui/gui_manage_stock_status.php": {
+   "echo_var": 7,
+   "javascript_href": 3
+  },
+  "modules/stock_tz/gui/gui_manage_stock_status_show_items.php": {
+   "echo_var": 12,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_manage_stock_status_transfers.php": {
+   "echo_var": 6,
+   "forms_total": 1,
+   "javascript_href": 5,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_purchase_items_step1.php": {
+   "echo_var": 11,
+   "forms_total": 1,
+   "javascript_href": 8,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_purchase_items_step2.php": {
+   "echo_var": 13,
+   "forms_total": 1,
+   "javascript_href": 9,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_purchase_items_step3.php": {
+   "echo_var": 5,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_purchase_items_step4.php": {
+   "echo_var": 7,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_receive_items_step1.php": {
+   "echo_var": 4,
+   "forms_total": 1,
+   "javascript_href": 7,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_setup.php": {
+   "echo_var": 6,
+   "javascript_href": 3
+  },
+  "modules/stock_tz/gui/gui_setup_behaviour.php": {
+   "echo_var": 7,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_setup_import_purchase_list.php": {
+   "echo_var": 3,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_stock_inventory_details.php": {
+   "echo_var": 9,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/stock_tz/gui/gui_stock_main_menu.php": {
+   "echo_var": 10,
+   "javascript_href": 3
+  },
+  "modules/stock_tz/manage_dealers.php": {
+   "execute_no_params": 1,
+   "execute_total": 7,
+   "get_action_handlers": 3
+  },
+  "modules/stock_tz/manage_stock_status_show_items.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/manage_stock_status_transfers.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/purchase_items_step1.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/purchase_items_step2.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/purchase_items_step3.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/purchase_items_step4.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/receive_items_step1.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/setup_behaviour.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/stock_inventory_details.php": {
+   "echo_var": 4
+  },
+  "modules/stock_tz/stock_tz_pass.php": {
+   "echo_var": 2
+  },
+  "modules/supplier/includes/inc_js_products.php": {
+   "echo_var": 8
+  },
+  "modules/supplier/includes/inc_mozillapatch_redirect_supplier.php": {
+   "echo_var": 2
+  },
+  "modules/supplier/includes/inc_products_search_mod.php": {
+   "addslashes": 1,
+   "echo_var": 1,
+   "execute_no_params": 6,
+   "execute_total": 6,
+   "interpolated_sql": 6
+  },
+  "modules/supplier/includes/inc_products_search_result_mod.php": {
+   "echo_var": 6,
+   "get_action_links": 1
+  },
+  "modules/supplier/includes/inc_supplier_db_save_mod.php": {
+   "builder_calls": 1,
+   "echo_var": 2,
+   "get_action_handlers": 1,
+   "interpolated_sql": 1
+  },
+  "modules/supplier/select-supplier.php": {
+   "echo_var": 2,
+   "javascript_href": 1
+  },
+  "modules/supplier/supplier-bestellkatalog-popinfo.php": {
+   "javascript_href": 4
+  },
+  "modules/supplier/supplier-orderlist-final.php": {
+   "concatenated_sql": 2,
+   "echo_var": 18,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "interpolated_sql": 3,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/supplier/supplier.php": {
+   "echo_var": 7,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/supplier/supply-bestellbot-print.php": {
+   "concatenated_sql": 2,
+   "echo_var": 19,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 4,
+   "get_action_handlers": 1,
+   "get_action_links": 1,
+   "interpolated_sql": 5,
+   "post_forms": 2
+  },
+  "modules/supplier/supply-bestellkatalog.php": {
+   "echo_var": 25,
+   "forms_total": 3,
+   "get_action_handlers": 2,
+   "get_action_links": 3,
+   "javascript_href": 6
+  },
+  "modules/supplier/supply-bestellkorb.php": {
+   "concatenated_sql": 5,
+   "echo_var": 19,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 2,
+   "get_action_handlers": 3,
+   "get_action_links": 1,
+   "interpolated_sql": 7,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/supplier/supply-hf.php": {
+   "javascript_href": 1
+  },
+  "modules/supplier/supply-orderlist-final.php": {
+   "concatenated_sql": 1,
+   "echo_var": 18,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "interpolated_sql": 2,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/supplier/supply.php": {
+   "echo_var": 1,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "selectlimit_no_params": 1
+  },
+  "modules/system_admin/access.php": {
+   "echo_var": 11,
+   "forms_total": 1,
+   "htmlspecialchars": 9,
+   "post_forms": 1
+  },
+  "modules/system_admin/admin_user_access_edit.php": {
+   "addslashes": 2,
+   "concatenated_sql": 2,
+   "echo_var": 48,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "forms_total": 2,
+   "get_action_handlers": 4,
+   "header_location_var": 1,
+   "interpolated_sql": 2,
+   "javascript_href": 3,
+   "post_forms": 1,
+   "superglobal_echo": 1
+  },
+  "modules/system_admin/edv-datenbank-pass.php": {
+   "concatenated_sql": 1,
+   "echo_var": 11,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 2,
+   "header_location_var": 2
+  },
+  "modules/system_admin/edv-datenbank.php": {
+   "echo_var": 10
+  },
+  "modules/system_admin/edv-main-pass.php": {
+   "echo_var": 5,
+   "header_location_var": 1
+  },
+  "modules/system_admin/edv-system-admi-menu.php": {
+   "echo_var": 59
+  },
+  "modules/system_admin/edv-system-admi-welcome.php": {
+   "echo_var": 3,
+   "javascript_href": 1
+  },
+  "modules/system_admin/edv.php": {
+   "javascript_href": 1
+  },
+  "modules/system_admin/edv_general_info_quick.php": {
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/system_admin/edv_kwamoja_admission_process.php": {
+   "concatenated_sql": 1,
+   "echo_var": 9,
+   "execute_total": 1,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_kwamoja_default_configs.php": {
+   "concatenated_sql": 8,
+   "echo_var": 21,
+   "execute_no_params": 8,
+   "execute_total": 8,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_kwamoja_stock_types.php": {
+   "concatenated_sql": 1,
+   "echo_var": 19,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_news_display.php": {
+   "echo_var": 39,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 4
+  },
+  "modules/system_admin/edv_paginator_maxrows.php": {
+   "echo_var": 26,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/system_admin/edv_system_controls_theme.php": {
+   "echo_var": 12,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_system_format_currency_add.php": {
+   "concatenated_sql": 1,
+   "echo_var": 26,
+   "execute_total": 2,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "interpolated_sql": 3,
+   "javascript_href": 1
+  },
+  "modules/system_admin/edv_system_format_currency_set.php": {
+   "javascript_href": 1
+  },
+  "modules/system_admin/edv_system_format_date.php": {
+   "echo_var": 9,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "javascript_href": 1
+  },
+  "modules/system_admin/edv_system_forms_set.php": {
+   "echo_var": 7,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_system_menu_main_display_set.php": {
+   "echo_var": 15,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_system_menu_main_set.php": {
+   "echo_var": 12,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_system_timeout.php": {
+   "echo_var": 17,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/system_admin/edv_user_access_delete.php": {
+   "echo_var": 11,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_user_access_edit.php": {
+   "echo_var": 46,
+   "execute_total": 2,
+   "forms_total": 2,
+   "get_action_handlers": 3,
+   "header_location_var": 1,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_user_access_list.php": {
+   "echo_var": 10,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_user_access_lock.php": {
+   "echo_var": 13,
+   "forms_total": 2,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_user_access_search.php": {
+   "addslashes": 2,
+   "concatenated_sql": 1,
+   "echo_var": 22,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 2,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_user_role_delete.php": {
+   "echo_var": 12,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_user_role_edit.php": {
+   "echo_var": 36,
+   "execute_total": 4,
+   "forms_total": 2,
+   "get_action_handlers": 3,
+   "header_location_var": 2,
+   "javascript_href": 3,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_user_role_list.php": {
+   "echo_var": 5,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_user_role_search.php": {
+   "echo_var": 20,
+   "execute_total": 1,
+   "forms_total": 2,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/edv_user_search_employee.php": {
+   "echo_var": 13,
+   "execute_total": 1,
+   "header_location_var": 1,
+   "javascript_href": 1
+  },
+  "modules/system_admin/edv_xmlrpc_interface_weberp.php": {
+   "echo_var": 7,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 1,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/system_admin/phpmyadmin-start.php": {
+   "echo_var": 8,
+   "forms_total": 2,
+   "post_forms": 1
+  },
+  "modules/tech/technik-bot-pass.php": {
+   "echo_var": 6
+  },
+  "modules/tech/technik-fragebot.php": {
+   "concatenated_sql": 1,
+   "echo_var": 23,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "forms_total": 3,
+   "get_action_handlers": 2,
+   "get_action_links": 1,
+   "htmlspecialchars": 2,
+   "interpolated_sql": 5,
+   "post_forms": 1
+  },
+  "modules/tech/technik-questions.php": {
+   "concatenated_sql": 2,
+   "echo_var": 6,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 1,
+   "header_location_var": 1,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 2,
+   "javascript_href": 1,
+   "post_forms": 1,
+   "selectlimit_no_params": 2
+  },
+  "modules/tech/technik-repabot-print.php": {
+   "echo_var": 14,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "get_action_links": 1,
+   "interpolated_sql": 3
+  },
+  "modules/tech/technik-repabot.php": {
+   "concatenated_sql": 2,
+   "echo_var": 11,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/tech/technik-reparatur-anfordern.php": {
+   "concatenated_sql": 1,
+   "echo_var": 5,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "htmlspecialchars": 5,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/tech/technik-reparatur-empfang.php": {
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/tech/technik-reparatur-melden.php": {
+   "concatenated_sql": 1,
+   "echo_var": 6,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "header_location_var": 1,
+   "htmlspecialchars": 5,
+   "javascript_href": 1,
+   "post_forms": 1
+  },
+  "modules/tech/technik-report-arch.php": {
+   "concatenated_sql": 3,
+   "echo_var": 21,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 4,
+   "javascript_href": 2,
+   "post_forms": 3
+  },
+  "modules/tech/technik-report-showcontent.php": {
+   "echo_var": 5,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "forms_total": 1,
+   "interpolated_sql": 3,
+   "javascript_href": 2,
+   "post_forms": 1
+  },
+  "modules/tech/technik.php": {
+   "javascript_href": 1
+  },
+  "modules/tools/calculator.php": {
+   "echo_var": 1,
+   "forms_total": 1,
+   "javascript_href": 1
+  },
+  "modules/tools/clock.php": {
+   "echo_var": 2,
+   "javascript_href": 1
+  },
+  "modules/video_monitor/video_monitoring.php": {
+   "echo_var": 9,
+   "htmlspecialchars": 1
+  },
+  "plugins/immune_scheduler/im_sch_calculator.php": {
+   "echo_var": 26,
+   "forms_total": 1,
+   "htmlspecialchars": 4,
+   "post_forms": 1
+  },
+  "plugins/plugins.php": {
+   "echo_var": 1,
+   "javascript_href": 1
+  },
+  "plugins/vital_statistics_calculator/credits.php": {
+   "echo_var": 2
+  },
+  "plugins/vital_statistics_calculator/medical_eval.php": {
+   "echo_var": 28,
+   "forms_total": 1
+  },
+  "plugins/vital_statistics_calculator/physical_eval.php": {
+   "concatenated_sql": 2,
+   "echo_var": 30,
+   "forms_total": 1,
+   "post_forms": 1
+  }
+ },
+ "per_module": {
+  "(root)": {
+   "_files": 5,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 13,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 0,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "css": {
+   "_files": 9,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 0,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 0,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "global_conf": {
+   "_files": 5,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 0,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 0,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "gui": {
+   "_files": 162,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 36,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 32,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 3,
+   "interpolated_sql": 0,
+   "javascript_href": 7,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 14,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 1,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "include": {
+   "_files": 106,
+   "addslashes": 0,
+   "builder_calls": 56,
+   "concatenated_sql": 231,
+   "echo_var": 565,
+   "execute_no_params": 314,
+   "execute_total": 637,
+   "extract_calls": 8,
+   "forms_total": 8,
+   "get_action_handlers": 1,
+   "get_action_links": 4,
+   "header_location_var": 6,
+   "htmlspecialchars": 30,
+   "interpolated_sql": 632,
+   "javascript_href": 23,
+   "makerand": 0,
+   "md5_calls": 1,
+   "move_uploaded_file": 1,
+   "php_eval": 2,
+   "post_forms": 5,
+   "selectlimit_no_params": 3,
+   "superglobal_echo": 1,
+   "unserialize_no_allowed_classes": 5,
+   "unserialize_total": 6,
+   "weak_rand": 0,
+   "where_assignments": 7
+  },
+  "installer": {
+   "_files": 64,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 2,
+   "echo_var": 8,
+   "execute_no_params": 3,
+   "execute_total": 4,
+   "extract_calls": 1,
+   "forms_total": 2,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 2,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 2,
+   "where_assignments": 0
+  },
+  "js": {
+   "_files": 1,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 1,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 0,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 0,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "main": {
+   "_files": 74,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 8,
+   "echo_var": 394,
+   "execute_no_params": 25,
+   "execute_total": 26,
+   "extract_calls": 0,
+   "forms_total": 18,
+   "get_action_handlers": 9,
+   "get_action_links": 0,
+   "header_location_var": 16,
+   "htmlspecialchars": 24,
+   "interpolated_sql": 12,
+   "javascript_href": 36,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 10,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 4,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules": {
+   "_files": 1,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 0,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 0,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/address": {
+   "_files": 9,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 132,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 1,
+   "forms_total": 5,
+   "get_action_handlers": 2,
+   "get_action_links": 0,
+   "header_location_var": 2,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 6,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 3,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/ambulatory": {
+   "_files": 11,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 322,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 3,
+   "get_action_handlers": 7,
+   "get_action_links": 0,
+   "header_location_var": 5,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 39,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 3,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/appointment_scheduler": {
+   "_files": 7,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 54,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 1,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 1,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 2,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 1,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/cafeteria": {
+   "_files": 20,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 12,
+   "echo_var": 202,
+   "execute_no_params": 13,
+   "execute_total": 16,
+   "extract_calls": 0,
+   "forms_total": 10,
+   "get_action_handlers": 7,
+   "get_action_links": 2,
+   "header_location_var": 4,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 14,
+   "javascript_href": 8,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 5,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/calendar": {
+   "_files": 4,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 32,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 1,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 1,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 6,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/dept_admin": {
+   "_files": 9,
+   "addslashes": 0,
+   "builder_calls": 6,
+   "concatenated_sql": 2,
+   "echo_var": 206,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "extract_calls": 3,
+   "forms_total": 3,
+   "get_action_handlers": 3,
+   "get_action_links": 0,
+   "header_location_var": 3,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 0,
+   "javascript_href": 10,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 2,
+   "php_eval": 0,
+   "post_forms": 3,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/doctors": {
+   "_files": 12,
+   "addslashes": 0,
+   "builder_calls": 5,
+   "concatenated_sql": 0,
+   "echo_var": 103,
+   "execute_no_params": 0,
+   "execute_total": 1,
+   "extract_calls": 0,
+   "forms_total": 4,
+   "get_action_handlers": 4,
+   "get_action_links": 0,
+   "header_location_var": 6,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 19,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 2,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/drg": {
+   "_files": 14,
+   "addslashes": 1,
+   "builder_calls": 4,
+   "concatenated_sql": 0,
+   "echo_var": 510,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 17,
+   "get_action_handlers": 9,
+   "get_action_links": 2,
+   "header_location_var": 12,
+   "htmlspecialchars": 2,
+   "interpolated_sql": 7,
+   "javascript_href": 62,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 7,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/ecombill": {
+   "_files": 28,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 79,
+   "execute_no_params": 3,
+   "execute_total": 10,
+   "extract_calls": 0,
+   "forms_total": 16,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 7,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 29,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 15,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/fotolab": {
+   "_files": 14,
+   "addslashes": 2,
+   "builder_calls": 0,
+   "concatenated_sql": 5,
+   "echo_var": 151,
+   "execute_no_params": 4,
+   "execute_total": 4,
+   "extract_calls": 0,
+   "forms_total": 7,
+   "get_action_handlers": 1,
+   "get_action_links": 0,
+   "header_location_var": 3,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 0,
+   "javascript_href": 14,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 1,
+   "post_forms": 4,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 2,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/hxp": {
+   "_files": 7,
+   "addslashes": 0,
+   "builder_calls": 6,
+   "concatenated_sql": 2,
+   "echo_var": 4,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "extract_calls": 0,
+   "forms_total": 0,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 3,
+   "interpolated_sql": 4,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/immunization": {
+   "_files": 9,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 153,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 1,
+   "forms_total": 5,
+   "get_action_handlers": 2,
+   "get_action_links": 0,
+   "header_location_var": 2,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 5,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 3,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/insurance_co": {
+   "_files": 9,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 174,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 1,
+   "forms_total": 5,
+   "get_action_handlers": 2,
+   "get_action_links": 0,
+   "header_location_var": 2,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 6,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 3,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/intranet_email": {
+   "_files": 13,
+   "addslashes": 4,
+   "builder_calls": 0,
+   "concatenated_sql": 24,
+   "echo_var": 222,
+   "execute_no_params": 27,
+   "execute_total": 28,
+   "extract_calls": 0,
+   "forms_total": 9,
+   "get_action_handlers": 1,
+   "get_action_links": 0,
+   "header_location_var": 5,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 28,
+   "javascript_href": 19,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 5,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 1,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/laboratory": {
+   "_files": 38,
+   "addslashes": 0,
+   "builder_calls": 7,
+   "concatenated_sql": 22,
+   "echo_var": 494,
+   "execute_no_params": 0,
+   "execute_total": 9,
+   "extract_calls": 0,
+   "forms_total": 10,
+   "get_action_handlers": 5,
+   "get_action_links": 0,
+   "header_location_var": 17,
+   "htmlspecialchars": 3,
+   "interpolated_sql": 3,
+   "javascript_href": 79,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 5,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/med_depot": {
+   "_files": 7,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 1,
+   "echo_var": 67,
+   "execute_no_params": 1,
+   "execute_total": 1,
+   "extract_calls": 0,
+   "forms_total": 1,
+   "get_action_handlers": 2,
+   "get_action_links": 1,
+   "header_location_var": 1,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 1,
+   "javascript_href": 5,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 1,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/medocs": {
+   "_files": 17,
+   "addslashes": 0,
+   "builder_calls": 2,
+   "concatenated_sql": 1,
+   "echo_var": 143,
+   "execute_no_params": 0,
+   "execute_total": 5,
+   "extract_calls": 0,
+   "forms_total": 2,
+   "get_action_handlers": 2,
+   "get_action_links": 0,
+   "header_location_var": 5,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 8,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 2,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/myintranet": {
+   "_files": 4,
+   "addslashes": 1,
+   "builder_calls": 0,
+   "concatenated_sql": 1,
+   "echo_var": 22,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 1,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 2,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 1,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 1,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/news": {
+   "_files": 23,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 1,
+   "echo_var": 110,
+   "execute_no_params": 4,
+   "execute_total": 4,
+   "extract_calls": 0,
+   "forms_total": 5,
+   "get_action_handlers": 2,
+   "get_action_links": 0,
+   "header_location_var": 2,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 2,
+   "javascript_href": 5,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 2,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/nursing": {
+   "_files": 50,
+   "addslashes": 0,
+   "builder_calls": 14,
+   "concatenated_sql": 21,
+   "echo_var": 1515,
+   "execute_no_params": 2,
+   "execute_total": 24,
+   "extract_calls": 4,
+   "forms_total": 33,
+   "get_action_handlers": 40,
+   "get_action_links": 0,
+   "header_location_var": 47,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 14,
+   "javascript_href": 175,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 25,
+   "selectlimit_no_params": 5,
+   "superglobal_echo": 22,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/nursing_or": {
+   "_files": 12,
+   "addslashes": 0,
+   "builder_calls": 5,
+   "concatenated_sql": 0,
+   "echo_var": 136,
+   "execute_no_params": 0,
+   "execute_total": 1,
+   "extract_calls": 0,
+   "forms_total": 2,
+   "get_action_handlers": 4,
+   "get_action_links": 2,
+   "header_location_var": 6,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 1,
+   "javascript_href": 19,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/op_document": {
+   "_files": 9,
+   "addslashes": 11,
+   "builder_calls": 0,
+   "concatenated_sql": 8,
+   "echo_var": 296,
+   "execute_no_params": 6,
+   "execute_total": 6,
+   "extract_calls": 0,
+   "forms_total": 5,
+   "get_action_handlers": 4,
+   "get_action_links": 1,
+   "header_location_var": 5,
+   "htmlspecialchars": 4,
+   "interpolated_sql": 15,
+   "javascript_href": 6,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 5,
+   "selectlimit_no_params": 4,
+   "superglobal_echo": 1,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/or": {
+   "_files": 1,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 0,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 0,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/or_admin": {
+   "_files": 5,
+   "addslashes": 0,
+   "builder_calls": 2,
+   "concatenated_sql": 0,
+   "echo_var": 88,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 1,
+   "forms_total": 2,
+   "get_action_handlers": 4,
+   "get_action_links": 0,
+   "header_location_var": 2,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 6,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 2,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/or_logbook": {
+   "_files": 27,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 17,
+   "echo_var": 572,
+   "execute_no_params": 27,
+   "execute_total": 27,
+   "extract_calls": 0,
+   "forms_total": 18,
+   "get_action_handlers": 11,
+   "get_action_links": 5,
+   "header_location_var": 33,
+   "htmlspecialchars": 11,
+   "interpolated_sql": 41,
+   "javascript_href": 50,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 10,
+   "selectlimit_no_params": 2,
+   "superglobal_echo": 7,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/pdfmaker": {
+   "_files": 26,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 2,
+   "echo_var": 1,
+   "execute_no_params": 2,
+   "execute_total": 2,
+   "extract_calls": 10,
+   "forms_total": 0,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 1,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/personell_admin": {
+   "_files": 21,
+   "addslashes": 0,
+   "builder_calls": 2,
+   "concatenated_sql": 0,
+   "echo_var": 251,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "extract_calls": 4,
+   "forms_total": 3,
+   "get_action_handlers": 1,
+   "get_action_links": 0,
+   "header_location_var": 6,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 3,
+   "javascript_href": 14,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 2,
+   "selectlimit_no_params": 3,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/pharmacy": {
+   "_files": 6,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 11,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 0,
+   "get_action_handlers": 1,
+   "get_action_links": 1,
+   "header_location_var": 1,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 3,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/pharmacy_tz": {
+   "_files": 29,
+   "addslashes": 0,
+   "builder_calls": 1,
+   "concatenated_sql": 7,
+   "echo_var": 304,
+   "execute_no_params": 10,
+   "execute_total": 23,
+   "extract_calls": 0,
+   "forms_total": 6,
+   "get_action_handlers": 6,
+   "get_action_links": 2,
+   "header_location_var": 6,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 2,
+   "javascript_href": 24,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 4,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 2,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/phone_directory": {
+   "_files": 19,
+   "addslashes": 0,
+   "builder_calls": 9,
+   "concatenated_sql": 0,
+   "echo_var": 227,
+   "execute_no_params": 3,
+   "execute_total": 3,
+   "extract_calls": 1,
+   "forms_total": 13,
+   "get_action_handlers": 8,
+   "get_action_links": 0,
+   "header_location_var": 9,
+   "htmlspecialchars": 2,
+   "interpolated_sql": 1,
+   "javascript_href": 10,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 11,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 1,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/prescription_tz": {
+   "_files": 4,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 3,
+   "echo_var": 12,
+   "execute_no_params": 0,
+   "execute_total": 8,
+   "extract_calls": 0,
+   "forms_total": 3,
+   "get_action_handlers": 4,
+   "get_action_links": 0,
+   "header_location_var": 1,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 4,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 2,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/products": {
+   "_files": 25,
+   "addslashes": 2,
+   "builder_calls": 1,
+   "concatenated_sql": 9,
+   "echo_var": 214,
+   "execute_no_params": 11,
+   "execute_total": 11,
+   "extract_calls": 0,
+   "forms_total": 24,
+   "get_action_handlers": 12,
+   "get_action_links": 7,
+   "header_location_var": 13,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 26,
+   "javascript_href": 28,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 1,
+   "php_eval": 0,
+   "post_forms": 9,
+   "selectlimit_no_params": 2,
+   "superglobal_echo": 2,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/radiology": {
+   "_files": 26,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 253,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 1,
+   "forms_total": 13,
+   "get_action_handlers": 3,
+   "get_action_links": 0,
+   "header_location_var": 4,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 33,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 2,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 1,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/registration_admission": {
+   "_files": 86,
+   "addslashes": 0,
+   "builder_calls": 12,
+   "concatenated_sql": 4,
+   "echo_var": 814,
+   "execute_no_params": 0,
+   "execute_total": 14,
+   "extract_calls": 14,
+   "forms_total": 23,
+   "get_action_handlers": 18,
+   "get_action_links": 2,
+   "header_location_var": 18,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 8,
+   "javascript_href": 56,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 22,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 1,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/stock_tz": {
+   "_files": 36,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 184,
+   "execute_no_params": 1,
+   "execute_total": 7,
+   "extract_calls": 0,
+   "forms_total": 15,
+   "get_action_handlers": 3,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 54,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 15,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/supplier": {
+   "_files": 17,
+   "addslashes": 1,
+   "builder_calls": 1,
+   "concatenated_sql": 10,
+   "echo_var": 128,
+   "execute_no_params": 13,
+   "execute_total": 13,
+   "extract_calls": 0,
+   "forms_total": 12,
+   "get_action_handlers": 13,
+   "get_action_links": 6,
+   "header_location_var": 1,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 24,
+   "javascript_href": 19,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 6,
+   "selectlimit_no_params": 1,
+   "superglobal_echo": 2,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/system_admin": {
+   "_files": 37,
+   "addslashes": 4,
+   "builder_calls": 0,
+   "concatenated_sql": 15,
+   "echo_var": 562,
+   "execute_no_params": 21,
+   "execute_total": 33,
+   "extract_calls": 0,
+   "forms_total": 34,
+   "get_action_handlers": 22,
+   "get_action_links": 0,
+   "header_location_var": 19,
+   "htmlspecialchars": 9,
+   "interpolated_sql": 5,
+   "javascript_href": 37,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 20,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 1,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/tech": {
+   "_files": 13,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 10,
+   "echo_var": 97,
+   "execute_no_params": 10,
+   "execute_total": 10,
+   "extract_calls": 0,
+   "forms_total": 14,
+   "get_action_handlers": 5,
+   "get_action_links": 2,
+   "header_location_var": 3,
+   "htmlspecialchars": 13,
+   "interpolated_sql": 13,
+   "javascript_href": 10,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 8,
+   "selectlimit_no_params": 2,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/tools": {
+   "_files": 4,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 3,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 1,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 0,
+   "interpolated_sql": 0,
+   "javascript_href": 2,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "modules/video_monitor": {
+   "_files": 4,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 0,
+   "echo_var": 9,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 0,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 1,
+   "interpolated_sql": 0,
+   "javascript_href": 0,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 0,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  },
+  "plugins": {
+   "_files": 11,
+   "addslashes": 0,
+   "builder_calls": 0,
+   "concatenated_sql": 2,
+   "echo_var": 87,
+   "execute_no_params": 0,
+   "execute_total": 0,
+   "extract_calls": 0,
+   "forms_total": 3,
+   "get_action_handlers": 0,
+   "get_action_links": 0,
+   "header_location_var": 0,
+   "htmlspecialchars": 4,
+   "interpolated_sql": 0,
+   "javascript_href": 1,
+   "makerand": 0,
+   "md5_calls": 0,
+   "move_uploaded_file": 0,
+   "php_eval": 0,
+   "post_forms": 2,
+   "selectlimit_no_params": 0,
+   "superglobal_echo": 0,
+   "unserialize_no_allowed_classes": 0,
+   "unserialize_total": 0,
+   "weak_rand": 0,
+   "where_assignments": 0
+  }
+ },
+ "root": "/home/hatch/workspace/code/care2x",
+ "totals": {
+  "addslashes": 26,
+  "builder_calls": 133,
+  "concatenated_sql": 420,
+  "echo_var": 9961,
+  "execute_no_params": 506,
+  "execute_total": 933,
+  "extract_calls": 50,
+  "forms_total": 389,
+  "get_action_handlers": 218,
+  "get_action_links": 37,
+  "header_location_var": 276,
+  "htmlspecialchars": 114,
+  "interpolated_sql": 857,
+  "javascript_href": 940,
+  "makerand": 0,
+  "md5_calls": 1,
+  "move_uploaded_file": 4,
+  "php_eval": 3,
+  "post_forms": 240,
+  "selectlimit_no_params": 22,
+  "superglobal_echo": 50,
+  "unserialize_no_allowed_classes": 5,
+  "unserialize_total": 6,
+  "weak_rand": 2,
+  "where_assignments": 7
+ }
+}
