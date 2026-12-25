@@ -17,7 +17,7 @@ class Obstetrics extends Core {
 	* Database table for the neonatal data.
 	* @var string
 	*/
-	var $tb_neonatal='care_encounter_neonatal';
+	var $tb_neonatal='care_neonatal';
 	/**
 	* Database table for the person registration data.
 	* @var string
@@ -52,7 +52,7 @@ class Obstetrics extends Core {
 	* Database table for the pregnancy data
 	* @var string
 	*/
-	var $tb_preg='care_encounter_pregnancy';
+	var $tb_preg='care_pregnancy';
 	/**
 	* Database table for induction methods
 	* @var string
@@ -163,8 +163,32 @@ class Obstetrics extends Core {
 	*/
 	function __construct($nr=0){
 		if($nr) $this->enc_nr=$nr;
+		# Installer schema names are care_neonatal / care_pregnancy;
+		# very old databases may still carry the care_encounter_*
+		# names this class originally pointed at (which made every
+		# birth-details / pregnancy query fail on a standard install).
+		# Resolve to whichever table actually exists.
+		$this->tb_neonatal=$this->_resolveTable('care_neonatal','care_encounter_neonatal');
+		$this->tb_preg=$this->_resolveTable('care_pregnancy','care_encounter_pregnancy');
 		$this->coretable=$this->tb_neonatal;
 		$this->ref_array=$this->fld_neonatal;
+	}
+	/** Installed table name if present, else legacy name if present. */
+	function _resolveTable($installed,$legacy){
+		static $cache=array();
+		if(isset($cache[$installed])) return $cache[$installed];
+		$found=$installed;
+		global $db;
+		if(isset($db)&&$db){
+			try {
+				foreach(array($installed,$legacy) as $t){
+					$res=$db->Execute("SHOW TABLES LIKE ?",array($t));
+					if(is_object($res)&&$res->RecordCount()){ $found=$t; break; }
+				}
+			} catch(Throwable $ignored){}
+		}
+		$cache[$installed]=$found;
+		return $found;
 	}
 	/**
 	* Gets all birth data based on the PID number.
@@ -177,9 +201,9 @@ class Obstetrics extends Core {
 	function BirthDetails($pid){
 		global $db;
 		$this->sql="SELECT n.* FROM   $this->tb_neonatal AS n, $this->tb_person AS p
-			WHERE p.pid=".$pid." AND p.pid=n.pid AND n.status NOT IN ($this->dead_stat)
+			WHERE p.pid=? AND p.pid=n.pid AND n.status NOT IN ($this->dead_stat)
 			ORDER BY n.modify_time DESC";
-        if($this->bd=$db->Execute($this->sql)) {
+        if($this->bd=$db->Execute($this->sql,array($pid))) {
             if($this->rec_count=$this->bd->RecordCount()) {
 				 return $this->bd;
 			} else { return false; }
@@ -316,8 +340,8 @@ class Obstetrics extends Core {
 	*/
 	function deactivateBirthDetails($pid){
 		global $_SESSION;
-		$this->sql="UPDATE  $this->tb_neonatal SET status='inactive', history=".$this->ConcatHistory("Deactivated ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n")." WHERE pid=$pid";
-		return $this->Transact();
+		$this->sql="UPDATE  $this->tb_neonatal SET status='inactive', history=CONCAT(history,?) WHERE pid=?";
+		return $this->Transact('',array("Deactivated ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n",$pid));
 	}
 	/**
 	* Gets  complete disease category information.
@@ -328,8 +352,8 @@ class Obstetrics extends Core {
 	function getDiseaseCategory($nr){
 		global $db;
 		if(!$nr) return false;
-		$this->sql="SELECT *, LD_var AS \"LD_var\" FROM   $this->tb_diseases WHERE group_nr=2 AND nr=$nr AND status NOT IN ($this->dead_stat)"; # group_nr = 2 is Neonatal
-        if($this->res['_gdcat']=$db->Execute($this->sql)) {
+		$this->sql="SELECT *, LD_var AS \"LD_var\" FROM   $this->tb_diseases WHERE group_nr=2 AND nr=? AND status NOT IN ($this->dead_stat)"; # group_nr = 2 is Neonatal
+        if($this->res['_gdcat']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['_gdcat']->RecordCount()) {
 				 return $this->res['_gdcat']->FetchRow();
 			} else { return false; }
@@ -344,8 +368,8 @@ class Obstetrics extends Core {
 	function getFeedingType($nr){
 		global $db;
 		if(!$nr) return false;
-		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_feeds WHERE group_nr=2 AND nr=$nr AND status NOT IN ($this->dead_stat)"; # group_nr = 2 is Neonatal
-        if($this->res['_gfeed']=$db->Execute($this->sql)) {
+		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_feeds WHERE group_nr=2 AND nr=? AND status NOT IN ($this->dead_stat)"; # group_nr = 2 is Neonatal
+        if($this->res['_gfeed']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['_gfeed']->RecordCount()) {
 				return $this->res['_gfeed']->FetchRow();
 			} else { return false; }
@@ -360,8 +384,8 @@ class Obstetrics extends Core {
 	function getOutcome($nr){
 		global $db;
 		if(!$nr) return false;
-		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_outcomes WHERE group_nr=2 AND nr=$nr AND status NOT IN ($this->dead_stat)"; # group_nr = 2 is Neonatal
-        if($this->res['_gout']=$db->Execute($this->sql)) {
+		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_outcomes WHERE group_nr=2 AND nr=? AND status NOT IN ($this->dead_stat)"; # group_nr = 2 is Neonatal
+        if($this->res['_gout']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['_gout']->RecordCount()) {
 				return $this->res['_gout']->FetchRow();
 			} else { return false; }
@@ -376,8 +400,8 @@ class Obstetrics extends Core {
 	function getDeliveryMode($nr){
 		global $db;
 		if(!$nr) return false;
-		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_dmodes WHERE group_nr=2 AND nr=$nr AND status NOT IN ($this->dead_stat)"; # group_nr = 2 is Neonatal
-        if($this->res['_gdmode']=$db->Execute($this->sql)) {
+		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_dmodes WHERE group_nr=2 AND nr=? AND status NOT IN ($this->dead_stat)"; # group_nr = 2 is Neonatal
+        if($this->res['_gdmode']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['_gdmode']->RecordCount()) {
 				return $this->res['_gdmode']->FetchRow();
 			} else { return false; }
@@ -396,15 +420,15 @@ class Obstetrics extends Core {
 		global $db;
 		if($nr_type=='_ENC'){
 			$this->sql="SELECT n.* FROM   $this->tb_preg AS n
-				WHERE n.encounter_nr=".$nr." AND n.status NOT IN ($this->dead_stat)
+				WHERE n.encounter_nr=? AND n.status NOT IN ($this->dead_stat)
 				ORDER BY n.modify_time DESC";
 		}elseif($nr_type='_REG'){
 			$this->sql="SELECT n.* FROM $this->tb_person AS p, $this->tb_preg AS n, $this->tb_enc AS e
-				WHERE p.pid=".$nr." AND e.pid=p.pid AND e.encounter_nr=n.encounter_nr AND n.status NOT IN ($this->dead_stat)
+				WHERE p.pid=? AND e.pid=p.pid AND e.encounter_nr=n.encounter_nr AND n.status NOT IN ($this->dead_stat)
 				ORDER BY n.modify_time DESC";
 		}
 		//echo $this->sql;
-        if($this->res['_preg']=$db->Execute($this->sql)) {
+        if($this->res['_preg']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['_preg']->RecordCount()) {
 				 return $this->res['_preg'];
 			} else { return false; }
@@ -426,9 +450,8 @@ class Obstetrics extends Core {
 	*/
 	function deactivatePregnancy($nr){
 		global $_SESSION;
-		$this->sql="UPDATE  $this->tb_preg SET status='inactive', history=".$this->ConcatHistory("Deactivated ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n")."
-							WHERE nr=$nr";
-		return $this->Transact();
+		$this->sql="UPDATE  $this->tb_preg SET status='inactive', history=CONCAT(history,?) WHERE nr=?";
+		return $this->Transact('',array("Deactivated ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n",$nr));
 	}
 	/**
 	* Gets all induction methods.
@@ -439,8 +462,8 @@ class Obstetrics extends Core {
 	function InductionMethods($grp=1){
 		global $db;
 		# Group nr. 1 = pregnancy group
-		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_indmethod WHERE group_nr=$grp AND status NOT IN ($this->dead_stat) ORDER BY nr";
-        if($this->res['_indm']=$db->Execute($this->sql)) {
+		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_indmethod WHERE group_nr=? AND status NOT IN ($this->dead_stat) ORDER BY nr";
+        if($this->res['_indm']=$db->Execute($this->sql,array($grp))) {
             if($this->rec_count=$this->res['_indm']->RecordCount()) {
 				return $this->res['_indm'];
 			} else { return false; }
@@ -456,9 +479,9 @@ class Obstetrics extends Core {
 		global $db;
 		if(!$nr) return false;
 		# Group nr. 1 = pregnancy group
-		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_indmethod WHERE nr=$nr";
+		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_indmethod WHERE nr=?";
 
-        if($this->res['_gin']=$db->Execute($this->sql)) {
+        if($this->res['_gin']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['_gin']->RecordCount()) {
 				return $this->res['_gin']->FetchRow();
 			} else { return false; }
@@ -487,9 +510,9 @@ class Obstetrics extends Core {
 	function getPerineum($nr=0){
 		global $db;
 		if(!$nr) return false;
-		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_perineum WHERE nr=$nr";
+		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_perineum WHERE nr=?";
 
-        if($this->res['_gper']=$db->Execute($this->sql)) {
+        if($this->res['_gper']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['_gper']->RecordCount()) {
 				return $this->res['_gper']->FetchRow();
 			} else { return false; }
@@ -519,8 +542,8 @@ class Obstetrics extends Core {
 		global $db;
 		$this->rec_count=0;
 		if(!$nr) return false;
-		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_classif WHERE nr=$nr";
-        if($this->res['gclasif']=$db->Execute($this->sql)) {
+		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_classif WHERE nr=?";
+        if($this->res['gclasif']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['gclasif']->RecordCount()) {
 				return $this->res['gclasif']->FetchRow();
 			} else { return false; }
@@ -550,9 +573,8 @@ class Obstetrics extends Core {
 	function getAnaesthesia($nr=0){
 		global $db;
 		if(!$nr) return false;
-		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_anest WHERE nr=$nr";
-
-        if($this->res['gana']=$db->Execute($this->sql)) {
+		$this->sql="SELECT *,LD_var AS \"LD_var\" FROM   $this->tb_anest WHERE nr=?";
+        if($this->res['gana']=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$this->res['gana']->RecordCount()) {
 				return $this->res['gana']->FetchRow();
 			} else { return false; }
@@ -567,12 +589,12 @@ class Obstetrics extends Core {
 	function EncounterPregnancyExists($nr=0){
 		global $db;
 		if(!$nr) return false;
-		$this->sql="SELECT nr FROM   $this->tb_preg WHERE encounter_nr=$nr AND status NOT IN ($this->dead_stat)";
+		$this->sql="SELECT nr FROM   $this->tb_preg WHERE encounter_nr=? AND status NOT IN ($this->dead_stat)";
 
-        if($buf=$db->Execute($this->sql)) {
+        if($buf=$db->Execute($this->sql,array($nr))) {
             if($this->rec_count=$buf->RecordCount()) {
 				$buf2=$buf->FetchRow();
-				return $buf2['nr'];
+				return is_array($buf2) ? ($buf2['nr'] ?? false) : false;
 			} else { return false; }
 		} else { return false; }
 	}
@@ -592,9 +614,9 @@ class Obstetrics extends Core {
 		global $db, $sql_LIKE;
 		if(!$child_nr||!$parent_nr) return false;
 		if($this->EncounterPregnancyExists($parent_nr)){
-			$this->sql="SELECT encounter_nr FROM   $this->tb_preg WHERE encounter_nr=$parent_nr AND child_encounter_nr $sql_LIKE '%$child_nr%' AND status NOT IN ($this->dead_stat)";
+			$this->sql="SELECT encounter_nr FROM   $this->tb_preg WHERE encounter_nr=? AND child_encounter_nr $sql_LIKE ? AND status NOT IN ($this->dead_stat)";
 
-			if($this->res['_cnbp']=$db->Execute($this->sql)) {
+			if($this->res['_cnbp']=$db->Execute($this->sql,array($parent_nr,'%'.str_replace(array('\\','%','_'),array('\\\\','\\%','\\_'),(string)$child_nr).'%'))) {
            		if($this->rec_count=$this->res['_cnbp']->RecordCount()) {
 					return  '_CHILD_EXISTS';
 				}else{return  '_NO_CHILD';}
@@ -624,35 +646,26 @@ class Obstetrics extends Core {
 		{
 			case '_NO_CHILD': # Update
 				$this->sql="UPDATE $this->tb_preg
-								SET child_encounter_nr=".$this->ConcatFieldString('child_encounter_nr', '".$child_nr."').",
-										history=".$this->ConcatHistory("Updated by child  ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n")."
-								WHERE encounter_nr=$parent_nr AND status NOT IN ($this->dead_stat)";
-				return $this->Transact();
+								SET child_encounter_nr=CONCAT(child_encounter_nr,?),
+									history=CONCAT(history,?)
+								WHERE encounter_nr=? AND status NOT IN ($this->dead_stat)";
+				return $this->Transact('',array(' '.$child_nr,
+					"Updated by child  ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n",
+					$parent_nr));
 				break;
-        	# If record not exists create it
+       	# If record not exists create it
 			case '_NO_EXISTS':
 				$this->sql="INSERT INTO $this->tb_preg
-									(delivery_date,
-									para,
-									encounter_nr,
-									child_encounter_nr,
-									delivery_mode,
-									outcome,
-									history,
-									create_id,
-									create_time
-									)
-									VALUES
-									('".$birth['delivery_date']."',
-									'".$birth['delivery_nr']."',
-									'$parent_nr',
-									'$child_nr',
-									'".$birth['delivery_mode']."',
-									'".$birth['outcome']."',
-									'Created by child ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n',
-									'".$_SESSION['sess_user_name']."',
-									'".date('YmdHis')."')";
-				return $this->Transact();
+									(delivery_date, para, encounter_nr,
+									child_encounter_nr, delivery_mode, outcome,
+									history, create_id, create_time)
+								VALUES (?,?,?,?,?,?,?,?,?)";
+				return $this->Transact('',array(
+					$birth['delivery_date'] ?? '', $birth['delivery_nr'] ?? '',
+					$parent_nr, $child_nr,
+					$birth['delivery_mode'] ?? '', $birth['outcome'] ?? '',
+					'Created by child '.date('Y-m-d H:i:s').' '.($_SESSION['sess_user_name'] ?? '')."\n",
+					($_SESSION['sess_user_name'] ?? ''), date('YmdHis')));
 				break;
 			default: return false;
 		}

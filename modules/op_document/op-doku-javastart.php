@@ -24,6 +24,7 @@ function startwindow(){
 												case 'search': echo "op-doku-search.php";break;
 												case 'archiv': echo "op-doku-archiv.php";
 											}
+										$opdoku_user = $opdoku_user ?? '';
 										?>?sid=<?php echo "$sid&lang=$lang&user=$opdoku_user"; ?>","opdokuwin","menubar=no,resizable=yes,scrollbars=yes, width=" + (w-15) + ", height=" + (h-60) );
 	window.opdokuwin.moveTo(0,0);
 	window.location.replace("op-doku.php?sid=<?php echo "$sid&lang=$lang" ?>");

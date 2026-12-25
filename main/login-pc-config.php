@@ -13,7 +13,7 @@ require_once($root_path.'include/care_api_classes/class_userconfig.php');
 $user=new UserConfig;
 
 //$db->debug=true;
-if($user->getConfig($_COOKIE['ck_config'])){
+if($user->getConfig(($_COOKIE['ck_config'] ?? ''))){
 	$config=$user->getConfigData();
 }else{
 	$config=array();
@@ -32,13 +32,13 @@ $ward_info=$ward_obj->getAllWardsItemsArray($items);
 
 
 if(isset($mode)&&($mode=='save')){
-	$config['thispc_dept_nr']=$_POST['thispc_dept_nr'];
-	$config['thispc_ward_nr']=$_POST['thispc_ward_nr'];
-	$config['thispc_room_nr']=$_POST['thispc_room_nr'];
-	$config['thispc_phone']=$_POST['thispc_phone'];
-	$config['thispc_intercom']=$_POST['thispc_intercom'];
+	$config['thispc_dept_nr']=($_POST['thispc_dept_nr'] ?? '');
+	$config['thispc_ward_nr']=($_POST['thispc_ward_nr'] ?? '');
+	$config['thispc_room_nr']=($_POST['thispc_room_nr'] ?? '');
+	$config['thispc_phone']=($_POST['thispc_phone'] ?? '');
+	$config['thispc_intercom']=($_POST['thispc_intercom'] ?? '');
 
-	$user->saveConfig($_COOKIE['ck_config'],$config);
+	$user->saveConfig(($_COOKIE['ck_config'] ?? ''),$config);
 
 	header("location: login-pc-config.php?sid=$sid&lang=$lang&saved=1");
 	exit;
@@ -57,7 +57,7 @@ if(isset($mode)&&($mode=='save')){
 
  require_once($root_path.'include/core/inc_default_smarty_values.php');
  $smarty->assign('sWindowTitle',$LDLogin);
- $smarty->assign('Name',$_SESSION['sess_user_name']);
+ $smarty->assign('Name',($_SESSION['sess_user_name'] ?? ''));
  $smarty->assign('sUserName','');
 
 # Toolbar title
@@ -70,7 +70,7 @@ $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'authors.gif','0'
 # href for the  help button
  $smarty->assign('pbHelp',"javascript:gethelp('login_config.php')");
 
- $smarty->assign('breakfile','startframe.php'.URL_APPEND);
+ $smarty->assign('breakfile','landing.php'.URL_APPEND);
 
  # Window bar title
  $smarty->assign('title',$LDLogin);
@@ -86,7 +86,7 @@ $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'authors.gif','0'
   	$smarty->assign('sPromptText',$LDChangeSaved);
  }else{
  	$smarty->assign('sPromptText',$LDWelcome);
- 	$smarty->assign('sUserName',$_SESSION['sess_login_username']);
+ 	$smarty->assign('sUserName',($_SESSION['sess_login_username'] ?? ''));
  }
  #
  # Prepare the config form block
@@ -127,7 +127,7 @@ $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'authors.gif','0'
 $sTemp = '';
 if($depts&&is_array($depts))
   foreach($depts as $x=>$v)
-   if(isset($_SESSION['department_nr']) and is_array($_SESSION['department_nr']) and in_array($v['nr'],$_SESSION['department_nr']))
+   if(isset($_SESSION['department_nr']) and is_array(($_SESSION['department_nr'] ?? '')) and in_array($v['nr'],($_SESSION['department_nr'] ?? '')))
        if(isset(${$v['LD_var']}) && ${$v['LD_var']}) $sTemp = $sTemp . '<b>' . ${$v['LD_var']} . '</b><br>';
       	 else $sTemp = $sTemp . '<b>' . $v['name_formal'] . '</b><br>';
 
@@ -139,7 +139,7 @@ $smarty->assign('sDeptSelect',$sTemp);
 $sTemp = '';
 if($ward_info&&is_array($ward_info)){
 	foreach($ward_info as $x=>$v){
-  		 if(in_array($v['dept_nr'],$_SESSION['department_nr']))
+  		 if(is_array(($_SESSION['department_nr'] ?? '')) && in_array($v['dept_nr'],($_SESSION['department_nr'] ?? '')))
 			$sTemp = $sTemp . '<b>' . $v['name'] . '</b><br>';
   		}
   	}
@@ -151,8 +151,8 @@ $smarty->assign('sWardSelect',$sTemp);
  #
 
  $smarty->assign('sSubmitFormButton','<input type="submit" value="'.$LDSave.'">');
- $smarty->assign('sNoChangeButton','<input type="button" value="'.$LDNoChange.'" onClick="window.location.href=\'startframe.php'.URL_REDIRECT_APPEND.'\'">');
- $smarty->assign('sCancelButton','<a href="startframe.php'.URL_APPEND.'"><img '.createLDImgSrc($root_path,'close2.gif','0','top').'  alt="'.$LDClose.'"></a>');
+ $smarty->assign('sNoChangeButton','<input type="button" value="'.$LDNoChange.'" onClick="window.location.href=\'landing.php'.URL_REDIRECT_APPEND.'\'">');
+ $smarty->assign('sCancelButton','<a href="landing.php'.URL_APPEND.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
  #
  # Prepare the hidden inputs

@@ -18,7 +18,7 @@ require_once($root_path.'include/care_api_classes/class_core.php');
 $core = new Core;
 
 $breakfile='edv-system-admi-welcome.php'.URL_APPEND;
-if($from=='add') $returnfile='edv_system_format_menu_item_add.php'.URL_APPEND.'&from=set';
+if(isset($from) && $from=='add') $returnfile='edv_system_format_menu_item_add.php'.URL_APPEND.'&from=set';
   else $returnfile=$breakfile;
 $thisfile=basename(__FILE__);
 $editfile='edv_system_format_menu_item_add.php'.URL_REDIRECT_APPEND.'&mode=edit&from=set&item_no=';
@@ -26,14 +26,20 @@ $editfile='edv_system_format_menu_item_add.php'.URL_REDIRECT_APPEND.'&mode=edit&
 * Load the db routine
 */
 
+care2x_require_post_for_modes($mode ?? '',array('save')); // Stage 5: POST-only save (form is method=post; CSRF enforced centrally)
 if(isset($mode)&&($mode=='save')){
-	for($i=1;$i<=$max_items;$i++){
-		$sort_nr='sort_nr_'.$i;
-		$is_visible='hide_it_'.$i;
-		$core->sql="UPDATE care_menu_main SET sort_nr=".${$sort_nr}.",is_visible='".${$is_visible}."',hide_by='' WHERE nr=$i";
-		//$sql="UPDATE care_menu_main SET sort_nr=".${$sort_nr}.",is_visible='".${$is_visible}."',hide_by='' WHERE nr=$i";
-		//$db->Execute($sql);
-		$core->Transact();
+	# Form fields are named by menu nr, which is not necessarily 1..count.
+	# Read them from $_POST explicitly; hide_by is preserved (the old
+	# save wiped it to '' on every submit).
+	$menu_nrs=array();
+	if($res=$db->Execute("SELECT nr FROM care_menu_main")){
+		while($r=$res->FetchRow()) $menu_nrs[]=(int)$r['nr'];
+	}
+	foreach($menu_nrs as $i){
+		$sort_val=isset($_POST['sort_nr_'.$i]) ? (int)$_POST['sort_nr_'.$i] : 0;
+		$vis_val=!empty($_POST['hide_it_'.$i]) ? 1 : 0;
+		$core->sql="UPDATE care_menu_main SET sort_nr=?,is_visible=? WHERE nr=?";
+		$core->Transact($core->sql,array($sort_val,$vis_val,$i));
 	}
 
 	header('location:'.$thisfile.URL_REDIRECT_APPEND.'&mode=0');
@@ -44,9 +50,8 @@ if($result=$db->Execute("SELECT nr,sort_nr,name,LD_var AS \"LD_var\",status,url,
 	$row=$result->RecordCount();
 }
 */
-if($result=$db->Execute("SELECT *, LD_var AS \"LD_var\"  FROM care_menu_main   ORDER BY sort_nr")){
-	$row=$result->RecordCount();
-}
+$result=$db->Execute("SELECT *, LD_var AS \"LD_var\"  FROM care_menu_main   ORDER BY sort_nr");
+$row=$result ? $result->RecordCount() : 0;
 
 # Start Smarty templating here
  /**
@@ -73,7 +78,7 @@ if($result=$db->Execute("SELECT *, LD_var AS \"LD_var\"  FROM care_menu_main   O
  # Window bar title
  $smarty->assign('sWindowTitle',$LDMainMenu);
 
- if($rows) {
+ if(!empty($row)) {
  	$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/check_menu_item_same_item.js"></script>');
 }
 
@@ -83,7 +88,7 @@ ob_start();
 
 ?>
 
-<form>
+<form method="post">
 <table border=0 cellspacing=1 cellpadding=2>
 
   <tr class="wardlisttitlerow">
@@ -98,38 +103,39 @@ ob_start();
 
 <?php
 $i=1;
-while($menu_item=$result->FetchRow())
+while($result && ($menu_item=$result->FetchRow()))
 {
 
   echo '<tr class="submenu">
 	<td><img '.createComIcon($root_path,'arrow_blueW.gif','0').'></td>
 	<td><FONT  color="#0000cc"><b>';
-	if(isset(${$menu_item['LD_var']})&&!empty(${$menu_item['LD_var']})) echo ${$menu_item['LD_var']};
-		else echo $menu_item['name'];
+	$ldvar=(string)($menu_item['LD_var'] ?? '');
+	if(preg_match('/^LD[A-Za-z0-9_]*$/',$ldvar) && !empty(${$ldvar})) echo ${$ldvar};
+		else echo care2x_h($menu_item['name'] ?? '');
 	echo '</b> </FONT></td>
-	<td><FONT  color="#0000cc"><input type="text" name="sort_nr_'.$menu_item['nr'].'" size=2 maxlength=3 value="'.$menu_item['sort_nr'].'"></FONT></td>
-	<td align="center"><FONT  color="#0000cc">	<input type="checkbox" name="hide_it_'.$menu_item['nr'].'" value="1" ';
+	<td><FONT  color="#0000cc"><input type="text" name="sort_nr_'.(int)$menu_item['nr'].'" size=2 maxlength=3 value="'.care2x_h($menu_item['sort_nr'] ?? '').'"></FONT></td>
+	<td align="center"><FONT  color="#0000cc">	<input type="checkbox" name="hide_it_'.(int)$menu_item['nr'].'" value="1" ';
 	if($menu_item['is_visible']) echo 'checked';
 	echo '><br></FONT></td>
-	<td>'.$menu_item['url'].'<br></td>
-	<td class="wardlistrow1">'.$menu_item['status'].'<br></td>
-	<td><FONT  color="#0000cc"><b>'.$menu_item['hide_by'].'</b> </FONT></td>
+	<td>'.care2x_h($menu_item['url'] ?? '').'<br></td>
+	<td class="wardlistrow1">'.care2x_h($menu_item['status'] ?? '').'<br></td>
+	<td><FONT  color="#0000cc"><b>'.care2x_h($menu_item['hide_by'] ?? '').'</b> </FONT></td>
 	</tr>';
 	$i++;
 }
 ?>
 </table>
 <?php
-if($not_trans_id){
+if(!empty($not_trans_id)){
 ?>
-<input type="hidden" name="sid" value="<?php echo $sid; ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
 <?php
 }
 ?>
 <input type="hidden" name="max_items" value="<?php echo ($i-1); ?>">
-<input type="hidden" name="lang" value="<?php echo $lang; ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
 <input type="hidden" name="mode" value="save">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?> border=0>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 </form>
 

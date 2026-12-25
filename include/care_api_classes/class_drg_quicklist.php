@@ -96,10 +96,10 @@ class Quicklist extends DRG{
 								LEFT JOIN $this->tb_proc_codes AS p ON q.code_parent=p.code";
 				break;
 			}
-			//default: return false;
+			default: return false;
 		}
-		$this->sql="SELECT q.code,q.code_parent $cond WHERE q.dept_nr=$this->dept_nr AND q.qlist_type='$type' ORDER BY q.rank DESC";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT q.code,q.code_parent $cond WHERE q.dept_nr=? AND q.qlist_type=? ORDER BY q.`rank` DESC";
+		if($this->result=$db->Execute($this->sql,array((int)$this->dept_nr,(string)$type))) {
 		    if($this->result->RecordCount()){
 				return $this->result;
 		    }else{return false;}
@@ -113,12 +113,13 @@ class Quicklist extends DRG{
 	* @return mixed integer or boolean
 	*/
 	function QuickCodeExists($code=0){
+		global $db;
 		if(!$code) return false;
-		$this->sql="SELECT nr FROM $this->tb_qlist WHERE code='$code'";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT nr FROM $this->tb_qlist WHERE code=?";
+		if($this->result=$db->Execute($this->sql,array((string)$code))) {
 		    if($this->result->RecordCount()){
 				$row=$this->result->FetchRow();
-				return $row['nr'];
+				return is_array($row) ? ($row['nr'] ?? false) : false;
 		    }else{return false;}
 		}else{return false;}
 	}
@@ -130,7 +131,7 @@ class Quicklist extends DRG{
 	*/
 	function upRank($code=0,$step=1){
 		if(!$code) return false;
-		$this->sql="UPDATE $this->tb_qlist SET rank=(rank+$step) WHERE code=$code";
-		return $this->Transact($this->sql);
+		$this->sql="UPDATE $this->tb_qlist SET `rank`=(`rank`+?) WHERE code=?";
+		return $this->Transact($this->sql,array((int)$step,(string)$code));
 	}
 }

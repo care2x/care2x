@@ -1,0 +1,1316 @@
+/* ==========================================================================
+   Care2X central stylesheet — Stage A foundation (2026-12-23)
+
+   Single control point for Care2X UI styling. Loaded LAST by
+   include/core/inc_css_a_hilitebu.php (after the selected theme and
+   care2x-buttons.css), by the Mac/Capsule menu frame, and by
+   main/landing.php.
+
+   ZERO VISUAL CHANGE design:
+   - Section 2 (base/components copied 1:1 from themes/default/default.css)
+     lives in @layer care2x.base. Existing theme stylesheets are unlayered,
+     and unlayered rules beat layered rules, so a selected theme keeps
+     winning exactly as before. With the default theme the values are
+     identical anyway.
+   - Buttons, Mac/Capsule menu, language picker and landing rules are
+     unlayered, matching their previous cascade position (buttons file /
+     inline <style>), with identical declaration values.
+   - $cfg colors are emitted by PHP as :root token overrides after this
+     file; the legacy A:link etc. rules are still emitted unchanged.
+
+   Stage B will shrink each theme to a :root token-override block; those
+   tokens feed the layered components below. Until then, editing a token
+   here recolors buttons, menus, landing, utilities, and any base property
+   the selected theme does not set itself.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens (values = default theme / buttons / Mac-Capsule today)
+   -------------------------------------------------------------------------- */
+:root{
+	/* Base */
+	--c2x-font:-apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+	--c2x-font-size:12px;
+	--c2x-text:#000088;
+	--c2x-table-text:#000000;
+	--c2x-bg:#ffffff;
+	--c2x-surface:#eeeeee;
+	--c2x-surface-alt:#dddddd;
+	--c2x-frame:#999999;
+	--c2x-primary:#546D8F;
+	--c2x-danger:#990000;
+	--c2x-warn:red;
+	--c2x-accent:maroon;
+	--c2x-link:#000066;
+	--c2x-link-hover:#cc0033;
+	--c2x-link-active:#cc0000;
+	--c2x-border:#999999;
+	--c2x-hilite:yellow;
+	--c2x-radius:999px;
+
+	/* Title bar / submenus */
+	--c2x-titlebar-text:#546D8F;
+	--c2x-titlebar-border:blue;
+	--c2x-submenu-bg:#eeeeee;
+	--c2x-submenu-frame:#999999;
+	--c2x-submenu-title-bg:#dddddd;
+	--c2x-submenu-title-text:maroon;
+	--c2x-submenu2-titlebar-bg:#999999;
+	--c2x-submenu2-list-bg:#dddddd;
+	--c2x-submenu2-body-bg:#dddddd;
+	--c2x-submenu2-body2-bg:#ffffcc;
+	--c2x-submenu3-titlebar-bg:green;
+	--c2x-submenu3-body-bg:#ffffcc;
+	--c2x-submenu3-body-text:#000099;
+
+	/* Password / prompt / ward lists */
+	--c2x-pass-border:#333399;
+	--c2x-pass-body:#DDE1EC;
+	--c2x-pass-mask:#eeeeee;
+	--c2x-pass-mask-frame:#999999;
+	--c2x-prompt-text:maroon;
+	--c2x-warnprompt-text:red;
+	--c2x-wardname-text:green;
+	--c2x-row-alt:#efefef;
+	--c2x-row-alt2:#dcdcdc;
+	--c2x-row-title-bg:cyan;
+	--c2x-photo-bg:#DDE1EC;
+
+	/* Registration / admission */
+	--c2x-reg-accent:#66ee66;
+	--c2x-reg-item-bg:#eeeeee;
+	--c2x-reg-input-bg:#ffffee;
+	--c2x-reg-input-must-bg:#FFCECE;
+	--c2x-reg-list-title-text:#000066;
+	--c2x-adm-item-bg:cyan;
+	--c2x-adm-input-bg:#eeeeee;
+	--c2x-adm-div-bg:#00009c;
+	--c2x-searchmask-bg:#f3f3f3;
+	--c2x-admit-searchmask-border:#6666ee;
+	--c2x-vi-data-text:maroon;
+
+	/* Calendar days / forms */
+	--c2x-saturday-bg:#ffffcc;
+	--c2x-sunday-bg:#ffff00;
+	--c2x-sunday-text:red;
+	--c2x-weekday-bg:white;
+	--c2x-input-bg:white;
+	--c2x-input-border:silver;
+	--c2x-input-text:black;
+
+	/* Capsule buttons (care2x-buttons.css values) */
+	--c2x-btn-border:#5b8a72;
+	--c2x-btn-bg-from:#ffffff;
+	--c2x-btn-bg-to:#dcefe4;
+	--c2x-btn-text:#14532d;
+	--c2x-btn-font:-apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+	--c2x-btn-font-size:12px;
+	--c2x-btn-radius:999px;
+	--c2x-btn-hover-from:#f2fbf5;
+	--c2x-btn-hover-to:#bfe3cf;
+	--c2x-btn-hover-border:#2f6b4f;
+	--c2x-btn-hover-text:#0b3d20;
+	--c2x-btn-active-from:#2e9e62;
+	--c2x-btn-active-to:#1e7a49;
+	--c2x-btn-active-border:#14532d;
+	--c2x-btn-active-text:#ffffff;
+	--c2x-btn-active-hover-from:#35b26e;
+	--c2x-btn-active-hover-to:#238754;
+
+	/* Mac / Capsule menu + language picker */
+	--c2x-menu-font:-apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+	--c2x-menu-text:#1d1d1f;
+	--c2x-menu-frost-from:rgba(255,255,255,.72);
+	--c2x-menu-frost-to:rgba(232,238,242,.62);
+	--c2x-menu-border:rgba(0,0,0,.12);
+	--c2x-capsule-border:rgba(0,0,0,.14);
+	--c2x-menu-shadow:0 2px 6px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9);
+	--c2x-capsule-shadow:0 2px 6px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.9);
+	--c2x-menu-tile-size:39px;
+	--c2x-menu-tile-radius:10px;
+	--c2x-menu-gap:4px;
+	--c2x-menu-icon-size:27px;
+	--c2x-capsule-width:132px;
+	--c2x-mac-card-border:rgba(0,0,0,.22);
+	--c2x-mac-card-highlight:rgba(255,255,255,.15);
+	--c2x-tooltip-bg:rgba(29,29,31,.92);
+	--c2x-tooltip-text:#fff;
+	--c2x-lang-panel-bg:#fff;
+	--c2x-lang-panel-border:rgba(0,0,0,.15);
+
+	/* Landing / desktop */
+	--c2x-landing-bg:#2b2350;
+	/* --c2x-desktop-image is set inline by PHP (user-selected image). */
+}
+
+/* --------------------------------------------------------------------------
+   2. Base + legacy components, 1:1 from themes/default/default.css.
+      Layered: the selected (unlayered) theme still wins in Stage A.
+   -------------------------------------------------------------------------- */
+@layer care2x.base{
+
+/* Overlay menu frame and landing load this file too; they never had the
+   theme body/table rules, so exclude them to keep visuals identical. */
+body:not(.care2x-overlay-menu):not(.care2x-landing){
+	margin-left:0px;
+	margin-top:0px;
+	margin-right:0px;
+	margin-bottom:0px;
+	overflow:scroll;
+	font-family:var(--c2x-font);
+	font-size:var(--c2x-font-size);
+	font-weight:normal;
+	color:var(--c2x-text);
+}
+
+body:not(.care2x-overlay-menu):not(.care2x-landing) table{
+	font-family:var(--c2x-font);
+	font-size:var(--c2x-font-size);
+	font-weight:normal;
+	color:var(--c2x-table-text);
+}
+
+table.main{
+	border:none;
+	border-width:0;
+	height:100%;
+	width:100%;
+	margin:0;
+	padding:0;
+}
+
+table.frame{
+	background-color:var(--c2x-frame);
+}
+
+.titlebar{
+	width:100%;
+	font-size:22px;
+	font-weight:bold;
+	color:var(--c2x-titlebar-text);
+	height:20px;
+	border-bottom:2px dotted var(--c2x-titlebar-border);
+}
+
+.hilite{
+	background-color:var(--c2x-hilite);
+}
+
+.submenu_item{
+	font-weight:bold;
+}
+
+.submenu{
+	background-color:var(--c2x-submenu-bg);
+}
+
+.submenu_frame{
+	background-color:var(--c2x-submenu-frame);
+}
+
+.submenu_title{
+	background-color:var(--c2x-submenu-title-bg);
+	font-size:14px;
+	font-weight:bold;
+	color:var(--c2x-submenu-title-text);
+}
+
+.submenu2_titlebar{
+	background-color:var(--c2x-submenu2-titlebar-bg);
+	font-size:12px;
+	font-weight:bold;
+	color:white;
+}
+
+.submenu2_list{
+	background-color:var(--c2x-submenu2-list-bg);
+	font-size:10px;
+}
+
+.submenu2_body{
+	background-color:var(--c2x-submenu2-body-bg);
+	font-size:12px;
+}
+
+.submenu2_body2{
+	background-color:var(--c2x-submenu2-body2-bg);
+	font-size:10px;
+}
+
+.submenu3_titlebar{
+	background-color:var(--c2x-submenu3-titlebar-bg);
+	font-size:12px;
+	font-weight:bold;
+	color:white;
+}
+
+.submenu3_body{
+	background-color:var(--c2x-submenu3-body-bg);
+	font-size:10px;
+	color:var(--c2x-submenu3-body-text);
+}
+
+td.vspace{
+	background-color:var(--c2x-surface-alt);
+}
+
+ul{
+	margin-left:20px;
+}
+
+.passborder{
+	background-color:var(--c2x-pass-border);
+}
+
+.passbody{
+	background-color:var(--c2x-pass-body);
+}
+
+.passmask{
+	background-color:var(--c2x-pass-mask);
+	margin:0px;
+}
+
+.passmaskframe{
+	background-color:var(--c2x-pass-mask-frame);
+	margin:0px;
+}
+
+.prompt{
+	color:var(--c2x-prompt-text);
+	font-size:16px;
+	font-weight:bold;
+}
+
+.warnprompt{
+	color:var(--c2x-warnprompt-text);
+	font-size:18px;
+	font-weight:bold;
+}
+
+.copyright{
+	font-size:9px;
+}
+
+.wardname{
+	font-weight:bold;
+	color:var(--c2x-wardname-text);
+}
+
+.wardlistrow1{
+	background-color:var(--c2x-row-alt);
+}
+
+.wardlistrow2{
+	background-color:var(--c2x-row-alt2);
+}
+
+.thinrow_vspacer{
+	height:1px;
+	background-color:#0000ee;
+}
+
+.wardlisttitlerow{
+	background-color:var(--c2x-row-title-bg);
+}
+
+.photo_id{
+	background-color:var(--c2x-photo-bg);
+	border:1px solid var(--c2x-border);
+}
+
+.reg_div{
+	background-color:var(--c2x-reg-accent);
+	height:5px;
+	border-bottom:1px solid green;
+}
+
+.reg_item{
+	background-color:var(--c2x-reg-item-bg);
+	padding:2px 6px 2px 6px;
+	border-bottom:1px solid green;
+}
+
+.reg_input{
+	background-color:var(--c2x-reg-input-bg);
+	padding-left:6px;
+}
+
+.reg_input_must{
+	background-color:var(--c2x-reg-input-must-bg);
+	padding-left:6px;
+}
+
+.reg_list_titlebar{
+	background-color:var(--c2x-reg-accent);
+	color:var(--c2x-reg-list-title-text);
+}
+
+.adm_item{
+	background-image:url(/gui/img/skin/default/tableHeaderbg3.gif);
+	background-color:var(--c2x-adm-item-bg);
+	padding:2px 6px 2px 6px;
+}
+
+.adm_input{
+	background-color:var(--c2x-adm-input-bg);
+	padding-left:6px;
+}
+
+.adm_div{
+	background-color:var(--c2x-adm-div-bg);
+	height:5px;
+	font-size:16px;
+	font-weight:bold;
+	color:white;
+}
+
+.adm_list_titlebar{
+	background-image:url(/gui/img/skin/default/tableHeaderbg3.gif);
+}
+
+.vi_data{
+	font-weight:bold;
+	color:var(--c2x-vi-data-text);
+	padding:2px 6px 2px 6px;
+}
+
+hr{
+	line-height:1px;
+	color:teal;
+}
+
+.saturday{
+	background-color:var(--c2x-saturday-bg);
+	padding-left:6px;
+	padding-right:6px;
+}
+
+.sunday{
+	background-color:var(--c2x-sunday-bg);
+	color:var(--c2x-sunday-text);
+	padding-left:6px;
+	padding-right:6px;
+}
+
+.weekday{
+	background-color:var(--c2x-weekday-bg);
+	padding-left:6px;
+	padding-right:6px;
+}
+
+.form_element{
+	background:var(--c2x-input-bg);
+	border:1px solid var(--c2x-input-border);
+	padding:2px;
+	color:var(--c2x-input-text);
+	margin-left:5px;
+}
+
+.reg_searchmask{
+	background-color:var(--c2x-searchmask-bg);
+}
+
+.reg_searchmask_border{
+	background-color:var(--c2x-reg-accent);
+}
+
+.admit_searchmask{
+	background-color:var(--c2x-searchmask-bg);
+}
+
+.admit_searchmask_border{
+	background-color:var(--c2x-admit-searchmask-border);
+}
+
+/* Link colors are overridden by user configuration (emitted by PHP). */
+a:link{
+	text-decoration:none;
+}
+
+a:visited{
+	text-decoration:none;
+}
+
+a:hover{
+	text-decoration:underline;
+}
+
+a:active{
+	text-decoration:none;
+}
+
+a:visited:active{
+	text-decoration:none;
+}
+
+a:visited:hover{
+	text-decoration:underline;
+}
+
+/* Triage colors are semantic; keep literal. */
+.triageWhite{
+	text-transform:uppercase;
+	background-color:#FFFFFF;
+	font-weight:bolder;
+	font-variant:small-caps;
+}
+
+.triageGreen{
+	text-transform:uppercase;
+	background-color:#00FF00;
+	font-weight:bolder;
+	font-variant:small-caps;
+}
+
+.triageYellow{
+	text-transform:uppercase;
+	background-color:#FFFF00;
+	font-weight:bolder;
+	font-variant:small-caps;
+}
+
+.triageRed{
+	text-transform:uppercase;
+	background-color:#FF0000;
+	font-weight:bolder;
+	font-variant:small-caps;
+}
+
+.fadedOut{
+	opacity:0.7;
+}
+
+.fadedOut:hover{
+	opacity:1;
+}
+
+} /* @layer care2x.base */
+
+/* --------------------------------------------------------------------------
+   3. Capsule buttons (absorbed from care2x-buttons.css, same values).
+      care2x-buttons.css stays for on-demand emission on pages without
+      the central loader; this copy is loaded after it and wins ties.
+   -------------------------------------------------------------------------- */
+.care2x-btn{
+	display:inline-block;
+	padding:4px 16px;
+	margin:2px 3px;
+	border:1px solid var(--c2x-btn-border);
+	border-radius:var(--c2x-btn-radius);
+	background:linear-gradient(to bottom,var(--c2x-btn-bg-from),var(--c2x-btn-bg-to));
+	color:var(--c2x-btn-text) !important;
+	font-family:var(--c2x-btn-font);
+	font-size:var(--c2x-btn-font-size);
+	font-weight:bold;
+	line-height:1.5;
+	text-decoration:none !important;
+	text-align:center;
+	vertical-align:middle;
+	cursor:pointer;
+	box-shadow:0 1px 2px rgba(0,0,0,.18);
+	white-space:nowrap;
+}
+.care2x-btn:hover{
+	background:linear-gradient(to bottom,var(--c2x-btn-hover-from),var(--c2x-btn-hover-to));
+	border-color:var(--c2x-btn-hover-border);
+	color:var(--c2x-btn-hover-text) !important;
+	text-decoration:none !important;
+}
+.care2x-btn:active{
+	background:linear-gradient(to bottom,var(--c2x-btn-hover-to),var(--c2x-btn-bg-to));
+	box-shadow:inset 0 1px 3px rgba(0,0,0,.25);
+}
+.care2x-btn-active{
+	background:linear-gradient(to bottom,var(--c2x-btn-active-from),var(--c2x-btn-active-to));
+	border-color:var(--c2x-btn-active-border);
+	color:var(--c2x-btn-active-text) !important;
+}
+.care2x-btn-active:hover{
+	background:linear-gradient(to bottom,var(--c2x-btn-active-hover-from),var(--c2x-btn-active-hover-to));
+	color:var(--c2x-btn-active-text) !important;
+}
+button.care2x-btn,input.care2x-btn{
+	-webkit-appearance:none;
+	appearance:none;
+}
+.care2x-btn-titlebar{
+	padding:1px 12px;
+	margin:1px 2px;
+	font-size:11px;
+	line-height:1.6;
+}
+
+/* --------------------------------------------------------------------------
+   4. Mac Style / Capsule Style menu, language picker, overlay frame
+      (moved from inline <style> in gui_indexframe.php and
+      main/menu/{mac_style,capsule_style}/mainmenu.inc.php, same values)
+   -------------------------------------------------------------------------- */
+html:has(>body.care2x-overlay-menu),body.care2x-overlay-menu{background-color:transparent!important}
+body.care2x-overlay-menu{background-image:var(--c2x-desktop-image)!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-position:left top;background-size:auto 100vh}
+body.care2x-overlay-menu table,body.care2x-overlay-menu td{background-color:transparent!important}
+body.care2x-overlay-menu>table font{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+
+.care2x-mac-card{width:fit-content;margin:4px auto 4px 2px;border:1px solid var(--c2x-mac-card-border);border-radius:14px;background:transparent;padding:4px;box-shadow:inset 0 0 0 1px var(--c2x-mac-card-highlight)}
+.care2x-mac-lang{position:relative;padding:4px 0 0;text-align:center;font-family:var(--c2x-menu-font)}
+.care2x-mac-lang-btn{width:var(--c2x-menu-tile-size);height:var(--c2x-menu-tile-size);margin:0 auto;border-radius:var(--c2x-menu-tile-radius);display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--c2x-menu-frost-from),var(--c2x-menu-frost-to));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--c2x-menu-border);box-shadow:var(--c2x-menu-shadow);cursor:pointer;padding:0;transition:transform .12s ease,box-shadow .12s ease}
+.care2x-mac-lang-btn:hover,.care2x-mac-lang-btn:focus{transform:translateY(-2px) scale(1.05);box-shadow:0 6px 14px rgba(0,0,0,.22)}
+.care2x-mac-lang-btn{position:relative}
+.care2x-mac-lang-btn::after{content:attr(data-tooltip);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);z-index:100;background:var(--c2x-tooltip-bg);color:var(--c2x-tooltip-text);font-size:11px;line-height:1.2;padding:4px 7px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden}
+.care2x-mac-lang-btn:hover::after,.care2x-mac-lang-btn:focus-visible::after{opacity:1;visibility:visible}
+.care2x-capsule-lang-btn{display:flex;align-items:center;justify-content:center;width:var(--c2x-capsule-width);min-height:28px;margin:0 auto;padding:4px 8px;box-sizing:border-box;border-radius:999px;color:var(--c2x-menu-text);font-family:var(--c2x-menu-font);font-size:12px;line-height:1.15;text-align:center;background:linear-gradient(180deg,var(--c2x-menu-frost-from),var(--c2x-menu-frost-to));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--c2x-capsule-border);box-shadow:var(--c2x-capsule-shadow);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.care2x-capsule-lang-btn:hover,.care2x-capsule-lang-btn:focus{transform:translateY(-1px) scale(1.03);box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.9)}
+.care2x-capsule-lang-btn:active{transform:scale(.97)}
+.care2x-mac-lang-panel{display:none;position:fixed;left:8px;top:8px;z-index:2147483647;background:var(--c2x-lang-panel-bg);border:1px solid var(--c2x-lang-panel-border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:8px;width:136px;max-width:calc(100vw - 8px);box-sizing:border-box;text-align:left;font-size:13px;color:var(--c2x-menu-text)}
+.care2x-mac-lang-panel.open{display:block}
+.care2x-mac-lang-panel select{width:100%;margin:6px 0}
+
+.care2x-mac-menu{display:grid;grid-template-columns:repeat(2,var(--c2x-menu-tile-size));justify-content:center;column-gap:var(--c2x-menu-gap);row-gap:var(--c2x-menu-gap);padding:0;box-sizing:border-box;font-family:var(--c2x-menu-font)}
+.care2x-mac-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;color:var(--c2x-menu-text)}
+.care2x-mac-tile::after{content:attr(data-tooltip);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);z-index:100;background:var(--c2x-tooltip-bg);color:var(--c2x-tooltip-text);font-size:11px;line-height:1.2;padding:4px 7px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden}
+.care2x-mac-tile:hover::after,.care2x-mac-tile:focus-visible::after{opacity:1;visibility:visible}
+.care2x-mac-icon{width:var(--c2x-menu-tile-size);height:var(--c2x-menu-tile-size);border-radius:var(--c2x-menu-tile-radius);display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--c2x-menu-frost-from),var(--c2x-menu-frost-to));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--c2x-menu-border);box-shadow:var(--c2x-menu-shadow);transition:transform .12s ease,box-shadow .12s ease}
+.care2x-mac-icon img{max-width:var(--c2x-menu-icon-size);max-height:var(--c2x-menu-icon-size);border:0}
+.care2x-mac-tile:hover .care2x-mac-icon,.care2x-mac-tile:focus .care2x-mac-icon{transform:translateY(-2px) scale(1.05);box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.9)}
+.care2x-mac-tile:active .care2x-mac-icon{transform:scale(.96)}
+
+.care2x-capsule-menu{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 2px;box-sizing:border-box;font-family:var(--c2x-menu-font)}
+.care2x-capsule{display:flex;align-items:center;justify-content:center;width:var(--c2x-capsule-width);min-height:28px;padding:4px 8px;box-sizing:border-box;border-radius:999px;text-decoration:none;color:var(--c2x-menu-text);font-size:12px;line-height:1.15;text-align:center;background:linear-gradient(180deg,var(--c2x-menu-frost-from),var(--c2x-menu-frost-to));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--c2x-capsule-border);box-shadow:var(--c2x-capsule-shadow);transition:transform .12s ease,box-shadow .12s ease}
+.care2x-capsule:hover,.care2x-capsule:focus{transform:translateY(-1px) scale(1.03);box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.9)}
+.care2x-capsule:active{transform:scale(.97)}
+
+/* --------------------------------------------------------------------------
+   5. Landing page (main/landing.php; image URL set inline as a token)
+   -------------------------------------------------------------------------- */
+html.care2x-landing,body.care2x-landing{margin:0;padding:0;height:100%;background-color:var(--c2x-landing-bg)}
+body.care2x-landing{background-image:var(--c2x-desktop-image);background-repeat:no-repeat;background-position:-150px top;background-size:auto 100vh}
+
+/* --------------------------------------------------------------------------
+   6. Utilities for Stage C presentational sweeps (unused in Stage A)
+   -------------------------------------------------------------------------- */
+.c2x-text-danger{color:var(--c2x-danger)}
+.c2x-text-primary{color:var(--c2x-primary)}
+.c2x-text-muted{color:#666666}
+.c2x-bg-surface{background-color:var(--c2x-surface)}
+.c2x-bg-hilite{background-color:var(--c2x-hilite)}
+.c2x-center{text-align:center}
+.c2x-bold{font-weight:bold}
+
+/* --------------------------------------------------------------------------
+   7. Right-frame (CONTENTS) card — 2026-12-23 redesign
+      Every page that renders in the CONTENTS frame sits in one frosted
+      card at ~50% transparency over the selected desktop image, seamless
+      with the Mac/Capsule menu frame and landing page.
+      Activation: inc_css_a_hilitebu.php adds class care2x-contents to
+      <html> only when window.name === 'CONTENTS', so popups, print
+      windows and direct top-level pages are untouched. The body itself
+      is the card — no DOM wrapping — so forms, scripts and tables keep
+      their exact structure. @media print removes the card entirely;
+      PDF output is generated server-side and never sees this file.
+      Tune from the tokens below.
+   -------------------------------------------------------------------------- */
+:root{
+	--c2x-card-bg:rgba(255,255,255,.50);
+	--c2x-card-border:rgba(255,255,255,.55);
+	--c2x-card-radius:16px;
+	--c2x-card-margin:14px;
+	--c2x-card-padding:14px;
+	--c2x-card-blur:10px;
+	--c2x-card-shadow:0 8px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.65);
+}
+html.care2x-contents{
+	background-color:var(--c2x-landing-bg);
+	background-image:var(--c2x-desktop-image);
+	background-repeat:no-repeat;
+	background-attachment:fixed;
+	/* No-JS fallback assumes the 150px menu frame; the loader script
+	   repositions/sizes against the whole top window (seamless). */
+	background-position:-150px top;
+	background-size:auto 100vh;
+}
+html.care2x-contents body{
+	box-sizing:border-box;
+	margin:var(--c2x-card-margin);
+	padding:var(--c2x-card-padding);
+	min-height:calc(100vh - (var(--c2x-card-margin) * 2));
+	background-color:var(--c2x-card-bg) !important;
+	background-image:none !important;
+	border:1px solid var(--c2x-card-border);
+	border-radius:var(--c2x-card-radius);
+	box-shadow:var(--c2x-card-shadow);
+	backdrop-filter:blur(var(--c2x-card-blur)) saturate(1.15);
+	-webkit-backdrop-filter:blur(var(--c2x-card-blur)) saturate(1.15);
+	overflow-x:auto;
+}
+/* Neutralize only the page-sized background carriers so the frosted
+   card shows through; inner panels/rows keep their own colors. */
+html.care2x-contents body>table,
+html.care2x-contents body>form>table,
+html.care2x-contents body>table>tbody.main>tr>td{
+	background-color:transparent !important;
+}
+html.care2x-contents body>table{max-width:100%}
+
+/* Title header tweaks (2026-12-23): no blue background, no fancy dotted
+   bottom border, tightened towards the top of the card. The blue came
+   from bgcolor="{{$top_bgcolor}}" cells in header_topblock.tpl and the
+   border from the theme's .titlebar rule (unlayered theme beats the
+   layered copy in section 2), so these overrides are unlayered and
+   scoped to the CONTENTS card; popups/print keep the legacy look. */
+html.care2x-contents body{padding-top:6px}
+html.care2x-contents table.titlebar,
+html.care2x-contents tr.titlebar,
+html.care2x-contents .titlebar{
+	background-color:transparent !important;
+	background-image:none !important;
+	border-bottom:none !important;
+	height:auto;
+	margin:0;
+}
+html.care2x-contents table.titlebar td[bgcolor],
+html.care2x-contents .titlebar>tbody>tr>td,
+html.care2x-contents .titlebar td{
+	background-color:transparent !important;
+	background-image:none !important;
+	border-bottom:none !important;
+	padding-top:0;
+	padding-bottom:2px;
+}
+/* mainframe.tpl gives the title row height="35"; let it hug the title. */
+html.care2x-contents body>table>tbody.main>tr:first-child>td{
+	height:auto !important;
+	padding:0;
+}
+/* Bright green bar above the form: .reg_div (#66ee66 divider under the
+   registration tabs; .adm_div is its admission twin). The cell also
+   carries subtitle/warning text, so neutralize the bar, don't hide it. */
+html.care2x-contents td.reg_div,
+html.care2x-contents td.adm_div,
+html.care2x-contents .reg_div,
+html.care2x-contents .adm_div{
+	background-color:transparent !important;
+	background-image:none !important;
+	border-bottom:none !important;
+	height:auto;
+}
+/* Title icon removed (2026-12-23): $sTitleImage sits in the first
+   titlebar cell (header_topblock.tpl); Help/Close live in the second
+   cell and stay. Scoped to the CONTENTS card. */
+html.care2x-contents table.titlebar td:first-child img{
+	display:none !important;
+}
+/* Form palette (2026-12-23): complementary to the desktop + Care2X
+   teal/green buttons — teal and warm coral/amber are complements.
+   Labels get a soft teal tint, inputs warm ivory, required cells a
+   soft coral (still clearly distinct from ivory, so the required
+   indication survives) with a coral edge. Semi-transparent so the
+   frosted card/desktop shows through instead of opaque pink/cream.
+   Tune from the tokens. */
+:root{
+	--c2x-form-label-bg:rgba(13,92,99,.16);
+	--c2x-form-label-text:#10333a;
+	--c2x-form-input-bg:rgba(255,248,235,.72);
+	--c2x-form-required-bg:rgba(255,183,165,.58);
+	--c2x-form-required-edge:#e0653a;
+	--c2x-form-row-border:rgba(13,92,99,.18);
+}
+html.care2x-contents td.reg_item,
+html.care2x-contents td.adm_item,
+html.care2x-contents .reg_item,
+html.care2x-contents .adm_item{
+	background-color:var(--c2x-form-label-bg) !important;
+	background-image:none !important;
+	color:var(--c2x-form-label-text);
+	border-bottom:1px solid var(--c2x-form-row-border) !important;
+}
+html.care2x-contents td.reg_input,
+html.care2x-contents td.adm_input,
+html.care2x-contents .reg_input,
+html.care2x-contents .adm_input{
+	background-color:var(--c2x-form-input-bg) !important;
+	background-image:none !important;
+	border-bottom:1px solid var(--c2x-form-row-border) !important;
+}
+html.care2x-contents td.reg_input_must,
+html.care2x-contents .reg_input_must{
+	background-color:var(--c2x-form-required-bg) !important;
+	background-image:none !important;
+	border-bottom:1px solid var(--c2x-form-row-border) !important;
+	box-shadow:inset 3px 0 0 var(--c2x-form-required-edge);
+}
+/* Form as card (2026-12-23): registration/admission form tables
+   (no class of their own; identified by their reg_/adm_ cells)
+   get rounded corners, border and shadow inside the page card.
+   Corner cells carry the radius since table overflow clipping is
+   unreliable with separated borders. */
+:root{
+	--c2x-form-card-radius:14px;
+	--c2x-form-card-border:rgba(13,92,99,.28);
+	--c2x-form-card-shadow:0 4px 18px rgba(16,51,58,.18),inset 0 1px 0 rgba(255,255,255,.6);
+}
+html.care2x-contents table:has(>tbody>tr>td.reg_item),
+html.care2x-contents table:has(>tbody>tr>td.adm_item),
+html.care2x-contents table:has(>tr>td.reg_item),
+html.care2x-contents table:has(>tr>td.adm_item){
+	border:1px solid var(--c2x-form-card-border) !important;
+	border-radius:var(--c2x-form-card-radius);
+	border-collapse:separate !important;
+	border-spacing:0 !important;
+	box-shadow:var(--c2x-form-card-shadow);
+	overflow:hidden;
+}
+html.care2x-contents table:has(>tbody>tr>td.reg_item)>tbody>tr:first-child>td:first-child,
+html.care2x-contents table:has(>tbody>tr>td.adm_item)>tbody>tr:first-child>td:first-child{border-top-left-radius:var(--c2x-form-card-radius)}
+html.care2x-contents table:has(>tbody>tr>td.reg_item)>tbody>tr:first-child>td:last-child,
+html.care2x-contents table:has(>tbody>tr>td.adm_item)>tbody>tr:first-child>td:last-child{border-top-right-radius:var(--c2x-form-card-radius)}
+html.care2x-contents table:has(>tbody>tr>td.reg_item)>tbody>tr:last-child>td:first-child,
+html.care2x-contents table:has(>tbody>tr>td.adm_item)>tbody>tr:last-child>td:first-child{border-bottom-left-radius:var(--c2x-form-card-radius)}
+html.care2x-contents table:has(>tbody>tr>td.reg_item)>tbody>tr:last-child>td:last-child,
+html.care2x-contents table:has(>tbody>tr>td.adm_item)>tbody>tr:last-child>td:last-child{border-bottom-right-radius:var(--c2x-form-card-radius)}
+@media print{
+	html.care2x-contents{background:#fff !important;background-image:none !important}
+	html.care2x-contents body{
+		margin:0;padding:0;min-height:0;background:#fff !important;
+		border:none;border-radius:0;box-shadow:none;
+		backdrop-filter:none;-webkit-backdrop-filter:none;
+	}
+}
+
+html.care2x-contents,html.care2x-contents body,html.care2x-contents td,html.care2x-contents th,html.care2x-contents input,html.care2x-contents select,html.care2x-contents textarea,html.care2x-contents button,html.care2x-contents font{font-family:-apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important}
+/* Picture Preview placeholder + actual patient photo: rounded corners */
+html.care2x-contents td.photo_id img,
+html.care2x-contents img[name="headpic"]{
+	border-radius:14px;
+	overflow:hidden;
+	border:none;
+	box-shadow:none;
+}
+/* Search section as card (2026-12-23): .reg_searchmask_border outer
+   table's green accent background showed as a thick green frame around
+   the search box (admit twin likewise). Replace with frosted card:
+   outer table is the card, inner table transparent. */
+:root{
+	--c2x-search-card-bg:rgba(255,255,255,.55);
+	--c2x-search-card-border:rgba(13,92,99,.28);
+	--c2x-search-card-radius:14px;
+	--c2x-search-card-shadow:0 4px 18px rgba(16,51,58,.18),inset 0 1px 0 rgba(255,255,255,.6);
+}
+html.care2x-contents table.reg_searchmask_border,
+html.care2x-contents table.admit_searchmask_border,
+html.care2x-contents .reg_searchmask_border,
+html.care2x-contents .admit_searchmask_border{
+	background-color:var(--c2x-search-card-bg) !important;
+	background-image:none !important;
+	border:1px solid var(--c2x-search-card-border) !important;
+	border-radius:var(--c2x-search-card-radius);
+	border-collapse:separate !important;
+	border-spacing:0 !important;
+	box-shadow:var(--c2x-search-card-shadow);
+	backdrop-filter:blur(8px);
+	-webkit-backdrop-filter:blur(8px);
+	overflow:hidden;
+}
+html.care2x-contents table.reg_searchmask,
+html.care2x-contents table.admit_searchmask,
+html.care2x-contents .reg_searchmask,
+html.care2x-contents .admit_searchmask{
+	background-color:transparent !important;
+	background-image:none !important;
+	border:none !important;
+}
+html.care2x-contents table.reg_searchmask_border>tbody>tr>td,
+html.care2x-contents table.admit_searchmask_border>tbody>tr>td{
+	background-color:transparent !important;
+	border-radius:var(--c2x-search-card-radius);
+}
+@media print{
+	html.care2x-contents table.reg_searchmask_border,
+	html.care2x-contents table.admit_searchmask_border{
+		background:#fff !important;border:none !important;box-shadow:none;
+		backdrop-filter:none;-webkit-backdrop-filter:none;
+	}
+}
+/* popSearchWin popup (2026-12-23): data_search.php citytown/insurance/
+   ethnic/immunization popup. Popups are excluded from the CONTENTS
+   card (window name is wblabel<sid>, not CONTENTS), so the search
+   section gets its own card here: outer table was bgcolor #66ee66
+   showing as a thick green frame around the search mask. */
+body.care2x-popup-search{
+	font-family:-apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+	margin:14px;
+}
+body.care2x-popup-search table.care2x-popup-search-card{
+	background-color:var(--c2x-search-card-bg) !important;
+	background-image:none !important;
+	border:1px solid var(--c2x-search-card-border) !important;
+	border-radius:var(--c2x-search-card-radius);
+	border-collapse:separate !important;
+	border-spacing:0 !important;
+	box-shadow:var(--c2x-search-card-shadow);
+	backdrop-filter:blur(8px);
+	-webkit-backdrop-filter:blur(8px);
+	overflow:hidden;
+}
+body.care2x-popup-search table.care2x-popup-search-card>tbody>tr>td,
+body.care2x-popup-search table.care2x-popup-search-card table,
+body.care2x-popup-search table.care2x-popup-search-card table tr{
+	background-color:transparent !important;
+	background-image:none !important;
+	border:none !important;
+}
+body.care2x-popup-search table.care2x-popup-results{
+	border-collapse:separate;
+	border-spacing:0;
+	border-radius:10px;
+	overflow:hidden;
+}
+body.care2x-popup-search tr.care2x-popup-results-head{
+	background-color:rgba(13,92,99,.16) !important;
+	background-image:none !important;
+}
+@media print{
+	body.care2x-popup-search table.care2x-popup-search-card{
+		background:#fff !important;border:none !important;box-shadow:none;
+		backdrop-filter:none;-webkit-backdrop-filter:none;
+	}
+}
+
+/* Search modal (2026-12-23): popSearchWin in-page <dialog> with
+   data_search.php in an iframe; frosted card over blurred backdrop. */
+dialog.care2x-search-modal{
+	border:1px solid var(--c2x-search-card-border);
+	border-radius:16px;
+	padding:10px;
+	background:var(--c2x-search-card-bg);
+	backdrop-filter:blur(10px);
+	-webkit-backdrop-filter:blur(10px);
+	box-shadow:0 18px 50px rgba(0,0,0,.35);
+	max-width:min(480px,94vw);
+	max-height:92vh;
+}
+dialog.care2x-search-modal::backdrop{
+	background:rgba(20,30,40,.35);
+	backdrop-filter:blur(4px);
+	-webkit-backdrop-filter:blur(4px);
+}
+.care2x-search-modal-frame{
+	display:block;
+	width:min(440px,90vw);
+	height:min(600px,84vh);
+	border:none;
+	background:transparent;
+}
+.care2x-search-modal-close{
+	position:absolute;
+	top:6px;right:10px;
+	border:none;background:transparent;
+	font-size:22px;line-height:1;cursor:pointer;
+	color:rgba(13,92,99,.8);
+	z-index:1;
+}
+body.care2x-modal-search{margin:6px;background:transparent}
+
+/* Modal search centering (2026-12-23): card + results middle */
+body.care2x-popup-search{text-align:center}
+body.care2x-popup-search table.care2x-popup-search-card,
+body.care2x-popup-search table.care2x-popup-results{width:min(400px,100%);box-sizing:border-box;margin-left:auto;margin-right:auto}
+body.care2x-popup-search table.care2x-popup-results{margin-top:14px}
+
+/* All search masks as card (2026-12-23) */
+html.care2x-contents table.care2x-searchmask{background:var(--c2x-search-card-bg)!important;border:1px solid var(--c2x-search-card-border);border-radius:var(--c2x-search-card-radius);box-shadow:var(--c2x-search-card-shadow);border-collapse:separate;margin:10px auto}
+html.care2x-contents table.care2x-searchmask>tbody>tr,html.care2x-contents table.care2x-searchmask>tbody>tr>td{background:transparent!important;border-radius:var(--c2x-search-card-radius)}
+body.care2x-popup-search table.care2x-searchmask{margin:0 auto;background:transparent!important}
+body.care2x-popup-search table.care2x-searchmask>tbody>tr{background:transparent!important}
+@media print{html.care2x-contents table.care2x-searchmask{box-shadow:none;background:#fff!important}}
+
+/* Medocs search section as card (2026-12-23): outer table was
+   bgcolor #6666ee showing as thick blue frame around search mask.
+   Warm ivory complements teal/green palette + sunrise desktop. */
+:root{--c2x-medocs-search-card-bg:linear-gradient(135deg,rgba(255,248,235,.68),rgba(13,92,99,.14));}
+html.care2x-contents table.care2x-medocs-search-card{background:var(--c2x-medocs-search-card-bg)!important;border:1px solid var(--c2x-search-card-border);border-radius:var(--c2x-search-card-radius);box-shadow:var(--c2x-search-card-shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-collapse:separate;border-spacing:0;overflow:hidden}
+html.care2x-contents table.care2x-medocs-search-card>tbody>tr,html.care2x-contents table.care2x-medocs-search-card>tbody>tr>td{background:transparent!important;border-radius:var(--c2x-search-card-radius)}
+html.care2x-contents table.care2x-medocs-search-card table.care2x-searchmask{background:transparent!important;border:none;box-shadow:none;margin:0}
+@media print{html.care2x-contents table.care2x-medocs-search-card{background:#fff!important;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+html.care2x-contents .care2x-medocs-result-card{background:var(--c2x-medocs-search-card-bg)!important;border:1px solid var(--c2x-search-card-border);border-radius:var(--c2x-search-card-radius);box-shadow:var(--c2x-search-card-shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:14px;margin-top:14px;width:fit-content;max-width:100%}
+html.care2x-contents table.care2x-medocs-result-list{border-collapse:separate;border-spacing:0;margin-top:10px}
+@media print{html.care2x-contents .care2x-medocs-result-card{background:#fff!important;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Capsule search (2026-12-23): search input pill-shaped, Search
+   button inline beside it. Main masks (patient/reg/admit/modal/
+   medocs) use .care2x-search-row; generic searchkey/keyword inputs
+   elsewhere get the capsule shape too. */
+:root{--c2x-search-input-bg:rgba(255,255,255,.85);--c2x-search-input-border:rgba(13,92,99,.35)}
+.care2x-search-prompt{margin:2px 2px 8px}
+.care2x-search-row{display:flex;align-items:center;gap:8px}
+.care2x-search-row input[type="text"]{flex:1 1 auto;min-width:0}
+.care2x-search-row .care2x-btn{flex:0 0 auto;white-space:nowrap;margin:0}
+.care2x-search-options{margin-top:8px}
+html.care2x-contents input[name="searchkey"],
+html.care2x-contents input[name="keyword"],
+html.care2x-contents input[name="search_key"],
+body.care2x-popup-search input[name="searchkey"],
+body.care2x-popup-search input[name="keyword"],
+.care2x-search-row input[type="text"]{
+	border-radius:999px;
+	border:1px solid var(--c2x-search-input-border);
+	background:var(--c2x-search-input-bg);
+	padding:7px 16px;
+	box-sizing:border-box;
+	vertical-align:middle;
+	outline:none;
+}
+html.care2x-contents input[name="searchkey"]:focus,
+html.care2x-contents input[name="keyword"]:focus,
+body.care2x-popup-search input[name="searchkey"]:focus,
+.care2x-search-row input[type="text"]:focus{
+	border-color:rgba(13,92,99,.7);
+	box-shadow:0 0 0 3px rgba(13,92,99,.18);
+}
+@media print{.care2x-search-row input[type="text"]{box-shadow:none}}
+
+/* Nursing search section as card (2026-12-23): outer table bgcolor
+   #999999 (main search) / black cell (bed-assign) showed as thick
+   border frame around inner #eeeeee/#ffffcc mask. Frosted card. */
+html.care2x-contents table.care2x-nursing-search-card{background:var(--c2x-search-card-bg)!important;border:1px solid var(--c2x-search-card-border);border-radius:var(--c2x-search-card-radius);box-shadow:var(--c2x-search-card-shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-collapse:separate;border-spacing:0;overflow:hidden}
+html.care2x-contents table.care2x-nursing-search-card>tbody>tr,html.care2x-contents table.care2x-nursing-search-card>tbody>tr>td,html.care2x-contents table.care2x-nursing-search-card table,html.care2x-contents table.care2x-nursing-search-card table tr{background:transparent!important;border:none!important;border-radius:var(--c2x-search-card-radius)}
+@media print{html.care2x-contents table.care2x-nursing-search-card{background:#fff!important;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Admission options list as card (2026-12-23), red angle arrow removed */
+html.care2x-contents .care2x-options-card{background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px;margin:8px}
+html.care2x-contents .care2x-options-card table,html.care2x-contents .care2x-options-card tr,html.care2x-contents .care2x-options-card td{background:transparent!important;border:none!important}
+@media print{html.care2x-contents .care2x-options-card{background:#fff;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Admission archive form as card (2026-12-23) */
+html.care2x-contents .care2x-archive-card{background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:14px;margin:8px;width:fit-content;max-width:100%}
+html.care2x-contents .care2x-archive-card table,html.care2x-contents .care2x-archive-card tr,html.care2x-contents .care2x-archive-card td{background:transparent!important;background-image:none!important;border:none!important}
+@media print{html.care2x-contents .care2x-archive-card{background:#fff;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Notes & Reports 3 columns: patient tight left | menu | contents card inside notes card */
+html.care2x-contents .care2x-notes-layout{display:flex;gap:8px;align-items:stretch;width:100%;box-sizing:border-box}
+html.care2x-contents .care2x-notes-patient{flex:0 0 240px;min-width:0}
+html.care2x-contents .care2x-notes-patient table{width:100%}
+html.care2x-contents .care2x-notes-card{flex:1 1 0;min-width:0;width:100%;box-sizing:border-box;display:flex;gap:8px;align-items:stretch;background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px}
+html.care2x-contents .care2x-notes-menu{flex:0 0 180px;min-width:0}
+html.care2x-contents .care2x-notes-menu td{padding-left:4px;padding-right:4px}
+html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form>table{width:100%}
+html.care2x-contents .care2x-notes-menu table{width:100%}
+html.care2x-contents .care2x-notes-card .care2x-options-card{background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;margin:0}
+html.care2x-contents .care2x-notes-result-card{flex:1 1 0;min-width:0;box-sizing:border-box;background:rgba(255,255,255,.55);border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:8px}
+html.care2x-contents .care2x-photo-above{padding:8px}
+@media(max-width:700px){html.care2x-contents .care2x-notes-card{flex-direction:column}html.care2x-contents .care2x-notes-menu{flex:auto;width:100%}html.care2x-contents .care2x-notes-result-card{width:100%;box-sizing:border-box}}
+@media(max-width:760px){html.care2x-contents .care2x-notes-layout{flex-direction:column}html.care2x-contents .care2x-notes-patient{flex:auto;width:100%}}
+@media print{html.care2x-contents .care2x-notes-card,html.care2x-contents .care2x-notes-result-card{background:#fff;border:none;box-shadow:none}}
+
+/* Notes tables rounded corners (2026-12-23): patient strip + results
+   table. Results header row carries adm_item on <tr>, not cells, so
+   the form-card :has(td.adm_item) rule missed it. Corner cells carry
+   radius; table clips. */
+html.care2x-contents .care2x-notes-patient>table,
+html.care2x-contents .care2x-notes-result-card>table,
+html.care2x-contents .care2x-notes-result-card>form>table{border:1px solid var(--c2x-form-card-border,rgba(13,92,99,.28));border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:var(--c2x-form-card-shadow,0 4px 18px rgba(16,51,58,.18))}
+html.care2x-contents .care2x-notes-patient>table>tbody>tr:first-child>td:first-child,
+html.care2x-contents .care2x-notes-result-card>table>tbody>tr:first-child>td:first-child,
+html.care2x-contents .care2x-notes-result-card>form>table>tbody>tr:first-child>td:first-child{border-top-left-radius:14px}
+html.care2x-contents .care2x-notes-patient>table>tbody>tr:first-child>td:last-child,
+html.care2x-contents .care2x-notes-result-card>table>tbody>tr:first-child>td:last-child,
+html.care2x-contents .care2x-notes-result-card>form>table>tbody>tr:first-child>td:last-child{border-top-right-radius:14px}
+html.care2x-contents .care2x-notes-patient>table>tbody>tr:last-child>td:first-child,
+html.care2x-contents .care2x-notes-result-card>table>tbody>tr:last-child>td:first-child,
+html.care2x-contents .care2x-notes-result-card>form>table>tbody>tr:last-child>td:first-child{border-bottom-left-radius:14px}
+html.care2x-contents .care2x-notes-patient>table>tbody>tr:last-child>td:last-child,
+html.care2x-contents .care2x-notes-result-card>table>tbody>tr:last-child>td:last-child,
+html.care2x-contents .care2x-notes-result-card>form>table>tbody>tr:last-child>td:last-child{border-bottom-right-radius:14px}
+@media print{html.care2x-contents .care2x-notes-patient>table,html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form>table{border:none;box-shadow:none;border-radius:0}}
+
+html.care2x-contents .care2x-notes-back{margin:8px 0 0;text-align:left}
+
+html.care2x-contents .care2x-notes-result-card>form>table td:first-child{width:1%;white-space:nowrap}
+html.care2x-contents .care2x-notes-result-card textarea[name="notes"]{width:100%;box-sizing:border-box;resize:vertical}
+html.care2x-contents .care2x-notes-newrec{margin:10px 0 0}
+/* Notes AJAX (2026-12-23): active menu item + loading fade */
+html.care2x-contents .care2x-notes-menu a.care2x-notes-active{display:block;font-weight:700;color:rgba(13,92,99,.95);background:rgba(13,92,99,.12);border-radius:8px;padding:2px 6px;margin:-2px -6px}
+html.care2x-contents .care2x-notes-result-card{transition:opacity .15s ease}
+html.care2x-contents .care2x-notes-result-card.care2x-notes-loading{opacity:.45;pointer-events:none}
+
+/* Person registration like Notes (2026-12-23): patient card tight fixed left,
+   options card right fills, no icons/red arrow, rounded table */
+html.care2x-contents .care2x-reg-layout{display:flex;gap:8px;align-items:stretch;width:100%;box-sizing:border-box}
+html.care2x-contents .care2x-reg-patient{flex:0 0 380px;width:380px;max-width:380px;min-width:0;box-sizing:border-box;background:rgba(255,255,255,.55);border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:8px}
+html.care2x-contents .care2x-reg-options{flex:0 0 auto;width:fit-content;max-width:260px}
+html.care2x-contents .care2x-reg-options .care2x-options-card{margin:0;height:100%;box-sizing:border-box;padding:8px 10px;width:fit-content}
+html.care2x-contents .care2x-reg-options td{padding-left:4px;padding-right:4px}
+html.care2x-contents .care2x-reg-patient>form>table{width:100%;border:1px solid var(--c2x-form-card-border,rgba(13,92,99,.28));border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:var(--c2x-form-card-shadow,0 4px 18px rgba(16,51,58,.18))}
+html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:first-child>td:first-child{border-top-left-radius:14px}
+html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:first-child>td:last-child{border-top-right-radius:14px}
+html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:last-child>td:first-child{border-bottom-left-radius:14px}
+html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:last-child>td:last-child{border-bottom-right-radius:14px}
+@media(max-width:700px){html.care2x-contents .care2x-reg-layout{flex-direction:column}html.care2x-contents .care2x-reg-patient{flex:auto;width:100%;max-width:none}html.care2x-contents .care2x-reg-options{flex:auto;width:100%}}
+@media print{html.care2x-contents .care2x-reg-patient{background:#fff;border:none;box-shadow:none}html.care2x-contents .care2x-reg-patient>form>table{border:none;box-shadow:none;border-radius:0}}
+html.care2x-contents .care2x-admit-options-cell{width:100%}
+html.care2x-contents .care2x-admit-options-cell .care2x-options-card{margin:0 0 0 8px;width:auto;box-sizing:border-box}
+/* Admission: card right of patient/menu fills available space (2026-12-23) */
+html.care2x-contents .care2x-admit-options-cell{width:100%;height:100%}
+html.care2x-contents .care2x-admit-options-cell .care2x-options-card{width:calc(100% - 8px);height:100%;min-height:100%;box-sizing:border-box}
+html.care2x-contents .care2x-admit-options-cell .care2x-options-card>table{width:100%}
+html.care2x-contents .care2x-notes-layout .care2x-notes-result-card{flex:1 1 auto;width:auto}
+
+/* Inner contents card fills available space (2026-12-23): outer table
+   auto-layout sized the flex row to content, so result card never grew.
+   Fixed layout + full-width cell gives flex row the real available width. */
+html.care2x-contents .care2x-option-frame{width:100%;table-layout:fixed}
+html.care2x-contents .care2x-option-frame>tbody>tr>td{width:100%;min-width:0}
+html.care2x-contents .care2x-notes-layout{width:100%;min-width:0}
+html.care2x-contents .care2x-notes-card{flex:1 1 0;min-width:0;align-items:stretch}
+html.care2x-contents .care2x-notes-menu{flex:0 0 180px}
+html.care2x-contents .care2x-notes-result-card{flex:1 1 0;min-width:0;width:auto;align-self:stretch;height:auto}
+html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form,html.care2x-contents .care2x-notes-result-card>form>table{width:100%}
+
+/* Inner card fill all options (2026-12-23): short contents (diagnostic,
+   medocs, prescription, immunization, measurements, birth) stretched to
+   menu height; inner tables full width/height; no-record prompt full. */
+html.care2x-contents .care2x-notes-layout{align-items:stretch}
+html.care2x-contents .care2x-notes-card{align-self:stretch;min-height:100%}
+html.care2x-contents .care2x-notes-result-card{display:flex;flex-direction:column;align-self:stretch;min-height:100%}
+html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form{flex:1 1 auto;width:100%;height:100%}
+html.care2x-contents .care2x-notes-result-card table{width:100%}
+html.care2x-contents .care2x-reg-options{flex:1 1 0;min-width:0;max-width:none}
+html.care2x-contents .care2x-reg-options .care2x-options-card{width:100%;height:100%;box-sizing:border-box}
+html.care2x-contents .care2x-admit-layout{display:flex;gap:8px;align-items:stretch;width:100%;box-sizing:border-box}
+html.care2x-contents .care2x-admit-patient{flex:0 1 auto;min-width:0}
+html.care2x-contents .care2x-admit-options-cell{flex:1 1 0;min-width:0;width:auto}
+html.care2x-contents .care2x-admit-options-cell .care2x-options-card{width:100%;height:100%;margin:0;box-sizing:border-box}
+@media(max-width:700px){html.care2x-contents .care2x-admit-layout{flex-direction:column}}
+
+/* Width fill only (2026-12-23): grid columns are deterministic where
+   nested flex sized result card to content (immunization/prescription/
+   birth inner ~41-47%, measurements wrapper short). No height stretch. */
+html.care2x-contents .care2x-notes-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px;align-items:start;width:100%}
+html.care2x-contents .care2x-notes-patient{width:240px;min-width:0}
+html.care2x-contents .care2x-notes-card{display:grid;grid-template-columns:180px minmax(0,1fr);gap:8px;align-items:start;width:100%;min-width:0;min-height:0}
+html.care2x-contents .care2x-notes-menu{width:180px;min-width:0}
+html.care2x-contents .care2x-notes-result-card{display:block;width:100%;max-width:none;min-width:0;min-height:0;align-self:start;box-sizing:border-box}
+html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form,html.care2x-contents .care2x-notes-result-card>form>table,html.care2x-contents .care2x-notes-result-card table.frame{width:100%!important;max-width:none;height:auto}
+@media(max-width:700px){html.care2x-contents .care2x-notes-card{grid-template-columns:minmax(0,1fr)}html.care2x-contents .care2x-notes-menu{width:100%}}
+@media(max-width:760px){html.care2x-contents .care2x-notes-layout{grid-template-columns:minmax(0,1fr)}html.care2x-contents .care2x-notes-patient{width:100%}}
+
+/* Birth details card padding (2026-12-23) */
+html.care2x-contents .care2x-notes-result-card:has(>table.care2x-birthdetail-table){padding:20px}
+html.care2x-contents table.care2x-birthdetail-table td{padding:8px 12px}
+html.care2x-contents .care2x-birthdetail-actions{margin:16px 0 4px}
+
+/* Inner card header title = menu item name (2026-12-23) */
+html.care2x-contents .care2x-card-title{font-size:15px;font-weight:600;color:rgba(13,92,99,.92);padding:2px 2px 8px;margin:0 0 10px}
+@media print{html.care2x-contents .care2x-card-title{color:#000}}
+
+/* Person-registration options AJAX (2026-12-23) */
+html.care2x-contents .care2x-notes-menu a.care2x-option-active{display:block;font-weight:700;color:rgba(13,92,99,.95);background:rgba(13,92,99,.12);border-radius:8px;padding:2px 6px;margin:-2px -6px}
+html.care2x-contents .care2x-reg-options .care2x-notes-card{height:100%;box-sizing:border-box}
+html.care2x-contents .care2x-reg-options .care2x-notes-result-card{min-height:120px}
+
+/* Person data card tightened (2026-12-23): sex/nr/zip own rows in reg_form.tpl */
+html.care2x-contents .care2x-reg-patient td.reg_item,html.care2x-contents .care2x-reg-patient td.reg_input_must:first-child{width:38%;padding:3px 6px}
+html.care2x-contents .care2x-reg-patient td.reg_input,html.care2x-contents .care2x-reg-patient td.reg_input_must{padding:3px 6px}
+html.care2x-contents .care2x-reg-patient input[type="text"],html.care2x-contents .care2x-reg-patient input[type="file"]{max-width:100%;box-sizing:border-box}
+
+/* Person card narrowest no-clip (2026-12-23): barcode removed from
+   reg_form.tpl (PID kept); 380px -> 290px, values wrap anywhere,
+   inputs/photo capped to card so nothing clips. */
+html.care2x-contents .care2x-reg-patient{flex:0 0 290px;width:290px;max-width:min(290px,94vw);padding:6px}
+html.care2x-contents .care2x-reg-patient td{overflow-wrap:anywhere}
+html.care2x-contents .care2x-reg-patient input,html.care2x-contents .care2x-reg-patient select,html.care2x-contents .care2x-reg-patient textarea{max-width:100%;box-sizing:border-box}
+html.care2x-contents .care2x-reg-patient img[name="headpic"]{max-width:100%;height:auto}
+@media(max-width:700px){html.care2x-contents .care2x-reg-patient{flex:auto;width:100%;max-width:none}}
+
+/* Admission page options AJAX: menu + contents card inside options cell */
+html.care2x-contents .care2x-admit-options-cell .care2x-notes-card{height:100%;box-sizing:border-box}
+html.care2x-contents .care2x-admit-options-cell .care2x-notes-card .care2x-options-card{background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;margin:0;width:auto;height:auto;min-height:0}
+html.care2x-contents .care2x-admit-options-cell .care2x-notes-result-card{min-height:120px}
+
+/* Admission left card narrowest no-clip (2026-12-23): photo top,
+   sex/triage own rows, no 3rd column/barcode in admit_form.tpl;
+   320px -> 260px, fixed table layout so long labels/values wrap
+   inside the card instead of widening/clipping it, controls and
+   bottom capsule buttons capped/wrapped. */
+html.care2x-contents .care2x-admit-patient{flex:0 0 260px;width:260px;max-width:min(260px,94vw);min-width:0;box-sizing:border-box}
+html.care2x-contents .care2x-admit-patient table{width:100%;table-layout:fixed}
+html.care2x-contents .care2x-admit-patient td{padding:3px 5px;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+html.care2x-contents .care2x-admit-patient td.adm_item{width:38%}
+html.care2x-contents .care2x-admit-patient input,html.care2x-contents .care2x-admit-patient select,html.care2x-contents .care2x-admit-patient textarea{max-width:100%;min-width:0;box-sizing:border-box}
+html.care2x-contents .care2x-admit-patient img{max-width:100%;height:auto}
+html.care2x-contents .care2x-admit-patient .care2x-btn{display:inline-block;margin:2px 0;max-width:100%;box-sizing:border-box}
+@media(max-width:700px){html.care2x-contents .care2x-admit-patient{flex:auto;width:100%;max-width:none}}
+
+/* Ward bed table card + full available width (2026-12-23):
+   bed list in frosted card, grid gives it every pixel left of the
+   quick-info/waiting-list submenu; table itself width:100% with
+   the patient-name column absorbing the extra space. */
+.care2x-ward-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;width:100%;box-sizing:border-box}
+.care2x-ward-bed-card{min-width:0;width:100%;box-sizing:border-box;background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px;overflow:hidden}
+.care2x-ward-bed-table{width:100%;max-width:none;border-collapse:separate;border-spacing:0}
+.care2x-ward-bed-table td{padding:4px 6px}
+.care2x-ward-bed-table td.wardlisttitlerow{font-weight:600;white-space:nowrap}
+.care2x-ward-bed-table td.wardlisttitlerow{background:rgba(13,92,99,.20);color:#0b4f55;padding:7px 6px}
+.care2x-ward-bed-table td.care2x-ward-options{white-space:nowrap;vertical-align:middle}
+.care2x-ward-bed-table td.care2x-ward-options a{display:inline-block;vertical-align:middle;margin-right:2px}
+.care2x-ward-bed-table td.care2x-ward-options img{vertical-align:middle}
+.care2x-ward-submenu{background:var(--c2x-search-card-bg,rgba(255,255,255,.55));border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:var(--c2x-search-card-shadow,0 8px 24px rgba(0,0,0,.12));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px;box-sizing:border-box}
+.care2x-ward-submenu table{border:none;background:transparent}
+.care2x-ward-submenu .submenu3_body{background:transparent;color:inherit}
+.care2x-ward-submenu .submenu3_titlebar{background:rgba(13,92,99,.20);color:#0b4f55;font-weight:600;border-radius:8px;padding:5px 8px}
+.care2x-ward-bed-table tr>td:nth-child(1),.care2x-ward-bed-table tr>td:nth-child(2),.care2x-ward-bed-table tr>td:nth-child(3),.care2x-ward-bed-table tr>td:nth-child(5),.care2x-ward-bed-table tr>td:nth-child(6),.care2x-ward-bed-table tr>td:nth-child(7),.care2x-ward-bed-table tr>td:nth-child(8){width:1%;white-space:nowrap}
+.care2x-ward-bed-table tr>td:nth-child(4){width:auto}
+.care2x-ward-bed-table tr>td.thinrow_vspacer{width:auto;height:1px;padding:0;background:rgba(13,92,99,.18)}
+.care2x-ward-submenu{min-width:0}
+@media(max-width:900px){.care2x-ward-layout{grid-template-columns:minmax(0,1fr)}}
+@media print{.care2x-ward-submenu{background:#fff;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}.care2x-ward-bed-card{background:#fff;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}}
+
+/* Clinical exam forms (2026-12-23): simple entries are single-line
+   inputs filling their cell; only true narrative fields stay
+   textareas, also full cell width. */
+.care2x-clinical-input{width:100%;max-width:100%;box-sizing:border-box;padding:5px 8px}
+.care2x-clinical-textarea{width:100%;max-width:100%;box-sizing:border-box;padding:6px 8px}
+/* Clinical forms expand to modal width (2026-12-23): no fixed-width
+   tables/ul indent; every table, tab panel and field stretches. */
+.care2x-clinical-form,.care2x-clinical-form-inner{width:100%;max-width:100%;box-sizing:border-box}
+.care2x-clinical-form table{width:100%;max-width:100%;box-sizing:border-box}
+.care2x-clinical-form table:has(.care2x-clinical-input),.care2x-clinical-form table:has(.care2x-clinical-textarea){table-layout:fixed}
+.care2x-clinical-form td{vertical-align:top;overflow-wrap:anywhere}
+.care2x-clinical-form input,.care2x-clinical-form select,.care2x-clinical-form textarea{max-width:100%;box-sizing:border-box}
+.care2x-clinical-form .TabbedPanels,.care2x-clinical-form .TabbedPanelsContentGroup,.care2x-clinical-form .TabbedPanelsContent{width:100%;max-width:100%;box-sizing:border-box}
+.care2x-clinical-form .TabbedPanelsTabGroup{display:flex;flex-wrap:wrap;width:100%;box-sizing:border-box}
+
+/* Clinical forms must never exceed modal (2026-12-23): outer mainframe
+   table and every inner table use fixed layout, so min-content of
+   many-column select rows cannot push the form wider than the iframe.
+   Selects/inputs shrink to their cell instead of intrinsic width. */
+body:has(.care2x-clinical-form)>table{table-layout:fixed;width:100%;max-width:100%}
+body:has(.care2x-clinical-form)>table td{min-width:0}
+.care2x-clinical-form{min-width:0;overflow-x:hidden;padding:2px 6px 8px}
+body:has(.care2x-clinical-form){box-sizing:border-box}
+.care2x-clinical-form .care2x-btn{box-sizing:border-box;max-width:calc(100% - 6px)}
+.care2x-clinical-form table{table-layout:fixed}
+.care2x-clinical-form td,.care2x-clinical-form th{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.care2x-clinical-form select{width:100%;min-width:0}
+.care2x-clinical-form input,.care2x-clinical-form textarea{min-width:0}
+.care2x-clinical-form .TabbedPanels{float:none}
+.care2x-clinical-form .TabbedPanelsTabGroup{margin:0;padding:0}
+.care2x-clinical-form .TabbedPanelsTab{float:none;min-width:0;overflow-wrap:anywhere}
+
+/* Clinical modal header (2026-12-23): in-page title removed in the
+   form scripts (department + date remain, Help/Close untouched);
+   the modal iframe is not .care2x-contents, so repeat the titlebar
+   cleanup here scoped to clinical forms — no bgcolor, no border. */
+body:has(.care2x-clinical-form) table.titlebar,
+body:has(.care2x-clinical-form) tr.titlebar,
+body:has(.care2x-clinical-form) .titlebar{background-color:transparent !important;background-image:none !important;border:none !important;border-bottom:none !important;height:auto;margin:0}
+body:has(.care2x-clinical-form) table.titlebar td{background-color:transparent !important;background-image:none !important;border:none !important;border-bottom:none !important;padding-top:0;padding-bottom:2px}
+body:has(.care2x-clinical-form) table.titlebar td:first-child img{display:none !important}
+body:has(.care2x-clinical-form)>table>tbody.main>tr:first-child>td{height:auto !important;padding:0}
+
+/* Left data card second column tightened (2026-12-24): keep label
+   column about its old absolute width, take the saving entirely
+   from the value (second) column. Person 290->250px, admission
+   260->225px; fixed table layout + min-width:0 so long values,
+   inputs and selects wrap/shrink inside instead of widening. */
+html.care2x-contents .care2x-reg-patient{flex:0 0 250px;width:250px;max-width:min(250px,94vw)}
+html.care2x-contents .care2x-reg-patient>form>table,html.care2x-contents .care2x-reg-patient>table{width:100%;table-layout:fixed}
+html.care2x-contents .care2x-reg-patient td.reg_item,html.care2x-contents .care2x-reg-patient td.reg_input_must:first-child{width:44%}
+html.care2x-contents .care2x-reg-patient td{min-width:0}
+html.care2x-contents .care2x-reg-patient input,html.care2x-contents .care2x-reg-patient select,html.care2x-contents .care2x-reg-patient textarea{min-width:0}
+html.care2x-contents .care2x-admit-patient{flex:0 0 225px;width:225px;max-width:min(225px,94vw)}
+html.care2x-contents .care2x-admit-patient td.adm_item{width:44%}
+@media(max-width:700px){html.care2x-contents .care2x-reg-patient,html.care2x-contents .care2x-admit-patient{flex:auto;width:100%;max-width:none}}
+
+/* Login page clean redesign (2026-12-24): no outer CONTENTS card,
+   no decor/icon/frame; login section is one frosted card centered
+   in the page, username/password equal-width capsules, credits
+   unframed at the very bottom. Scoped to body.care2x-login-page
+   (main/login.php only; module passchecks keep legacy mask). */
+body.care2x-login-page,html.care2x-contents body.care2x-login-page{box-sizing:border-box;margin:0;padding:0;min-height:100vh;background-color:transparent !important;background-image:none !important;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;display:flex;flex-direction:column;overflow-x:hidden}
+.care2x-login-wrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:24px 16px;box-sizing:border-box;width:100%}
+.care2x-login-card{box-sizing:border-box;width:min(340px,92vw);padding:28px;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.55);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.65);backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15)}
+.care2x-login-error{text-align:center;margin:0 0 14px}
+.care2x-login-label{display:block;margin:0 4px 6px;font-weight:600}
+.care2x-login-card .care2x-login-input{display:block;width:100%;max-width:100%;box-sizing:border-box;margin:0 0 16px;padding:10px 16px;border-radius:999px;border:1px solid rgba(13,92,99,.35);background:rgba(255,255,255,.85);outline:none}
+.care2x-login-card .care2x-login-input:focus{border-color:rgba(13,92,99,.7);box-shadow:0 0 0 3px rgba(13,92,99,.18)}
+.care2x-login-buttons{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:4px}
+.care2x-login-credits{margin-top:auto;padding:10px 16px 14px;text-align:center;font-size:12px;color:#0b2e33;font-weight:600;text-shadow:0 1px 3px rgba(255,255,255,.95),0 0 8px rgba(255,255,255,.75)}
+.care2x-login-credits a{color:#063f45 !important;font-weight:700;text-decoration:none}
+.care2x-login-credits a:hover{text-decoration:underline}
+.care2x-login-credits table,.care2x-login-credits td{background:transparent !important;border:none !important;box-shadow:none}
+.care2x-login-credits table{width:auto;margin:0 auto}
+
+/* Logout confirm (2026-12-24): regular-size card reusing the login
+   card (340px, 20% opacity), regular-size prompt, Log out / Cancel
+   as equal-width capsules. */
+.care2x-logout-prompt{margin:0 0 20px;text-align:center;font-size:1rem;font-weight:normal;line-height:1.4}
+.care2x-logout-buttons{display:flex;gap:10px;margin:0}
+.care2x-logout-buttons .care2x-btn{flex:1 1 0;margin:0;padding:8px 16px;box-sizing:border-box}
+
+/* DRG modal tweaks (2026-12-25): table header in the teal palette
+   (was blue/green/maroon per catalog), red reset X removed from the
+   header in markup, in-page Close/Cancel hidden only inside the
+   modal (modal X replaces it; popup fallback keeps Close). Search
+   uses the capsule .care2x-search-row above. */
+tr.care2x-drg-header,td.care2x-drg-header{background:linear-gradient(135deg,rgba(13,92,99,.92),rgba(13,92,99,.78));color:#fff}
+tr.care2x-drg-header td{padding:6px 4px}
+html.care2x-in-modal .care2x-modal-hide{display:none!important}
+/* DRG composite layout (2026-12-25): each section table sits in a
+   frosted card at the top of its stacked section; Search/Quicklist
+   are capsule buttons in the side column.
+   Card fix (2026-12-25): the card looked inside the table because
+   square table corners and the teal actions column poked past the
+   rounded card, cellspacing gaps showed the card/body color between
+   cells, and the section bodies carried opaque bgcolor=#ffffff, so
+   dialog .20 + card .55 + white body stacked to near-opaque.
+   Now: card padding 0 + overflow hidden clips the table to the
+   rounded corners, border-spacing 0 kills the gaps, card/table/form
+   are forced width:100% so empty cards fill the modal.
+   Opacity (Elpidio, 2026-12-25): only the modal shell is
+   transparent — dialog background rgba(255,255,255,.10) frosted in
+   js/care2x-drg-modal.js and, for drg-composite-start, in
+   js/care2x-charts-modal.js. The inner cards are opaque: section
+   bodies stay transparent so the shell shows around/between the
+   cards, never through them; card, table and row backgrounds are
+   solid. Child search/quicklist/related/create pages have no
+   .care2x-drg-card, so their body itself is the opaque card,
+   inset so the transparent shell frames it. */
+body.care2x-drg-page{background:transparent!important;margin:0;padding:0}
+body.care2x-drg-page:not(:has(.care2x-drg-card)){background:#fff!important;margin:10px;padding:12px;border:1px solid rgba(13,92,99,.35);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);box-sizing:border-box}
+body.care2x-drg-page form{margin:0;width:100%}
+body.care2x-drg-page table{width:100%;max-width:none;border-collapse:separate;border-spacing:0;background:#fff}
+body.care2x-drg-page .wardlistrow1{background-color:#efefef}
+body.care2x-drg-page .wardlistrow2{background-color:#dcdcdc}
+body.care2x-drg-page .hilite{background-color:yellow}
+.care2x-drg-card{display:block;width:100%!important;max-width:none;margin:0;background:#fff;border:1px solid rgba(13,92,99,.35);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:0;box-sizing:border-box;overflow:hidden}
+.care2x-drg-card table{width:100%!important;max-width:none;border-collapse:separate;border-spacing:0}
+.care2x-drg-card>table>tbody>tr>td:first-child{width:auto}
+.care2x-drg-card td.care2x-drg-header{width:150px;vertical-align:top}
+.care2x-drg-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px}
+.care2x-drg-actions .care2x-btn{margin:0}
+/* DRG delete/close x (Elpidio, 2026-12-25): subtle teal text x
+   instead of the red delete2.gif; red only on hover/focus. */
+.care2x-drg-x{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;color:rgba(13,92,99,.55);font:400 16px/1 -apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-decoration:none;vertical-align:middle}
+.care2x-drg-x:hover,.care2x-drg-x:focus{color:#b3261e;background:rgba(179,38,30,.08)}
+.care2x-drg-x:focus-visible{outline:2px solid rgba(13,92,99,.55);outline-offset:1px}
+/* DRG cards expand vertically too (Elpidio, 2026-12-25): ICD/OPS
+   sections get equal flex shares of the composite modal height
+   (drg-composite-start.php); inside the section the height chain
+   html -> body -> form -> card is 100%/flex with min-height:0 so
+   the opaque card fills the section and long lists scroll inside
+   the card, not the modal. Table height:100% stretches the teal
+   actions column and keeps the empty area inside the opaque
+   card. INTERN stays auto-height (no .care2x-drg-fill).
+   Child search/quicklist/related/create pages: the opaque body
+   card fills the child modal height and scrolls internally;
+   calc leaves room for its 10px margins (8px when the modal JS
+   injects its fill style, so a small shell gap remains). */
+html:has(body.care2x-drg-fill){height:100%}
+body.care2x-drg-fill{height:100%;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+body.care2x-drg-fill>form:has(.care2x-drg-card){flex:1 1 auto;min-height:0;height:100%;display:flex;flex-direction:column}
+body.care2x-drg-fill .care2x-drg-card{flex:1 1 auto;min-height:0;height:100%;overflow:auto}
+body.care2x-drg-fill .care2x-drg-card>table{height:100%}
+html:has(body.care2x-drg-page:not(:has(.care2x-drg-card))){height:100%}
+body.care2x-drg-page:not(:has(.care2x-drg-card)){height:calc(100% - 20px);overflow:auto}
+.care2x-search-row>font{flex:0 0 auto;white-space:nowrap}

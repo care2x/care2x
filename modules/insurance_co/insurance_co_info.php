@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$firm = $firm ?? array();
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -78,64 +79,64 @@ if(isset($save_ok) && $save_ok){
 <table border=0 cellpadding=4 >
   <tr>
     <td align=right class="adm_item"></font><?php echo $LDInsuranceCoID ?>: </td>
-    <td class="adm_input"><?php echo $firm['firm_id'] ?><br>
+    <td class="adm_input"><?php echo ($firm['firm_id'] ?? '') ?><br>
 </td>
   </tr>
   <tr>
     <td align=right class="adm_item"></font><?php echo $LDInsuranceCoName ?>: </td>
-    <td class="adm_input"><?php echo $firm['name'] ?><br></td>
+    <td class="adm_input"><?php echo ($firm['name'] ?? '') ?><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><font color=#ff0000></font><?php echo $LDAddress ?>: </td>
-    <td class="adm_input"><?php echo nl2br($firm['addr']); ?></td>
+    <td class="adm_input"><?php echo nl2br(($firm['addr'] ?? '')); ?></td>
   </tr>
    <tr>
     <td align=right class="adm_item"></font><?php echo $LDMailingAddress ?>: </td>
-    <td class="adm_input"><?php echo nl2br($firm['addr_mail']); ?></td>
+    <td class="adm_input"><?php echo nl2br(($firm['addr_mail'] ?? '')); ?></td>
   </tr>
   <tr>
     <td align=right class="adm_item"></font><?php echo $LDBillingAddress ?>: </td>
-    <td class="adm_input"><?php echo nl2br($firm['addr_billing']); ?></td>
+    <td class="adm_input"><?php echo nl2br(($firm['addr_billing'] ?? '')); ?></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDEmailAddress ?>: </td>
-    <td class="adm_input"><a href="mailto:<?php echo $firm['addr_email']; ?>"><?php echo $firm['addr_email'] ?></a><br></td>
+    <td class="adm_input"><a href="mailto:<?php echo ($firm['addr_email'] ?? ''); ?>"><?php echo ($firm['addr_email'] ?? '') ?></a><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDMainPhoneNr ?>: </td>
-    <td class="adm_input"><?php echo $firm['phone_main'] ?><br></td>
+    <td class="adm_input"><?php echo ($firm['phone_main'] ?? '') ?><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDAuxPhoneNr ?>: </td>
-    <td class="adm_input"><?php echo $firm['phone_aux'] ?><br></td>
+    <td class="adm_input"><?php echo ($firm['phone_aux'] ?? '') ?><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDMainFaxNr ?>: </td>
-    <td class="adm_input"><?php echo $firm['fax_main'] ?><br></td>
+    <td class="adm_input"><?php echo ($firm['fax_main'] ?? '') ?><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDAuxFaxNr ?>: </td>
-    <td class="adm_input"><?php echo $firm['fax_aux'] ?><br></td>
+    <td class="adm_input"><?php echo ($firm['fax_aux'] ?? '') ?><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDContactPerson ?>: </td>
-    <td class="adm_input"><?php echo $firm['contact_person'] ?><br></td>
+    <td class="adm_input"><?php echo ($firm['contact_person'] ?? '') ?><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDContactPersonEmailAddr ?>: </td>
-    <td class="adm_input"><a href="mailto:<?php echo $firm['contact_email']; ?>"><?php echo $firm['contact_email'] ?></a><br></td>
+    <td class="adm_input"><a href="mailto:<?php echo ($firm['contact_email'] ?? ''); ?>"><?php echo ($firm['contact_email'] ?? '') ?></a><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDContactPersonPhoneNr ?>: </td>
-    <td class="adm_input"><?php echo $firm['contact_phone'] ?><br></td>
+    <td class="adm_input"><?php echo ($firm['contact_phone'] ?? '') ?><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDContactPersonFaxNr ?>: </td>
-    <td class="adm_input"><?php echo $firm['contact_fax'] ?><br></td>
+    <td class="adm_input"><?php echo ($firm['contact_fax'] ?? '') ?><br></td>
   </tr>
   <tr>
-    <td><a href="insurance_co_update.php<?php echo URL_APPEND.'&retpath='.$retpath.'&firm_id='.$firm['firm_id']; ?>"><img <?php echo createLDImgSrc($root_path,'update.gif','0') ?> border="0"></a></td>
-    <td  align=right><a href="insurance_co_list.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'list_all.gif','0') ?> border="0"></a><a href="<?php echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a></td>
+    <td><a href="insurance_co_update.php<?php echo URL_APPEND.'&retpath='.$retpath.'&firm_id='.($firm['firm_id'] ?? ''); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update'),''); ?></a></td>
+    <td  align=right><a href="insurance_co_list.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'list_all.gif','0') ?> border="0"></a><a href="<?php echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a></td>
   </tr>
 </table>
 <p>

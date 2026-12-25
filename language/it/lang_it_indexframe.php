@@ -47,4 +47,18 @@ $LDUser='Utente';
 // 2010-09-16 APM
 $LDQuickView='Quick View';
 $LDWards='Wards';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDSearch='Cerca';
+$LDArchive='Archivio';
+$LDDischarge='Dimissione';
+$LDRegistration='Registrazione';
+$LDPharmacyTZ='Farmacia TZ';
+$LDStockTZ='Magazzino TZ';
+
+/* Added 2026-12-13: main-menu labels missing from every language (fell back to English DB names) */
+$LDInpatient='Degenti';
+$LDBilling='Fatturazione';
+$LDreporting='Reportistica';
+$LDDhis='Esportazione DHIS';
+$LDAAR='AAR';
 ?>

@@ -6,8 +6,12 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','or.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if (!$internok&&!$_COOKIE['ck_op_pflegelogbuch_user'.$sid]) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+$internok = $internok ?? '';
+if (!$internok&&!($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
+$enc_nr = $enc_nr ?? '';
+$op_nr = $op_nr ?? '';
+$saal = $saal ?? '';
 $comdat="?sid=$sid&lang=$lang&enc_nr=$enc_nr&op_nr=$op_nr&dept_nr=$dept_nr&saal=$saal&pday=$pday&pmonth=$pmonth&pyear=$pyear";
 
 ?>

@@ -31,14 +31,24 @@ A copy of this notice is also available as file named copy_notice.txt under the 
 
 define('FROM_ROOT',1);
 
-if(!isset($mask)) $mask=false;
-if(!isset($cookie)) $cookie=false;
-if(!isset($_chg_lang_)) $_chg_lang_=false;
-if(!isset($boot)) $boot=false;
+# Do not preset $mask/$cookie/$_chg_lang_/$boot here: the hardened
+# register-globals emulation in inc_environment_global.php extracts
+# request vars with EXTR_SKIP, so preset defaults silently discard
+# ?mask=2 etc. (Display 2 toggle, language change). They are taken
+# explicitly, with validation, right after the include instead.
 if(!isset($sid)) $sid='';
 
 require('./roots.php');
 require('./include/core/inc_environment_global.php');
+
+# Explicit, validated request parameters (see note above).
+$mask_explicit = isset($_GET['mask']) && in_array((string)$_GET['mask'], array('1','2'), true);
+$mask = $mask_explicit ? (string)$_GET['mask'] : false;
+$boot = !empty($_GET['boot']);
+$_chg_lang_ = !empty($_GET['_chg_lang_']) || !empty($_POST['_chg_lang_']);
+$cookie = (isset($_GET['cookie']) && preg_match('/^[A-Za-z0-9_-]*$/', (string)$_GET['cookie']))
+	? (string)$_GET['cookie'] : '';
+$egal = !empty($_GET['egal']) ? '1' : '';
 error_reporting($ErrorLevel);
 //$db->debug=FALSE;
 
@@ -120,26 +130,21 @@ function configNew(&$bn,&$bv,&$f,$i,&$uid)
   else if ($bn == 'ns') { $bn='netscape';}
   else if ($bn == 'ie') { $bn='msie';}
 
-  $uid=uniqid('');
+  # ck_config user id: a long-lived bearer identifier for the
+  # stored user configuration, so use a CSPRNG value (32 hex
+  # chars; care_config_user.user_id is varchar(100)).
+  $uid=bin2hex(random_bytes(16));
   $f='CFG'.$uid.microtime().'.cfg';
 
    # Return previous error reporting
    error_reporting($old_err_rep);
 }
 
-/**
-* Create simple session id (sid), save a encrpyted  sid to a cookie with a dynamic name
-* consisting of concatenating "ck_sid" and the sid itself.
-* For more information about the encryption class, see the proper docs of the pear's "hcemd5.php" class.
-*/
-//$sid=uniqid('');
+# The session id is the only sid. Stage 6 removed the legacy
+# HCEMD5-encrypted ck_sid<sid> chain cookie that used to be minted
+# here: nothing decoded it, and access is decided by the
+# authenticated server-side session (Stage 3).
 $sid=session_id();
-$ck_sid_buffer='ck_sid'.$sid;
-
-include('include/core/inc_init_crypt.php'); // initialize crypt
-$ciphersid=$enc_hcemd5->encodeMimeSelfRand($sid);
-setcookie($ck_sid_buffer,$ciphersid);
-$_COOKIE[$ck_sid_buffer]=$ciphersid;
 
 
 #
@@ -150,7 +155,10 @@ $_COOKIE[$ck_sid_buffer]=$ciphersid;
 // include('./counter/count.php');
 
 
-if((isset($boot) && $boot)||!isset($_COOKIE['ck_config'])||empty($_COOKIE['ck_config'])) {
+# Never discard an existing ck_config on boot/display toggle: doing so
+# reset USERCONFIG to defaults (mainmenu_tree lost -> dtree opaque menu,
+# Monterey desktop gone) when returning Display 2 -> Display 1.
+if(!isset($_COOKIE['ck_config'])||empty($_COOKIE['ck_config'])) {
     configNew($bname,$bversion,$user_id,$ip,$cfgid);
 } else {
     $user_id=$_COOKIE['ck_config'];
@@ -171,6 +179,14 @@ if($cfg_obj->exists($user_id)) {
 	$USERCONFIG=$cfg_obj->buffer;
 }
 
+# No explicit ?mask= : restore the saved display mode so Display 2
+# persists across plain reloads (and a language-change save below
+# does not overwrite it with false).
+if(!$mask_explicit && isset($USERCONFIG['mask'])
+	&& in_array((string)$USERCONFIG['mask'], array('1','2'), true)) {
+	$mask = (string)$USERCONFIG['mask'];
+}
+
 # Load global configurations API
 require_once('include/care_api_classes/class_globalconfig.php');
 $glob_cfg=new GlobalConfig($GLOBALCONFIG);
@@ -184,7 +200,7 @@ $glob_cfg->getConfig('gui_frame_left_nav_border');
 
 $savelang=0;
 /*echo $GLOBALCONFIG['language_non_single'];
-foreach( as =>) echo $x.'==>'.$v.'<br>';
+foreach($GLOBALCONFIG as $x=>$v) echo $x.'==>'.$v.'<br>';
 */
 # Start checking language properties
 
@@ -270,14 +286,9 @@ setcookie($ck_lang_buffer,$lang);*/
 
 /*$_COOKIE[$ck_lang_buffer]=$lang;*/
 	 //echo $mask;
-if((isset($mask) && $mask)||!$config_exists||$savelang) {
-	if(!$config_exists) {
-
-		//$cfg_obj->getConfig('default');
-		//$USERCONFIG=&$cfg_obj->buffer;
-
+if($mask_explicit||!$config_exists||$savelang) {
+	if(!$config_exists && empty($user_id)) {
 		configNew($bname,$bversion,$user_id,$ip,$cfgid);
-
 		$USERCONFIG['bname']=$bname;
 		$USERCONFIG['bversion']=$bversion;
 		$USERCONFIG['cid']=$cfgid;
@@ -296,7 +307,8 @@ if((isset($mask) && $mask)||!$config_exists||$savelang) {
 	// *****************************
 	$mask=$USERCONFIG['mask']; # save mask before serializing
 	$cfg_obj->saveConfig($user_id,$USERCONFIG);
-	setcookie('ck_config',$user_id,time()+(3600*24*365)); # expires after 1 year
+	$ck_path=rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'),'/').'/';
+	setcookie('ck_config',$user_id,time()+(3600*24*365),$ck_path); # expires after 1 year
 }
 
 #
@@ -327,7 +339,7 @@ require_once('include/core/inc_img_fx.php');
 #
 $cfg = $USERCONFIG;
 
-//foreach( as =>) echo "$x => $v<br>";
+//foreach($cfg as $x=>$v) echo "$x => $v<br>";
 require_once($root_path.'gui/smarty_template/smarty_care.class.php');
 $smarty = new smarty_care('common');
 
@@ -342,7 +354,9 @@ $smarty->assign('LDNoFrame',$LDNoFrame);
 #
 # Assign the contents frame source
 #
-$smarty->assign('sContentsFrameSource',"src = \"blank.php?lang=$lang&sid=$sid\"");
+# Default landing: plain empty right frame. Menu clicks still load
+# their pages into CONTENTS; Home still opens the news start page.
+$smarty->assign('sContentsFrameSource','src = "main/landing.php?display='.($mask==2?'2':'1').'&v=desktop2"');
 
 #
 # Load the gui template
@@ -365,7 +379,11 @@ if($mask == 2){
 	#
 	# Assign frame dimensions
 	#
-	$smarty->assign('gui_frame_left_nav_width',$GLOBALCONFIG['gui_frame_left_nav_width']);
+	# Dragged menu width (js/care2x-menu-grip.js) persists in a cookie.
+	$care2xMenuWidth = isset($_COOKIE['care2x_menu_width']) ? (int)$_COOKIE['care2x_menu_width'] : 0;
+	$smarty->assign('gui_frame_left_nav_width',
+		($care2xMenuWidth >= 80 && $care2xMenuWidth <= 520)
+			? $care2xMenuWidth : $GLOBALCONFIG['gui_frame_left_nav_width']);
 	$smarty->assign('gui_frame_left_nav_border',$GLOBALCONFIG['gui_frame_left_nav_border']);
 
 	if($lang=='ar'||$lang=='fa') {

@@ -95,8 +95,8 @@ echo '</STRONG></FONT>';
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="mode" value="<?php echo $mode ?>">
 <input type="hidden" name="nointern" value="1"><p>
-<input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>>&nbsp;&nbsp;
-<a href="<?php echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancel ?>" align="absmiddle"></a>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>&nbsp;&nbsp;
+<a href="<?php echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 </font></td>
 </tr>
 </table>

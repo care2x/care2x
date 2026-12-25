@@ -17,27 +17,33 @@ error_reporting($ErrorLevel);
 define('MAX_BLOCK_ROWS',30);
 define('AUTOSHOW_ONERESULT',1); # Defining to 1 will automatically show the admission data if the search result is one, otherwise the single result will be listed
 
+# Stage 5 LIKE policy: values bound; typed %/_ remain live
+# wildcards as before (no *? translation on this page), backslash
+# escaped to match literally. $item/$tab come only from the fixed
+# field arrays below, never from the request.
 function Cond($item,$k){
-	global $where,$tab,$_POST, $sql_LIKE;
+	global $where,$where_params,$tab,$_POST, $sql_LIKE;
 	if(empty($_POST[$item])) return false;
 	else{
+		$val=str_replace('\\','\\\\',(string)($_POST[$item] ?? ''));
 		if($item == 'current_ward_nr') {
-			$buf=" $tab.$item $sql_LIKE '".$_POST[$item]."'";
-			if(!empty($where)) $where.=' AND '.$buf;
-			else $where=$buf;
+			$buf=" $tab.$item $sql_LIKE ?";
+			$where_params[]=$val;
 		} else {
-			$buf=" $tab.$item $sql_LIKE '".$_POST[$item]."%'";
-			if(!empty($where)) $where.=' AND '.$buf;
-			else $where=$buf;
+			$buf=" $tab.$item $sql_LIKE ?";
+			$where_params[]=$val.'%';
 		}
+		if(!empty($where)) $where.=' AND '.$buf;
+		else $where=$buf;
 	}
 }
 
 function fCond($item,$k){
-	global $orwhere,$tab,$_POST, $sql_LIKE;
+	global $orwhere,$orwhere_params,$tab,$_POST, $sql_LIKE;
 	if(empty($_POST[$item])) return false;
 	else{
-		$buf=" f.class_nr $sql_LIKE '".$_POST[$item]."%'";
+		$buf=" f.class_nr $sql_LIKE ?";
+		$orwhere_params[]=str_replace('\\','\\\\',(string)($_POST[$item] ?? '')).'%';
 		if(!empty($orwhere)) $orwhere.=' OR '.$buf;
 		else $orwhere=$buf;
 	}
@@ -53,7 +59,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 
 // Initialize page's control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 }else{
 	# Reset paginator variables
 	$pgx=0;
@@ -63,7 +69,8 @@ if($mode=='paginate'){
 }
 #Load and create paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen= new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$thisfile=basename(__FILE__);
+$pagen= new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 $GLOBAL_CONFIG=array();
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -76,6 +83,10 @@ else $pagen->setMaxCount($GLOBAL_CONFIG['pagin_person_search_max_block_rows']);
 if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 
 
+	# ORDER BY identifiers cannot be bound: allowlist, else default.
+	if(!in_array($oitem ?? '',array('sex','name_last','name_first','date_birth','addr_zip','encounter_nr','encounter_date'),true)) $oitem='';
+	$odir=strtoupper((string)($odir ?? ''));
+	if(!in_array($odir,array('ASC','DESC'),true)) $odir='';
 	if(empty($oitem)) $oitem='name_last';
 	if(empty($odir)) $odir='ASC'; # default, ascending alphabetic
 	# Set the sort parameters
@@ -83,16 +94,29 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 	$pagen->setSortDirection($odir);
 
 	if($mode=='paginate'){
-		$sql=$_SESSION['sess_searchkey'];
-		$where='?'; # Dummy char to force the sql query to be executed
+		# Session-stored SQL is only reused with its own bound params
+		# and owner; any mismatch invalidates it (no query runs).
+		$sql_params=(($_SESSION['sess_searchkey_owner'] ?? '')==='aufnahme_list.php'
+			&& is_array($_SESSION['sess_searchkey_params'] ?? null))
+			? $_SESSION['sess_searchkey_params'] : null;
+		$sql=($sql_params!==null) ? ($_SESSION['sess_searchkey'] ?? '') : '';
+		if($sql==='' || substr_count($sql,'?')!==count($sql_params)){
+			$sql=''; $sql_params=array(); $where='';
+		}else{
+			$where='x'; # Dummy to force the sql query to be executed
+		}
 	}else{
 
 
 		$select="SELECT p.name_last,p.name_first,p.date_birth,p.addr_zip, p.sex,e.encounter_nr,e.encounter_class_nr,e.is_discharged,e.encounter_date FROM ";
 
 		$where=''; 		# ANDed where condition
+		$where_params=array();
 		$orwhere='';	# ORed where condition
+		$orwhere_params=array();
 		$datecond='';	# date condition
+		$date_params=array();
+		$dept_params=array();
 
 		# Walk the arrays in the function to preprocess the search condition data
 		$parray=array('name_last','name_first','sex');
@@ -109,18 +133,25 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 		if(isset($date_end)&&!empty($date_end)) $date_end=@formatDate2STD($date_end,$date_format ?? 'yyyy-mm-dd');
 		if(isset($date_birth)&&!empty($date_birth)) $date_birth=@formatDate2STD($date_birth,$date_format ?? 'yyyy-mm-dd');
 
+		$like_esc=function($v){ return str_replace('\\','\\\\',(string)$v); };
 		if($date_start){
 			if($date_end){
-				$datecond="(e.encounter_date $sql_LIKE '$date_start%' OR e.encounter_date>'$date_start') AND (e.encounter_date<'$date_end' OR e.encounter_date $sql_LIKE '$date_end%')";
+				$datecond="(e.encounter_date $sql_LIKE ? OR e.encounter_date>?) AND (e.encounter_date<? OR e.encounter_date $sql_LIKE ?)";
+				$date_params=array($like_esc($date_start).'%',$date_start,$date_end,$like_esc($date_end).'%');
 			}else{
-				$datecond="e.encounter_date $sql_LIKE '$date_start%'";
+				$datecond="e.encounter_date $sql_LIKE ?";
+				$date_params=array($like_esc($date_start).'%');
 			}
 		}elseif($date_end){
-			$datecond="(e.encounter_date< '$date_end' OR e.encounter_date $sql_LIKE '$date_end%')";
+			$datecond="(e.encounter_date< ? OR e.encounter_date $sql_LIKE ?)";
+			$date_params=array($date_end,$like_esc($date_end).'%');
 		}
 
 		if($date_birth){
-			$datecond="(p.date_birth $sql_LIKE '$date_birth%')";
+			# Legacy quirk preserved: birth date replaces any
+			# encounter-date condition (and its params).
+			$datecond="(p.date_birth $sql_LIKE ?)";
+			$date_params=array($like_esc($date_birth).'%');
 		}
 
 		if(!empty($datecond)){
@@ -165,21 +196,27 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 		}
 
 		//gjergji - hide patient info of other departements
-		if(isset($_SESSION['department_nr']) && $_SESSION['department_nr'] != '0' ) {
-			$cond.=" AND ( ";
-			if (is_array($_SESSION['department_nr'])) {
-				foreach($_SESSION['department_nr'] as $i=>$val) {
-					$tmp .= "e.current_dept_nr = " . (int)$val . " OR ";
-				}
+		// Only add the department condition when the session actually
+		// carries department numbers. index.php seeds department_nr as
+		// an empty array, and an empty list must not emit "AND ( )".
+		$cond='';
+		if(!empty($_SESSION['department_nr']) && is_array($_SESSION['department_nr'])) {
+			$dept_conds=array();
+			foreach($_SESSION['department_nr'] as $val) {
+				if((int)$val>0){ $dept_conds[]="e.current_dept_nr = ?"; $dept_params[]=(int)$val; }
 			}
-			$cond .= substr($tmp,0,-4) ;
-			$cond .= " ) "	;
+			if(!empty($dept_conds)) $cond=" AND ( ".implode(" OR ",$dept_conds)." ) ";
 		}
 		$where .= $cond;
 		//end : gjergji
 
-		$sql="$select$from WHERE $where AND e.encounter_status <> 'cancelled' AND e.status NOT IN ('void','inactive','hidden','deleted') ORDER by ";
+		$sql="$select$from WHERE $where AND (e.encounter_status <> 'cancelled' OR e.encounter_status IS NULL) AND (e.status NOT IN ('void','inactive','hidden','deleted') OR e.status IS NULL) ORDER by ";
+		# Param order follows final SQL order: field conds, date
+		# cond, ORed financial-class conds, department cond.
+		$sql_params=array_merge($where_params,$date_params,$orwhere_params,$dept_params);
 		$_SESSION['sess_searchkey']=$sql;
+		$_SESSION['sess_searchkey_params']=$sql_params;
+		$_SESSION['sess_searchkey_owner']='aufnahme_list.php';
 
 	}
 
@@ -188,7 +225,7 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 		if($oitem=='encounter_nr'||$oitem=='encounter_date') $tab='e';
 		else $tab='p';
 		//echo "$sql $tab.$oitem $odir";
-		if($ergebnis=$db->SelectLimit("$sql $tab.$oitem $odir",$pagen->MaxCount(),$pagen->BlockStartIndex())){
+		if($ergebnis=$db->SelectLimit("$sql $tab.$oitem $odir",$pagen->MaxCount(),$pagen->BlockStartIndex(),$sql_params)){
 			$rows=$ergebnis->RecordCount();
 
 			if(AUTOSHOW_ONERESULT){
@@ -209,7 +246,7 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 				# Count total available data
 				$sql="$sql $tab.$oitem $odir";
 
-				if($result=$db->Execute($sql)){
+				if($result=$db->Execute($sql,$sql_params)){
 					$totalcount=$result->RecordCount();
 				}
 				$pagen->setTotalDataCount($totalcount);
@@ -220,7 +257,7 @@ if (isset($mode) && ($mode=='search'||$mode=='paginate')){
 
 
 		}else{
-			echo "$LDDbNoRead<p>$sql $tab.$oitem $odir";
+			echo "$LDDbNoRead";
 			$rows=0;
 		}
 	}
@@ -248,13 +285,13 @@ if(!isset($rows)||!$rows) {
 	# Load the wards info
 	$ward_obj=new Ward;
 	$items='nr,name';
-	$ward_info=&$ward_obj->getAllWardsItemsObject($items);
+	$ward_info=$ward_obj->getAllWardsItemsObject($items);
 	# Get all encounter classes
 	$encounter_classes=$encounter_obj->AllEncounterClassesObject();
 	# Get the insurance classes */
 	# Create new person�s insurance object */
 	$insurance_obj=new Insurance;
-	$insurance_classes=&$insurance_obj->getInsuranceClassInfoObject('class_nr,LD_var,name');
+	$insurance_classes=$insurance_obj->getInsuranceClassInfoObject('class_nr,LD_var,name');
 
 	if(!$GLOBAL_CONFIG['patient_service_care_hide']){
 		# Get the care service classes

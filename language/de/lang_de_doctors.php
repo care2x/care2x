@@ -116,4 +116,34 @@ $LDSureToDeleteEntry='Sind sie sicher dass Sie den Eintrag löschen?';
 /* 2003-03-18 EL */
 $LDChangeOnlyDept='Eine Abteilung auswählen';
 $LDCreateNursesList='Anzeigen von Pflegekräften';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDDutyPlan='Dienstplan';
+$LDDutyPlanTxt='Dienstplan ansehen, aktualisieren, löschen, verwalten usw.';
+$LDTabElements[0]='Abteilung';
+$LDTabElements[1]='Bereitschaft';
+$LDTabElements[2]='Funk/Telefon';
+$LDTabElements[3]='Hintergrund';
+$LDTabElements[4]='Funk/Telefon';
+$LDTabElements[5]='Monatsdienstplan';
+$LDShortDay[0]='So';
+$LDShortDay[1]='Mo';
+$LDShortDay[2]='Di';
+$LDShortDay[3]='Mi';
+$LDShortDay[4]='Do';
+$LDShortDay[5]='Fr';
+$LDShortDay[6]='Sa';
+$LDFullDay[0]='Sonntag';
+$LDFullDay[1]='Montag';
+$LDFullDay[2]='Dienstag';
+$LDFullDay[3]='Mittwoch';
+$LDFullDay[4]='Donnerstag';
+$LDFullDay[5]='Freitag';
+$LDFullDay[6]='Samstag';
+$LDPerElements[0]='Name';
+$LDPerElements[1]='Vorname';
+$LDPerElements[2]='Geburtsdatum';
+$LDPerElements[3]='Funk';
+$LDPerElements[4]='Telefon';
+$LDPerElements[5]='Funk';
+$LDPerElements[6]='Telefon';
 ?>

@@ -123,4 +123,32 @@ $LDCreateNursesList='Crea un elenco di infermieri';
 # 17 dicembre 2007 - Claudio
 $LDChangemorning='Mattina';
 $LDChangenoon='Pomeriggio';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDTabElements[0]='Reparto';
+$LDTabElements[1]='DOC1';
+$LDTabElements[2]='Cercapersone/Telefono';
+$LDTabElements[3]='DOC2';
+$LDTabElements[4]='Cercapersone/Telefono';
+$LDTabElements[5]='Piano turni';
+$LDShortDay[0]='Do';
+$LDShortDay[1]='Lu';
+$LDShortDay[2]='Ma';
+$LDShortDay[3]='Me';
+$LDShortDay[4]='Gi';
+$LDShortDay[5]='Ve';
+$LDShortDay[6]='Sa';
+$LDFullDay[0]='Domenica';
+$LDFullDay[1]='Lunedì';
+$LDFullDay[2]='Martedì';
+$LDFullDay[3]='Mercoledì';
+$LDFullDay[4]='Giovedì';
+$LDFullDay[5]='Venerdì';
+$LDFullDay[6]='Sabato';
+$LDPerElements[0]='Cognome';
+$LDPerElements[1]='Nome';
+$LDPerElements[2]='Data di nascita';
+$LDPerElements[3]='Cercapersone';
+$LDPerElements[4]='Telefono';
+$LDPerElements[5]='Cercapersone';
+$LDPerElements[6]='Telefono';
 ?>

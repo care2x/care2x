@@ -6,10 +6,12 @@ error_reporting($ErrorLevel);
 
 # Define to true to echo the sql query, for debugging
 define('SHOW_SQLQUERY',FALSE);
+if(!defined('MAX_BLOCK_ROWS')) define('MAX_BLOCK_ROWS',30);
 
 $lang_tables[]='search.php';
 $lang_tables[]='billing.php';
 define('LANG_FILE','aufnahme.php');
+$thisfile=basename(__FILE__);
 $local_user='aufnahme_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'include/core/inc_date_format_functions.php');
@@ -32,7 +34,11 @@ if(!isset($mode)) $mode='';
 
 # Initialize page´s control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
+	$suchwort=trim((string)$searchkey);
+	# Sort allowlist (Stage 5): column + direction only from fixed sets
+	if(!in_array($oitem ?? '',array('encounter_nr','sex','name_last','name_first','date_birth','addr_zip'),true)) $oitem='name_last';
+	$odir=(isset($odir) && strtoupper((string)$odir)=='DESC') ? 'DESC' : '';
 
 	# Check the sort item
 	if($oitem=='encounter_nr') $oprep='enc';
@@ -49,18 +55,17 @@ if($mode=='paginate'){
 if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
 
 	if($mode!='paginate'){
-		# Convert * wildcards
+		# LIKE wildcards in the keyword match literally (Stage 5 policy)
 		$suchwort=trim($searchkey);
-		$suchwort=strtr($suchwort,'*?','%_');
 		$_SESSION['sess_searchkey']=$suchwort;
 	}
 
 	# Data to append to url
-	$append='&status='.$status.'&target='.$target.'&user_origin='.$user_origin;
+	$append='&status='.rawurlencode((string)($status ?? '')).'&target='.rawurlencode((string)($target ?? '')).'&user_origin='.rawurlencode((string)($user_origin ?? ''));
 
 	# Paginator object
 	include_once($root_path.'include/care_api_classes/class_paginator.php');
-	$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+	$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 	include_once($root_path.'include/care_api_classes/class_globalconfig.php');
 	$glob_obj=new GlobalConfig($GLOBAL_CONFIG);
@@ -82,33 +87,30 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
 				AND enc.is_discharged NOT IN (1)
 				AND enc.status  IN ('','normal')";
 	$orderby = " ORDER BY $oprep.$oitem $odir";
-
+	$sqlparams=array(); $numeric=0;
 	if(is_numeric($suchwort)){
-		$suchwort=(int) $suchwort;
 		$numeric=1;
-		$sqlwhere1=" WHERE enc.encounter_nr='$suchwort' ";
+		$sqlwhere1=" WHERE enc.encounter_nr=? ";
+		$sqlparams[]=(int) $suchwort;
 	}else{
-		$sqlwhere1="WHERE (reg.name_last $sql_LIKE '".addslashes($suchwort)."%'
-							OR reg.name_first $sql_LIKE '".addslashes($suchwort)."%'";
+		$likekey=care2x_like_escape($suchwort).'%';
+		$sqlwhere1="WHERE (reg.name_last $sql_LIKE ? OR reg.name_first $sql_LIKE ?";
+		$sqlparams[]=$likekey; $sqlparams[]=$likekey;
 		// Try converting the keyword to a proper date format
 		$DOB=formatDate2STD($suchwort,$date_format);
-
-		if(!empty($DOB) && $DOB!='--') $sqlwhere1.="	OR reg.date_birth $sql_LIKE '$DOB' ";
-
+		if(!empty($DOB) && $DOB!='--'){ $sqlwhere1.="\tOR reg.date_birth $sql_LIKE ? "; $sqlparams[]=$DOB; }
 		$sqlwhere1.=")";
-
 	}
 	# Compose final sql query
 	$sql=$sqlselect.$sqlfrom.$sqlwhere1.$sqlwhere2.$orderby;
 
-	if($ergebnis=$db->SelectLimit($sql,$pagen->MaxCount(),$pgx)){
+	if($ergebnis=$db->SelectLimit($sql,$pagen->MaxCount(),$pgx,$sqlparams)){
 
-		if(defined('SHOW_SQLQUERY')&&SHOW_SQLQUERY) echo $sql;
 
 		if ($linecount=$ergebnis->RecordCount()){
 			if(($linecount==1) && $numeric&&(!defined('SHOW_SQLQUERY')||!SHOW_SQLQUERY)){
 				$zeile=$ergebnis->FetchRow();
-				header('location:patientbill.php'.URL_REDIRECT_APPEND.'&patnum='.$zeile['encounter_nr'].'&update=1&mode='.$mode.'&full_en='.$zeile['encounter_nr']);
+				header('location:patientbill.php'.URL_REDIRECT_APPEND.'&patnum='.rawurlencode((string)$zeile['encounter_nr']).'&update=1&mode='.rawurlencode((string)$mode).'&full_en='.rawurlencode((string)$zeile['encounter_nr']));
 				exit;
 			}
 		}
@@ -117,7 +119,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
 		if(isset($totalcount) && $totalcount){
 			$pagen->setTotalDataCount($totalcount);
 		}else{
-			if($result=$db->Execute("SELECT COUNT(enc.encounter_nr) AS max_nr".$sqlfrom.$sqlwhere1.$sqlwhere2)){
+			if($result=$db->Execute("SELECT COUNT(enc.encounter_nr) AS max_nr".$sqlfrom.$sqlwhere1.$sqlwhere2,$sqlparams)){
 				$row=$result->FetchRow();
 				$totalcount=$row['max_nr'];
 				$pagen->setTotalDataCount($totalcount);
@@ -128,7 +130,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
 
 
 	}else{
-		echo "<p>".$sql."<p>$LDDbNoRead";
+		echo "<p>$LDDbNoRead";
 	}
 }else{
 	$mode='';
@@ -149,19 +151,19 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('title',$LDIntraEmail);
+ $smarty->assign('title',$LDBilling . ' - ' . $LDSearch);
  ob_start();
 ?>
 <ul>
 	<FONT    SIZE=-1  FACE="Arial">
-	<table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+	<table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
 		<tr>
 			<td>
 				<?php include($root_path.'include/core/inc_patient_searchmask.php'); ?>
 			</td>
 		</tr>
 	</table>
-	<p> <a href='<?php echo 'billingmenu.php'.URL_APPEND.'&target=search">'; ?>'><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> /></a>
+	<p> <a href='<?php echo 'billingmenu.php'.URL_APPEND.'&target=search">'; ?>'><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 	<p>
 		<?php
 if($mode=='search'||$mode=='paginate'){
@@ -171,7 +173,7 @@ if($mode=='search'||$mode=='paginate'){
 	if ($linecount) {
 
 	# Load the common icons
-	$img_options=createComIcon($root_path,'dollarsign.gif','0','',TRUE);
+	$img_options=createCssButton(care2xLangLabel($root_path,$lang,'actions','LDYesThisOne','Yes, this one'),'',array('title'=>'Bill this patient'));
 	$img_male=createComIcon($root_path,'spm.gif','0','',TRUE);
 	$img_female=createComIcon($root_path,'spf.gif','0','',TRUE);
 	$bgimg='tableHeaderbg3.gif';
@@ -195,7 +197,7 @@ if($mode=='search'||$mode=='paginate'){
 		echo " <tr bgcolor=";
 		if($toggle) { echo "#efefef>"; $toggle=0;} else {echo "#ffffff>"; $toggle=1;};
 		echo"<td><font face=arial size=2>";
-		echo '&nbsp;'.$full_en;
+		echo '&nbsp;'.care2x_h($full_en);
 		if($zeile['encounter_class_nr']=='2') echo ' <img '.createComIcon($root_path,'redflag.gif').'> <font size=1 color="red">'.$LDAmbulant.'</font>';
 		echo "</td>";
 
@@ -209,26 +211,26 @@ if($mode=='search'||$mode=='paginate'){
 						';
 
 		echo"<td><font face=arial size=2>";
-		echo "&nbsp;".ucfirst($zeile['name_last']);
+		echo "&nbsp;".care2x_h(ucfirst((string)($zeile['name_last'] ?? '')));
 		echo "</td>";
 		echo"<td><font face=arial size=2>";
-		echo "&nbsp;".ucfirst($zeile['name_first']);
+		echo "&nbsp;".care2x_h(ucfirst((string)($zeile['name_first'] ?? '')));
 		echo "</td>";
 		echo"<td><font face=arial size=2>";
-		echo "&nbsp;".formatDate2Local($zeile['date_birth'],$date_format);
+		echo "&nbsp;".care2x_h(formatDate2Local($zeile['date_birth'] ?? '',$date_format));
 		echo "</td>";
 		echo"<td><font face=arial size=2>";
-		echo "&nbsp;".$zeile['addr_zip'];
+		echo "&nbsp;".care2x_h($zeile['addr_zip'] ?? '');
 		echo "</td>";
 
 		// Temporarily set to edit-for-all-user mode
 		echo '
 		<td><font face=arial size=2>&nbsp;
-			<a href="patientbill.php'.URL_APPEND.'&patnum='.$zeile['encounter_nr'].'&update=1&mode='.$mode.'&full_en='.$full_en.'">
-			<img '.$img_options.' alt="Bill this patient"></a>&nbsp;';
+			<a href="patientbill.php'.URL_APPEND.'&patnum='.rawurlencode((string)$zeile['encounter_nr']).'&update=1&mode='.rawurlencode((string)$mode).'&full_en='.rawurlencode((string)$full_en).'">
+			'.$img_options.'</a>&nbsp;';
 
 		if(!file_exists($root_path.'cache/barcodes/en_'.$full_en.'.png')) {
-			echo "<img src='".$root_path."classes/barcode/image.php?code=".$full_en."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
+			echo "<img src='".$root_path."classes/barcode/image.php?code=".rawurlencode((string)$full_en)."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
 		}
 
 		echo '</td></tr>';
@@ -244,7 +246,7 @@ if($mode=='search'||$mode=='paginate'){
 		$searchform_count=2;
 					?>
 	<p>
-	<table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+	<table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
 		<tr>
 			<td>
 				<?php

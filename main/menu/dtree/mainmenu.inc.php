@@ -18,6 +18,7 @@
 $sql = "SELECT a.name, a.LD_var AS LD_var,a.url, b.s_main_nr, b.s_name, b.s_LD_var AS s_LD_var, b.s_url, b.s_image,b.s_open_image, b.s_status, b.s_ebene, b.s_url_ext FROM care_menu_main as a LEFT  JOIN care_menu_sub as b on a.nr=b.s_main_nr WHERE a.is_visible=1  OR LD_var='LDEDP' OR LD_var='LDLogin'  ORDER BY a.sort_nr, b.s_sort_nr";
 //$sql = "SELECT a.name, a.LD_var AS \"LD_var\",a.url, b.s_main_nr, b.s_name, b.s_LD_var AS \"s_LD_var\", b.s_url, b.s_image,b.s_open_image, b.s_status, " . "b.s_ebene, b.s_url_ext FROM care_menu_main as a LEFT  JOIN care_menu_sub as b on a.nr=b.s_main_nr " . "WHERE a.is_visible=1  OR LD_var='LDEDP' OR LD_var='LDLogin'  ORDER BY a.sort_nr, b.s_sort_nr";
 
+$db = $db ?? '';
 $result1 = $db->Execute ( $sql );
 
 #
@@ -200,7 +201,7 @@ while ( $menu = $result1->FetchRow () ) {
 	//echo $jsTemp;
 	?>
 
-        document.write(m);
+        document.currentScript.insertAdjacentHTML('afterend',m);
         //x= m.openAll();
 //-->
 </script>

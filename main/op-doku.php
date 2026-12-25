@@ -19,16 +19,16 @@ $thisfile=basename(__FILE__);
 setcookie('firstentry',''); // The cookie "firstentry" is used for switching the cat image
 
 /* Check the start script as break destination*/
-if (!empty($_SESSION['sess_path_referer'])&&($_SESSION['sess_path_referer']!=$top_dir.$thisfile)){
-	if(file_exists($root_path.$_SESSION['sess_path_referer'])){
-		$breakfile=$_SESSION['sess_path_referer'];
+if (!empty($_SESSION['sess_path_referer'])&&(($_SESSION['sess_path_referer'] ?? '')!=$top_dir.$thisfile)){
+	if(file_exists($root_path.($_SESSION['sess_path_referer'] ?? ''))){
+		$breakfile=($_SESSION['sess_path_referer'] ?? '');
 	}else {
 		/* default startpage */
-		$breakfile = 'main/startframe.php';
+		$breakfile = 'main/landing.php';
 	}
 } else {
 	/* default startpage */
-	$breakfile = 'main/startframe.php';
+	$breakfile = 'main/landing.php';
 }
 $breakfile=$root_path.$breakfile.URL_APPEND;
 
@@ -62,7 +62,7 @@ $smarty->assign('title',$LDOr);
 
 # Append javascript code to javascript block
 
-$smarty->append('JavaScript',$sTemp);
+$smarty->append('JavaScript',$sTemp ?? '');
 
 # Create the submenu blocks
 
@@ -120,7 +120,7 @@ $smarty->assign('LDDutyPlanMenu',
 				</TR>
 		</TABLE>');
 
-$smarty->assign('LDOnCallDuty',"<a href=\"spediens-bdienst-zeit-erfassung.php".URL_APPEND."&retpath=op&encoder=".$_COOKIE['ck_login_username'.$sid]."\">$LDOnCallDuty</a>");
+$smarty->assign('LDOnCallDuty',"<a href=\"spediens-bdienst-zeit-erfassung.php".URL_APPEND."&retpath=op&encoder=".(($_COOKIE['ck_login_username'.$sid] ?? '') ?? (($_SESSION['sess_user_name'] ?? '') ?? ''))."\">$LDOnCallDuty</a>");
 $smarty->assign('LDOnCallDutyTxt',$LDOnCallDutyTxt);
 
 # OR Anesthesia submenu block
@@ -135,8 +135,8 @@ $smarty->assign('LDORAnaNOCSchedulerMenu',
   		  		'<TABLE cellSpacing=1 cellPadding=5 width="100%" bgColor=#dddddd border=0>
 			<TR>
 				<TD bgColor=#ffffff><font face=arial,verdana size=2>
-				 <A href="' . $root_path . 'modules/nursing_or/nursing-or-dienstplan.php'.URL_REDIRECT_APPEND.'">'. $LDSee .'</A>
-				 <A href="' . $root_path . 'modules/nursing_or/nursing-or-main-pass.php'.URL_REDIRECT_APPEND.'">'. $LDCreate . '/' . $LDUpdate  .'</A>
+				 <A href="' . $root_path . 'modules/nursing_or/nursing-or-dienstplan.php'.URL_REDIRECT_APPEND.'&dept_nr=39&retpath=menu">'. $LDSee .'</A>
+				 <A href="' . $root_path . 'modules/nursing_or/nursing-or-main-pass.php'.URL_REDIRECT_APPEND.'&retpath=menu&target=dutyplan&dept_nr=39">'. $LDCreate . '/' . $LDUpdate  .'</A>
 				</font></TD>
 			</TR>
 		</TABLE>');

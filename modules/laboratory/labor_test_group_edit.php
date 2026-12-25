@@ -28,6 +28,7 @@ $lab_obj = new Lab ( ) ;
 # Load the date formatter */
 include_once ($root_path . 'include/core/inc_date_format_functions.php') ;
 
+care2x_require_post_for_modes(($mode ?? ''),array('save','savenew'));
 if (isset ( $mode ) && ! empty ( $mode )) {
 	if ($mode == 'save') {
 		# Save the nr
@@ -55,7 +56,7 @@ if (isset ( $mode ) && ! empty ( $mode )) {
 <?php
 			exit () ;
 		} else
-			echo $lab_obj->getLastQuery () ;
+			echo $LDDbNoSave ;
 		# end of if(mode==save)
 	}
 	# begin mode new
@@ -65,7 +66,7 @@ if (isset ( $mode ) && ! empty ( $mode )) {
 			$_POST [ 'status' ] = ' ' ;
 		$_POST [ 'modify_id' ] = $_SESSION [ 'sess_user_name' ] ;
 		$_POST [ 'group_id' ] = '-1' ;
-		$_POST [ 'sort_nr' ] = rand ( 1, 99 ) ;
+		$_POST [ 'sort_nr' ] = random_int ( 1, 99 ) ;
 		$_POST [ 'id' ] = str_replace ( " ", "_", strtolower ( $_POST [ 'name' ] ) ) ;
 		$_POST [ 'history' ] = $lab_obj->ConcatHistory ( "Created " . date ( 'Y-m-d H:i:s' ) . " " . $_SESSION [ 'sess_user_name' ] . "\n" ) ;
 		# Set to use the test params
@@ -86,13 +87,13 @@ if (isset ( $mode ) && ! empty ( $mode )) {
 <?php
 			exit () ;
 		} else
-			echo $lab_obj->getLastQuery () ;
+			echo $LDDbNoSave ;
 		# end of if(mode==new)
 	}
 }
 //gjergji : i get the groups here...
 if ($mode != 'new')
-	if ($tgroups = &$lab_obj->TestGroups ( $nr ))
+	if ($tgroups = $lab_obj->TestGroups ( $nr ))
 		$tg = $tgroups->FetchRow () ;
 ?>
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
@@ -110,10 +111,10 @@ echo setCharSet () ;
 function editGroup(nr)
 {
 	urlholder="labor_test_group_edit?sid=<?php
-	echo "$sid&lang=$lang" ?>&nr="+nr;
+	echo rawurlencode((string)($sid))."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&nr="+nr;
 	editgroup_<?php
-	echo $sid ?>=window.open(urlholder,"editgroup_<?php
-	echo $sid ?>","width=500,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	echo rawurlencode((string)($sid)) ?>=window.open(urlholder,"editgroup_<?php
+	echo rawurlencode((string)($sid)) ?>","width=500,height=600,menubar=no,resizable=yes,scrollbars=yes");
 }
 // -->
 </script>
@@ -153,7 +154,7 @@ require ($root_path . 'include/core/inc_css_a_hilitebu.php') ;
 	<?php
 
 	if (! $cfg [ 'dhtml' ]) {
-		echo 'link=' . $cfg [ 'body_txtcolor' ] . ' alink=' . $cfg [ 'body_alink' ] . ' vlink=' . $cfg [ 'body_txtcolor' ] ;
+		echo 'link=' . care2x_h($cfg [ 'body_txtcolor' ]) . ' alink=' . care2x_h($cfg [ 'body_alink' ]) . ' vlink=' . care2x_h($cfg [ 'body_txtcolor' ]) ;
 	}
 	?>>
 
@@ -161,31 +162,20 @@ require ($root_path . 'include/core/inc_css_a_hilitebu.php') ;
 
 	<tr>
 		<td bgcolor="<?php
-		echo $cfg [ 'top_bgcolor' ] ;
+		echo care2x_h($cfg [ 'top_bgcolor' ]) ;
 		?>"><FONT
 			COLOR="<?php
-			echo $cfg [ 'top_txtcolor' ] ;
+			echo care2x_h($cfg [ 'top_txtcolor' ]) ;
 			?>" SIZE=+2 FACE="Arial"><STRONG> &nbsp;
 <?php
-echo $tg [ 'name' ] ;
+echo care2x_h($tg [ 'name' ]) ;
 ?>
  </STRONG></FONT></td>
 		<td bgcolor="<?php
-		echo $cfg [ 'top_bgcolor' ] ;
+		echo care2x_h($cfg [ 'top_bgcolor' ]) ;
 		?>" height="10"
-			align=right><nobr><a href="javascript:gethelp('lab_param_edit.php')"><img
-			<?php
-			echo createLDImgSrc ( $root_path, 'hilfe-r.gif', '0' ) ?>
-			<?php
-			if ($cfg [ 'dhtml' ])
-				echo 'class="fadeOut" >' ;
-			?></a><a
-			href="javascript:window.close()"><img
-			<?php
-			echo createLDImgSrc ( $root_path, 'close2.gif', '0' ) ?>
-			<?php
-			if ($cfg [ 'dhtml' ])
-				echo 'class="fadeOut" >' ;
+			align=right><nobr><a href="javascript:gethelp('lab_param_edit.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
+			href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>' ;
 			?></a></nobr></td>
 	</tr>
 	<tr align="center">
@@ -198,7 +188,7 @@ echo $tg [ 'name' ] ;
 				<td bgcolor=#ff0000 colspan=2><FONT SIZE=2 FACE="Verdana,Arial"
 					color="#ffffff"> <b>
 <?php
-echo $tg [ 'name' ] ;
+echo care2x_h($tg [ 'name' ]) ;
 ?>
 </b></td>
 			</tr>
@@ -215,11 +205,11 @@ echo $tg [ 'name' ] ;
 $toggle = 0 ;
 echo '<table border="0" cellpadding=2 cellspacing=1>
 	<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;' . $LDGroup . '</td>
-			<td bgcolor="' . $bgc . '"  class="a12_b"><input type="text" name="name" size=15 maxlength=15 value="' . $tg [ 'name' ] . '">&nbsp;
+			<td bgcolor="' . care2x_h($bgc) . '"  class="a12_b"><input type="text" name="name" size=15 maxlength=15 value="' . care2x_h($tg [ 'name' ]) . '">&nbsp;
 			</td></tr>
 			' ;
 echo '<tr><td  class="a12_b" bgcolor="#fefefe">&nbsp;' . $LDShowParam . '</td>
-			<td bgcolor="' . $bgc . '"  class="a12_b">
+			<td bgcolor="' . care2x_h($bgc) . '"  class="a12_b">
 			<select name="status">
 			  <option value="">' . $LDShow . '</option>
 			  <option value="hidden"' ;
@@ -237,13 +227,14 @@ echo '</td></tr></table>
 ?>
 
 <input type=hidden name="nr" value="<?php
-echo $nr ;
+$nr = $nr ?? '';
+echo rawurlencode((string)($nr)) ;
 ?>"> <input
 					type=hidden name="sid" value="<?php
-					echo $sid ;
+					echo rawurlencode((string)($sid)) ;
 					?>"> <input
 					type=hidden name="lang" value="<?php
-					echo $lang ;
+					echo rawurlencode((string)($lang)) ;
 					?>">
 <?php
 if ($mode == 'new') {
@@ -256,9 +247,7 @@ if ($mode == 'new') {
 <?php
 }
 ?>
-<input type="image"
-					<?php
-					echo createLDImgSrc ( $root_path, 'savedisc.gif', '0' ) ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 				</td>
 			</tr>

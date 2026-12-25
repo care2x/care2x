@@ -16,7 +16,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 require($root_path.'include/core/inc_2level_reset.php');
 
 if(!isset($_SESSION['sess_path_referer'])) $_SESSION['sess_path_referer'] = "";
-$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 
 $_SESSION['sess_path_referer']=$top_dir.basename(__FILE__);
 # Erase the cookie
@@ -44,7 +44,7 @@ if(isset($_SESSION['sess_user_origin'])) $_SESSION['sess_user_origin']='';
  $smarty->assign('sToolbarTitle',$LDDoctors);
 
  # Added for the common header top block
- $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDDoctors')");
+ $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php',".json_encode((string)$LDDoctors,JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP).")");
 
  $smarty->assign('breakfile',$breakfile);
  $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'employee.gif','0').'>');

@@ -38,7 +38,7 @@ class CreateAdmin extends SQLAction {
         if ($db === FALSE)
             return $this->result;
 
-        $sql = "INSERT INTO care_users (name, login_id, password, permission, exc, dept_nr, history, modify_id, create_id) VALUES ('admin', '".$this->admin_user."', '".md5($this->admin_pass)."', 'System_Admin', 1, '', '', 'auto-installer', 'auto-installer')";
+        $sql = "INSERT INTO care_users (name, login_id, password, permission, exc, dept_nr, history, modify_id, create_id) VALUES ('admin', '".$this->admin_user."', '".password_hash($this->admin_pass, PASSWORD_DEFAULT)."', 'System_Admin', 1, '', '', 'auto-installer', 'auto-installer')";
 
         @$ok = $db->Execute($sql);
         if ($ok) {

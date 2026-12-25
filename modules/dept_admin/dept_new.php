@@ -1,6 +1,27 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$name_formal = $name_formal ?? '';
+$id = $id ?? '';
+$description = $description ?? '';
+$is_sub_dept = $is_sub_dept ?? '';
+$LD_var = $LD_var ?? '';
+$name_short = $name_short ?? '';
+$name_alternate = $name_alternate ?? '';
+$does_surgery = $does_surgery ?? '';
+$admit_inpatient = $admit_inpatient ?? '';
+$admit_outpatient = $admit_outpatient ?? '';
+$this_institution = $this_institution ?? '';
+$work_hours = $work_hours ?? '';
+$consult_hours = $consult_hours ?? '';
+$inphone1 = $inphone1 ?? '';
+$inphone2 = $inphone2 ?? '';
+$inphone3 = $inphone3 ?? '';
+$funk1 = $funk1 ?? '';
+$funk2 = $funk2 ?? '';
+$sig_line = $sig_line ?? '';
+$sig_stamp = $sig_stamp ?? '';
+$is_pharmacy = $is_pharmacy ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -47,11 +68,19 @@ if(!empty($mode)&&!$inputerror){
 	$is_img=false;
 	# If a pic file is uploaded move it to the right dir
 	if(is_uploaded_file($_FILES['img']['tmp_name']) && $_FILES['img']['size']){
-		$picext=substr($_FILES['img']['name'],strrpos($_FILES['img']['name'],'.')+1);
-		if(stristr('jpg,gif,png',$picext)){
+		$picext=strtolower(substr($_FILES['img']['name'],strrpos($_FILES['img']['name'],'.')+1));
+		# Exact extension match, plus a content type check.
+		$logo_mime_map=array('jpg'=>'image/jpeg','gif'=>'image/gif','png'=>'image/png');
+		if(isset($logo_mime_map[$picext])){
 			$is_img=true;
-			# Forcibly convert file extension to lower case.
-			$_POST['logo_mime_type']=strtolower($picext);
+			if(function_exists('finfo_open')){
+				$finfo=finfo_open(FILEINFO_MIME_TYPE);
+				if($finfo){
+					$is_img=(finfo_file($finfo,$_FILES['img']['tmp_name'])===$logo_mime_map[$picext]);
+					finfo_close($finfo);
+				}
+			}
+			if($is_img) $_POST['logo_mime_type']=$picext;
 		}
 	}
 
@@ -59,9 +88,9 @@ if(!empty($mode)&&!$inputerror){
 	{
 		case 'create':
 		{
-			$_POST['history']='Create: '.date('Y-m-d H:i:s').' '.$_SESSION['sess_user_name'];
-			$_POST['create_id']=$_SESSION['sess_user_name'];
-			$_POST['modify_id']=$_SESSION['sess_user_name'];
+			$_POST['history']='Create: '.date('Y-m-d H:i:s').' '.($_SESSION['sess_user_name'] ?? '');
+			$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
+			$_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
 			$_POST['create_time']=date('YmdHis');
 			$_POST['modify_time']=date('YmdHis');
 			$dept_obj->setDataArray($_POST);
@@ -72,14 +101,14 @@ if(!empty($mode)&&!$inputerror){
 				$dept_nr=$dept_obj->LastInsertPK('nr',$oid);
 
 				# If telephone/beeper info available, save into the phone table
-				if($_POST['inphone1']
-					||$_POST['inphone2']
-					||$_POST['inphone3']
-					||$_POST['funk1']
-					||$_POST['funk2']){
+				if(($_POST['inphone1'] ?? '')
+					||($_POST['inphone2'] ?? '')
+					||($_POST['inphone3'] ?? '')
+					||($_POST['funk1'] ?? '')
+					||($_POST['funk2'] ?? '')){
 						$_POST['dept_nr']=$dept_nr;
-						$_POST['name']=$_POST['name_formal'];
-						$_POST['vorname']=$_POST['id'];
+						$_POST['name']=($_POST['name_formal'] ?? '');
+						$_POST['vorname']=($_POST['id'] ?? '');
 						$_POST['is_pharmacy']=$is_pharmacy;
 						$comm->setDataArray($_POST);
 						if(!@$comm->insertDataFromInternalArray()) echo $comm->getLastQuery()."<br>$LDDbNosave";
@@ -88,7 +117,7 @@ if(!empty($mode)&&!$inputerror){
 				# Save the uploaded image
 				if($is_img){
 				    $picfilename='dept_'.$dept_nr.'.'.$picext;
-			       copy($_FILES['img']['tmp_name'],$root_path.$dept_logos_path.$picfilename);
+			       move_uploaded_file($_FILES['img']['tmp_name'],$root_path.$dept_logos_path.$picfilename);
 				}
 				header("location:dept_info.php".URL_REDIRECT_APPEND."&edit=1&mode=newdata&dept_nr=$dept_nr");
 				exit;
@@ -99,32 +128,32 @@ if(!empty($mode)&&!$inputerror){
 		}
 		case 'update':
 		{
-			$_POST['history']=$dept_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
-			$_POST['modify_id']=$_SESSION['sess_user_name'];
+			$_POST['history']=$dept_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
+			$_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
 			$_POST['modify_time']=date('YmdHis');
 			$dept_obj->setTable('care_department');
 			$dept_obj->setDataArray($_POST);
-			$dept_obj->where=' nr='.$dept_nr;
+			$dept_obj->setWhereCondition('nr=?',array($dept_nr));
 			if($dept_obj->updateDataFromInternalArray($dept_nr)){
 
 				# Update phone data
 				if($comm->DeptInfoExists($dept_nr)){
-					$_POST['name']=$_POST['name_formal'];
-					$_POST['vorname']=$_POST['id'];
+					$_POST['name']=($_POST['name_formal'] ?? '');
+					$_POST['vorname']=($_POST['id'] ?? '');
 					$comm->setDataArray($_POST);
-					$comm->setWhereCondition("dept_nr=$dept_nr");
+					$comm->setWhereCondition('dept_nr=?',array($dept_nr));
 					@$comm->updateDataFromInternalArray($dept_nr);
 				}else{
-					if($_POST['inphone1']
-						||$_POST['inphone2']
-						||$_POST['inphone3']
-						||$_POST['funk1']
-						||$_POST['funk2']){
+					if(($_POST['inphone1'] ?? '')
+						||($_POST['inphone2'] ?? '')
+						||($_POST['inphone3'] ?? '')
+						||($_POST['funk1'] ?? '')
+						||($_POST['funk2'] ?? '')){
 							$_POST['dept_nr']=$dept_nr;
-							$_POST['name']=$_POST['name_formal'];
-							$_POST['vorname']=$_POST['id'];
-							$_POST['history']="Create: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
-							$_POST['create_id']=$_SESSION['sess_user_name'];
+							$_POST['name']=($_POST['name_formal'] ?? '');
+							$_POST['vorname']=($_POST['id'] ?? '');
+							$_POST['history']="Create: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
+							$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 							$_POST['create_time']=date('YmdHis');
 							$_POST['is_pharmacy']=$is_pharmacy;
 							$comm->setDataArray($_POST);
@@ -134,7 +163,7 @@ if(!empty($mode)&&!$inputerror){
 				# Save uploaded image
 				if($is_img){
 				    $picfilename='dept_'.$dept_nr.'.'.$picext;
-			        copy($_FILES['img']['tmp_name'],$root_path.$dept_logos_path.$picfilename);
+			        move_uploaded_file($_FILES['img']['tmp_name'],$root_path.$dept_logos_path.$picfilename);
 				}
 				header("location:dept_info.php".URL_REDIRECT_APPEND."&edit=1&mode=newdata&dept_nr=$dept_nr");
 				exit;
@@ -147,7 +176,7 @@ if(!empty($mode)&&!$inputerror){
 		{
 			# Get department�s information
 			$dept=$dept_obj->getDeptAllInfo($dept_nr);
-			//foreach( as =>) ${$x}=$v;
+			//foreach($dept as $x=>$v) ${$x}=$v;
 			extract($dept);
 
 			# Get departments phone info
@@ -279,6 +308,7 @@ ob_start();
 		foreach(($dept_types ?? []) as $v){
 			echo '
 				<option value="'.$v['nr'].'" ';
+			$type = $type ?? '';
 			if(($v['nr'] ?? null)==$type) echo 'selected';
 			echo ' >';
 			if(isset(${$v['LD_var']}) && ${$v['LD_var']}) echo ${$v['LD_var']};
@@ -474,7 +504,7 @@ ob_start();
 ?>
 <input type="hidden" name="mode" value="update">
 <input type="hidden" name="dept_nr" value="<?php echo $nr ?>">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 <?php
 }
 else
@@ -488,7 +518,7 @@ else
 </form>
 <p>
 
-<a href="javascript:history.back()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a>
+<a href="javascript:history.back()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 
 </ul>
 

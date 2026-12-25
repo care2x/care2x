@@ -20,6 +20,10 @@
       <td><font size=4>{{$LDMainMenuTree}}</font><br><font size=2>{{$LDMainMenuTreeTxt}}</font></td>
     </tr>
     <tr>
+      <td>&nbsp;&nbsp;{{$LDDesktopImg}}</td>
+      <td><font size=4>{{$LDDesktop}}</font><br><font size=2>{{$LDDesktopTxt}}</font></td>
+    </tr>
+    <tr>
       <td>&nbsp;&nbsp;{{$LDGUITemplateImg}}</td>
       <td><font size=4>{{$LDGUITemplate}}</font><br><font size=2>{{$LDGUITemplateTxt}}</font></td>
     </tr>

@@ -58,4 +58,18 @@ $LDSelectDept='Elija un departamento';
 $LDPlsSelectDept='Por favor elija un departamento';
 $LD_AllMedicalDept='Todos los departamentos médicos';
 $LDClinic='Clínica';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDARVClinic='Clínica de antirretrovirales (ARV)';
+$LDGeneralOutpatientClinic='Consulta externa general';
+$LDPlsNameFormal='Escriba el nombre formal';
+$LDPlsDeptID='Escriba el ID del departamento';
+$LDPlsSelectType='Seleccione el tipo';
+$LDIsPharmacy='¿Es farmacia?';
+$LDClose='Cerrar';
+$LDBack='Volver';
+$LDHelp='Ayudar';
+$LDPharmacy='Farmacia';
+$LDSelectPharma='Seleccione una farmacia';
+$LDPlsSelectFarma='Seleccione una farmacia';
 ?>

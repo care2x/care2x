@@ -14,6 +14,7 @@ error_reporting($ErrorLevel);
 $lang_tables[]='search.php';
 define('LANG_FILE','nursing.php');
 define('NO_2LEVEL_CHK',1);
+if(!defined('MAX_BLOCK_ROWS')) define('MAX_BLOCK_ROWS',30);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $breakfile='nursing.php'.URL_APPEND;
@@ -34,7 +35,7 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
 
 	# Initialize page�s control variables
 	if($mode=='paginate'){
-		$searchkey=$_SESSION['sess_searchkey'];
+		$searchkey=($_SESSION['sess_searchkey'] ?? '');
 	}else{
 		# Reset paginator variables
 		$pgx=0;
@@ -44,13 +45,14 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
 		$odir='';
 	}
 
-	# convert * and ? to % and &
-	$searchkey=strtr($searchkey,'*?','%_');
+	# Stage 5: searchkey is bound below with LIKE wildcards
+	# escaped; the old * / ? wildcard conversion is dropped so
+	# typed %/_/*/? match literally.
 
 	#Load and create paginator object
 	include_once($root_path.'include/care_api_classes/class_paginator.php');
 	$thisfile=basename(__FILE__);
-	$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+	$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 	$GLOBAL_CONFIG=array();
 	include_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -65,27 +67,30 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
 	//$searchkey=$searchkey;
 	$srcword=trim($searchkey);
 	//prepare the seach word detect several types
+	$cond_params=array();
 	if(is_numeric($srcword)){
 		$usenum=true;
-
 		if($srcword>$GLOBAL_CONFIG['patient_inpatient_nr_adder']){
-			$cond.="e.encounter_nr $sql_LIKE '%".(int)substr($srcword,2)."'"; // set the offset here
+			$cond.="e.encounter_nr $sql_LIKE ?"; // set the offset here
+			$cond_params[]='%'.care2x_like_escape((string)(int)substr($srcword,2));
 		}else{
-			$cond.="e.encounter_nr $sql_LIKE '%".(int)$srcword."'";
+			$cond.="e.encounter_nr $sql_LIKE ?";
+			$cond_params[]='%'.care2x_like_escape((string)(int)$srcword);
 		}
 	}else{
 		$usenum=false;
-		$buf=strtr($srcword,","," ");//echo $buf;
+		$buf=strtr($srcword,","," ");
 		$wx=explode(' ',$buf); // explode to array
 		$cond='';
 		for($i=0;$i<sizeof($wx);$i++){
 			if(!empty($cond)){
 				$cond.=' OR ';
 			}
-			$cond.="p.name_last $sql_LIKE '".$wx[$i]."%' OR p.name_first $sql_LIKE '".$wx[$i]."%' OR p.date_birth $sql_LIKE '".$wx[$i]."%'";
+			$cond.="p.name_last $sql_LIKE ? OR p.name_first $sql_LIKE ? OR p.date_birth $sql_LIKE ?";
+			$like=care2x_like_escape($wx[$i]).'%';
+			$cond_params[]=$like; $cond_params[]=$like; $cond_params[]=$like;
 		}
 		$cond="($cond)";
-
 	}
 
 	$cond.=" AND l.encounter_nr=e.encounter_nr AND p.pid=e.pid";
@@ -163,16 +168,19 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
 					break;
 				}
 				default:
-					$itembuf=$oitem;
+					# Stage 5: sort column/direction allowlists
+					# (identifiers cannot be bound).
+					$itembuf=in_array($oitem,array('name_last','name_first','date_birth','pid'),true)?$oitem:'name_last';
 					$prep='p';
 			}
+			 $odir=(strtoupper((string)$odir)==='DESC')?'DESC':'ASC';
 			 $sql=$sqlselect.$sqlfrom." ORDER BY $prep.$itembuf $odir";
 		}else{
 			$sql=$sqlselect.$sqlfrom;
 		}
 		//echo $sql."<p>mode==such";
 
-		if($ergebnis=$db->SelectLimit($sql,$pagen->MaxCount(),$pagen->BlockStartIndex())){
+		if($ergebnis=$db->SelectLimit($sql,$pagen->MaxCount(),$pagen->BlockStartIndex(),$cond_params)){
 			$rows=$ergebnis->RecordCount();
 /*			if($rows==1){
 				$result=$ergebnis->FetchRow();
@@ -190,7 +198,7 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
 						$sql='SELECT e.encounter_nr '.$sqlfrom;
 						//echo  $sql;
 						$totalcount=0;
-						if($result=$db->Execute($sql)){
+						if($result=$db->Execute($sql,$cond_params)){
 							$totalcount=$result->RecordCount();
 						}
 						$pagen->setTotalDataCount($totalcount);
@@ -199,7 +207,7 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
 					$pagen->setSortItem($oitem);
 					$pagen->setSortDirection($odir);
 
-		}else{echo "$sql<br>$LDDbNoRead";}
+		}else{echo "<br>$LDDbNoRead";}
 	}else { echo "$LDDbNoLink<br>"; }
 }
 
@@ -212,14 +220,16 @@ if(isset($mode) and ($mode=='such'||$mode=='paginate'))
  # that the smarty script can use the user configured template theme
 
  require_once($root_path.'gui/smarty_template/smarty_care.class.php');
- $smarty = new smarty_care('nursing');
+ $rows=$rows ?? 0;
+$totalcount=$totalcount ?? 0;
+$smarty = new smarty_care('nursing');
  require_once($root_path.'include/core/inc_default_smarty_values.php');
 
 # Title in toolbar
  $smarty->assign('sToolbarTitle', "$LDNursing - $LDSearchPatient");
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('nursing_how2search.php','$mode','$rows','search')");
+ $smarty->assign('pbHelp',"javascript:gethelp('nursing_how2search.php',".care2x_h(json_encode($mode,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($rows,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",'search')");
 
  # href for close button
  $smarty->assign('breakfile',$breakfile);
@@ -251,7 +261,7 @@ var urlholder;
 ?>
 	winspecs="menubar=no,resizable=yes,scrollbars=yes,width=" + (w-15) + ", height=" + (h-60);
 
-	urlholder="nursing-station-pass.php?rt=pflege&sid=<?php echo "$sid&lang=$lang"; ?>&pday="+d+"&pmonth="+m+"&pyear="+y+"&edit=1&retpath=search_patient&ward_nr="+ward_nr+"&station="+st;
+	urlholder="nursing-station-pass.php?rt=pflege&sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))); ?>&pday="+d+"&pmonth="+m+"&pyear="+y+"&edit=1&retpath=search_patient&ward_nr="+ward_nr+"&station="+st;
 	window.location.href=urlholder;
 }
 
@@ -274,14 +284,14 @@ ob_start();
 
 <?php
 
-if(isset($rows)){
+if(!empty($rows) && isset($pagen)){
 
 ?>
 	<table border=0>
 		<tr>
 			<td><img <?php echo createMascot($root_path,'mascot1_r.gif','0','bottom') ?> align="absmiddle"></td>
 			<td class="prompt">
-				<?php echo "$LDSearchKeyword <font color=#0000ff>\"$searchkey\"</font> ".str_replace("~rows~",$totalcount,$LDWasFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.'; ?> <br>
+				<?php echo "$LDSearchKeyword <font color=#0000ff>\"".care2x_h($searchkey)."\"</font> ".str_replace("~rows~",care2x_h($totalcount),$LDWasFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.'; ?> <br>
 				<?php echo $LDPlsClk ?>
 			</td>
 		</tr>
@@ -387,34 +397,28 @@ if(isset($rows)){
 
 	//$buf="nursing-station.php".URL_APPEND."&station=".$result['ward_name']."&ward_nr=".$result['ward_nr'];
 	//$buf="nursing-station.php".URL_APPEND."&ward_nr=".$result['ward_nr']."&pyear=$pyear&pmonth=$pmonth&pday=$pday";
-	$buf="javascript:gotoWard('".$result['ward_nr']."','".addslashes($result['ward_name'])."','$pyear','$pmonth','$pday')";
+	$buf="javascript:gotoWard(".care2x_h(json_encode($result['ward_nr'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($result['ward_name'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($pyear,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($pmonth,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($pday,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")";
 
   echo '>';
-/*  echo '
-    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">';
-	if($result['s_date'] <> (date('Y-m-d'))) echo '<img '.createComIcon($root_path,'bul_arrowblusm.gif','0').'>';
-		else echo '<img '.createComIcon($root_path,'r_arrowgrnsm.gif','0').'>';
-	echo'
-	</a></td>';
-*/	if($usenum){
+	if($usenum){
 	echo '
-    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$full_enr.'</a>&nbsp;</td>';
+    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.care2x_h($full_enr).'</a>&nbsp;</td>';
 	}
 	echo '
-    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_last'].'</a>&nbsp;</td>
-    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_first'].'</a>&nbsp;</td>
-    <td>&nbsp;'.formatDate2Local($result['date_birth'],$date_format).'</td>';
+    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.care2x_h($result['name_last']).'</a>&nbsp;</td>
+    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.care2x_h($result['name_first']).'</a>&nbsp;</td>
+    <td>&nbsp;'.care2x_h(formatDate2Local($result['date_birth'],$date_format)).'</td>';
 	if(!$usenum){
 	echo '
-    <td>&nbsp; &nbsp;'.$full_enr.'&nbsp;</td>';
+    <td>&nbsp; &nbsp;'.care2x_h($full_enr).'&nbsp;</td>';
 	}
 
 	echo '
-    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['ward_name'].'</a>&nbsp;</td>
+    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.care2x_h($result['ward_name']).'</a>&nbsp;</td>
     <td>&nbsp; &nbsp;';
-	if($result['room_nr']) echo $result['roomprefix'].' '.$result['room_nr'];
+	if($result['room_nr']) echo care2x_h($result['roomprefix']).' '.care2x_h($result['room_nr']);
 	echo '&nbsp;</td>
-    <td>&nbsp; '.formatDate2Local($result['ward_date'],$date_format).'</td>
+    <td>&nbsp; '.care2x_h(formatDate2Local($result['ward_date'],$date_format)).'</td>
     <td>&nbsp; ';
 	if($result['in_ward']) echo $LDInWard;
 	echo '</td>
@@ -441,24 +445,19 @@ if(isset($rows)){
 <?php echo $LDSearchPrompt ?>
 
 <form action="nursing-patient-such-start.php" method="get" name="suchlogbuch" >
-<table border=0 cellspacing=0 cellpadding=1 bgcolor="#999999">
+<table border=0 cellspacing=0 cellpadding=1 class="care2x-nursing-search-card">
 	<tr>
 		<td>
-			<table border=0 cellspacing=0 cellpadding=5 bgcolor="#eeeeee">
+			<table border=0 cellspacing=0 cellpadding=5>
 			<tr>
-				<td class="prompt"><?php echo $LDSrcKeyword ?>:<br>
-					<input type="text" name="searchkey" size=40 maxlength=100 value="<?php if (isset($srcword) and $srcword!='') echo $srcword; ?>">
-					<input type="hidden" name="sid" value="<?php echo $sid; ?>">
-					<input type="hidden" name="lang" value="<?php echo $lang; ?>">
-					<input type="hidden" name="mode" value="such"><br>
-					<font size=2>
+				<td class="prompt"><div class="care2x-search-prompt"><?php echo $LDSrcKeyword ?>:</div>
+					<div class="care2x-search-row"><input type="text" name="searchkey" size=40 maxlength=100 value="<?php if (isset($srcword) and $srcword!='') echo care2x_h($srcword); ?>"><?php echo createCssSubmitButton($LDSearch); ?></div>
+					<input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
+					<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
+					<input type="hidden" name="mode" value="such">
+					<div class="care2x-search-options"><font size=2>
 					<input type="checkbox" name="arch" value="1" <?php if(isset($arch)) echo "checked"; ?>> <?php echo $LDSearchArchive ?>
-					</font>
-				</td>
-			</tr>
-			<tr>
-				<td align=right>
-				<input type="submit" value="<?php echo $LDSearch ?>" align="right">
+					</font></div>
 				</td>
 			</tr>
 			</table>
@@ -473,12 +472,12 @@ if(isset($rows)){
 <ul>
 
 <b><?php echo $LDMoreFunctions ?>:</b><br>
-<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="nursing-station-archiv.php?sid=<?php echo "$sid&lang=$lang";?>&user=<?php echo str_replace(" ","+",($user ?? ''));?>"><?php echo $LDArchive ?></a><br>
+<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="nursing-station-archiv.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)));?>&user=<?php echo str_replace(" ","+",(care2x_h($user ?? '')));?>"><?php echo $LDArchive ?></a><br>
 <?php $rows = isset($rows) ? $rows : 0; ?>
-<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="javascript:gethelp('nursing_how2search.php','<?php echo $mode ?>','<?php echo $rows ?>','search')"><?php echo $LDHow2Search ?></a><br>
+<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="javascript:gethelp('nursing_how2search.php',<?php echo care2x_h(json_encode($mode,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>,'<?php echo $rows ?>','search')"><?php echo $LDHow2Search ?></a><br>
 
 <p>
-<a href="nursing.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>  alt="<?php echo $LDCancel ?>"></a>
+<a href="nursing.php<?php echo URL_APPEND; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 </ul>
 
 <?php

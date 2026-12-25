@@ -17,6 +17,7 @@
 				</tr>
 		{{/if}}
 
+{{if $bPhotoAbove}}<tr><td colspan="3" align="center" class="photo_id care2x-photo-above">{{$img_source}}</td></tr>{{/if}}
 				<tr>
 					<td  {{$sClassItem}}>
 						{{$LDCaseNr}}
@@ -24,9 +25,7 @@
 					<td {{$sClassInput}}>
 						{{$sEncNrPID}}
 					</td>
-					<td {{$sRowSpan}} align="center" class="photo_id">
-						{{$img_source}}
-					</td>
+{{if !$bPhotoAbove}}<td {{$sRowSpan}} align="center" class="photo_id">{{$img_source}}</td>{{/if}}
 				</tr>
 
 				<tr>
@@ -34,7 +33,7 @@
 						{{$LDTitle}}:
 					</td>
 					<td {{$sClassInput}}>
-						{{$title}}
+						{{$title|h}}
 					</td>
 				</tr>
 
@@ -43,7 +42,7 @@
 						{{$LDLastName}}:
 					</td>
 					<td bgcolor="#ffffee" class="vi_data"><b>
-						{{$name_last}}</b>
+						{{$name_last|h}}</b>
 					</td>
 				</tr>
 
@@ -52,7 +51,7 @@
 						{{$LDFirstName}}:
 					</td>
 					<td bgcolor="#ffffee" class="vi_data">
-						{{$name_first}}
+						{{$name_first|h}}
 					</td>
 				</tr>
 
@@ -62,7 +61,7 @@
 						{{$LDName2}}:
 					</td>
 					<td bgcolor="#ffffee">
-						{{$name_2}}
+						{{$name_2|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -73,7 +72,7 @@
 						{{$LDName3}}:
 					</td>
 					<td bgcolor="#ffffee">
-						{{$name_3}}
+						{{$name_3|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -84,7 +83,7 @@
 						{{$LDNameMid}}:
 					</td>
 					<td bgcolor="#ffffee">
-						{{$name_middle}}
+						{{$name_middle|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -113,7 +112,7 @@
 						{{$LDBloodGroup}}:
 					</td>
 					<td  {{$sClassInput}}>&nbsp;
-						{{$blood_group}}
+						{{$blood_group|h}}
 					</td>
 				</tr>
 			{{/if}}

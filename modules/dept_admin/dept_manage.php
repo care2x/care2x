@@ -53,22 +53,12 @@ require ($root_path . 'include/core/inc_css_a_hilitebu.php');
 			align=right>
 <?php
 if ($cfg ['dhtml'])
-	echo '<a href="javascript:window.history.back()"><img ' . createLDImgSrc ( $root_path, 'back2.gif', '0' ) . '  class="fadeOut" >';
+	echo '<a href="javascript:window.history.back()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'</a>';
 ?></a><a
-			href="javascript:gethelp('dept_manage.php')"><img
-			<?php
-			echo createLDImgSrc ( $root_path, 'hilfe-r.gif', '0' )?>
-			<?php
-			if ($cfg ['dhtml'])
-				echo 'class="fadeOut" >';
-			?></a><a
+			href="javascript:gethelp('dept_manage.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
 			href="<?php
 			echo $breakfile;
-			?>"><img
-			<?php
-			echo createLDImgSrc ( $root_path, 'close2.gif', '0' )?>
-			alt="<?php
-			echo $LDCloseAlt?>"
+			?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>"
 			<?php
 			if ($cfg ['dhtml'])
 				echo 'class="fadeOut" >';
@@ -88,6 +78,7 @@ if ($cfg ['dhtml'])
 			<!--     <tr>
       <td >&nbsp;</td>
       <td bgcolor="#0066aa"><FONT face="Verdana,Helvetica,Arial" size=2 color="#ffffff"><b><?php
+						$LDOption = $LDOption ?? '';
 						echo $LDOption?></b></td>
       <td >&nbsp;</td>
     </tr> -->
@@ -96,11 +87,14 @@ if ($cfg ['dhtml'])
 				<td valign=top><FONT face="Verdana,Helvetica,Arial" size=2><a
 					href="dept_new.php?sid=<?php
 					echo $sid?>&mw=1<?php
+					$ck_thispc_dept = $ck_thispc_dept ?? '';
+					$ck_thispc_station = $ck_thispc_station ?? '';
 					echo "&lang=$lang&station=$ck_thispc_station&name=$ck_thispc_dept"?>"><b><?php
 					echo $LDCreate?></b></a><br>
 	  		&nbsp;<?php
 					echo $LDNewDept?><p>
 			<?php
+			$ck_thispc_station = $ck_thispc_station ?? '';
 			if ($ck_thispc_station)
 				$mode = "show";
 			?>
@@ -129,9 +123,7 @@ if ($cfg ['dhtml'])
 
 		<ul>
 			<a href="<?php
-			echo $breakfile?>"><img
-				<?php
-				echo createLDImgSrc ( $root_path, 'cancel.gif', '0' )?> border="0"></a>
+			echo $breakfile?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 		</ul>
 		</td>
 	</tr>

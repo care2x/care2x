@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$LDNeedEmptyFormPls = $LDNeedEmptyFormPls ?? '';
 error_reporting($ErrorLevel);
 # Default value for the maximum nr of rows per block displayed, define this to the value you wish
 # In normal cases this value is derived from the db table "care_config_global" using the "pagin_insurance_list_max_block_rows" element.
@@ -23,7 +24,7 @@ if($mode!='paginate'){
 	$pgx=0;
 	$totalcount=0;
 }else{
-	$searchkey=$_SESSION['sess_searchkey']; # dummy search key to get past the search routine
+	$searchkey=($_SESSION['sess_searchkey'] ?? ''); # dummy search key to get past the search routine
 }
 # Set the sort parameters
 if(empty($oitem)) $oitem='name';
@@ -38,7 +39,7 @@ if(empty($GLOBAL_CONFIG['pagin_insurance_search_max_block_rows'])) $GLOBAL_CONFI
 
 #Load and create paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 # Adjust the max nr of rows in a block
 $pagen->setMaxCount($GLOBAL_CONFIG['pagin_insurance_search_max_block_rows']);
 
@@ -87,6 +88,7 @@ $entry_body_bgcolor='#ffffff';
  $smarty = new smarty_care('system_admin');
 
 # Title in toolbar
+ $LDImmunization = $LDImmunization ?? '';
  $smarty->assign('sToolbarTitle',"$LDImmunization :: $LDSearch");
 
  # href for help button
@@ -116,6 +118,7 @@ ob_start();
      <tr>
        <td>
 	   <?php
+	   		$LDSearchPrompt = $LDSearchPrompt ?? '';
 	   		$searchprompt=$LDSearchPrompt;
 	    	include($root_path.'include/core/inc_searchmask.php');
 		?></td>
@@ -123,6 +126,7 @@ ob_start();
    </table>
 <br>
 <?php
+$immu = $immu ?? '';
 if(is_object($immu)){
 
 	if ($linecount) echo str_replace("~nr~",$totalcount,$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';

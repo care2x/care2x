@@ -18,8 +18,11 @@ $breakfile='edv-system-admi-welcome.php'.URL_APPEND;
 $returnfile='edv_user_access_list.php'.URL_APPEND;
 //$_SESSION['sess_file_return']='edv.php';
 
+$itemname=$itemname ?? '';
+$finalcommand=$finalcommand ?? '';
+if($finalcommand!=='') care2x_require_post_for_modes('save',array('save')); // Stage 5: POST-only write (confirm form is method=post)
 require_once($root_path.'include/care_api_classes/class_access.php');
-$user =  Access($itemname);
+$user =  new Access($itemname);
 
 if($user->UserExists()){
 
@@ -29,7 +32,7 @@ if($user->UserExists()){
                 	header("Location: edv_user_access_list.php?sid=$sid&lang=$lang&remark=itemdelete");
 			exit;
 		} else {
-			echo '<p>'.$LDDbNoDelete.'<p>'.$user->getLastQuery();
+			echo '<p>'.$LDDbNoDelete.'<p>';
 		}
 	}
 }
@@ -78,7 +81,7 @@ if($user->UserExists()){
 <td align=right><font face=verdana,arial size=2 color=#000080><?php echo $LDName ?>:
 </td><td><font face=verdana,arial size=2 color=#800000>
 <?php
-echo $user->Name();
+echo care2x_h($user->Name());
 ?>
 </td>
 </tr>
@@ -86,29 +89,21 @@ echo $user->Name();
 <td align=right><font face=verdana,arial size=2 color=#000080><?php echo $LDUserId ?>:</td>
 <td><font face=verdana,arial size=2 color=#800000>
 <?php
-echo $user->LoginName();
+echo care2x_h($user->LoginName());
 ?>
 </td>
 </tr>
-<!-- <tr>
-<td align=right><font face=verdana,arial size=2 color=#000080><?php echo $LDPassword ?>:</td>
-<td><font face=verdana,arial size=2 color=#800000>
-<?php
-echo $zeile['password'];
-?>
-</td>
-</tr> -->
 </table>
 
 <br>
 <FORM action="edv_user_access_delete.php" method="post">
-<INPUT type="hidden" name="itemname" value="<?php echo $itemname ?>">
+<INPUT type="hidden" name="itemname" value="<?php echo care2x_h($itemname) ?>">
 <input type="hidden" name="finalcommand" value="delete">
-<input type="hidden" name="sid" value="<?php echo $sid;?>">
-<input type="hidden" name="lang" value="<?php echo $lang;?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid);?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang);?>">
 <INPUT type="submit" name="versand" value="<?php echo $LDYesDelete ?>"></font></FORM>
 <p>
-<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>  alt="<?php echo $LDCancel ?>" align="middle"></a>
+<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 </center>
 

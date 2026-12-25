@@ -56,12 +56,12 @@ function chkForm(d)
   </tr>
   <tr>
    <td><p><br>
-   <a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+   <a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
   </td>
     <td><p><br>
-    <input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>>
+    <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>
     &nbsp;&nbsp;&nbsp;&nbsp;
-	<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+	<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
   </td>
   </tr>
 </table>

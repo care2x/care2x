@@ -300,4 +300,19 @@ $LDSupplyTxt='Suppliers list';
 $LDSupply='Supplier';
 $LDClickSelectSupplier='Select Supplier';
 $LDSelectSupplier='Select Supplier';
+$LDDose='Dose';
+$LDMinPieces='Minimum pieces';
+
+# Supplier form / select-supplier labels (were missing from products table;
+# only LDAdresa/LDTelefoni existed, under different names)
+$LDNewSupplier='New Supplier';
+$LDAddress='Address';
+$LDTelephone='Telephone';
+$LDRepresentative='Representative';
+$LDPlsSelectSupplier='Please select a supplier';
+$LDClk2EnterNewSupplier='Click to enter a new supplier';
+$LDDbNoSave='Save attempt to DB failed!';
+$LDAddItem='Add item';
+$LDDeleteItem='Delete item';
+$LDImFinished='I\'m finished';
 ?>

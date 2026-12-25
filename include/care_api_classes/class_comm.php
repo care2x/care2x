@@ -72,8 +72,8 @@ class Comm extends Core {
 		global $db;
 		if($retinfo) $elems='*';
 			else $elems='item_nr';
-		$this->sql="SELECT $elems FROM $this->tb_phone WHERE dept_nr=$dept_nr";
-        if($this->res['diex']=$db->Execute($this->sql)) {
+		$this->sql="SELECT $elems FROM $this->tb_phone WHERE dept_nr=?";
+        if($this->res['diex']=$db->Execute($this->sql,array((int)$dept_nr))) {
             if($this->rec_count=$this->res['diex']->RecordCount()) {
 				 if($retinfo) return $this->res['diex'];
 					else return TRUE;
@@ -103,8 +103,9 @@ class Comm extends Core {
         global $db;
         if(empty($nr)) return FALSE;
         if(empty($fields)) $fields='*';
-        $this->sql="SELECT $fields FROM $this->tb_phone WHERE item_nr=$nr";
-        if($this->res['gdta']=$db->Execute($this->sql)) {
+        $cols=$this->_validItemList($fields); if($cols===FALSE) return FALSE;
+        $this->sql="SELECT $cols FROM $this->tb_phone WHERE item_nr=?";
+        if($this->res['gdta']=$db->Execute($this->sql,array((int)$nr))) {
             if($this->rec_count=$this->res['gdta']->RecordCount()) {
                  return $this->res['gdta']->FetchRow();
             } else { return FALSE; }
@@ -119,8 +120,8 @@ class Comm extends Core {
     function deleteData($nr=0){
         //global $db;
         if(empty($nr)) return FALSE;
-        $this->sql="DELETE FROM $this->tb_phone WHERE item_nr=$nr";
-        if($this->Transact($this->sql)) {
+        $this->sql="DELETE FROM $this->tb_phone WHERE item_nr=?";
+        if($this->Transact($this->sql,array((int)$nr))) {
             return TRUE;
         } else { return FALSE; }
     }

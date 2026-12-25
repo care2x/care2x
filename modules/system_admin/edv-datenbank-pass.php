@@ -1,12 +1,17 @@
 <?php
-if(($sid==NULL)||($sid!=${$ck_sid_buffer})) { header("location:invalid-access-warning.php"); exit;}
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path, 'edp'); // Stage 3 guard
+?><?php
+$sid = $sid ?? '';
+// Stage 3: legacy sid-cookie check removed; session guard above is the gate.
 
 require_once($root_path.'include/core/inc_config_color.php');
 require_once($root_path.'include/core/access_log.php');
 $logs = new AccessLog();
 
-srand(time()*1000);
-$r=rand(1,1000);
+$r=random_int(1,1000);
 $dbname="maho";
 
 $allowedarea="System_Admin";
@@ -15,7 +20,7 @@ $fileforward="edv-datenbank.php";
 $thisfile="edv-datenbank-pass.php";
 $breakfile="edv.php";
 
-if($_COOKIE['ck_login_logged'.$sid]&&$_COOKIE['ck_login_userid'.$sid])
+if(($_COOKIE['ck_login_logged'.$sid] ?? '')&&($_COOKIE['ck_login_userid'.$sid] ?? ''))
 {
  header("location: passcheck-intern.php?sid=$sid&lang=$lang&allowedarea=$allowedarea&fileforward=$fileforward&retfilepath=$thisfile");
  exit;
@@ -40,16 +45,16 @@ if ($versand=="Abschicken")
 						$ergebnis=$db->Execute($sql);
 						if($ergebnis)
 							{$zeile=$ergebnis->FetchRow();
-								if (($zeile[mahopass_password]==$keyword)&&($zeile[mahopass_id]==$userid))
+								if (($zeile['mahopass_password']==$keyword)&&($zeile['mahopass_id']==$userid))
 								{
-									if (!($zeile[mahopass_lockflag]))
+									if (!($zeile['mahopass_lockflag']))
 									{
 										if (validarea($allowedarea,$zeile,mysql_num_fields($ergebnis)))
 										{
-										setcookie(ck_edv_db_user,$zeile[mahopass_name]);
-										$logs->writeline(date('Y-m-d').'/'.date('H:i'),'',$REMOTE_ADDR,'EDV DB verwalten Access OK',$zeile[mahopass_name],'','',$thisfile,$fileforward,0);
+										setcookie('ck_edv_db_user',$zeile['mahopass_name']);
+										$logs->writeline(date('Y-m-d').'/'.date('H:i'),'',$REMOTE_ADDR,'EDV DB verwalten Access OK',$zeile['mahopass_name'],'','',$thisfile,$fileforward,0);
 										//logentry($zeile[mahopass_name],"*","IP:".$REMOTE_ADDR."EDV DB verwalten Access OK'd",$thisfile,$fileforward);
-										header("Location: $fileforward?sid=${$ck_sid_buffer}");
+										header("Location: ".care2x_safe_redirect($fileforward."?sid=".rawurlencode((string)$sid),'edv-datenbank.php'));
 										exit;
 										}else {$passtag=2;};
 									}else $passtag=3;
@@ -100,7 +105,7 @@ if ($versand=="Abschicken")
 <p>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
-<td colspan=3><img src=../img/einga-b.gif border=0  width=130 height=25><!-- <a href="op-pflege-logbuch-such-pass.php?sid=<?php echo ${$ck_sid_buffer};?>"><img src="../img/such-gray.gif" border=0 width=130 height=25 <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="op-pflege-logbuch-arch-pass.php?sid=<?php echo ${$ck_sid_buffer};?>"><img src="../img/arch-gray.gif" border=0 width=130 height=25 <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a> --></td>
+<td colspan=3><img src=../img/einga-b.gif border=0  width=130 height=25><!-- <a href="op-pflege-logbuch-such-pass.php?sid=<?php echo $sid;?>"><img src="../img/such-gray.gif" border=0 width=130 height=25 <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="op-pflege-logbuch-arch-pass.php?sid=<?php echo $sid;?>"><img src="../img/arch-gray.gif" border=0 width=130 height=25 <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a> --></td>
 </tr>
 
 <tr>
@@ -170,13 +175,13 @@ Benutzername eingeben:<br></font>
 <INPUT type="password" name="keyword" size="14" maxlength="25">
 <input type="hidden" name="versand" value="Abschicken">
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
-<input type="image" src="../img/abschic.gif" border=0 width=110 height=24>
+<?php if(!function_exists('createCssSubmitButton')){ if(empty($root_path)) $root_path='../../'; if(!isset($cfg)||!is_array($cfg)) $cfg=array(); foreach(array('control_buttons','mascot','icons') as $care2x_cfg_key){ if(empty($cfg[$care2x_cfg_key])) $cfg[$care2x_cfg_key]='default'; } require_once($root_path.'include/core/inc_img_fx.php'); } echo createCssSubmitButton(care2xLangLabel((!empty($root_path)?$root_path:'../../'),(!empty($lang)?$lang:'en'),'actions','LDSend','Send')); ?>
 </font>
 </FORM>
 
 <FORM action="<?php echo $breakfile;?>"  name=cancelbut>
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
-<input type="image" src="../img/abbrech.gif" border=0 width=103 height=24>
+<?php echo createCssSubmitButton(care2xLangLabel((!empty($root_path)?$root_path:'../../'),(!empty($lang)?$lang:'en'),'actions','LDCancel','Cancel')); ?>
                                                        </font></FORM>
 
 </td>
@@ -207,7 +212,7 @@ Benutzername eingeben:<br></font>
 </table>
 
 <p>
-<img src="../img/small_help.gif"> <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>">Einführung in die SQL Datenbank.</a><br>
+<img src="../img/small_help.gif"> <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>">Einfhrung in die SQL Datenbank.</a><br>
 <img src="../img/small_help.gif"> <a href="<?php echo $root_path; ?>main/ucons.php<?php echo URL_APPEND; ?>">Wie mache ich was hier?</a><br>
 <HR>
 <p>

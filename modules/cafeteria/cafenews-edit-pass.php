@@ -17,11 +17,11 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'global_conf/areas_allow.php');
 $allowedarea=&$allow_area['cafenews'];
 
-$fileforward=$_SESSION['sess_file_editor'].URL_REDIRECT_APPEND;
+$fileforward=care2x_safe_redirect($_SESSION['sess_file_editor'] ?? '','cafenews-edit-select.php').URL_REDIRECT_APPEND; # Stage 6: session-derived forward
 
 $breakfile='cafenews.php'.URL_APPEND;
 
-$title= $_SESSION['sess_title'];
+$title= ($_SESSION['sess_title'] ?? '');
 
 $lognote="$title $LDEdit ok";
 

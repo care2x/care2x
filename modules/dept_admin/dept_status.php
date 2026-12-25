@@ -28,22 +28,22 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
   if(stristr(substr(PHP_VERSION,0,3),'4.0')){
       if( isset($_GET['status']) )
-        $sql .= " status='".$_GET['status']."', ";
+        $sql .= " status='".($_GET['status'] ?? '')."', ";
 
       if( isset($_GET['active']) )
-        $sql .= " is_inactive='".(1-$_GET['active'])."', ";
+        $sql .= " is_inactive='".(1-($_GET['active'] ?? ''))."', ";
 
-      $sql .= " modify_id='".$_SESSION['sess_user_name']."' ".
-        " WHERE nr='".$_GET['nr']."'";
+      $sql .= " modify_id='".($_SESSION['sess_user_name'] ?? '')."' ".
+        " WHERE nr='".($_GET['nr'] ?? '')."'";
   }else{
       if( isset($_REQUEST['status']) )
-        $sql .= " status='".$_REQUEST['status']."', ";
+        $sql .= " status='".($_REQUEST['status'] ?? '')."', ";
 
       if( isset($_REQUEST['active']) )
-        $sql .= " is_inactive='".(1-$_REQUEST['active'])."', ";
+        $sql .= " is_inactive='".(1-($_REQUEST['active'] ?? ''))."', ";
 
-      $sql .= " modify_id='".$_SESSION['sess_user_name']."' ".
-        " WHERE nr='".$_REQUEST['nr']."'";
+      $sql .= " modify_id='".($_SESSION['sess_user_name'] ?? '')."' ".
+        " WHERE nr='".($_REQUEST['nr'] ?? '')."'";
   }
 
   $db->Execute($sql);

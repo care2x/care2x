@@ -14,16 +14,16 @@ if (!isset($nr)) $nr='';
 if (!isset($target)) $target='';
 $lang_tables[]='departments.php';
 define('LANG_FILE','doctors.php');
-if($_SESSION['sess_user_origin']=='personell_admin'){
+if(($_SESSION['sess_user_origin'] ?? '')=='personell_admin'){
 	$local_user='aufnahme_user';
 	$breakfile=$root_path.'modules/personell_admin/personell_register_show.php'.URL_APPEND.'&target=personell_reg&personell_nr='.$nr;
 }else{
 	$local_user='ck_doctors_dienstplan_user';
 	if (!empty($_SESSION['sess_path_referer'])){
-		$breakfile=$root_path.$_SESSION['sess_path_referer'].URL_APPEND;
+		$breakfile=(!empty($_SESSION['sess_path_referer']) && file_exists($root_path.$_SESSION['sess_path_referer'])) ? $root_path.$_SESSION['sess_path_referer'].URL_APPEND : 'doctors.php'.URL_APPEND;
 	} else {
 		/* default startpage */
-		$breakfile = $root_path.'doctors.php'.URL_APPEND;
+		$breakfile = 'doctors.php'.URL_APPEND;
 	}
 }
 require_once($root_path.'include/core/inc_front_chain_lang.php');
@@ -32,7 +32,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 switch($retpath)
 {
 	case "docs": $breakfile='doctors.php'.URL_APPEND; break;
-	case "op": $breakfile='op-doku.php'.URL_APPEND; break;
+	case "op": $breakfile=$root_path.'main/op-doku.php'.URL_APPEND; break;
 }
 */
 
@@ -43,19 +43,22 @@ $abtarr=array();
 $abtname=array();
 $datum=date("d.m.Y");
 
-if(!isset($hilitedept) && isset($dept_nr)) $hilitedept=$dept_nr; else $hilitedept='';
+$retpath=(string)($retpath ?? '');
+if(empty($hilitedept) && !empty($dept_nr)) $hilitedept=$dept_nr;
+if(!isset($hilitedept)) $hilitedept='';
 
 # Load the department list with oncall doctors
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
 $dept_DOC=$dept_obj->getAllActiveWithDOC();
+if(!is_array($dept_DOC)) $dept_DOC=array();
 
 switch($target){
 	case 'plist': $title=$LDCreateDoctorsList;
-					  $fileforward='doctors-dienst-personalliste.php'.URL_APPEND.'&retpath='.$retpath;
+					  $fileforward='doctors-dienst-personalliste.php'.URL_APPEND.'&retpath='.rawurlencode($retpath);
 					  break;
 	default: $title=$LDMakeDutyPlan;
-					  $fileforward='doctors-dienstplan-planen.php'.URL_APPEND.'&retpath='.$retpath;
+					  $fileforward='doctors-dienstplan-planen.php'.URL_APPEND.'&retpath='.rawurlencode($retpath);
 					  break;
 }
 
@@ -99,18 +102,18 @@ foreach($dept_DOC as $x => $v){
 
 	$bold='';
 	$boldx='';
-	if($hilitedept==$v['nr']) 	{ echo '<tr bgcolor="yellow">'; $bold="<font color=\"red\" size=2><b>";$boldx="</b></font>"; }
+	if($hilitedept==($v['nr'] ?? '')) 	{ echo '<tr bgcolor="yellow">'; $bold="<font color=\"red\" size=2><b>";$boldx="</b></font>"; }
 	else
 		if ($toggler==0)
 			{ echo '<tr class="wardlistrow1">'; $toggler=1;}
 				else { echo '<tr class="wardlistrow2">'; $toggler=0;}
 	echo '<td ><font face="verdana,arial" size="2" >&nbsp;'.$bold;
-	$buff=$v['LD_var'];
-	if(isset(${$buff})&&!empty(${$buff})) echo ${$buff};
-		else echo $v['name_formal'];
+	$buff=$v['LD_var'] ?? '';
+	if($buff!=='' && isset(${$buff})&&!empty(${$buff})) echo ${$buff};
+		else echo care2x_h($v['name_formal'] ?? '');
 	echo $boldx.'&nbsp;</td>';
-	echo '<td >&nbsp; <a href="'.$fileforward.'&dept_nr='.$v['nr'].'&nr='.$nr.'">
-	<img '.createLDImgSrc($root_path,'ok_small.gif','0','absmiddle').' alt="'.$LDShowActualPlan.'" ></a> </td></tr>';
+	echo '<td >&nbsp; <a href="'.care2x_h($fileforward.'&dept_nr='.(int)($v['nr'] ?? 0).'&nr='.rawurlencode((string)$nr)).'">
+	'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDShowActualPlan ?? ''))).'</a> </td></tr>';
 	echo "\n";
 }
 
@@ -121,7 +124,7 @@ $sTemp = ob_get_contents();
 
  $smarty->assign('sDeptRows',$sTemp);
 
-$smarty->assign('sBackLink','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0').' alt="'.$LDCloseAlt.'">');
+$smarty->assign('sBackLink','<a href="'.care2x_h($breakfile).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
  $smarty->assign('sMainBlockIncludeFile','or/select_dept.tpl');
 

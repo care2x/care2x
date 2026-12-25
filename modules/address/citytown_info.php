@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$address = $address ?? array();
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -80,41 +81,41 @@ if(isset($save_ok) && $save_ok){
   </tr>
   <tr>
     <td align=right class="adm_item"></font><?php echo $LDCityTownName ?>: </td>
-    <td class="adm_input"><?php echo $address['name'] ?><br></td>
+    <td class="adm_input"><?php echo ($address['name'] ?? '') ?><br></td>
   </tr>
   <!-- gjergji added zip code -->
   <tr>
     <td align=right class="adm_item"><font color=#ff0000></font><?php echo $LDZipCode ?>: </td>
-    <td class="adm_input"><?php echo $address['zip_code']; ?></td>
+    <td class="adm_input"><?php echo ($address['zip_code'] ?? ''); ?></td>
   </tr>
   <!-- end:gjergji added zip code -->
   <tr>
     <td align=right class="adm_item"><font color=#ff0000></font><?php echo $LDISOCountryCode ?>: </td>
-    <td class="adm_input"><?php echo $address['iso_country_id']; ?></td>
+    <td class="adm_input"><?php echo ($address['iso_country_id'] ?? ''); ?></td>
   </tr>
   <tr>
     <td align=right class="adm_item"></font><?php echo $LDWebsiteURL ?>: </td>
-    <td class="adm_input"><a href="<?php echo $address['info_url']; ?>"><?php echo nl2br($address['info_url']); ?></a></td>
+    <td class="adm_input"><a href="<?php echo ($address['info_url'] ?? ''); ?>"><?php echo nl2br(($address['info_url'] ?? '')); ?></a></td>
   </tr>
    <tr>
     <td align=right class="adm_item"></font><?php echo $LDUNECELocalCode ?>: </td>
-    <td class="adm_input"><?php echo $address['unece_locode']; ?></td>
+    <td class="adm_input"><?php echo ($address['unece_locode'] ?? ''); ?></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDUNECEModifier ?>: </td>
-    <td class="adm_input"><?php echo $address['unece_modifier']; ?><br></td>
+    <td class="adm_input"><?php echo ($address['unece_modifier'] ?? ''); ?><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDUNECELocalCodeType ?>: </td>
-    <td class="adm_input"><?php if($address['unece_locode_type']) echo $address['unece_locode_type'] ?><br></td>
+    <td class="adm_input"><?php if(($address['unece_locode_type'] ?? '')) echo ($address['unece_locode_type'] ?? '') ?><br></td>
   </tr>
   <tr>
     <td align=right class="adm_item"><?php echo $LDUNECECoordinates ?>: </td>
-    <td class="adm_input"><?php if($address['unece_coordinates']) echo $address['unece_coordinates'] ?><br></td>
+    <td class="adm_input"><?php if(($address['unece_coordinates'] ?? '')) echo ($address['unece_coordinates'] ?? '') ?><br></td>
   </tr>
   <tr>
-    <td><a href="citytown_update.php<?php echo URL_APPEND.'&retpath='.$retpath.'&nr='.$address['nr']; ?>"><img <?php echo createLDImgSrc($root_path,'update.gif','0') ?>></a></td>
-    <td  align=right><a href="citytown_list.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'list_all.gif','0') ?>></a> <a href="<?php echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a></td>
+    <td><a href="citytown_update.php<?php echo URL_APPEND.'&retpath='.$retpath.'&nr='.($address['nr'] ?? ''); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update'),''); ?></a></td>
+    <td  align=right><?php echo createCssButton($LDListAll,'citytown_list.php'.URL_APPEND); ?> <?php echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDCancel','Cancel'),$breakfile); ?></td>
   </tr>
 </table>
 <p>

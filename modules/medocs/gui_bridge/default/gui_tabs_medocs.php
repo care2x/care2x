@@ -1,17 +1,14 @@
 <?php
 if(!isset($notabs)||!$notabs){
 	
-	if($target=="entry")  $img='document-blue.gif'; //echo '<img '.createLDImgSrc($root_path,'admit-blue.gif','0').' alt="'.$LDAdmit.'">';
+	if($target=="entry")  $img='document-blue.gif'; //echo ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit'),'').'';
 		else{ $img='document-gray.gif';}
 
-	$smarty->assign('pbNew','<a href="medocs_start.php'.URL_APPEND.'&target=entry"><img '.createLDImgSrc($root_path,$img,'0').' title="'.$LDAdmit.'" class="fadeOut" ></a>');
+	$smarty->assign('pbNew',createCssButton($LDAdmit,'medocs_start.php'.URL_APPEND.'&target=entry',array('title'=>$LDAdmit,'class'=>($target=="entry"?'care2x-btn-active':''))));
 
-	if($target=="search") $img='such-b.gif';
-		else{ $img='such-gray.gif'; }
-
-	$smarty->assign('pbSearch','<a href="medocs_data_search.php'.URL_APPEND.'&target=search"><img '.createLDImgSrc($root_path,$img,'0').' title="'.$LDSearch.'"  class="fadeOut" ></a>');
+	$smarty->assign('pbSearch','<a href="medocs_data_search.php'.URL_APPEND.'&target=search">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''),'class'=>($target=="search"?'care2x-btn-active':''))).'</a>');
 
 }
 
-if(!empty($subtitle)) $smarty->assign('subtitle','<font color="#fefefe" SIZE=3  FACE="verdana,Arial"><b>:: '.$subtitle);
+if(!empty($subtitle)) $smarty->assign('subtitle','<font color="#fefefe" SIZE=3  FACE="verdana,Arial"><b>:: '.care2x_h($subtitle));
 ?>

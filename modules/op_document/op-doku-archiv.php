@@ -76,11 +76,11 @@ if($mode=='search'||$mode=='paginate'){
 		$totalcount=0;
 		$odir='ASC';
 		$oitem='name_last';
-		$_SESSION['sess_searchkey']=$matchcode;
+		$_SESSION['sess_searchkey']=$matchcode ?? '';
 	}
 	# Paginator object
 	require_once($root_path.'include/care_api_classes/class_paginator.php');
-	$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+	$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 	# Load global configs
 	$GLOBAL_CONFIG=array();
@@ -104,7 +104,7 @@ if($mode=='search'||$mode=='paginate'){
 	$dbtable='care_op_med_doc';
 
 	if($mode=='paginate'){
-		$s2=$_SESSION['sess_searchkey'];
+		$s2=($_SESSION['sess_searchkey'] ?? '');
 	}else{
 
 
@@ -130,9 +130,9 @@ if($mode=='search'||$mode=='paginate'){
 							}
 							if(clean_it($operator))
 								if($s2) $s2.=" AND o.operator='".addslashes($operator)."'"; else $s2.=" o.operator='".addslashes($operator)."'";
-							if ($status)
+							if (!empty($status))
 								if($s2) $s2.=" AND e.encounter_class_nr='$status'"; else $s2.=" e.encounter_class_nr='$status'";
-							if ($kasse)
+							if (!empty($kasse))
 								if($s2) $s2.=" AND e.insurance_firm_id='$kasse'"; else $s2.=" e.insurance_firm_id='$kasse'";
 							if(clean_it($diagnosis))
 								if($s2) $s2.=" AND o.diagnosis $sql_LIKE '%$diagnosis%'"; else $s2.=" o.diagnosis $sql_LIKE '%$diagnosis%'";
@@ -198,7 +198,7 @@ if($mode=='search'||$mode=='paginate'){
 							if($rows==1&&!$mode=='paginate')
 							 {
 								$row=$ergebnis->FetchRow();
-								$enc_obj->loadEncounterData($row['encounter_nr']);
+								$enc_obj->loadEncounterData(($row['encounter_nr'] ?? ''));
 								$mode='select';
 								$patientselected=TRUE;
 							}
@@ -233,7 +233,7 @@ if($mode=='search'||$mode=='paginate'){
 								if($rows=$ergebnis->RecordCount())
 								{
 									$row=$ergebnis->FetchRow();
-									$enc_obj->loadEncounterData($row['encounter_nr']);
+									$enc_obj->loadEncounterData(($row['encounter_nr'] ?? ''));
 									$patientselected=TRUE;
 								}
 							}else echo "$LDDbNoRead<p> $sql <p>";
@@ -241,7 +241,7 @@ if($mode=='search'||$mode=='paginate'){
 
 
 }else{
-	if($_COOKIE['ck_login_logged'.$sid]) $mode='dummy';
+	if(($_COOKIE['ck_login_logged'.$sid] ?? '')) $mode='dummy';
 }
 
 # Start the smarty templating
@@ -252,11 +252,16 @@ if($mode=='search'||$mode=='paginate'){
  # that the smarty script can use the user configured template theme
 
  require_once($root_path.'gui/smarty_template/smarty_care.class.php');
- $smarty = new smarty_care('nursing');
+ $rows=$rows ?? 0;
+$row=$row ?? array();
+$err_kasse=$err_kasse ?? 0;
+$kasse=$kasse ?? '';
+$status=$status ?? '';
+$smarty = new smarty_care('nursing');
 
 # Added for the common header top block
 
- $smarty->assign('sToolbarTitle',"$LDOrDocument :: $LDArchive (".$_SESSION['sess_dept_name'].")");
+ $smarty->assign('sToolbarTitle',"$LDOrDocument :: $LDArchive (".($_SESSION['sess_dept_name'] ?? '').")");
 
  $smarty->assign('pbHelp',"javascript:gethelp('opdoc_arch.php','arch','$mode','$rows')");
 
@@ -267,7 +272,7 @@ if($mode=='search'||$mode=='paginate'){
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$LDOrDocument :: $LDArchive (".$_SESSION['sess_dept_name'].")");
+ $smarty->assign('sWindowTitle',"$LDOrDocument :: $LDArchive (".($_SESSION['sess_dept_name'] ?? '').")");
 
 $smarty->assign('sOnLoadJs','onLoad="if(window.focus) window.focus();"');
 
@@ -381,11 +386,11 @@ $append="&dept_nr=$dept_nr&target=archiv&all_depts=$all_depts";
   <tr ';
   if($toggle){ echo "class=wardlistrow2"; $toggle=0;} else {echo "class=wardlistrow1"; $toggle=1;}
   # Prepare the url get values
-  $buf="op-doku-search.php".URL_APPEND."&dept_nr=".$row['dept_nr']."&target=search&mode=select&nr=".$row['nr']."&all_depts=".$all_depts;
+  $buf="op-doku-search.php".URL_APPEND."&dept_nr=".($row['dept_nr'] ?? '')."&target=search&mode=select&nr=".($row['nr'] ?? '')."&all_depts=".$all_depts;
   echo '><td>';
 
 
-	switch($row['sex']){
+	switch(($row['sex'] ?? '')){
 		case 'f': echo '<img '.$img_female.'>'; break;
 		case 'm': echo '<img '.$img_male.'>'; break;
 		default: echo '&nbsp;'; break;
@@ -394,21 +399,21 @@ $append="&dept_nr=$dept_nr&target=archiv&all_depts=$all_depts";
 
   echo '
 	</td>
-    <td>&nbsp; <a href="'.$buf.'" title="'.$LDClk2Show.'">'.$row['name_last'].'</a></td>
-    <td>&nbsp; &nbsp;'.$row['name_first'].'</td>
-    <td>&nbsp; &nbsp;'.formatDate2Local($row['date_birth'],$date_format).'</td>
+    <td>&nbsp; <a href="'.$buf.'" title="'.$LDClk2Show.'">'.($row['name_last'] ?? '').'</a></td>
+    <td>&nbsp; &nbsp;'.($row['name_first'] ?? '').'</td>
+    <td>&nbsp; &nbsp;'.formatDate2Local(($row['date_birth'] ?? ''),$date_format).'</td>
     <td>&nbsp; &nbsp;';
 
-	echo $row['encounter_nr'].'</td>
-    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.formatDate2Local($row['op_date'],$date_format).'</a></td>
+	echo ($row['encounter_nr'] ?? '').'</td>
+    <td>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.formatDate2Local(($row['op_date'] ?? ''),$date_format).'</a></td>
     <td>&nbsp; &nbsp;';
 
 	$buffer=$row['LD_var'];
 	if(isset(${$buffer})&&!empty(${$buffer})) echo ${$buffer};
-		else echo $row['name_formal'];
+		else echo ($row['name_formal'] ?? '');
 
 	echo '</td>
-    <td align=right>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$row['nr'].'</a>&nbsp; &nbsp;</td>
+    <td align=right>&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.($row['nr'] ?? '').'</a>&nbsp; &nbsp;</td>
   </tr>
   <tr class="thinrow_vspacer">
   <td colspan=8 height=1><img src="'.$root_path.'gui/img/common/default/pixel.gif" border=0 width=1 height=1 align="absmiddle"></td>
@@ -465,13 +470,13 @@ $calendar = new DHTML_Calendar('../../js/jscalendar/', $lang, 'calendar-system',
 $calendar->load_files();
 //end : gjergji
 
-echo $calendar->show_calendar($calendar,$date_format,'op_date',$row['op_date']);
+echo $calendar->show_calendar($calendar,$date_format,'op_date',($row['op_date'] ?? ''));
 
 ?>
 
 <font color="#000000">&nbsp; &nbsp;<?php echo $LDOperator ?>:
 <?php
-	if($mode=="select") echo '<font color="#800000">'.$row[operator];
+	if($mode=="select") echo '<font color="#800000">'.($row['operator'] ?? '');
 		else echo '
 		<input name="operator" type="text" size="14" >';
  ?>
@@ -486,7 +491,7 @@ echo $calendar->show_calendar($calendar,$date_format,'op_date',$row['op_date']);
 <?php if($mode=="select") {
 	echo '<font color="#000099">';
 
-	echo $row['encounter_nr'];
+	echo ($row['encounter_nr'] ?? '');
   }
 	else echo '
 	<input name="patnum" type="text" size="14">';
@@ -534,18 +539,18 @@ if($mode=="select") {
 <td>
 <?php if($mode=="select") : ?>
 <font color="#000099">
-<?php switch($row[status])
+<?php switch(($row['status'] ?? ''))
 	{
 		case "stat": echo $LDStationary;break;
 		case "amb": echo $LDAmbulant; break;
 	}
 	echo "<br>";
-	echo ucfirst($row[kasse]);
+	echo ucfirst(($row['kasse'] ?? ''));
 ?>
 <?php else : ?>
-<input name="status" type="radio" value="2" <?php if (($row[status]==2)||($status==2))echo "checked" ?> ><?php echo $LDAmbulant ?>  <input name="status" type="radio" value="1"  <?php if(($row[status]==1)||($status==1)) echo "checked" ?> ><?php echo $LDStationary ?><br>
+<input name="status" type="radio" value="2" <?php if ((($row['status'] ?? '')==2)||($status==2))echo "checked" ?> ><?php echo $LDAmbulant ?>  <input name="status" type="radio" value="1"  <?php if((($row['status'] ?? '')==1)||($status==1)) echo "checked" ?> ><?php echo $LDStationary ?><br>
 </font>
-<FONT SIZE=-1  FACE="Arial" <?php if($err_kasse) echo 'color=#cc0000'; ?>><input name="kasse" type="radio" value="kasse" <?php if (($row[kasse]=="kasse")||($row[kasse]=="kasse")||($kasse=="kasse")) echo "checked" ?> ><?php echo $LDInsurance ?>  <input name="kasse" type="radio" value="privat"  <?php if (($row[kasse]=="privat")||($row[kasse]=="privat")||($kasse=="privat")) echo "checked" ?> ><?php echo $LDPrivate ?> <input name="kasse" type="radio" value="x"  <?php if (($row[kasse]=="x")||($row[kasse]=="x")||($kasse=="x")) echo "checked" ?> ><?php echo $LDSelfPay ?>
+<FONT SIZE=-1  FACE="Arial" <?php if($err_kasse) echo 'color=#cc0000'; ?>><input name="kasse" type="radio" value="kasse" <?php if ((($row['kasse'] ?? '')=="kasse")||(($row['kasse'] ?? '')=="kasse")||($kasse=="kasse")) echo "checked" ?> ><?php echo $LDInsurance ?>  <input name="kasse" type="radio" value="privat"  <?php if ((($row['kasse'] ?? '')=="privat")||(($row['kasse'] ?? '')=="privat")||($kasse=="privat")) echo "checked" ?> ><?php echo $LDPrivate ?> <input name="kasse" type="radio" value="x"  <?php if ((($row['kasse'] ?? '')=="x")||(($row['kasse'] ?? '')=="x")||($kasse=="x")) echo "checked" ?> ><?php echo $LDSelfPay ?>
 <?php endif ?>
 </td>
 </tr>
@@ -553,7 +558,7 @@ if($mode=="select") {
 <td><?php echo $LDDiagnosis ?>:
 </td>
 <td>
-<?php if($mode=="select") echo '<font color="#800000">'.$row[diagnosis];
+<?php if($mode=="select") echo '<font color="#800000">'.($row['diagnosis'] ?? '');
 	else echo '
 	<input name="diagnosis" type="text" size="60" >';
 ?>
@@ -563,7 +568,7 @@ if($mode=="select") {
 <td><?php echo $LDLocalization ?>:
 </td>
 <td>
-<?php if($mode=="select") echo '<font color="#800000">'.$row[localize];
+<?php if($mode=="select") echo '<font color="#800000">'.($row['localize'] ?? '');
 	else echo '
 	<input name="localize" type="text" size="60" >';
 ?>
@@ -574,7 +579,7 @@ if($mode=="select") {
 </td>
 <td>
 
-<?php if($mode=="select") echo '<font color="#800000">'.$row[therapy];
+<?php if($mode=="select") echo '<font color="#800000">'.($row['therapy'] ?? '');
 	else echo '
 	<input name="therapy" type="text" size="60" >';
 ?>
@@ -584,7 +589,7 @@ if($mode=="select") {
 <td><?php echo $LDSpecials ?>:
 </td>
 <td>
-<?php if($mode=="select") echo '<font color="#800000">'.$row[special];
+<?php if($mode=="select") echo '<font color="#800000">'.($row['special'] ?? '');
 	else echo '
 	<input name="special" type="text" size="60" >';
 ?>
@@ -597,9 +602,9 @@ if($mode=="select") {
 <?php if($mode=="select") : ?>
 <font color="#800000">
 <?php
-if($row[class_s]) echo "$row[class_s] $LDMinor  &nbsp; ";
-   	if($row[class_m]) echo "$row[class_m] $LDMiddle &nbsp; ";
-   	if($row[class_l]) echo "$row[class_l] $LDMajor";
+if(!empty(($row['class_s'] ?? ''))) echo "$row[class_s] $LDMinor  &nbsp; ";
+   	if(!empty(($row['class_m'] ?? ''))) echo "$row[class_m] $LDMiddle &nbsp; ";
+   	if(!empty(($row['class_l'] ?? ''))) echo "$row[class_l] $LDMajor";
 	echo " $LDOperation";
 ?>
 <?php else : ?>
@@ -643,12 +648,12 @@ if($row[class_s]) echo "$row[class_s] $LDMinor  &nbsp; ";
 <p>
 
 <font color="#0"> &nbsp; <?php echo $LDScrubNurse ?>:
-<?php if($mode=="select") echo '<font color="#800000">'.$row[scrub_nurse].' &nbsp;';
+<?php if($mode=="select") echo '<font color="#800000">'.($row['scrub_nurse'] ?? '').' &nbsp;';
 	else echo '
 	<input name="inst" type="text" size="14" >';
 ?>
 <font color="#0"> &nbsp; <?php echo $LDOpRoom ?>: <font color="#0">
-<?php if($mode=="select") echo '<font color="#800000">'.$row[op_room];
+<?php if($mode=="select") echo '<font color="#800000">'.($row['op_room'] ?? '');
 	else echo '
 	<input name="opsaal" type="text" size="3" >';
 ?>
@@ -660,15 +665,15 @@ if($row[class_s]) echo "$row[class_s] $LDMinor  &nbsp; ";
 <input type="hidden" name="target" value="entry">
 <!-- <input type="submit" value="<?php echo $LDUpdateData ?>">
  -->
- <input type="image"<?php echo createLDImgSrc($root_path,'update_data.gif') ?>>
+ <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDUpdateData','Update data')); ?>
 <p>
 <input type="button" value="<?php echo $LDNewArchiveSearch ?>" onClick="window.location.href='op-doku-archiv.php<?php echo URL_REDIRECT_APPEND."&dept_nr=$dept_nr" ?>&target=archiv&mode=?'">
 
 <?php else : ?>
 <input type="hidden" name="target" value="archiv">
-<input  type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0') ?> border=0  alt="<?php echo $LDSearch ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>
 <input type="hidden" name="mode" value="search">
-<a href="javascript:document.opdoc.reset()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?> alt="<?php echo $LDResetAll ?>" ></a>
+<a href="javascript:document.opdoc.reset()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDReset','Reset'),'',array('title'=>($LDResetAll ?? ''))); ?></a>
 <?php endif ?>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
@@ -688,12 +693,12 @@ if($row[class_s]) echo "$row[class_s] $LDMinor  &nbsp; ";
 <hr>
 <ul>
 <FONT    SIZE=2  FACE="Arial">
-<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-doku-start.php<?php echo URL_APPEND."&target=entry&dept_nr=$dept_nr"; ?>&mode=dummy"><?php echo $LDStartNewDocu ?></a><br>
+<?php echo createCssButton($LDStartNewDocu,'op-doku-start.php'.URL_APPEND."&target=entry&dept_nr=$dept_nr&mode=dummy"); ?><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-doku-search.php<?php echo URL_APPEND."&target=archiv&dept_nr=$dept_nr"; ?>&mode=dummy"><?php echo $LDSearchDocu ?></a><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-doku-select-dept.php<?php echo URL_APPEND."&target=$target&dept_nr=$dept_nr"; ?>&mode=dummy"><?php echo $LDChangeOnlyDept ?></a><br>
 <p>
 
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  alt="<?php echo $LDClose ?>"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </ul><p>
 
 <?php

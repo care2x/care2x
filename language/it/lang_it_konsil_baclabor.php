@@ -299,3 +299,8 @@ $lab_TestResultId_2 = array('Nessuna crescita in 48 ore', 'Crescita aerobi', 'Am
 										   'Bacteria microscop.NonEvid', '', '',
 										   'NoG.oxacil.resist.Staphyloc.', '', '');
 
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDSMR[0]='R';
+$LDBAC[0]='Pato.I';
+$LDBAC[1]='Pato.II';
+$LDBAC[2]='Pato.III';

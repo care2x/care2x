@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -33,18 +34,18 @@ $_SESSION['sess_file_return']=basename(__FILE__);
 include_once($root_path.'include/core/inc_date_format_functions.php');
 
 //$sql='SELECT * FROM care_users ORDER BY user_role';
-$sql='SELECT *
+# LEFT JOIN: a user whose role row is missing must still be
+# listed (and reachable for edit/lock/delete), not vanish (#7).
+$sql='SELECT care_users.*, care_user_roles.role_name AS role_name
 FROM
   care_users
-  INNER JOIN care_user_roles ON (care_users.user_role = care_user_roles.id)
+  LEFT JOIN care_user_roles ON (care_users.user_role = care_user_roles.id)
 ORDER BY
-  user_role,
-  dept_nr,
-  login_id';
+  care_users.user_role,
+  care_users.login_id';
 
-if($ergebnis=$db->Execute($sql)) {
-	$rows=$ergebnis->RecordCount();
-}
+$ergebnis=$db->Execute($sql);
+$rows=$ergebnis ? $ergebnis->RecordCount() : 0;
 require_once($root_path.'include/care_api_classes/class_access.php');
 $role =  new Access();
 
@@ -108,62 +109,63 @@ if (isset($remark) and $remark=='itemdelete') echo '<img '.createMascot($root_pa
 		$img_padlock=createComIcon($root_path,'padlock.gif','0');
 		$img_arrow=createComIcon($root_path,'arrow-gr.gif','0');
 			$old_role = '';
-			while ($zeile=$ergebnis->FetchRow()) {
-				if($zeile['user_role'] != $old_role) {
-					$role->roleExists($zeile['user_role']);
-					echo '</table> </div></td></tr>';
-					echo '<tr class="wardlistrow2"><td colspan=8><span style="cursor:pointer;font-weight:bold;float: left;" onClick="new Effect.toggle(\''.$zeile['user_role'].'\', \'blind\' );" /><font face=verdana,arial size=2 color=maroon>-> '.$role->role['role_name'].'</font></span><br>';
-					echo '<div id="'.$zeile['user_role'].'" style="display:none;"><table>';
+			while ($ergebnis && ($zeile=$ergebnis->FetchRow())) {
+				if(($zeile['user_role'] ?? '') != $old_role) {
+				echo '</table> </div></td></tr>';
+				echo '<tr class="wardlistrow2"><td colspan=8><span style="cursor:pointer;font-weight:bold;float: left;" onClick="new Effect.toggle(\'role_'.(int)($zeile['user_role'] ?? 0).'\', \'blind\' );" /><font face=verdana,arial size=2 color=maroon>-> '.care2x_h($zeile['role_name'] ?? '').'</font></span><br>';
+				echo '<div id="role_'.(int)($zeile['user_role'] ?? 0).'" style="display:none;"><table>';
 				}
 				echo $sRow;
-				if($zeile['exc']) continue;
+				if(!empty($zeile['exc'])) continue;
 				 echo "
 							<tr class=\"wardlistrow1\">\n";
 				echo "
-							<td>".$zeile['name']."</td>\n
-							<td>".$zeile['login_id']."</td>\n
+							<td>".care2x_h($zeile['name'] ?? '')."</td>\n
+							<td>".care2x_h($zeile['login_id'] ?? '')."</td>\n
 							<td>";
 
 				//gjergji .. new dept management
-				$userDept = unserialize($zeile['dept_nr']);
+				$userDept = care2x_serial_decode((string)($zeile['dept_nr'] ?? ''),array());
+				if(!is_array($userDept)) $userDept = array();
+				$userDept = array_map('intval',$userDept);
 				$sTemp = '';
-				reset($depts);
         		if($depts&&is_array($depts)) {
-        			foreach( as =>) {
-            			 if(in_array($v['nr'],$userDept)) {
-                			 if(isset(${$v['LD_var']}) && ${$v['LD_var']})  { $sTemp = $sTemp . '<b>' . ${$v['LD_var']} . '</b><br>'; }
-                				 else  { $sTemp = $sTemp . '<b>' . $v['name_formal'] . '</b><br>'; }
+        			foreach($depts as $x=>$v) {
+            			 if(in_array((int)$v['nr'],$userDept,true)) {
+                			 $ldvar=(string)($v['LD_var'] ?? '');
+                			 if(preg_match('/^LD[A-Za-z0-9_]*$/',$ldvar) && !empty(${$ldvar}))  { $sTemp = $sTemp . '<b>' . ${$ldvar} . '</b><br>'; }
+                				 else  { $sTemp = $sTemp . '<b>' . care2x_h($v['name_formal'] ?? '') . '</b><br>'; }
             			 }
             	 	 }
         		}
         		//gjergji : end new dept management
 				echo $sTemp . "</td>\n<td>\n";
-				if ($zeile['lockflag'])
+				if (!empty($zeile['lockflag']))
 					   echo '
 					   		<img '.$img_padlock.'>'; else echo '<img '.$img_arrow.'>';
 				echo "
 							</td>\n <td>";
 
 				/* Display the permitted areas */
-				$area=explode(' ',$zeile['permission']);
-				for($n=0;$n<sizeof($area);$n++) echo $area_opt[$area[$n]].'<br>';
+				$area=explode(' ',(string)($zeile['permission'] ?? ''));
+				for($n=0;$n<sizeof($area);$n++) if(isset($area_opt[$area[$n]])) echo $area_opt[$area[$n]].'<br>';
 
 				echo '</td>
-						<td> '.formatDate2Local($zeile['s_date'],$date_format).' / '.convertTimeToLocal($zeile['s_time']).' </td>';
+						<td> '.care2x_h(formatDate2Local($zeile['s_date'] ?? '',$date_format ?? 'Y-m-d')).' / '.care2x_h(convertTimeToLocal($zeile['s_time'] ?? '')).' </td>';
 
 				echo '
-						<td>'.$zeile['create_id'].'</td>';
+						<td>'.care2x_h($zeile['create_id'] ?? '').'</td>';
 
 	            echo "
-						<td>
-						<a href=edv_user_access_edit.php?sid=$sid&lang=$lang&mode=edit&userid=".str_replace(' ','+',$zeile['login_id'])." title=\"$LDChange\"> $LDInitChange</a> \n
-				<a href=edv_user_access_lock.php?sid=$sid&lang=$lang&itemname=".str_replace(' ','+',$zeile['login_id'])." ";
-				if ($zeile['lockflag']) echo "title=\"$LDUnlock\" > $LDInitUnlock"; else echo "title=\"$LDLock\"> $LDInitLock";
-				echo "</a> \n
-				<a href=edv_user_access_delete.php?sid=$sid&lang=$lang&itemname=".str_replace(' ','+',$zeile['login_id'])." title=\"$LDDelete\">	$LDInitDelete</a> </td>";
-				echo "</tr>";
-				if($zeile['user_role'] != $old_role) {
-					$old_role = $zeile['user_role'];
+							<td>
+							<a href=\"edv_user_access_edit.php?sid=".care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&mode=edit&userid=".care2x_h(rawurlencode((string)($zeile['login_id'] ?? '')))."\" title=\"$LDChange\"> $LDInitChange</a> \n
+					<a href=\"edv_user_access_lock.php?sid=".care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&itemname=".care2x_h(rawurlencode((string)($zeile['login_id'] ?? '')))."\" ";
+					if (!empty($zeile['lockflag'])) echo "title=\"$LDUnlock\" > $LDInitUnlock"; else echo "title=\"$LDLock\"> $LDInitLock";
+					echo "</a> \n
+					<a href=\"edv_user_access_delete.php?sid=".care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&itemname=".care2x_h(rawurlencode((string)($zeile['login_id'] ?? '')))."\" title=\"$LDDelete\">	$LDInitDelete</a> </td>";
+echo "</tr>";
+				if(($zeile['user_role'] ?? '') != $old_role) {
+				$old_role = $zeile['user_role'] ?? '';
 					//echo '</table> </div></td></tr>';
 				}
 			}
@@ -177,8 +179,8 @@ if (isset($remark) and $remark=='itemdelete') echo '<img '.createMascot($root_pa
 <p>
 
 <FORM method="post" action="<?php if(isset($ck_edvzugang_src) and $ck_edvzugang_src=="listpass") echo "edv_user_access_list.php"; else echo "edv_user_access_edit.php"; ?>" >
-	<input type=hidden name="sid" value="<?php echo $sid; ?>">
-	<input type=hidden name="lang" value="<?php echo $lang; ?>">
+	<input type=hidden name="sid" value="<?php echo care2x_h($sid); ?>">
+	<input type=hidden name="lang" value="<?php echo care2x_h($lang); ?>">
 	<input type=hidden name="remark" value="fromlist">
 	<INPUT type="submit"  value=" <?php echo $LDOK ?> ">
 </FORM>

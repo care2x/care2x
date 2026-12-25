@@ -13,12 +13,12 @@ $app_name = "Care2x";
 /*
  * Version number
  */
-$short_version = "2.7";
+$short_version = "3.0.1";
 
 /*
  * Deployment | beta
  */
-$version_status = "alpha";
+$version_status = "beta";
 
 /*
  * Long version description

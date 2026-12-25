@@ -2,35 +2,27 @@
 <head>
 $TP_CHARSET
 <title> $title </title>
+<link rel="stylesheet" href="../../gui/css/care2x-buttons.css" type="text/css">
+<style>
+body{margin:0;padding:10px;background:transparent;font-family:-apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.care2x-notes-details-card{background:rgba(255,255,255,.82);border:1px solid rgba(13,92,99,.28);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px}
+.care2x-notes-details-patient{font-weight:700;font-size:16px;color:rgba(13,92,99,.95);margin:0 0 10px}
+.care2x-notes-details-title{font-weight:700;font-size:15px;color:rgba(13,92,99,.95);border-bottom:1px solid rgba(13,92,99,.18);padding-bottom:8px;margin:0 0 10px}
+.care2x-notes-details-body{font-size:14px;line-height:1.5;color:#222}
+.care2x-notes-details-meta{font-size:12px;color:rgba(13,92,99,.85);margin-top:12px}
+.care2x-notes-details-actions{margin-top:14px;text-align:right}
+@media print{body{background:#fff}.care2x-notes-details-card{background:#fff;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+</style>
 </head>
-<body onBlur="window.close()">
-<font face="arial" size=3 color="#000099"><b> $ln, $fn $bd </b></font>
-
-<table border=0 cellpadding=0 cellspacing=0 bgcolor="#efefef">
-  <tr>
-    <td>
-	<table border=0 cellspacing=1 cellpadding=5>
-   <tr>
-     <td background="../../gui/img/common/default/tableHeaderbg.gif">
-	 <font face="arial" color="#efefef" size=3><b> $title  </b>
-	 </td>
-   </tr>
-   <tr bgcolor="#ffffff">
-     <td>
-	 <font face=arial size=2>
-	 $TP_NOTES
-	<p>
-	<font color="#3366ff" size=1>$TP_DATE $TP_TIME $TP_DOC [$TP_USR] </font>
-	 &nbsp;
-	 </font>
-	 </td>
-   </tr>
-	 </table>
- 
-	</td>
-  </tr>
-</table>  
-<p>
-	 $TP_CLOSE
+<body>
+<div class="care2x-notes-details-card">
+<p class="care2x-notes-details-patient">$ln, $fn $bd</p>
+<p class="care2x-notes-details-title">$title</p>
+<div class="care2x-notes-details-body">
+$TP_NOTES
+<p class="care2x-notes-details-meta">$TP_DATE $TP_TIME $TP_DOC [$TP_USR]</p>
+</div>
+<div class="care2x-notes-details-actions">$TP_CLOSE</div>
+</div>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -23,7 +24,8 @@ if(!isset($_SESSION['sess_serial_buffer'])){
 	$_SESSION['sess_serial_buffer'] = "";
 }
 if(isset($_SESSION['sess_serial_buffer'])){
-	$config_new=unserialize($_SESSION['sess_serial_buffer']);
+	$config_new=care2x_serial_decode(($_SESSION['sess_serial_buffer'] ?? ''),array());
+	if(!is_array($config_new)) $config_new=array();
 }
 
 if ($mode=='change'){
@@ -31,7 +33,7 @@ if ($mode=='change'){
 	//${$item}=$color;
 	$config_new[$item]=$color;
 
-	$_SESSION['sess_serial_buffer']=serialize($config_new);
+	$_SESSION['sess_serial_buffer']=care2x_serial_encode($config_new);
 	$config_new=array_merge($cfg,$config_new);
 
 }elseif((($mode=='ok')||($mode=='remain'))&&isset($_SESSION['sess_serial_buffer'])){
@@ -41,13 +43,13 @@ if ($mode=='change'){
 	include_once($root_path.'include/care_api_classes/class_userconfig.php');
 	$user=new UserConfig;
 
-	if($user->getConfig($_COOKIE['ck_config'])){
+	if($user->getConfig(($_COOKIE['ck_config'] ?? ''))){
 
-		$config=&$user->getConfigData();
+		$config=$user->getConfigData();
 
 		$config=array_merge($config,$config_new);
 
-		if($user->saveConfig($_COOKIE['ck_config'],$config)){
+		if($user->saveConfig(($_COOKIE['ck_config'] ?? ''),$config)){
 			if($mode=='ok'){
 				header("location:spediens.php?sid=$sid&lang=$lang&idxreload=j");
 			}
@@ -96,9 +98,10 @@ require_once($root_path.'include/core/inc_nocache_headers.php');
  $smarty->assign('sWindowTitle',$LDColorOpt);
 
  # Body Onload js
+  $idxreload = $idxreload ?? '';
   if($idxreload=="j"){
  	$sOnLoadJs = 'onLoad="window.parent.STARTPAGE.location.replace(\'indexframe.php?sid='.$sid.'&lang='.$lang.'\'); ';
- 	if($cfg[mask]==2) $sOnLoadJs = $sOnLoadJs.'window.parent.MENUBAR.location.replace(\'menubar2.php?sid='.$sid.'&lang='.$lang.'\');';
+ 	if($cfg['mask']==2) $sOnLoadJs = $sOnLoadJs.'window.parent.MENUBAR.location.replace(\'menubar2.php?sid='.$sid.'&lang='.$lang.'\');';
  	$sOnLoadJs = $sOnLoadJs.'"';
 	$smarty->assign('sOnLoadJs',$sOnLoadJs);
 }

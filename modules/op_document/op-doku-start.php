@@ -83,6 +83,10 @@ $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 $glob_obj->getConfig('patient_%');
 
 
+$matchcode=$matchcode ?? '';
+$rows=$rows ?? 0;
+$err_data=$err_data ?? 0;
+$all_depts=$all_depts ?? '';
 if ((substr($matchcode,0,1)=='%')||(substr($matchcode,0,1)=='&')) {header("Location:'.$root_path.'language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
 $breakfile=$root_path.'main/op-doku.php'.URL_APPEND;
@@ -96,7 +100,7 @@ $entry_border_bgcolor='#6666ee';
 $entry_body_bgcolor='#ffffff';
 
 if(!isset($dept)||empty($dept))
-	if($_COOKIE['ck_thispc_dept']) $dept=$_COOKIE['ck_thispc_dept'];
+	if(!empty($_COOKIE['ck_thispc_dept'])) $dept=($_COOKIE['ck_thispc_dept'] ?? '');
 		else $dept='plop'; // default department is plop
 
 $linecount=0;
@@ -128,13 +132,13 @@ if($mode=='save')
 
 	/* If the patient number is available = $patnum , get the data from the admission table */
 	if(isset($pn) && !empty($pn)){
-		$enc_obj->where=" encounter_nr=$pn";
+		$enc_obj->setWhereCondition('encounter_nr=?',array($pn));
 	    if( $enc_obj->loadEncounterData($pn)) {
 
 			$full_en=$pn;
 
 			if( $enc_obj->is_loaded){
-				$result=&$enc_obj->encounter;
+				$result=$enc_obj->encounter;
 				$rows=$enc_obj->record_count;
 			}
 		}else{
@@ -147,7 +151,7 @@ if($mode=='save')
 
 		# Initialize page´s control variables
 		if($mode=='paginate'){
-			$searchkey=$_SESSION['sess_searchkey'];
+			$searchkey=($_SESSION['sess_searchkey'] ?? '');
 			//$searchkey='USE_SESSION_SEARCHKEY';
 			//$mode='search';
 		}else{
@@ -159,7 +163,7 @@ if($mode=='save')
 		}
 		# Paginator object
 		require_once($root_path.'include/care_api_classes/class_paginator.php');
-		$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+		$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 		//require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 		//$glob_obj=new GlobalConfig($GLOBAL_CONFIG);
@@ -178,7 +182,7 @@ if($mode=='save')
 		include_once($root_path.'include/care_api_classes/class_encounter.php');
 		$enc_obj=new Encounter;
 
-		$encounter=& $enc_obj->searchLimitEncounterBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
+		$encounter=$enc_obj->searchLimitEncounterBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
 		//echo $enc_obj->getLastQuery();
 		# Get the resulting record count
 		$rows=$enc_obj->LastRecordCount();
@@ -263,8 +267,8 @@ if($mode=='save')
 									op_end='$op_end',
 									scrub_nurse='$scrub_nurse',
 									op_room='$op_room',
-									history=".$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n").",
-									modify_id='".$_SESSION['sess_user_name']."',
+									history=".$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n").",
+									modify_id='".($_SESSION['sess_user_name'] ?? '')."',
 									modify_time='".date('YmdHis')."'
 									WHERE nr='$nr'";
 
@@ -313,8 +317,8 @@ if($mode=='save')
 									'$op_end',
 									'$scrub_nurse',
 									'$op_room',
-									'Create: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n',
-									'".$_SESSION['sess_user_name']."',
+									'Create: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n',
+									'".($_SESSION['sess_user_name'] ?? '')."',
 									'".date('YmdHis')."'
 								)";
 								//echo $sql;
@@ -353,7 +357,7 @@ if($mode=='save')
 
 			default:
 
-					if($_COOKIE["ck_login_logged".$sid]) $mode="dummy";
+					if(($_COOKIE["ck_login_logged".$sid] ?? '')) $mode="dummy";
 
 		} // end of switch
 	}
@@ -370,7 +374,7 @@ if($mode=='save')
 
 # Added for the common header top block
 
- $smarty->assign('sToolbarTitle',"$LDOrDocument :: (".$_SESSION['sess_dept_name'].")");
+ $smarty->assign('sToolbarTitle',"$LDOrDocument :: (".($_SESSION['sess_dept_name'] ?? '').")");
 
  # href for help button
  if(!$mode) $sBuffer ='dummy';
@@ -385,7 +389,7 @@ if($mode=='save')
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$LDOrDocument :: (".$_SESSION['sess_dept_name'].")");
+ $smarty->assign('sWindowTitle',"$LDOrDocument :: (".($_SESSION['sess_dept_name'] ?? '').")");
 
  # Prepare Body onLoad javascript code
  if(!isset($mode) || empty($mode) || ($mode=='search'&&!$rows) || $mode=='dummy') {
@@ -566,7 +570,7 @@ while($enc_row=$encounter->FetchRow()){
 	<td><font face=arial size=2>&nbsp;';
 	echo '<a href="'.$thisfile.URL_APPEND.'&mode=select&pn='.$enc_row['encounter_nr'].'&dept_nr='.$dept_nr.'&target='.$target.'">';
 	echo '
-	<img '.createLDImgSrc($root_path,'ok_small.gif','0').' alt="'.$LDTestThisPatient.'"></a>&nbsp;';
+	'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDTestThisPatient ?? ''))).'</a>&nbsp;';
 
 	if(!file_exists($root_path."cache/barcodes/en_".$full_en.".png")){
 		echo "<img src='".$root_path."classes/barcode/image.php?code=".$full_en."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
@@ -673,7 +677,7 @@ if($mode=='saveok'){
 	if($err_data){
 	  	echo $operator;
 	 }else{
-		    echo $_COOKIE[$local_user.$sid];
+		    echo ($_COOKIE[$local_user.$sid] ?? '');
 	  }
 	echo '">';
 }
@@ -822,9 +826,9 @@ echo createElement('special',$special,60,100);
 <?php if($mode=='saveok')
 {
 
-    if($opdoc[class_s]) echo "$opdoc[class_s] $LDMinor  &nbsp; ";
-   	if($opdoc[class_m]) echo "$opdoc[class_m] $LDMiddle &nbsp; ";
-   	if($opdoc[class_l]) echo "$opdoc[class_l] $LDMajor";
+    if($opdoc['class_s']) echo "$opdoc[class_s] $LDMinor  &nbsp; ";
+   	if($opdoc['class_m']) echo "$opdoc[class_m] $LDMiddle &nbsp; ";
+   	if($opdoc['class_l']) echo "$opdoc[class_l] $LDMajor";
 	echo " $LDOperation";
 }
 else
@@ -918,13 +922,13 @@ echo createElement('op_room',$op_room);
 
 <?php if($mode=='saveok') : ?>
 
- <input  type="image" <?php echo createLDImgSrc($root_path,'update_data.gif','0','absmiddle') ?>  alt="<?php echo $LDSave ?>">
-<input type="button" value="<?php echo $LDStartNewDocu ?>" onclick="window.location.replace('op-doku-start.php<?php echo URL_REDIRECT_APPEND."&target=$target&dept_nr=$dept_nr"; ?>&mode=dummy')">
+ <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDUpdateData','Update data'),'','',array('title'=>($LDSave ?? ''))); ?>
+<?php echo createCssButton($LDStartNewDocu,'',array('onclick'=>"window.location.replace('op-doku-start.php".URL_REDIRECT_APPEND."&target=$target&dept_nr=$dept_nr&mode=dummy')")); ?>
 
 <?php else : ?>
 
-<input  type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?>  alt="<?php echo $LDSave ?>">
-<a href="javascript:document.opdoc.reset()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?> alt="<?php echo $LDResetAll ?>" ></a>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
+<a href="javascript:document.opdoc.reset()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDReset','Reset'),'',array('title'=>($LDResetAll ?? ''))); ?></a>
 
 <?php endif ?>
 
@@ -970,7 +974,7 @@ if(($mode=='search'||$mode=='paginate') && $rows){
 
 <p>
 
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  alt="<?php echo $LDClose ?>"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </ul><p>
 
 <?php

@@ -20,13 +20,13 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 $thisfile=basename(__FILE__);
 //$breakfile='patient.php';
 
-if($_COOKIE["ck_login_logged".$sid]) $breakfile=$root_path."main/startframe.php".URL_APPEND;
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile=$root_path."main/landing.php".URL_APPEND;
 	else $breakfile="patient.php".URL_APPEND."&target=entry";
 
 $admissionfile='aufnahme_start.php'.URL_APPEND;
 
 # Resolve PID
-if((!isset($pid)||!$pid) && $_SESSION['sess_pid']) $pid=$_SESSION['sess_pid'];
+if((!isset($pid)||!$pid) && ($_SESSION['sess_pid'] ?? '')) $pid=($_SESSION['sess_pid'] ?? '');
 # Save session data
 $_SESSION['sess_path_referer']=$top_dir.$thisfile;
 $_SESSION['sess_file_return']=$thisfile;
@@ -40,6 +40,7 @@ $_SESSION['sess_en']=0;
 # Create the person show GUI
 require_once($root_path.'include/care_api_classes/class_gui_person_show.php');
 $person = new GuiPersonShow;
+$person->bPhotoAbove=TRUE;
 
 # Set PID to load the data
 $person->setPID($pid);
@@ -110,6 +111,9 @@ ob_end_clean();
 # Append the extra javascript to JavaScript block
 $smarty->append('JavaScript',$sTemp);
 
+# Person-registration options AJAX (menu clicks load contents card only)
+$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/care2x-options-ajax.js?v='.@filemtime($root_path.'js/care2x-options-ajax.js').'"></script>');
+
 # Load the tabs
 $tab_bot_line='#66ee66';
 require('./gui_bridge/default/gui_tabs_patreg.php');
@@ -130,42 +134,50 @@ $smarty->assign('sRegOptions',$sTemp);
 # If the data is not new , show new search button
 
 if (!$newdata) {
-$target = $_REQUEST['target'];
+$target = ($_REQUEST['target'] ?? '');
 	if($target=="search") $newsearchfile='patient_register_search.php'.URL_APPEND;
 		else $newsearchfile='patient_register_archive.php'.URL_APPEND;
 
-	$smarty->assign('pbNewSearch',"<a href=\"$newsearchfile\"><img ".createLDImgSrc($root_path,'new_search.gif','0','absmiddle')."></a>");
+	$smarty->assign('pbNewSearch',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDNewSearch','New search'),$newsearchfile));
 }
 
-$smarty->assign('pbUpdateData',"<a href=\"patient_register.php".URL_APPEND."&pid=$pid&update=1\"><img ".createLDImgSrc($root_path,'update_data.gif','0','absmiddle')."></a>");
+$smarty->assign('pbUpdateData',createCssButton($LDUpdateData,'patient_register.php'.URL_APPEND.'&pid='.(int)($pid).'&update=1',array('title'=>$LDUpdateData)));
 
 # If currently admitted show button link to admission data display
 if($current_encounter){
 
-	$smarty->assign('pbShowAdmData',"<a href=\"aufnahme_daten_zeigen.php".URL_APPEND."&encounter_nr=$current_encounter&origin=patreg_reg\"><img ".createLDImgSrc($root_path,'admission_data.gif','0','absmiddle')."></a>");
+	$smarty->assign('pbShowAdmData',createCssButton(care2xLangLabel($root_path,$lang,'nursing','LDAdmissionData',$LDAdmission),'aufnahme_daten_zeigen.php'.URL_APPEND.'&encounter_nr='.(int)($current_encounter).'&origin=patreg_reg'));
 
-# Else if person still living, show button links to admission
-}elseif(!$death_date||$death_date==$dbf_nodate){
-
-	$smarty->assign('pbAdmitInpatient',"<a href=\"$admissionfile&pid=$pid&origin=patreg_reg&encounter_class_nr=1\"><img ".createLDImgSrc($root_path,'admit_inpatient.gif','0','absmiddle')."></a>");
-	$smarty->assign('pbAdmitOutpatient',"<a href=\"$admissionfile&pid=$pid&origin=patreg_reg&encounter_class_nr=2\"><img ".createLDImgSrc($root_path,'admit_outpatient.gif','0','absmiddle')."></a>");
+}
+# Outpatient appointment scheduling is always available for a living person: an
+# inpatient can still see another department, or be scheduled after discharge.
+# Inpatient scheduling only when no inpatient admission is currently open.
+if(!$death_date||$death_date==$dbf_nodate){
+	$open_inpatient=FALSE;
+	global $db;
+	if($buf=$db->Execute("SELECT encounter_nr FROM care_encounter WHERE pid=? AND encounter_class_nr=1 AND (is_discharged=0 OR is_discharged='' OR is_discharged IS NULL) AND (encounter_status <> 'cancelled' OR encounter_status IS NULL)",array($pid))){
+		$open_inpatient=$buf->RecordCount()>0;
+	}
+	if(!$open_inpatient){
+		$smarty->assign('pbAdmitInpatient',createCssButton($LDAdmit.': '.$LDStationary,'show_appointment.php'.URL_APPEND.'&pid='.(int)($pid).'&target='.rawurlencode((string)($_REQUEST['target'] ?? 'search')).'&mode=new&encounter_class_nr=1'));
+	}
+	$smarty->assign('pbAdmitOutpatient',createCssButton($LDAdmit.': '.$LDAmbulant,'show_appointment.php'.URL_APPEND.'&pid='.(int)($pid).'&target='.rawurlencode((string)($_REQUEST['target'] ?? 'search')).'&mode=new&encounter_class_nr=2'));
 }
 //gjergji
-$smarty->assign('pbAdmitPrintout',"<a href=". $root_path."modules/pdfmaker/registration/regdata_admit.php".URL_APPEND."&pid=".$pid ." target=_blank><img ".createLDImgSrc($root_path,'printout.gif','0','absmiddle')."></a>");
-//$smarty->assign('pbAdmitPrintout',"<a href=". $root_path."modules/registration_admission/reports/sample.php".URL_APPEND."&pid=".$pid . "><img ".createLDImgSrc($root_path,'printout.gif','0','absmiddle')."></a>'");
+$smarty->assign('pbAdmitPrintout',createCssButton($LDPrintPDFDoc,$root_path.'modules/pdfmaker/registration/regdata_admit.php'.URL_APPEND.'&pid='.(int)($pid),array('target'=>'_blank','title'=>$LDPrintPDFDoc)));
 //end :  gjergji
 # Create new button to fresh input form
 
-$smarty->assign('pbRegNewPerson','<a href="patient_register.php'.URL_APPEND.'"><img '.createLDImgSrc($root_path,'register.gif','0','absmiddle').'></a>');
+$smarty->assign('pbRegNewPerson',createCssButton($LDRegisterNewPerson,'patient_register.php'.URL_APPEND,array('title'=>$LDRegisterNewPerson)));
 
 # Assign help links
 $smarty->assign('sSearchLink','<img '.createComIcon($root_path,'varrow.gif','0').'> <a href="patient_register_search.php'.URL_APPEND.'">'.$LDPatientSearch.'</a>');
 $smarty->assign('sArchiveLink','<img '.createComIcon($root_path,'varrow.gif','0').'> <a href="patient_register_archive.php'.URL_APPEND.'&newdata=1&from=entry">'.$LDArchive.'</a>');
 
-$sCancel="<a href=";
-if($_COOKIE['ck_login_logged'.$sid]) $sCancel.=$breakfile;
-	else $sCancel.='aufnahme_pass.php';
-$sCancel.=URL_APPEND.'><img '.createLDImgSrc($root_path,'cancel.gif','0').' alt="'.$LDCancelClose.'"></a>';
+$sCancelFile="";
+if(($_COOKIE['ck_login_logged'.$sid] ?? '')) $sCancelFile=$breakfile;
+	else $sCancelFile='aufnahme_pass.php';
+$sCancel=createCssButton($LDCancel,$sCancelFile.URL_APPEND,array('title'=>$LDCancelClose));
 
 $smarty->assign('pbCancel',$sCancel);
 $smarty->assign('pbNewSearch','');

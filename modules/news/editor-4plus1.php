@@ -26,7 +26,7 @@ $calendar->load_files();
 
 $default_file_return='newscolumns.php';
 
-$title=$_SESSION['sess_title'];
+$title=($_SESSION['sess_title'] ?? '');
 
 $returnfile='editor-4plus1-select-art.php'.URL_APPEND;
 $breakfile='newscolumns.php'.URL_APPEND;
@@ -75,7 +75,7 @@ var _editor_url="<?php echo $root_path.'js/html_editor/'; ?>";
 <table border=0>
   <tr >
 
-    <td valign=top><img <?php echo createLDImgSrc($root_path,'x-blank.gif','0') ?>  id="headpic"><br>
+    <td valign=top><img <?php echo 'src="'.$root_path.'gui/img/common/profile_placeholder.gif" border=0 width=150 height=150'; ?>  id="headpic"><br>
   </td>
 
     <td class="submenu" colspan=2><FONT color="#0000cc" size=3><b><?php echo $LDTitleTag ?>:</b><br>
@@ -108,14 +108,14 @@ echo $calendar->show_calendar($calendar,$date_format,'publishdate');
   <tr>
 
     <td align=right >
-	<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+	<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
   </td>
 
      <td >
-<input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>
   </td>
     <td align=right >
-	<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+	<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
   </td>
   </tr>
 </table>

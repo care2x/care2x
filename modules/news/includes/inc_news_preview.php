@@ -105,7 +105,7 @@ if(isset($news[$j])){
 
 		$smarty->assign('sHeadlineItemTitle',$sBuffer);
 
-		if(!isset($editor_path)||empty($editor_path)) $editor_path='editor-pass.php?sid='.$sid.'&lang='.$lang.'&target=headline&title='.$LDEditTitle;
+		if(!isset($editor_path)||empty($editor_path)) $editor_path='editor-pass.php?sid='.$sid.'&lang='.$lang.'&target=headline&title='.($LDEditTitle ?? '');
 
 		$smarty->assign('sEditorLink','<a href="'.$editor_path.'">'.$LDClk2Write.'</a>');
 	}

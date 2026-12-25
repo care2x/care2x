@@ -240,4 +240,21 @@ $LDMainMenuTree = 'Hauptmenu - Anzeigestruktur';
 $LDMainMenuTreeTxt = 'Anzeigestruktur des Hauptmenus auswählen';
 $LDStyle = 'Stil';
 $LDRefreshBrowser = 'Laden Sie den Browser erneut um die Änderung(en) zu sehen';
+$LDImmunizationMngr='Impfungen';
+$LDImmunizationMngrTxt='Impfungen';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDOrderArchive='Bestellungsarchiv';
+$LDDept='Abteilung';
+$LDPrio='Priorität';
+$LDSent='Gesendete';
+$LDDrafts='Vorlagen';
+$LDSize='Grüsse';
+$LDSend='Senden';
+$LDInsertAddr='Einfügen';
+$LDReply2='Antwort an';
+$LDLastName='Name';
+$LDWantUpload='Ich möchte hochladen';
+$LDImage='Bild(er)';
+$LDStartNew='Neu starten';
+$LDLogIn='Anmelden';
 ?>

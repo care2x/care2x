@@ -19,9 +19,9 @@ if (! isset ( $smarty )) {
 	$bShowThisForm = TRUE;
 }
 
-if ($bcat)
+if (!empty($bcat))
 	$LDMSRCindex [''] = ""; // if parent is order catalog add one empty column at the end ?!?
-if ($update || ($mode == "search")) {
+if (!empty($update) || (($mode ?? '') == "search")) {
 	
 	switch ( $cat) {
 		case "pharma" :
@@ -32,10 +32,10 @@ if ($update || ($mode == "search")) {
 		break;
 	}
 	
-	if ($saveok || (! $update))
+	if (!empty($saveok) || empty($update))
 		$statik = true;
 	
-	if ($linecount) {
+	if (!empty($linecount)) {
 		# Assign form elements
 		$smarty->assign ( 'LDOrderNr', $LDOrderNr );
 		$smarty->assign ( 'LDArticleName', $LDArticleName );
@@ -148,7 +148,7 @@ if ($update || ($mode == "search")) {
 						<td valign="top"><font size=1>' . $row ['description'] . '</td>
 						';
 				// if parent is order catalog add this option column at the end
-				if ($bcat)
+				if (!empty($bcat))
 					echo '<td valign="top"><a href="' . $thisfile . URL_APPEND . '&dept_nr=' . $dept_nr . '&mode=save&artikelname=' . str_replace ( "&", "%26", strtr ( $row ['artikelname'], " ", "+" ) ) . '&bestellnum=' . $row ['bestellnum'] . '&proorder=' . str_replace ( " ", "+", $row ['proorder'] ) . '&hit=0&cat=' . $cat . '&userck=' . $userck . '"><img ' . $img_arrow . ' alt="' . $LDPut2Catalog . '"></a></td>';
 				echo '</tr>';
 			}

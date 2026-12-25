@@ -18,6 +18,7 @@ $dbtable='care_tech_repair_job';
 
     /* Load the date formatter */
     include_once($root_path.'include/core/inc_date_format_functions.php');
+$showlist = $showlist ?? '';
 
     /* Load editor functions for time format converter */
 
@@ -37,6 +38,7 @@ $dbtable='care_tech_repair_job';
 function goactive()
 	{
 <?php
+$nofocus = $nofocus ?? '';
 if ($nofocus=='') echo "
  	if(window.focus) window.focus();
  	";
@@ -84,7 +86,7 @@ if($rows)
 			{ echo '<tr bgcolor="#dddddd">'; $tog=0; }else{ echo '<tr bgcolor="#efefff">'; $tog=1; }
 			echo'
 				<td><font face=Verdana,Arial size=2>'.$i.'</td>
-				<td><a href="javascript:show_order(\''.$content[dept].'\',\''.$content[tdate].'\',\''.$content[ttime].'\',\''.$content[tid].'\')">
+				<td><a href="javascript:show_order(\''.$content['dept'].'\',\''.$content['tdate'].'\',\''.$content['ttime'].'\',\''.$content['tid'].'\')">
 						<img '.createComIcon($root_path,'uparrowgrnlrg.gif','0').' alt="'.$LDShowReport.'"></a></td>
 				<td ><font face=Verdana,Arial size=2>'.strtoupper($content['dept']).'</td>
 				<td><font face=Verdana,Arial size=2>';
@@ -142,7 +144,7 @@ else if($showlist)
 
 <font face="Verdana, Arial" size=2 color=#800000>
 <MARQUEE dir=ltr scrollAmount=3 scrollDelay=120 width=150
-      height=10 align="middle"><b><?php echo $LDImRepabot ?>...</b></MARQUEE></font>
+      height=18 align="middle" style="line-height:18px"><b><?php echo $LDImRepabot ?>...</b></MARQUEE></font>
 <p>
 
 <?php

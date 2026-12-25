@@ -69,5 +69,11 @@ $LDCredits='Crédits';
 $LDPublicItems='Articles publiques';
 # 2003-08-28 EL
 $LDHeadline='Titre';
+$LDPageTitle='care2x';
 
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDNewsDummy[1]='premier';
+$LDNewsDummy[2]='deuxième';
+$LDNewsDummy[3]='troisième';
+$LDNewsDummy[4]='quatrième';
 ?>

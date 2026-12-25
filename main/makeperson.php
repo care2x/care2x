@@ -22,8 +22,6 @@ if(isset($max)&&(empty($max)||!$max)){
 # default to male sex
 if(isset($sex)&&empty($sex)||($sex!='m'&&$sex!='f')) $sex='m';
 
-# seed the random generator
-srand ((double) microtime() * 1000000);
 
 $inmax=180;
 
@@ -31,6 +29,8 @@ define('LANG_FILE','specials.php');
 //$local_user='aufnahme_user';
 define('NO_CHAIN',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 6: demo-data generator creates person records; admin only.
+care2x_require_area($root_path,'System_Admin');
 
 
 # Retrieve all available persons from the table according to selected sex
@@ -46,12 +46,12 @@ if($pool=$db->Execute($sql1)){
 		# Loop to create the new values
 		for($x=0,$n=0;$x<$inmax;$x++,$n++){
 			# get a first random value
-			$rd1= rand(0,$poolcount-1);
+			$rd1= random_int(0,$poolcount-1);
 			# get a second random value;
-			$rd2= rand(0,$poolcount-1);
+			$rd2= random_int(0,$poolcount-1);
 			# if rd1 == rd2 try getting a different rd2
 			while($rd1==$rd2){
-				$rd2=rand(0,$poolcount-1);
+				$rd2=random_int(0,$poolcount-1);
 			}
 			# Move cursor to first random nr.
 			$pool->Move($rd1);
@@ -74,7 +74,7 @@ if($pool=$db->Execute($sql1)){
 			}
 
 			# generate random blood group
-			$rd3=rand(1,4);
+			$rd3=random_int(1,4);
 			switch($rd3){
 				case 1:	$blood_group='A';break;
 				case 2: $blood_group='B';break;
@@ -82,7 +82,7 @@ if($pool=$db->Execute($sql1)){
 				default : $blood_group='AB';
 			}
 			# generate random civil status
-			$rd4=rand(1,5);
+			$rd4=random_int(1,5);
 			switch($rd4){
 				case 4:	$civil_status='single';break;
 				case 2: $civil_status='married';break;

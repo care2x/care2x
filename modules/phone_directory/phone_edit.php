@@ -1,6 +1,7 @@
 <?php
 require_once('./roots.php');
 require_once($root_path.'include/core/inc_environment_global.php');
+$error = $error ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -44,29 +45,29 @@ if ($mode=='save' || ($mode=='update' && !empty($nr)) ){
 
          # Create comm object
          include_once($root_path.'include/care_api_classes/class_comm.php');
-         $phone =  Comm;
+         $phone = new Comm;
 
         # Correctly map some indexes
-        $_POST['roomnr']=$_POST['zimmerno'];
+        $_POST['roomnr']=($_POST['zimmerno'] ?? '');
         $_POST['date'] = $curdate;
         $_POST['time'] = $curtime;
-        $_POST['title'] = $_POST['anrede'];
+        $_POST['title'] = ($_POST['anrede'] ?? '');
 
 		if($mode=='save'){
-			$_POST['create_id'] = $_SESSION['sess_user_name'];
+			$_POST['create_id'] = ($_SESSION['sess_user_name'] ?? '');
 			$_POST['create_time'] = date('YmdHis');
-			$_POST['history'] = "Add ".date('Y-m-d H:i:S')." ".$_SESSION['sess_user_name']."\n";
+			$_POST['history'] = "Add ".date('Y-m-d H:i:S')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 			$phone->setDataArray($_POST);
 			//))if($db->Execute($sql))
 			if($phone->insertDataFromInternalArray()){
 				$bSaveOk = TRUE;
 			}
 		}else{
-                $_POST['modify_id'] = $_SESSION['sess_user_name'];
+                $_POST['modify_id'] = ($_SESSION['sess_user_name'] ?? '');
                 $_POST['modify_time'] = date('YmdHis');
-                $_POST['history'] = $phone->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
+                $_POST['history'] = $phone->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
 
-                $phone->setWhereCondition("personell_nr='$nr'");
+                $phone->setWhereCondition('staff_nr=?',array($nr));
                 $phone->setDataArray($_POST);
 
  				if($phone->updateDataFromInternalArray($nr)){
@@ -111,7 +112,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 	<table width=100% border=0 cellspacing=0 cellpadding=0>
 	<tr>
 	<td colspan=3><nobr>
-	<a href="phone_list.php<?php echo URL_APPEND.'&edit=$edit'; ?>"><img <?php echo createLDImgSrc($root_path,'phonedir-gray.gif','0') ?> <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><img <?php echo createLDImgSrc($root_path,'newdata-b.gif','0') ?>></nobr></td>
+	<?php echo createCssButton(care2xLangLabel($root_path,$lang,'indexframe','LDDirectory','Directory'),'phone_list.php'.URL_APPEND.'&edit=$edit'); echo createCssButton($LDNewData,'',array('class'=>'care2x-btn-active')); ?></nobr></td>
 	</tr>
 	<tr>
 	<td class="wardlisttitlerow" colspan=3 >
@@ -123,7 +124,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 		if(($nowtime>=0)&&($nowtime<10)) echo $LDGoodMorning;
 		elseif(($nowtime > 9)&&($nowtime<18)) echo $LDGoodDay;
 		elseif($nowtime > 18) echo $LDGoodEvening;
-		echo ' '.(isset($_COOKIE[$local_user.$sid]) ? $_COOKIE[$local_user.$sid] : '');
+		echo ' '.(isset($_COOKIE[$local_user.$sid]) ? ($_COOKIE[$local_user.$sid] ?? '') : '');
 		}
 	?>&nbsp;&nbsp;</b>
 	</FONT>
@@ -316,7 +317,7 @@ if($user_origin=='pers'&&$employee->isPreLoaded()){
 </form>
 
 <p>
-<a href="<?php echo $sBreakUrl; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0'); ?>></a>
+<?php echo createCssButton($LDCancel,$sBreakUrl); ?>
 <p>
 </FONT>
 </ul>

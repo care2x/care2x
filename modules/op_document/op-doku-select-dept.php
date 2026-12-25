@@ -26,16 +26,16 @@ switch($retpath)
 }
 */
 if (!empty($_SESSION['sess_path_referer'])){
-	$breakfile=$_SESSION['sess_path_referer'];
+	$breakfile=($_SESSION['sess_path_referer'] ?? '');
 } else {
 	/* default startpage */
 	$breakfile = 'doctors.php';
 }
 $breakfile=$root_path.$breakfile.URL_APPEND;
 
-$pday=date(j);
-$pmonth=date(n);
-$pyear=date(Y);
+$pday=date('j');
+$pmonth=date('n');
+$pyear=date('Y');
 $abtarr=array();
 $abtname=array();
 $datum=date("d.m.Y");
@@ -69,6 +69,7 @@ $dept_DOC=$dept_obj->getAllActiveWithDOC();
  $smarty = new smarty_care('common');
 
 # Title in toolbar
+ $title = $title ?? '';
  $smarty->assign('sToolbarTitle',$title);
 
  # href for help button
@@ -112,7 +113,7 @@ $smarty->assign('LDPlsSelectDept',$LDPlsSelectDept);
  ob_start();
 
 $toggler=0;
-foreach( as =>){
+foreach($dept_DOC as $x=>$v){
 	$bold='';
 	$boldx='';
 	if($hilitedept==$v['nr']){
@@ -126,8 +127,9 @@ foreach( as =>){
 	if(isset(${$v['LD_var']}) && !empty(${$v['LD_var']} )) echo  ${$v['LD_var']};
 		else echo $v['name_formal'];
 	echo $boldx.'&nbsp;</td>';
+	$fileforward = $fileforward ?? '';
 	echo '<td >&nbsp; <a href="'.$fileforward.'&dept_nr='.$v['nr'].'&target='.$target.'">
-	<img '.createLDImgSrc($root_path,'ok_small.gif','0','absmiddle').' alt="'.$LDShowActualPlan.'" ></a> </td></tr>';
+	'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDShowActualPlan ?? ''))).'</a> </td></tr>';
 	echo "\n";
 
 }
@@ -139,7 +141,7 @@ $sTemp = ob_get_contents();
 
  $smarty->assign('sDeptRows',$sTemp);
 
-$smarty->assign('sBackLink','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0').' alt="'.$LDCloseAlt.'">');
+$smarty->assign('sBackLink','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'');
 
  $smarty->assign('sMainBlockIncludeFile','or/select_dept.tpl');
 

@@ -99,7 +99,7 @@ class Appointment extends Core {
 	function getPersonsAppointmentsObj($pid=''){
 		global $db;
 		if(empty($pid)) return false;
-		if($this->result=$db->Execute("SELECT * FROM $this->tb_appt WHERE pid=$pid ORDER BY date DESC")){
+		if($this->result=$db->Execute("SELECT * FROM $this->tb_appt WHERE pid=? ORDER BY date DESC",array($pid))){
 			if($this->result->RecordCount()) return $this->result;
 				else return false;
 		}
@@ -128,7 +128,7 @@ class Appointment extends Core {
 	function getAppointment($nr){
 		global $db;
 		if(empty($nr)) return false;
-		if($this->result=$db->Execute("SELECT * FROM $this->tb_appt WHERE nr=$nr")){
+		if($this->result=$db->Execute("SELECT * FROM $this->tb_appt WHERE nr=?",array($nr))){
 			if($this->result->RecordCount()) return $this->result->FetchRow();
 				else return false;
 		}
@@ -157,17 +157,19 @@ class Appointment extends Core {
 		if(!$d) $d=date('d');
 		$this->sql="SELECT a.*,p.name_last,p.name_first,p.date_birth,p.sex,p.death_date
 				FROM $this->tb_appt AS a LEFT JOIN $this->tb_person AS p ON a.pid=p.pid
-				WHERE a.date='$y-$m-$d'";
+				WHERE a.date=?";
+		$params=array("$y-$m-$d");
 		switch($by){
-			case '_DEPT': $this->sql.=" AND a.to_dept_nr=$val"; break;
-			case '_DOC': $this->sql.=" AND a.to_staff_name  $sql_LIKE '%$val%'"; break;
+			case '_DEPT': $this->sql.=" AND a.to_dept_nr=?"; $params[]=$val; break;
+			case '_DOC': $this->sql.=" AND a.to_staff_name  $sql_LIKE ?";
+				$params[]='%'.str_replace(array('\\','%','_'),array('\\\\','\\%','\\_'),(string)$val).'%'; break;
 		}
-		$this->sql.=" AND a.status NOT IN ($this->dead_stat) ORDER BY a.date DESC";
-		if($this->res['_ga']=$db->Execute($this->sql)){
+		$this->sql.=" AND (a.status IS NULL OR a.status NOT IN ($this->dead_stat)) ORDER BY a.date DESC";
+		if($this->res['_ga']=$db->Execute($this->sql,$params)){
 			if($this->count=$this->res['_ga']->RecordCount()){
 				return $this->res['_ga'];
 			}else {return false;}
-		}else {echo 'ERROR:'.$this->sql; return false;}
+		}else {return false;}
 	}
 	/**
 	* Gets all appointments by a given date.
@@ -251,7 +253,7 @@ class Appointment extends Core {
 		$buffer['cancel_reason']=$reason;
         $buffer['modify_time']=date('YmdHis');
 		$this->setDataArray($buffer);
-		$this->where=' nr='.$nr;
+		$this->setWhereCondition('nr=?',array($nr));
 		if($this->updateDataFromInternalArray($nr)) {
 			return true;
 		}else return false;

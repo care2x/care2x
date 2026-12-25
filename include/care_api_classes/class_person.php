@@ -74,6 +74,8 @@ class Person extends Core {
 	* @var mixed
 	*/
 	var $buffer;
+	/** Bound params matching the SearchSelect $buffer SQL. */
+	var $buffer_params=array();
 	/**
 	* Returned row buffer
 	* @var array
@@ -215,23 +217,23 @@ class Person extends Core {
 		$x='';
 		$v='';
 		$this->data_array=NULL;
-		if(!isset($_POST['create_time'])||empty($_POST['create_time'])) $_POST['create_time']=date('YmdHis');
+		if(!isset($_POST['create_time'])||empty($_POST['create_time'])||(is_string($_POST['create_time'])&&strtolower($_POST['create_time'])==='null')) $_POST['create_time']=date('YmdHis');
 		foreach($this->elems_array as $x=>$v) {
-	    	if(isset($_POST[$v])&&!empty($_POST[$v])) $this->data_array[$v]=$_POST[$v];
+	    	if(isset($_POST[$v])&&!empty($_POST[$v])) $this->data_array[$v]=($_POST[$v] ?? '');
 	    }
     }
 	/**
 	* Database transaction. Uses the adodb transaction method.
 	* @access private
 	*/
-	function Transact($sql='') {
+	function Transact($sql='',$params=null) {
 
 	    global $db;
 	    //$db->debug=true;
         if(!empty($sql)) $this->sql=$sql;
 
         $db->BeginTrans();
-        $this->ok=$db->Execute($this->sql);
+        $this->ok=$db->Execute($this->sql,$params);
         if($this->ok) {
             $db->CommitTrans();
 			return true;
@@ -248,24 +250,25 @@ class Person extends Core {
 	*/
     function insertDataFromArray(&$array) {
 		global $root_path, $db;
-		$x='';
-		$v='';
-		$index='';
-		$values='';
-		if(!is_array($array)) return false;
+		if(!is_array($array)||empty($array)) return false;
+		if(empty($array['death_date'])) $array['death_date']='1970-01-01';
+		foreach($array as $k=>$val){ if(is_string($val) && strpos(trim($val),'0000-00-00')===0) $array[$k]='1970-01-01'; }
+		$table=$this->_quotedTable($this->tb_person);
+		if($table===FALSE) return false;
+		$cols=array();
+		$frags=array();
+		$params=array();
 		foreach($array as $x=>$v) {
-		    $index.="$x,";
-		    $values.="'$v',";
+			$col=$this->_quotedIdentifier(is_string($x)?$x:(string)$x);
+			if($col===FALSE) continue;
+			$frag=$this->_valueFragment($x,$v,$params,FALSE);
+			if($frag===FALSE) continue;
+			$cols[]=$col;
+			$frags[]=$frag;
 		}
-		$index=substr_replace($index,'',(strlen($index))-1);
-		$values=substr_replace($values,'',(strlen($values))-1);
-		// PDO insert replacing adodb transaction
-		$placeholders = ':' . str_replace(',',',:', $index);
-		$pdo = Database::pdo();
-		$stmt = $pdo->prepare("INSERT INTO $this->tb_person ($index) VALUES ($placeholders)");
-		$bind = [];
-		foreach($array as $k=>$val){ $bind[":$k"] = $val; }
-		$stmt->execute($bind);
+		if(empty($cols)) return false;
+		$this->sql="INSERT INTO $table (".implode(',',$cols).") VALUES (".implode(',',$frags).")";
+		if(!$this->Transact('',$params)) return false;
 		require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 		$glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 		$glob_obj->getConfig();
@@ -275,81 +278,58 @@ class Person extends Core {
 		$DataArray['date_birth'] = $array['date_birth'];
 		$DataArray['sex'] = $array['sex'];
 		$PIDResult = $this->PIDbyData($DataArray);
-		$PIDArray = $PIDResult ? $PIDResult->FetchRow() : ['pid'=>null];
-		$this->pid = $PIDArray['pid'];
-		if($GLOBAL_CONFIG['kwamoja_database'] != '') {
+		$PIDArray = ($PIDResult && is_object($PIDResult) && method_exists($PIDResult,'FetchRow')) ? $PIDResult->FetchRow() : ['pid'=>null];
+		$this->pid = $PIDArray['pid'] ?? null;
+		# KwaMoja schema name is an identifier: validate + backquote,
+		# never bind; all values bound. Invalid schema skips ERP sync.
+		$kwamoja_db=$GLOBAL_CONFIG['kwamoja_database'] ?? '';
+		if($kwamoja_db != '' && preg_match('/^[A-Za-z0-9_]+$/',(string)$kwamoja_db)) {
+			$kwamoja_db='`'.$kwamoja_db.'`';
 			/* Insert into the KwaMoja database */
 			/* Get the city/town name */
-			$CitySQL = "SELECT name FROM care_address_citytown WHERE nr='" . $array['addr_citytown_nr'] . "'";
-			$CityResult = $db->Execute($CitySQL);
-			$CityRow = $CityResult->FetchRow();
-
+			$CityResult = $db->Execute(
+				"SELECT name FROM care_address_citytown WHERE nr=?",
+				array($array['addr_citytown_nr'] ?? ''));
+			$CityRow = $CityResult ? $CityResult->FetchRow() : array();
 			/* Get the default currency code */
-			$DefaultCurrencySQL = "SELECT currencydefault FROM " . $GLOBAL_CONFIG['kwamoja_database'] . ".companies";
-			$DefaultCurrencyResult = $db->Execute($DefaultCurrencySQL);
-			$DefaultCurrencyRow = $DefaultCurrencyResult->FetchRow();
-
+			$DefaultCurrencyResult = $db->Execute(
+				"SELECT currencydefault FROM $kwamoja_db.companies");
+			$DefaultCurrencyRow = $DefaultCurrencyResult ? $DefaultCurrencyResult->FetchRow() : array();
 			/* Get the default price list */
-			$DefaultPriceListSQL = "SELECT confvalue
-									FROM " . $GLOBAL_CONFIG['kwamoja_database'] . ".config
-									WHERE confname='DefaultPriceList'";
-			$DefaultPriceListResult = $db->Execute($DefaultPriceListSQL);
-			$DefaultPriceListRow = $DefaultPriceListResult->FetchRow();
-			$KwaMojaInsertPatientSQL = "INSERT INTO " . $GLOBAL_CONFIG['kwamoja_database'] . ".debtorsmaster (
-											debtorno,
-											name,
-											address1,
-											address2,
-											address3,
-											currcode,
-											salestype,
-											clientsince,
-											paymentterms,
-											holdreason,
-											typeid,
-											gender
-										) VALUES (
-											'" . $PIDArray['pid'] . "',
-											'" . $array['name_first'] . ' ' . $array['name_last'] . "',
-											'" . $array['addr_str_nr'] . ' ' . $array['addr_str'] . "',
-											'" . $CityRow['name'] . "',
-											'" . $array['addr_zip'] . "',
-											'" . $DefaultCurrencyRow['currencydefault'] . "',
-											'" . $DefaultPriceListRow['confvalue'] . "',
-											CURRENT_DATE,
-											'" . $GLOBAL_CONFIG['kwamoja_default_terms'] . "',
-											'" . $GLOBAL_CONFIG['kwamoja_default_reason'] . "',
-											'" . $GLOBAL_CONFIG['kwamoja_default_debtor_type'] . "',
-											'" . $array['sex'] . "'
-										)";
-			$Result = $db->Execute($KwaMojaInsertPatientSQL);
+			$DefaultPriceListResult = $db->Execute(
+				"SELECT confvalue FROM $kwamoja_db.config WHERE confname='DefaultPriceList'");
+			$DefaultPriceListRow = $DefaultPriceListResult ? $DefaultPriceListResult->FetchRow() : array();
+			$Result = $db->Execute(
+				"INSERT INTO $kwamoja_db.debtorsmaster (
+					debtorno, name, address1, address2, address3,
+					currcode, salestype, clientsince, paymentterms,
+					holdreason, typeid, gender
+				) VALUES (?,?,?,?,?,?,?,CURRENT_DATE,?,?,?,?)",
+				array($PIDArray['pid'] ?? null,
+					($array['name_first'] ?? '').' '.($array['name_last'] ?? ''),
+					($array['addr_str_nr'] ?? '').' '.($array['addr_str'] ?? ''),
+					$CityRow['name'] ?? '', $array['addr_zip'] ?? '',
+					$DefaultCurrencyRow['currencydefault'] ?? '',
+					$DefaultPriceListRow['confvalue'] ?? '',
+					$GLOBAL_CONFIG['kwamoja_default_terms'] ?? '',
+					$GLOBAL_CONFIG['kwamoja_default_reason'] ?? '',
+					$GLOBAL_CONFIG['kwamoja_default_debtor_type'] ?? '',
+					$array['sex'] ?? ''));
 			if ($Result) {
-				/* As this is a new customer being created we need
-				 * to create a default branch for it. This is always
-				 * called CASH
-				 */
-				 $KwaMojaInsertBranchSQL = "INSERT INTO " . $GLOBAL_CONFIG['kwamoja_database'] . ".custbranch (
-												branchcode,
-												debtorno,
-												brname,
-												area,
-												salesman,
-												defaultlocation,
-												defaultshipvia,
-												taxgroupid,
-												phoneno
-											) VALUES (
-												'CASH',
-												'" . $PIDArray['pid'] . "',
-												'CASH - " . $array['name_first'] . ' ' . $array['name_last'] . "',
-												'" . $GLOBAL_CONFIG['kwamoja_default_area'] . "',
-												'" . $GLOBAL_CONFIG['kwamoja_default_salesman'] . "',
-												'" . $GLOBAL_CONFIG['kwamoja_default_location'] . "',
-												'" . $GLOBAL_CONFIG['kwamoja_default_shipper'] . "',
-												'" . $GLOBAL_CONFIG['kwamoja_default_tax_group'] . "',
-												'" . $PhoneNumber . "'
-											)";
-				$Result = $db->Execute($KwaMojaInsertBranchSQL);
+				/* Default branch, always called CASH. */
+				$Result = $db->Execute(
+					"INSERT INTO $kwamoja_db.custbranch (
+						branchcode, debtorno, brname, area, salesman,
+						defaultlocation, defaultshipvia, taxgroupid, phoneno
+					) VALUES ('CASH',?,?,?,?,?,?,?,?)",
+					array($PIDArray['pid'] ?? null,
+						'CASH - '.($array['name_first'] ?? '').' '.($array['name_last'] ?? ''),
+						$GLOBAL_CONFIG['kwamoja_default_area'] ?? '',
+						$GLOBAL_CONFIG['kwamoja_default_salesman'] ?? '',
+						$GLOBAL_CONFIG['kwamoja_default_location'] ?? '',
+						$GLOBAL_CONFIG['kwamoja_default_shipper'] ?? '',
+						$GLOBAL_CONFIG['kwamoja_default_tax_group'] ?? '',
+						$PhoneNumber ?? ''));
 			}
 		}
 		return true;
@@ -369,25 +349,6 @@ class Person extends Core {
 		return $this->insertDataFromArray($this->data_array);
 	}
 
-/*    function updateDataFromArray(&$array,$item_nr='') {
-
-		$x='';
-		$v='';
-		$sql='';
-
-		if(!is_array($array)) return false;
-		if(empty($item_nr)||!is_numeric($item_nr)) return false;
-		foreach($array as $x=>$v) {
-			if(stristr($v,'concat')||stristr($v,'null')) $sql.="$x= $v,";
-		    	else $sql.="$x='$v',";
-		}
-		$sql=substr_replace($sql,'',(strlen($sql))-1);
-
-        $this->sql="UPDATE $this->tb_person SET $sql WHERE pid=$item_nr";
-
-		return $this->Transact();
-	}
-*/
 
 	/**
 	* Gets all person registration information based on its PID number key.
@@ -409,9 +370,8 @@ class Person extends Core {
 					FROM $this->tb_person AS p
 					LEFT JOIN  $this->tb_citytown AS addr ON p.addr_citytown_nr=addr.nr
 					LEFT JOIN  $this->tb_ethnic_orig AS ethnic ON p.ethnic_orig=ethnic.nr
-					WHERE p.pid='$this->pid' ";
-        //echo $this->sql;
-        if($this->result=$db->Execute($this->sql)) {
+					WHERE p.pid=? ";
+        if($this->result=$db->Execute($this->sql,array($this->pid))) {
             if($this->result->RecordCount()) {
 				 return $this->result;
 			} else { return false; }
@@ -436,9 +396,9 @@ class Person extends Core {
 
 	    $this->sql="SELECT p.* , addr.name AS citytown
 					FROM $this->tb_person AS p LEFT JOIN $this->tb_citytown AS addr ON p.addr_citytown_nr=addr.nr
-					WHERE p.pid=$this->pid";
+					WHERE p.pid=?";
 
-        	if($this->result=$db->Execute($this->sql)) {
+        	if($this->result=$db->Execute($this->sql,array($this->pid))) {
 
 			if($this->result->RecordCount()) {
 				return $this->row=$this->result->FetchRow();
@@ -463,9 +423,13 @@ class Person extends Core {
 		        else  return false;
 		} else {
 		    if(!$this->internResolvePID($pid)) return false;
-		    $this->sql="SELECT $item FROM $this->tb_person WHERE pid=$this->pid";
-		    //return $this->sql;
-           		 if($this->result=$db->Execute($this->sql)) {
+		    # Column name is an identifier: allowlist (elems_array
+		    # plus fields the named getters request), never bound.
+		    $allowed=array_merge($this->elems_array,
+		    	array('citizenship','addr_is_valid','ethnic_origin','date_update'));
+		    if(!in_array($item,$allowed,true)) return false;
+		    $this->sql="SELECT `$item` FROM $this->tb_person WHERE pid=?";
+           		 if($this->result=$db->Execute($this->sql,array($this->pid))) {
                 		if($this->result->RecordCount()) {
 				     $this->person=$this->result->FetchRow();
 				     return $this->person[$item];
@@ -488,8 +452,17 @@ class Person extends Core {
 
 		if(empty($list)) return false;
 		if(!$this->internResolvePID($pid)) return false;
-		$this->sql="SELECT $list FROM $this->tb_person WHERE pid=$this->pid";
-        if($this->result=$db->Execute($this->sql)) {
+		# Column list identifiers: keep only allowlisted fields.
+		$allowed=array_merge($this->elems_array,
+			array('citizenship','addr_is_valid','ethnic_origin','date_update'));
+		$cols=array();
+		foreach(explode(',',$list) as $col){
+			$col=trim($col);
+			if(in_array($col,$allowed,true)) $cols[]='`'.$col.'`';
+		}
+		if(empty($cols)) return false;
+		$this->sql="SELECT ".implode(',',$cols)." FROM $this->tb_person WHERE pid=?";
+        if($this->result=$db->Execute($this->sql,array($this->pid))) {
             if($this->result->RecordCount()) {
 				$this->person=$this->result->FetchRow();
 				return $this->person;
@@ -511,8 +484,8 @@ class Person extends Core {
 	    global $db;
 
 		if(!$this->internResolvePID($pid)) return false;
-		$this->sql="SELECT * FROM $this->tb_person WHERE pid=$this->pid";
-        if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT * FROM $this->tb_person WHERE pid=?";
+        if($this->result=$db->Execute($this->sql,array($this->pid))) {
             if($this->result->RecordCount()) {
 				 $this->person=$this->result->FetchRow();
 				 $this->is_preloaded=true;
@@ -740,8 +713,8 @@ class Person extends Core {
 	function OtherHospNrList(){
 		global $db;
 		if($this->pid){
-			$sql = "SELECT * FROM care_person_other_number WHERE pid=".$this->pid." AND status NOT IN ($this->dead_stat)";
-			$result = $db->Execute($sql);
+			$sql = "SELECT * FROM care_person_other_number WHERE pid=? AND status NOT IN ($this->dead_stat)";
+			$result = $db->Execute($sql,array($this->pid));
 			if( !$result )
 				return false;
 
@@ -769,51 +742,53 @@ class Person extends Core {
 
 		if(empty($org)) return FALSE;
 		if(empty($other_nr)){
-			// if number field is empty, delete other number
-			//$this->sql = "DELETE FROM care_person_other_number  WHERE org='$org' AND pid=".$this->pid;
 			// We do not delete the record but instead set its status to "deleted"
 			$this->sql = "UPDATE care_person_other_number
 							SET status='deleted',
-								history=".$this->ConcatHistory("Deleted ".date('Y-m-d H:i:s')." ".$user."\n").",
-								modify_id='$user',
-								modify_time='".date('YmdHis')."'
-							WHERE org='$org' AND pid=".$this->pid;
+								history=CONCAT(history,?),
+								modify_id=?,
+								modify_time=?
+							WHERE org=? AND pid=?";
+			$params=array("Deleted ".date('Y-m-d H:i:s')." ".$user."\n",
+				$user,date('YmdHis'),$org,$this->pid);
 		}else{
-			$this->sql = "SELECT other_nr FROM care_person_other_number  WHERE org='$org' AND pid='$this->pid'";
+			$this->sql = "SELECT other_nr FROM care_person_other_number WHERE org=? AND pid=?";
 
-			if($result = $db->Execute( $this->sql )){
+			if($result = $db->Execute($this->sql,array($org,$this->pid))){
 				if( $row = $result->FetchRow() ){
-					$this->sql = "UPDATE care_person_other_number ";
-
 					# If old number equals new number, we just set the status to "normal"
 					# else change the number but document the old number in history
-
 					if($row['other_nr']==$other_nr){
-						$this->sql.="SET status='normal',
-									history=".$this->ConcatHistory("Reactivated ".date('Y-m-d H:i:s')." ".$user."\n").", ";
+						$this->sql="UPDATE care_person_other_number
+									SET status='normal',
+									history=CONCAT(history,?),
+									modify_id=?, modify_time=?
+									WHERE org=? AND pid=?";
+						$params=array("Reactivated ".date('Y-m-d H:i:s')." ".$user."\n",
+							$user,date('YmdHis'),$org,$this->pid);
 					}else{
-						$this->sql.="SET other_nr='$other_nr',
+						$this->sql="UPDATE care_person_other_number
+									SET other_nr=?,
 									status='normal',
-									history=".$this->ConcatHistory("Changed (".$row['other_nr'].") -> ($other_nr) ".date('Y-m-d H:i:s')." ".$user."\n").", ";
+									history=CONCAT(history,?),
+									modify_id=?, modify_time=?
+									WHERE org=? AND pid=?";
+						$params=array($other_nr,
+							"Changed (".$row['other_nr'].") -> ($other_nr) ".date('Y-m-d H:i:s')." ".$user."\n",
+							$user,date('YmdHis'),$org,$this->pid);
 					}
-
-					$this->sql.=" modify_id='$user', modify_time='".date('YmdHis')."' WHERE org='$org' AND pid=".$this->pid;
-
 				}else{
 					$this->sql = "INSERT INTO care_person_other_number (pid,other_nr,org,status,history,create_id,create_time) ".
-								" VALUES( ".$this->pid.",
-										'$other_nr',
-										'$org',
-										'normal',
-										'Created ".date('Y-m-d H:i:s')." ".$user."\n',
-										'$user',
-										'".date('YmdHis')."'
-										)";
+								" VALUES(?,?,?,'normal',?,?,?)";
+					$params=array($this->pid,$other_nr,$org,
+						"Created ".date('Y-m-d H:i:s')." ".$user."\n",
+						$user,date('YmdHis'));
 				}
+			}else{
+				return FALSE;
 			}
 		}
-		//$db->Execute($sql);
-		return $this->Transact($this->sql);
+		return $this->Transact($this->sql,$params);
 	}
 	/**
 	* Returns table record's technical status.
@@ -843,11 +818,11 @@ class Person extends Core {
 	*/
 	function CityTownName($code_nr=''){
 	    global $db;
-		if(!$this->is_preloaded) $this->sql="SELECT name FROM $this->tb_citytown WHERE nr=$code_nr";
-            else $this->sql="SELECT name FROM $this->tb_citytown WHERE nr=".$this->CityTownCode();
-
-		//echo $this->sql;exit;
-        if($this->result=$db->Execute($this->sql)) {
+		if(!$this->is_preloaded && !is_numeric($code_nr)) return false;
+		if($this->is_preloaded && !is_numeric($this->CityTownCode())) return false;
+		$nr=(!$this->is_preloaded) ? $code_nr : $this->CityTownCode();
+		$this->sql="SELECT name FROM $this->tb_citytown WHERE nr=?";
+        if($this->result=$db->Execute($this->sql,array($nr))) {
             if($this->result->RecordCount()) {
 				 $this->row=$this->result->FetchRow();
 				 return $this->row['name'];
@@ -875,20 +850,11 @@ class Person extends Core {
 	* @return mixed string or boolean
 	*/
 	function setHistorySeen($encoder='',$pid=''){
-	    global $db, $dbtype;
-	    //$db->debug=true;
 		if(empty($encoder)) return false;
 		if(!$this->internResolvePID($pid)) return false;
-        /*
-		if($dbtype=='mysql')
-			$this->sql="UPDATE $this->tb_person SET history= CONCAT(history,'\nView ".date('Y-m-d H:i:s')." = $encoder') WHERE pid=$this->pid";
-		else
-			$this->sql="UPDATE $this->tb_person SET history= history || '\nView ".date('Y-m-d H:i:s')." = $encoder' WHERE pid=$this->pid";
-		*/
-        $this->sql="UPDATE $this->tb_person SET history=".$this->ConcatHistory("\nView ".date('Y-m-d H:i:s')." = $encoder")." WHERE pid=$this->pid";
-
-		if($this->Transact($this->sql)) {return true;}
-		   else  {echo $this->sql;return false;}
+        $this->sql="UPDATE $this->tb_person SET history=CONCAT(history,?) WHERE pid=?";
+		return $this->Transact($this->sql,
+			array("\nView ".date('Y-m-d H:i:s')." = $encoder",$this->pid)) ? true : false;
 	}
 	/**
 	* Checks if a person is currently admitted (either inpatient & outpatient).
@@ -901,8 +867,8 @@ class Person extends Core {
 	function CurrentEncounter($pid){
 	    global $db;
 		if(!$pid) return false;
-		$this->sql="SELECT encounter_nr FROM $this->tb_enc WHERE pid='$pid' AND is_discharged=0 AND encounter_status <> 'cancelled' AND status NOT IN ($this->dead_stat)";
-		if($buf=$db->Execute($this->sql)){
+		$this->sql="SELECT encounter_nr FROM $this->tb_enc WHERE pid=? AND is_discharged=0 AND (encounter_status <> 'cancelled' OR encounter_status IS NULL) AND (status NOT IN ($this->dead_stat) OR status IS NULL)";
+		if($buf=$db->Execute($this->sql,array($pid))){
 		    if($buf->RecordCount()) {
 				$buf2=$buf->FetchRow();
 				//echo $this->sql;
@@ -927,8 +893,8 @@ class Person extends Core {
 	function EncounterList($pid){
 	    global $db;
 		if(!$pid) return false;
-		$this->sql="SELECT encounter_nr,encounter_date,encounter_class_nr,is_discharged,discharge_date FROM $this->tb_enc WHERE pid='$pid' AND status NOT IN ($this->dead_stat)";
-		if($this->res['_enl']=$db->Execute($this->sql)){
+		$this->sql="SELECT encounter_nr,encounter_date,encounter_class_nr,is_discharged,discharge_date FROM $this->tb_enc WHERE pid=? AND status NOT IN ($this->dead_stat)";
+		if($this->res['_enl']=$db->Execute($this->sql,array($pid))){
 		    if($this->rec_count=$this->res['_enl']->RecordCount()) {
 				return $this->res['_enl'];
 			}else{return false;}
@@ -967,20 +933,6 @@ class Person extends Core {
 		}
 
 		return $this->SearchSelect($searchkey,'','',$order_item,$order_dir);
-/*
-		$this->sql="SELECT pid, name_last, name_first, date_birth, sex FROM $this->tb_person WHERE status NOT IN ($this->dead_stat) ";
-		if(!empty($searchkey)){
-			$this->sql.=" AND (name_last $sql_LIKE '$searchkey%'
-			                		OR name_first $sql_LIKE '$searchkey%'
-			                		OR pid $sql_LIKE '$searchkey' )";
-		}
-		$this->sql.="  ORDER BY $order_item $oder_dir";
-		if($this->res['pers']=$db->Execute($this->sql)){
-		    if($this->rec_count=$this->res['pers']->RecordCount()) {
-				return $this->res['pers'];
-			}else{return false;}
-		}else{return false;}
-*/
 	}
 	/**
 	* Searches and returns a block list of persons based on search key.
@@ -1011,91 +963,61 @@ class Person extends Core {
 	*/
 	function SearchSelect($searchkey='',$maxcount=100,$offset=0,$oitem='name_last',$odir='ASC',$fname=FALSE){
 		global $db, $sql_LIKE, $root_path;
-		//$db->debug=true;
 		if(empty($maxcount)) $maxcount=100;
 		if(empty($offset)) $offset=0;
+		$maxcount=(int)$maxcount; $offset=(int)$offset;
 
 		include_once($root_path.'include/core/inc_date_format_functions.php');
 
+		# Stage 5 LIKE policy: values bound; intentional *? user
+		# wildcards (translated to %_ as before) and typed %/_ stay
+		# live, backslash escaped to match literally.
+		$like_esc=function($v){ return str_replace('\\','\\\\',(string)$v); };
+		$params=array();
+		# ORDER BY identifiers cannot be bound: allowlist, else none.
+		if(!in_array($oitem,array('pid','sex','name_last','name_first','date_birth','addr_zip'),true)) $oitem='';
+		$odir=strtoupper((string)$odir);
+		if(!in_array($odir,array('ASC','DESC'),true)) $odir='';
+
 		# convert * and ? to % and &
-		$searchkey=strtr($searchkey,'*?','%_');
+		$searchkey=strtr((string)$searchkey,'*?','%_');
 		$searchkey=trim($searchkey);
 		$suchwort=$searchkey;
 
 		if(is_numeric($suchwort)) {
 			$suchwort=(int) $suchwort;
-			//$numeric=1;
 			$this->is_nr=TRUE;
-
-			//if($suchwort<$GLOBAL_CONFIG['person_id_nr_adder']){
-			//	   $suchbuffer=(int) ($suchwort + $GLOBAL_CONFIG['person_id_nr_adder']) ;
-			//}
-
 			if(empty($oitem)) $oitem='pid';
 			if(empty($odir)) $odir='DESC'; # default, latest pid at top
-
-			$sql2="	WHERE pid=$suchwort ";
-
+			$sql2="	WHERE pid=? ";
+			$params=array($suchwort);
 		} else {
 			# Try to detect if searchkey is composite of first name + last name
-			if(stristr($searchkey,',')){
-				$lastnamefirst=TRUE;
-			}else{
-				$lastnamefirst=FALSE;
-			}
-
+			$lastnamefirst=stristr($searchkey,',') ? TRUE : FALSE;
 			$searchkey=strtr($searchkey,',',' ');
 			$cbuffer=explode(' ',$searchkey);
-
-			# Remove empty variables
+			$comp=array();
 			for($x=0;$x<sizeof($cbuffer);$x++){
 				$cbuffer[$x]=trim($cbuffer[$x]);
 				if($cbuffer[$x]!='') $comp[]=$cbuffer[$x];
 			}
-
-			# Arrange the values, ln= lastname, fn=first name, bd = birthday
 			if($lastnamefirst){
-				if (isset($comp[1])) {
-					$fn=$comp[1];
-				} else {
-					$fn='';
-				}
-				if (isset($comp[0])) {
-					$ln=$comp[0];
-				} else {
-					$ln='';
-				}
-				if (isset($comp[2])) {
-					$bd=$comp[2];
-				} else {
-					$bd='';
-				}
+				$fn=$comp[1] ?? ''; $ln=$comp[0] ?? ''; $bd=$comp[2] ?? '';
 			}else{
-				if (isset($comp[0])) {
-					$fn=$comp[0];
-				} else {
-					$fn='';
-				}
-				if (isset($comp[1])) {
-					$ln=$comp[1];
-				} else {
-					$ln='';
-				}
-				if (isset($comp[2])) {
-					$bd=$comp[2];
-				} else {
-					$bd='';
-				}
+				$fn=$comp[0] ?? ''; $ln=$comp[1] ?? ''; $bd=$comp[2] ?? '';
 			}
 			# Check the size of the comp
 			if(sizeof($comp)>1){
-				$sql2=" WHERE (name_last $sql_LIKE '".strtr($ln,'+',' ')."%' AND name_first $sql_LIKE '".strtr($fn,'+',' ')."%')";
+				$sql2=" WHERE (name_last $sql_LIKE ? AND name_first $sql_LIKE ?)";
+				$params=array($like_esc(strtr($ln,'+',' ')).'%',$like_esc(strtr($fn,'+',' ')).'%');
 				if(!empty($bd)){
-					$DOB=@formatDate2STD($bd,$date_format);
+					$DOB=@formatDate2STD($bd,$date_format ?? null);
 					if($DOB=='') {
-						$sql2.=" AND date_birth $sql_LIKE '$bd%' ";
+						$sql2.=" AND date_birth $sql_LIKE ? ";
+						$params[]=$like_esc($bd).'%';
 					}else{
-						$sql2.=" AND date_birth = '$DOB' ";
+						$sql2.=" AND date_birth = ? ";
+						$params[]=$DOB;
 					}
 				}
 			}else{
@@ -1104,34 +1026,33 @@ class Person extends Core {
 					$sql2=" WHERE status NOT IN ($this->dead_stat)";
 				}else{
 					# Check if it is a complete DOB
-					$DOB=@formatDate2STD($suchwort,$date_format);
+					$DOB=@formatDate2STD($suchwort,$date_format ?? null);
 					if($DOB=='') {
-						if(defined('SHOW_FIRSTNAME_CONTROLLER')&&SHOW_FIRSTNAME_CONTROLLER){
-							if($fname){
-								$sql2=" WHERE name_last $sql_LIKE '".strtr($suchwort,'+',' ')."%' OR name_first $sql_LIKE '".strtr($suchwort,'+',' ')."%'";
-							}else{
-								$sql2=" WHERE name_last $sql_LIKE '".strtr($suchwort,'+',' ')."%' ";
-							}
+						if(defined('SHOW_FIRSTNAME_CONTROLLER')&&SHOW_FIRSTNAME_CONTROLLER&&$fname){
+							$sql2=" WHERE name_last $sql_LIKE ? OR name_first $sql_LIKE ?";
+							$params=array($like_esc(strtr($suchwort,'+',' ')).'%',
+								$like_esc(strtr($suchwort,'+',' ')).'%');
 						}else{
-							$sql2=" WHERE name_last $sql_LIKE '".strtr($suchwort,'+',' ')."%' ";
+							$sql2=" WHERE name_last $sql_LIKE ? ";
+							$params=array($like_esc(strtr($suchwort,'+',' ')).'%');
 						}
 					}else{
-						$sql2=" WHERE date_birth = '$DOB'";
+						$sql2=" WHERE date_birth = ?";
+						$params=array($DOB);
 					}
-
 					$sql2.=" AND status NOT IN ($this->dead_stat) ";
 				}
 			}
 		 }
 
-
+		# Buffer + params are stored together for pagination
+		# (class_gui_search_person saves both to the session).
 		$this->buffer=$this->tb_person.$sql2;
+		$this->buffer_params=$params;
 
-		# Save the query in buffer for pagination
-		//$this->buffer=$fromwhere;
-		//$sql2.=' AND status NOT IN ("void","hidden","deleted","inactive")  ORDER BY '.$oitem.' '.$odir;
-		# Set the sorting directive
-		if(isset($oitem)&&!empty($oitem)) {
+		if(!in_array($oitem,array('pid','sex','name_last','name_first','date_birth','addr_zip','status','death_date'),true)) $oitem='';
+		$odir=(strtoupper((string)$odir)==='DESC')?'DESC':'ASC';
+		if(!empty($oitem)) {
 			$sql3 =" ORDER BY $oitem $odir";
 		} else {
 			$sql3 =" ";
@@ -1139,19 +1060,13 @@ class Person extends Core {
 
 		$this->sql='SELECT pid, name_last, name_first, date_birth, addr_zip, sex, death_date, status FROM '.$this->buffer.$sql3; // base query
 
-		// PDO pagination replacement
-		try {
-			$pdo = Database::pdo();
-			$paginated = $this->sql . " LIMIT $maxcount OFFSET $offset";
-			$stmt = $pdo->prepare($paginated);
-			$stmt->execute();
-			$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-			$this->rec_count = count($rows);
-			return $rows ?: false;
-		} catch(Throwable $e){
-			return false;
-		}
-
+		# Shim SelectLimit binds params and int-casts LIMIT/OFFSET.
+		# Return type preserved: array of rows, or false when empty.
+		$result=$db->SelectLimit($this->sql,$maxcount,$offset,$params);
+		if($result===false) return false;
+		$rows=$result->GetArray();
+		$this->rec_count=count($rows);
+		return $rows ?: false;
 	}
 	/**
 	* Checks if the person is currently employed in this hospital.
@@ -1165,11 +1080,11 @@ class Person extends Core {
 	    global $db;
 		if(!$pid) return false;
 		$this->sql="SELECT nr FROM $this->tb_employ
-							WHERE pid='$pid' AND is_discharged IN ('',0) AND status NOT IN ($this->dead_stat)";
-		if($buf=$db->Execute($this->sql)){
+							WHERE pid=? AND is_discharged IN ('',0) AND status NOT IN ($this->dead_stat)";
+		if($buf=$db->Execute($this->sql,array($pid))){
 			if($buf->RecordCount()){
 				$buf2=$buf->FetchRow();
-				return $buf2['nr'];
+				return is_array($buf2) ? ($buf2['nr'] ?? false) : false;
 			}else{return false;}
 		}else{return false;}
 	}
@@ -1193,7 +1108,7 @@ class Person extends Core {
 	*/
 	function setDeathInfo($pid,&$data){
 		$this->setDataArray($data);
-		$this->setWhereCondition("pid=$pid");
+		$this->setWhereCondition('pid=?',array($pid));
 		return $this->updateDataFromInternalArray($pid);
 	}
 	/**
@@ -1220,20 +1135,28 @@ class Person extends Core {
 	*/
 	function PIDbyData(&$data,$deadtoo=FALSE){
 		global $db, $sql_LIKE, $dbf_nodate;
-		$this->sql="SELECT pid,name_last,name_first,date_birth,sex FROM $this->tb_person WHERE name_last $sql_LIKE '".$data['name_last']."'
-					AND name_first $sql_LIKE '".$data['name_first']."'
-					AND date_birth='".$data['date_birth']."'
-					AND sex $sql_LIKE '".$data['sex']."'";
-		if(!$deadtoo) $this->sql.=" AND death_date='$dbf_nodate'";
-		// Switch to PDO for simple select
+		$table=$this->_quotedTable($this->tb_person);
+		if($table===FALSE) return false;
+		$like=($sql_LIKE==='LIKE'||$sql_LIKE==='like')?'LIKE':'=';
+		$esc=function($v){ return str_replace(array('\\','%','_'),array('\\\\','\\%','\\_'),(string)$v); };
+		$this->sql="SELECT pid,name_last,name_first,date_birth,sex FROM $table WHERE name_last $like ?
+					AND name_first $like ?
+					AND date_birth=?
+					AND sex $like ?";
+		$params=array($esc($data['name_last'] ?? ''),$esc($data['name_first'] ?? ''),($data['date_birth'] ?? ''),$esc($data['sex'] ?? ''));
+		if(!$deadtoo){ $this->sql.=" AND death_date=?"; $params[]=$dbf_nodate; }
 		try {
 			$pdo = Database::pdo();
 			$stmt = $pdo->prepare($this->sql);
-			$stmt->execute();
+			$stmt->execute($params);
 			$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 			if($rows){
-				// mimic old adodb result by returning array; callers adjusted above
-				return (object)['FetchRow'=>function() use (&$rows){return array_shift($rows);},'RecordCount'=>count($rows)];
+				return new class($rows) {
+					private $rows; public $RecordCount;
+					function __construct($r){ $this->rows=$r; $this->RecordCount=count($r); }
+					function FetchRow(){ return array_shift($this->rows); }
+					function RecordCount(){ return $this->RecordCount; }
+				};
 			} else { return false; }
 		} catch(Throwable $e){ return false; }
 	}
@@ -1250,9 +1173,11 @@ class Person extends Core {
 		if(empty($pid)||empty($fn)) return false;
 		if(!$this->internResolvePID($pid)) return false;
 
-		 $this->sql="UPDATE $this->tb_person SET photo_filename='$fn',
-		 			history=".$this->ConcatHistory("\nPhoto set ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name'])." WHERE pid=$this->pid";
-		return $this->Transact($this->sql);
+		 $this->sql="UPDATE $this->tb_person SET photo_filename=?,
+		 			history=CONCAT(history,?) WHERE pid=?";
+		return $this->Transact($this->sql,array($fn,
+			"\nPhoto set ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? ''),
+			$this->pid));
 	}
 }
 ?>

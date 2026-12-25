@@ -18,15 +18,19 @@ define('LANG_FILE','billing.php');
 $local_user='aufnahme_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-foreach( as =>) {
+$no='';
+foreach($_POST as $cle=>$val) {
 	if (substr($cle,0,7) == "nounits") {
 		$no =$no."#".$val;
 	}
 }
+$no = $no ?? '';
 $no=explode("#",$no);
 
-$breakfile='select_services.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en.'&service='.$service;
-$returnfile='select_services.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en.'&service='.$service;
+$patientno = $patientno ?? '';
+$service = $service ?? '';
+$breakfile='select_services.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? '')).'&service='.rawurlencode((string)$service);
+$returnfile='select_services.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? '')).'&service='.rawurlencode((string)$service);
 
 # Start Smarty templating here
  /**
@@ -41,7 +45,7 @@ $returnfile='select_services.php'.URL_APPEND.'&patientno='.$patientno.'&full_en=
 
 # Toolbar title
 
- $smarty->assign('sToolbarTitle',$LDBilling . ' - ' . $LDPatientNumber . ' : ' . $full_en);
+ $smarty->assign('sToolbarTitle',$LDBilling . ' - ' . $LDPatientNumber . ' : ' . care2x_h($full_en ?? ''));
 
  # href for the return button
  $smarty->assign('pbBack',$returnfile);
@@ -79,15 +83,16 @@ $smarty->assign('LDTestCode',$LDTestCode);
 $smarty->assign('LDCostperunit',$LDCostperunit);
 $smarty->assign('LDNumberofUnits',$LDNumberofUnits);
 
-$smarty->assign('pbSubmit','<input type="image"  '.createLDImgSrc($root_path,'savedisc.gif','0','middle').'>');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'cancel.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbSubmit',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'');
+$smarty->assign('pbCancel','<a href="'.care2x_h($breakfile).'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
 
 
 /**
 * show Template
 */
 
-$qrystr=getenv(QUERY_STRING);
+$qrystr=(string)getenv('QUERY_STRING');
+$sListRows=''; $labcode=''; $noOfunits=''; $item=array();
 $qrystr="&".$qrystr;
 while(strlen($qrystr)!=1) {
 	// to find out the no with the word 'itemcode' like for itemcode4 it is 4,
@@ -101,15 +106,16 @@ while(strlen($qrystr)!=1) {
 	$itmcd = substr($qrystr1,1,strlen($itmcd)-1);
 	$resultlbqry = $eComBill->listServiceItemsByCode($itmcd);
 
-	if(is_object($resultlbqry)) $item=$resultlbqry->FetchRow();
+	$item=array();
+	if(is_object($resultlbqry)) $item=$resultlbqry->FetchRow() ?: array();
 
-	$smarty->assign('itemName',$item['item_description']);
-	$smarty->assign('itemCode',$item['item_code']);
-	$smarty->assign('itemPrice',$item['item_unit_cost']);
-	$smarty->assign('quantity',$no[$selectunit]);
+	$smarty->assign('itemName',$item['item_description'] ?? '');
+	$smarty->assign('itemCode',$item['item_code'] ?? '');
+	$smarty->assign('itemPrice',$item['item_unit_cost'] ?? '');
+	$smarty->assign('quantity',care2x_h($no[$selectunit] ?? '')); // plain data; template quantity is raw (select_services fragment)
 
-	$noOfunits=$noOfunits.$no[$selectunit]."#";
-	$labcode=$labcode."#".$item['item_code'];
+	$noOfunits=$noOfunits.($no[$selectunit] ?? '')."#";
+	$labcode=$labcode."#".($item['item_code'] ?? '');
 
 	ob_start();
 	$smarty->display('ecombill/bill_items_line.tpl');
@@ -117,16 +123,14 @@ while(strlen($qrystr)!=1) {
 	ob_end_clean();
 }
 
-$itemcode=$itemcode1;
 $smarty->assign('ItemLine',$sListRows);
-$itemcd=$itemcd1;
 
-$smarty->assign('sHiddenInputs','<input type="hidden" name="labcod" value="'. $labcode .'">
-							    <input type="hidden" name="noOfunits" value="'. $noOfunits .'">
-							    <input type="hidden" name="patientno" value="'. $patientno .'">
-							    <input type="hidden" name="lang" value="'. $lang .'">
-							    <input type="hidden" name="sid" value="'. $sid .'">
-							    <input type="hidden" name="full_en" value="'. $full_en .'">');
+$smarty->assign('sHiddenInputs','<input type="hidden" name="labcod" value="'.care2x_h($labcode).'">
+							    <input type="hidden" name="noOfunits" value="'.care2x_h($noOfunits).'">
+							    <input type="hidden" name="patientno" value="'.care2x_h($patientno).'">
+							    <input type="hidden" name="lang" value="'.care2x_h($lang).'">
+							    <input type="hidden" name="sid" value="'.care2x_h($sid).'">
+							    <input type="hidden" name="full_en" value="'.care2x_h($full_en).'">');
 
 $smarty->assign('sMainBlockIncludeFile','ecombill/bill_items.tpl');
 

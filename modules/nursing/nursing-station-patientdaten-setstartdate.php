@@ -1,6 +1,9 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$title = $title ?? '';
+$dayback = $dayback ?? '';
+$tagname = $tagname ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -13,6 +16,8 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$winid = $winid ?? '';
+$thisfile = $thisfile ?? '';
 
 switch($winid)
 {
@@ -24,16 +29,16 @@ switch($winid)
 							break;
 }
 
-$dy=date(d);
-$mo=date(m);
-$yr=date(Y);
+$dy=date('d');
+$mo=date('m');
+$yr=date('Y');
 
 ?>
 
 <?php html_rtl($lang); ?>
 <HEAD>
 <?php echo setCharSet(); ?>
-<TITLE><?php echo $title ?></TITLE>
+<TITLE><?php echo care2x_h($title) ?></TITLE>
 
 <script language="javascript">
 <!--
@@ -41,7 +46,7 @@ $yr=date(Y);
 
  function parentrefresh(d)
 {
-	window.opener.location.replace("nursing-station-patientdaten-kurve.php?sid=<?php echo $sid ?>&lang=<?php echo $lang ?>&edit=<?php echo $edit ?>&station=<?php echo $station ?>&pn=<?php echo $pn."&tag=\"+d.day.value+\"&kmonat=\"+d.month.value+\"&jahr=\"+d.year.value+\"&tagname=$tagname&dayback=$dayback\")"; ?>;
+	window.opener.location.replace("nursing-station-patientdaten-kurve.php?sid=<?php echo care2x_h($sid) ?>&lang=<?php echo care2x_h($lang) ?>&edit=<?php echo care2x_h($edit) ?>&station=<?php echo care2x_h($station) ?>&pn=<?php echo care2x_h($pn)."&tag=\"+d.day.value+\"&kmonat=\"+d.month.value+\"&jahr=\"+d.year.value+\"&tagname=".care2x_h(rawurlencode((string)($tagname)))."&dayback=".care2x_h(rawurlencode((string)($dayback)))."\")"; ?>;
 	window.close();
 	return false;
 }
@@ -61,7 +66,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 <font face=verdana,arial size=3 color=maroon>
 
 <?php
-	echo "$LDShowCurveDate <br><b>$title</b>";
+	echo "$LDShowCurveDate <br><b>".care2x_h($title)."</b>";
 ?>
 
 </font>
@@ -95,14 +100,14 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 			echo '
         		<option value="'.$i.'" ';
 		 	if($mo==$i) echo "selected";
-		 	echo '> '.$monat[$i-1].'</option>';
+		 	echo '> '.care2x_h($monat[$i-1]).'</option>';
 		 }
 	?>
 
         </select>
         </td>
     <td><select name="year">
- 	<?php for($i=1999;$i<2011;$i++)
+ 	<?php for($i=1999;$i<=(int)date('Y')+5;$i++)
 		{
 			echo '
         		<option value="'.$i.'" ';
@@ -111,7 +116,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 		 }
 	?>
         </select>&nbsp;
-<input type="submit" value="<?php echo "$LDGo" ?>">
+<?php echo createCssSubmitButton($LDGo); ?>
         </td>
   </tr>
 </table>
@@ -120,7 +125,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 <p>
 <br>
 &nbsp;<p>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>" border="0" alt="<?php echo $LDClose ?>">
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?>
 </a>
 
 

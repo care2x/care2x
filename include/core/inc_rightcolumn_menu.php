@@ -26,11 +26,12 @@ $url_calendar=$root_path."modules/calendar/calendar.php".URL_APPEND."&retpath=ho
 $url_jshelp="javascript:gethelp()";
 $url_news="editor-pass.php".URL_APPEND;
 $url_jscredits="javascript:openCreditsWindow()";
+echo '<script language="javascript">function openCreditsWindow(){window.open("'.$root_path.'language/'.LANG_DEFAULT.'/'.LANG_DEFAULT.'_credits.php","credits","width=700,height=600,resizable=yes,scrollbars=yes");}</script>';
 
 $TP_com_img_path=$root_path.'gui/img/common';
 
 # Load the template
 $tp=$TP_obj->load('tp_rightcolumn_menu.htm');
 # Output display
-eval ("echo $tp;");
+care2x_echo_template($tp,get_defined_vars());
 ?>

@@ -30,40 +30,45 @@ require_once($root_path.'include/care_api_classes/class_encounter.php');
 
 
 # Get the encouter data
-$enc_obj= Encounter($enc);
+$enc = $enc ?? '';
+$encounter = array();
+$enc_obj= new Encounter($enc);
 if($enc_obj->loadEncounterData()){
 	$encounter=$enc_obj->getLoadedEncounterData();
 	//extract($encounter);
 }
 
 # Fetch insurance and encounter classes
-$encounter_class=$enc_obj->getEncounterClassInfo($encounter['encounter_class_nr']);
-$insurance_class=$enc_obj->getInsuranceClassInfo($encounter['insurance_class_nr']);
+$encounter_class=$enc_obj->getEncounterClassInfo($encounter['encounter_class_nr'] ?? '');
+$insurance_class=$enc_obj->getInsuranceClassInfo($encounter['insurance_class_nr'] ?? '');
 
 # Resolve the encounter class name
-if (isset(${$encounter_class['LD_var']})&&!empty(${$encounter_class['LD_var']})){
+if (is_array($encounter_class) && !empty($encounter_class['LD_var']) && isset(${$encounter_class['LD_var']}) && !empty(${$encounter_class['LD_var']})){
 	$eclass=${$encounter_class['LD_var']};
 }else{
-	$eclass= $encounter_class['name'];
+	$eclass= is_array($encounter_class) ? ($encounter_class['name'] ?? '') : '';
 }
 # Resolve the insurance class name
-if (isset(${$insurance_class['LD_var']})&&!empty(${$insurance_class['LD_var']})) $insclass=${$insurance_class['LD_var']};
-    else $insclass=$insurance_class['name'];
+if (is_array($insurance_class) && !empty($insurance_class['LD_var']) && isset(${$insurance_class['LD_var']}) && !empty(${$insurance_class['LD_var']})) $insclass=${$insurance_class['LD_var']};
+    else $insclass=is_array($insurance_class) ? ($insurance_class['name'] ?? '') : '';
+
+$current_ward_name = $current_ward_name ?? '';
+$current_dept_name = $current_dept_name ?? '';
 
 # Get ward or department infos
-if($encounter['encounter_class_nr']==1){
+if(($encounter['encounter_class_nr'] ?? 0)==1){
 	# Get ward name
 	include_once($root_path.'include/care_api_classes/class_ward.php');
 	$ward_obj=new Ward;
-	$current_ward_name=$ward_obj->WardName($encounter['current_ward_nr']);
-}elseif($encounter['encounter_class_nr']==2){
+	$current_ward_name=$ward_obj->WardName(($encounter['current_ward_nr'] ?? ''));
+}elseif(($encounter['encounter_class_nr'] ?? 0)==2){
 	# Get ward name
 	include_once($root_path.'include/care_api_classes/class_department.php');
 	$dept_obj=new Department;
 	//$current_dept_name=$dept_obj->FormalName($current_dept_nr);
-	$current_dept_LDvar=$dept_obj->LDvar($encounter['current_dept_nr']);
+	$current_dept_LDvar=$dept_obj->LDvar(($encounter['current_dept_nr'] ?? ''));
 	if(isset(${$current_dept_LDvar})&&!empty(${$current_dept_LDvar})) $current_dept_name=${$current_dept_LDvar};
-		else $current_dept_name=$dept_obj->FormalName($encounter['current_dept_nr']);
+		else $current_dept_name=$dept_obj->FormalName(($encounter['current_dept_nr'] ?? ''));
 }
 
 require_once($root_path.'include/care_api_classes/class_insurance.php');
@@ -74,12 +79,12 @@ $classpath=$root_path.'classes/phppdf/';
 $fontpath=$classpath.'fonts/';
 # Load and create pdf object
 include($classpath.'class.ezpdf.php');
-$pdf= Cezpdf();
+$pdf= new Cezpdf();
 
 
 //$logo=$root_path.'gui/img/logos/care_logo.jpg';
 $logo=$root_path.'gui/img/logos/care_logo_print.png';
-$pidbarcode=$root_path.'cache/barcodes/pn_'.$encounter['pid'].'.png';
+$pidbarcode=$root_path.'cache/barcodes/pn_'.($encounter['pid'] ?? '').'.png';
 $encbarcode=$root_path.'cache/barcodes/en_'.$enc.'.png';
 
 # Patch for empty file names 2004-05-2 EL
@@ -112,7 +117,7 @@ $data[]=array("$LDTitle: ",$encounter['title']);
 $data[]=array("$LDSex:",$encounter['sex']);
 $data[]=array("$LDBloodGroup: ",$encounter['blood_group']);
 $data[]=array("$LDAdmitType: ",$eclass);
-if($encounter['encounter_class_nr']==1){
+if(($encounter['encounter_class_nr'] ?? 0)==1){
 	$data[]=array("$LDWard: ",$current_ward_name);
 }else{
 	$data[]=array("$LDDepartment: ",$current_dept_name);
@@ -125,7 +130,7 @@ $data[]=array("$LDSpecials: ",$encounter['referrer_notes']);
 $data[]=array('');
 $data[]=array("$LDBillType: ",$insclass);
 $data[]=array("$LDInsuranceNr: ",$encounter['insurance_nr']);
-$data[]=array("$LDInsuranceCo: ",$insurance_obj->getFirmName($encounter['insurance_firm_id']));
+$data[]=array("$LDInsuranceCo: ",$insurance_obj->getFirmName($encounter['insurance_firm_id'] ?? ''));
 $data[]=array('');
 $data[]=array("$LDAdmitBy: ",$encounter['create_id']);
 

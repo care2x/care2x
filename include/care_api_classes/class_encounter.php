@@ -162,7 +162,6 @@ class Encounter extends Notes {
 							   'encounter_status',
 							   'referrer_diagnosis',
 							   'referrer_recom_therapy',
-							   'referred_dr',
 							   'referrer_dr',
 							   'referrer_dept',
 							   'referrer_institution',
@@ -179,6 +178,7 @@ class Encounter extends Notes {
 							   'current_room_nr',
 							   'in_ward',
 							   'current_dept_nr',
+							   'in_dept',
 							   'current_firm_nr',
 							   'current_att_dr',
 							   'consulting_dr',
@@ -186,6 +186,7 @@ class Encounter extends Notes {
 							   'followup_date',
 							   'followup_responsibility',
 							   'post_encounter_notes',
+							   'regional_code','financial_class_nr','guarantor_pid','contact_pid','contact_relation','current_att_dr_nr','is_discharged','discharge_date','discharge_time',
 							   'status',
 							   'history',
 							   'modify_id',
@@ -234,7 +235,7 @@ class Encounter extends Notes {
 	* @param string encoder's name
 	*/
 	function setEncoder($encoder='') {
-	    $this->encoder=$encode;
+	    $this->encoder=$encoder;
 	}
 	/**
 	* Sets internal ignore status flag to current ignore status
@@ -275,12 +276,12 @@ class Encounter extends Notes {
 	function getNewEncounterNr($ref_nr,$enc_class_nr){
 		global $db;
 		$row=array();
-		$this->sql="SELECT encounter_nr FROM $this->tb_enc WHERE encounter_nr>=$ref_nr AND encounter_class_nr=$enc_class_nr ORDER BY encounter_nr DESC";
+		$this->sql="SELECT encounter_nr FROM $this->tb_enc WHERE encounter_nr>=? AND encounter_class_nr=? ORDER BY encounter_nr DESC";
 		//$this->sql="SELECT encounter_nr FROM $this->tb_enc WHERE encounter_nr>=$ref_nr ORDER BY encounter_nr DESC";
-		if($this->res['gnen']=$db->SelectLimit($this->sql,1)){
+		if($this->res['gnen']=$db->SelectLimit($this->sql,1,0,array((int)$ref_nr,(int)$enc_class_nr))){
 			if($this->res['gnen']->RecordCount()){
 				$row=$this->res['gnen']->FetchRow();
-				return $row['encounter_nr']+1;
+				return is_array($row) ? (int)$row['encounter_nr']+1 : (int)$ref_nr;
 			}else{/*echo $this->sql.'no xount';*/return $ref_nr;}
 		}else{/*echo $this->sql.'no sql';*/return $ref_nr;}
 	}
@@ -312,7 +313,7 @@ class Encounter extends Notes {
     function getServiceClass($type,$enc_nr) {
         global $db;
 
-		if(empty($type)) return FALSE;
+		if(!in_array($type,array('care','room','att_dr'),true)) return FALSE;
 	    if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 
 		$this->sql="SELECT   enfc.class_nr       AS sc_".$type."_class_nr,
@@ -326,14 +327,13 @@ class Encounter extends Notes {
 							          $this->tb_fc AS fc,
 									  $this->tb_enc_fc AS enfc
 							WHERE
-							          enfc.encounter_nr='$this->enc_nr' AND fc.type='$type' AND enfc.class_nr=fc.class_nr
+							          enfc.encounter_nr=? AND fc.type=? AND enfc.class_nr=fc.class_nr
 							 ORDER BY enfc.date_create ";
 
 		if($this->single_result) $this->sql.=' LIMIT 1';
 
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr,$type))) {
 		    if($this->result->RecordCount()) {
-			    // echo $this->sql.'<p>';
 				 return $this->result;
 		     } else { return FALSE;}
 		} else { return FALSE;}
@@ -403,38 +403,17 @@ class Encounter extends Notes {
 	*/
     function saveServiceClass($type, &$val_array,$enc_nr='')
     {
-	    global $db;
-
-	    if(empty($type)||empty($val_array)) return FALSE;
+	    if(!in_array($type,array('care','room','att_dr'),true)||empty($val_array)) return FALSE;
         if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-
-	    $this->sql="INSERT INTO $this->tb_enc_fc
-	        (
-	               encounter_nr,
-				   class_nr,
-				   date_start,
-				   date_end,
-				   date_create,
-				   history,
-				   modify_id,
-				   modify_time,
-				   create_id,
-				   create_time
-            )
-			 VALUES
-			 (
-			    '$this->enc_nr',
-				'".$val_array['sc_'.$type.'_class_nr']."',
-				'".$val_array['sc_'.$type.'_start']."',
-				'".$val_array['sc_'.$type.'_end']."',
-				'".date('Y-m-d H:i:s')."',
-				'Init.entry ".date('Y-m-d H:i:s')." = ".$val_array['encoder']."',
-				'".$val_array['encoder']."',
-				NULL,
-				'".$val_array['encoder']."',
-				NULL
-			)";
-        return $this->Transact();
+	    $this->sql="INSERT INTO $this->tb_enc_fc (encounter_nr,class_nr,date_start,date_end,date_create,history,modify_id,modify_time,create_id,create_time) VALUES (?,?,?,?,?,?,?,?,NULL,?,NULL)";
+	    $encoder=(string)($val_array['encoder'] ?? '');
+        return $this->Transact($this->sql,array((int)$this->enc_nr,
+			$val_array['sc_'.$type.'_class_nr'] ?? '',
+			$val_array['sc_'.$type.'_start'] ?? '',
+			$val_array['sc_'.$type.'_end'] ?? '',
+			date('Y-m-d H:i:s'),
+			'Init.entry '.date('Y-m-d H:i:s').' = '.$encoder,
+			$encoder,$encoder));
     }
 	/**
 	* Saves the nursing care service class information of an encounter based on service type and encounter number.
@@ -500,17 +479,16 @@ class Encounter extends Notes {
 	*/
     function updateServiceClass($type, &$val_array)
     {
-	    global $db;
-
+		if(!in_array($type,array('care','room','att_dr'),true)) return FALSE;
 		if(empty($val_array['sc_'.$type.'_class_nr'])) return FALSE;
-	    $this->sql="UPDATE $this->tb_enc_fc SET
-				   class_nr = '".$val_array['sc_'.$type.'_class_nr']."',
-				   date_start = '".$val_array['sc_'.$type.'_start']."',
-				   date_end = '".$val_array['sc_'.$type.'_end']."',
-				   history =".$this->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".$val_array['encoder']."\n").",
-				   modify_id = '".$val_array['encoder']."'
-			WHERE nr = '".$val_array['sc_'.$type.'_nr']."'";
-		return $this->Transact();
+		$encoder=(string)($val_array['encoder'] ?? '');
+	    $this->sql="UPDATE $this->tb_enc_fc SET class_nr=?,date_start=?,date_end=?,history=CONCAT(history,?),modify_id=? WHERE nr=?";
+		return $this->Transact($this->sql,array(
+			$val_array['sc_'.$type.'_class_nr'],
+			$val_array['sc_'.$type.'_start'] ?? '',
+			$val_array['sc_'.$type.'_end'] ?? '',
+			"Update ".date('Y-m-d H:i:s')." ".$encoder."\n",
+			$encoder,(int)($val_array['sc_'.$type.'_nr'] ?? 0)));
     }
 	/**
 	* Updates the nursing care service class information of an encounter based on service type and record's primary key number.
@@ -528,7 +506,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function updateCareServiceClass(&$val_array) {
-		if(empty($val_array['sc_care_nr'])) return $this->saveCareServiceClass($val_array);
+		if(empty($val_array['sc_care_nr'])) return $this->saveCareServiceClass($val_array,$this->enc_nr);
 	        else return $this->updateServiceClass('care',$val_array);
 	}
 	/**
@@ -548,7 +526,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function updateRoomServiceClass(&$val_array,$nr) {
-		if(empty($val_array['sc_room_nr'])) return $this->saveRoomServiceClass($val_array);
+		if(empty($val_array['sc_room_nr'])) return $this->saveRoomServiceClass($val_array,$this->enc_nr);
 	        else return $this->updateServiceClass('room',$val_array);
 	}
 	/**
@@ -568,7 +546,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function updateAttDrServiceClass(&$val_array,$nr) {
-		if(empty($val_array['sc_att_dr_nr'])) return $this->saveAttDrServiceClass($val_array);
+		if(empty($val_array['sc_att_dr_nr'])) return $this->saveAttDrServiceClass($val_array,$this->enc_nr);
 	        else return $this->updateServiceClass('att_dr',$val_array);
 	}
 	/**
@@ -581,8 +559,8 @@ class Encounter extends Notes {
     function getAllServiceClassesObject($type=''){
 	    global $db;
 		if(empty($type)) return FALSE;
-		$this->sql="SELECT class_nr,class_id,code,name,LD_var AS \"LD_var\" FROM $this->tb_fc WHERE type='$type'";
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT class_nr,class_id,code,name,LD_var AS \"LD_var\" FROM $this->tb_fc WHERE type=?";
+		if($this->result=$db->Execute($this->sql,array((string)$type))) {
 		    if($this->result->RecordCount()) {
 			    return $this->result;
 		    } else { return FALSE;}
@@ -674,9 +652,9 @@ class Encounter extends Notes {
 							FROM $this->tb_enc AS e,
 									 $this->tb_person AS p
 									 LEFT JOIN $this->tb_citytown AS t ON p.addr_citytown_nr=t.nr
-							WHERE e.encounter_nr=$this->enc_nr
+							WHERE e.encounter_nr=?
 								AND e.pid=p.pid";
-		if($this->res['lend']=$db->Execute($this->sql)) {
+		if($this->res['lend']=$db->Execute($this->sql,array((int)$this->enc_nr))) {
 		    if($this->record_count=$this->res['lend']->RecordCount()) {
 				$this->rec_count=$this->record_count;
 			    $this->encounter=$this->res['lend']->FetchRow();
@@ -693,7 +671,7 @@ class Encounter extends Notes {
 	*/
 	function LastName($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['name_last'];
+			return is_array($this->encounter) ? ($this->encounter['name_last'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('name_last',$enr,TRUE);
 				else return FALSE;
@@ -706,7 +684,7 @@ class Encounter extends Notes {
 	*/
 	function FirstName($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['name_first'];
+			return is_array($this->encounter) ? ($this->encounter['name_first'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('name_first',$enr,TRUE);
 				else return FALSE;
@@ -719,7 +697,7 @@ class Encounter extends Notes {
 	*/
 	function BirthDate($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['date_birth'];
+			return is_array($this->encounter) ? ($this->encounter['date_birth'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('date_birth',$enr,TRUE);
 				else return FALSE;
@@ -732,7 +710,7 @@ class Encounter extends Notes {
 	*/
 	function PID($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['pid'];
+			return is_array($this->encounter) ? ($this->encounter['pid'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('pid',$enr,TRUE);
 				else return FALSE;
@@ -745,7 +723,7 @@ class Encounter extends Notes {
 	*/
 	function BloodGroup($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['blood_group'];
+			return is_array($this->encounter) ? ($this->encounter['blood_group'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('blood_group',$enr,TRUE);
 				else return FALSE;
@@ -758,7 +736,7 @@ class Encounter extends Notes {
 	*/
 	function EncounterDate($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['encounter_date'];
+			return is_array($this->encounter) ? ($this->encounter['encounter_date'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('encounter_date',$enr);
 				else return FALSE;
@@ -774,7 +752,7 @@ class Encounter extends Notes {
 	*/
 	function EncounterClass($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['encounter_class_nr'];
+			return is_array($this->encounter) ? ($this->encounter['encounter_class_nr'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('encounter_class_nr',$enr);
 				else return FALSE;
@@ -790,7 +768,7 @@ class Encounter extends Notes {
 	*/
 	function FinancialClass($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['financial_class'];
+			return is_array($this->encounter) ? ($this->encounter['financial_class'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('financial_class',$enr);
 				else return FALSE;
@@ -809,7 +787,7 @@ class Encounter extends Notes {
 	*/
 	function RefererDiagnosis($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['referrer_diagnosis'];
+			return is_array($this->encounter) ? ($this->encounter['referrer_diagnosis'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('referrer_diagnosis',$enr);
 				else return FALSE;
@@ -821,10 +799,10 @@ class Encounter extends Notes {
 	* @return mixed string or boolean
 	*/
 	function ReferredDoctor($enr=0){
-		if($this->is_loaded && isset($this->encounter['referred_dr']) ) {
-			return $this->encounter['referred_dr'];
+		if($this->is_loaded && isset($this->encounter['referrer_dr']) ) {
+			return is_array($this->encounter) ? ($this->encounter['referrer_dr'] ?? FALSE) : FALSE;
 		}else{
-			if($enr) return $this->getValue('referred_dr',$enr);
+			if($enr) return $this->getValue('referrer_dr',$enr);
 				else return FALSE;
 		}
 	}
@@ -835,7 +813,7 @@ class Encounter extends Notes {
 	*/
 	function RefererRecomTherapy($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['referrer_recom_therapy'];
+			return is_array($this->encounter) ? ($this->encounter['referrer_recom_therapy'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('referrer_recom_therapy',$enr);
 				else return FALSE;
@@ -848,7 +826,7 @@ class Encounter extends Notes {
 	*/
 	function RefererNotes($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['referrer_notes'];
+			return is_array($this->encounter) ? ($this->encounter['referrer_notes'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('referrer_notes',$enr);
 				else return FALSE;
@@ -861,7 +839,7 @@ class Encounter extends Notes {
 	*/
 	function Referer($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['referrer_dr'];
+			return is_array($this->encounter) ? ($this->encounter['referrer_dr'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('referrer_dr',$enr);
 				else return FALSE;
@@ -874,7 +852,7 @@ class Encounter extends Notes {
 	*/
 	function RefererDept($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['referrer_dept'];
+			return is_array($this->encounter) ? ($this->encounter['referrer_dept'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('referrer_dept',$enr);
 				else return FALSE;
@@ -887,7 +865,7 @@ class Encounter extends Notes {
 	*/
 	function RefererInstitution($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['referrer_institution'];
+			return is_array($this->encounter) ? ($this->encounter['referrer_institution'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('referrer_institution',$enr);
 				else return FALSE;
@@ -900,7 +878,7 @@ class Encounter extends Notes {
 	*/
 	function InsuranceNr($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['insurance_nr'];
+			return is_array($this->encounter) ? ($this->encounter['insurance_nr'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('insurance_nr',$enr);
 				else return FALSE;
@@ -913,7 +891,7 @@ class Encounter extends Notes {
 	*/
 	function InsuranceFirmID($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['insurance_firm_id'];
+			return is_array($this->encounter) ? ($this->encounter['insurance_firm_id'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('insurance_firm_id',$enr);
 				else return FALSE;
@@ -926,7 +904,7 @@ class Encounter extends Notes {
 	*/
 	function CurrentWardNr($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['current_ward_nr'];
+			return is_array($this->encounter) ? ($this->encounter['current_ward_nr'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('current_ward_nr',$enr);
 				else return FALSE;
@@ -939,7 +917,7 @@ class Encounter extends Notes {
 	*/
 	function CurrentRoomNr($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['current_room_nr'];
+			return is_array($this->encounter) ? ($this->encounter['current_room_nr'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('current_room_nr',$enr);
 				else return FALSE;
@@ -952,7 +930,7 @@ class Encounter extends Notes {
 	*/
 	function CurrentDeptNr($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['current_dept_nr'];
+			return is_array($this->encounter) ? ($this->encounter['current_dept_nr'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('current_dept_nr',$enr);
 				else return FALSE;
@@ -965,7 +943,7 @@ class Encounter extends Notes {
 	*/
 	function CurrentFirmNr($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['current_firm_nr'];
+			return is_array($this->encounter) ? ($this->encounter['current_firm_nr'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('current_firm_nr',$enr);
 				else return FALSE;
@@ -978,7 +956,7 @@ class Encounter extends Notes {
 	*/
 	function CurrentAttDrNr($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['current_att_dr_nr'];
+			return is_array($this->encounter) ? ($this->encounter['current_att_dr_nr'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('current_att_dr_nr',$enr);
 				else return FALSE;
@@ -991,7 +969,7 @@ class Encounter extends Notes {
 	*/
 	function In_Ward($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['in_ward'];
+			return is_array($this->encounter) ? ($this->encounter['in_ward'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('in_ward',$enr);
 				else return FALSE;
@@ -1004,7 +982,7 @@ class Encounter extends Notes {
 	*/
 	function In_Dept($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['in_dept'];
+			return is_array($this->encounter) ? ($this->encounter['in_dept'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('in_dept',$enr);
 				else return FALSE;
@@ -1017,7 +995,7 @@ class Encounter extends Notes {
 	*/
 	function Is_Discharged($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['is_discharged'];
+			return is_array($this->encounter) ? ($this->encounter['is_discharged'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('is_discharged',$enr);
 				else return FALSE;
@@ -1038,7 +1016,7 @@ class Encounter extends Notes {
 	*/
 	function EncounterStatus($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['encounter_status'];
+			return is_array($this->encounter) ? ($this->encounter['encounter_status'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('encounter_status',$enr);
 				else return FALSE;
@@ -1059,7 +1037,7 @@ class Encounter extends Notes {
 	*/
 	function EncounterType($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['encounter_type'];
+			return is_array($this->encounter) ? ($this->encounter['encounter_type'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('encounter_type',$enr);
 				else return FALSE;
@@ -1072,7 +1050,7 @@ class Encounter extends Notes {
 	*/
 	function ConsultingDr($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['consulting_dr'];
+			return is_array($this->encounter) ? ($this->encounter['consulting_dr'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('consulting_dr',$enr);
 				else return FALSE;
@@ -1085,7 +1063,7 @@ class Encounter extends Notes {
 	*/
 	function FollowUpDate($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['followup_date'];
+			return is_array($this->encounter) ? ($this->encounter['followup_date'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('followup_date',$enr);
 				else return FALSE;
@@ -1098,7 +1076,7 @@ class Encounter extends Notes {
 	*/
 	function FollowUpResponsibility($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['followup_responsibility'];
+			return is_array($this->encounter) ? ($this->encounter['followup_responsibility'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('followup_responsibility',$enr);
 				else return FALSE;
@@ -1111,7 +1089,7 @@ class Encounter extends Notes {
 	*/
 	function PostEncounterNotes($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['post_encounter_notes'];
+			return is_array($this->encounter) ? ($this->encounter['post_encounter_notes'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('post_encounter_notes',$enr);
 				else return FALSE;
@@ -1134,7 +1112,7 @@ class Encounter extends Notes {
 	*/
 	function RecordStatus($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['status'];
+			return is_array($this->encounter) ? ($this->encounter['status'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('status',$enr);
 				else return FALSE;
@@ -1147,7 +1125,7 @@ class Encounter extends Notes {
 	*/
 	function RecordHistory($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['history'];
+			return is_array($this->encounter) ? ($this->encounter['history'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('history',$enr);
 				else return FALSE;
@@ -1160,7 +1138,7 @@ class Encounter extends Notes {
 	*/
 	function RecordModifierID($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['modify_id'];
+			return is_array($this->encounter) ? ($this->encounter['modify_id'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('modify_id',$enr);
 				else return FALSE;
@@ -1173,7 +1151,7 @@ class Encounter extends Notes {
 	*/
 	function RecordCreatorID($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['create_id'];
+			return is_array($this->encounter) ? ($this->encounter['create_id'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('create_id',$enr);
 				else return FALSE;
@@ -1186,7 +1164,7 @@ class Encounter extends Notes {
 	*/
 	function PhotoFilename($enr=0){
 		if($this->is_loaded) {
-			return $this->encounter['photo_filename'];
+			return is_array($this->encounter) ? ($this->encounter['photo_filename'] ?? FALSE) : FALSE;
 		}else{
 			if($enr) return $this->getValue('photo_filename',$enr,TRUE);
 				else return FALSE;
@@ -1200,7 +1178,7 @@ class Encounter extends Notes {
 	*/
     function updateEncounterFromInternalArray($item_nr='') {
 		if(empty($item_nr)) return FALSE;
-		$this->where=" encounter_nr=$item_nr";
+		$this->setWhereCondition('encounter_nr=?',array($item_nr));
 		return $this->updateDataFromInternalArray($item_nr);
 	}
 	/**
@@ -1217,11 +1195,11 @@ class Encounter extends Notes {
 			elseif($type=='_PID') $cond='pid';
 			 	else return FALSE;
 		$this->sql="SELECT encounter_nr FROM $this->tb_enc
-						WHERE $cond='$nr' AND encounter_status <> 'cancelled' AND is_discharged=0 AND status NOT IN ($this->dead_stat)";
-		if($buf=$db->Execute($this->sql)){
+						WHERE $cond=? AND (encounter_status <> 'cancelled' OR encounter_status IS NULL) AND is_discharged=0 AND (status NOT IN ($this->dead_stat) OR status IS NULL)";
+		if($buf=$db->Execute($this->sql,array((int)$nr))){
 		    if($buf->RecordCount()) {
 				$buf2=$buf->FetchRow();
-				return $buf2['encounter_nr'];
+				return is_array($buf2) ? ($buf2['encounter_nr'] ?? FALSE) : FALSE;
 			}else{return FALSE;}
 		}else{return FALSE;}
 	}
@@ -1251,27 +1229,11 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setHistorySeen($encoder='',$enc_nr=''){
-	    global $db, $dbtype;
+	    global $db;
 		if(empty($encoder)) return FALSE;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-		/*
-		if($dbtype=='mysql')
-			$this->sql="UPDATE $this->tb_enc SET history= CONCAT(history,'\nView ".date('Y-m-d H:i:s')." = $encoder') WHERE encounter_nr=$this->enc_nr";
-		else
-			$this->sql="UPDATE $this->tb_enc SET history= (history || '\nView ".date('Y-m-d H:i:s')." = $encoder') WHERE encounter_nr=$this->enc_nr";
-		*/
-		// PDO view history update
-		$pdo = Database::pdo();
-		$this->sql="UPDATE $this->tb_enc SET history= ".$this->ConcatHistory("\nView ".date('Y-m-d H:i:s')." = $encoder")." WHERE encounter_nr=:enr";
-		$stmt=$pdo->prepare("UPDATE $this->tb_enc SET history= ".$this->ConcatHistory("\nView ".date('Y-m-d H:i:s')." = $encoder")." WHERE encounter_nr=:enr");
-		$stmt->execute([':enr'=>$this->enc_nr]);
-		return true;
-
-        return $this->Transact($this->sql);
-        /*
-        if($db->Execute($this->sql)) {return true;}
-		   else  {echo $this->sql;return FALSE;}
-        */
+		$this->sql="UPDATE $this->tb_enc SET history=CONCAT(history,?) WHERE encounter_nr=?";
+		return $db->Execute($this->sql,array("\nView ".date('Y-m-d H:i:s')." = ".$encoder,(int)$this->enc_nr)) ? true : FALSE;
 	}
 	/**
 	* Gets the encounter class' information based on its class_nr key.
@@ -1288,8 +1250,8 @@ class Encounter extends Notes {
 	*/
 	function getEncounterClassInfo($class_nr){
 	    global $db;
-		$this->sql="SELECT class_id,name, LD_var AS \"LD_var\" FROM $this->tb_ec WHERE class_nr=$class_nr";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT class_id,name, LD_var AS \"LD_var\" FROM $this->tb_ec WHERE class_nr=?";
+		if($this->result=$db->Execute($this->sql,array((int)$class_nr))){
 		    if($this->result->RecordCount()) {
 			    $this->row=$this->result->FetchRow();
 				return $this->row;
@@ -1337,8 +1299,8 @@ class Encounter extends Notes {
 	*/
     function getInsuranceClassInfo($class_nr){
 	    global $db;
-		$this->sql="SELECT class_id,name, LD_var AS \"LD_var\" FROM $this->tb_ic WHERE class_nr=$class_nr";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT class_id,name, LD_var AS \"LD_var\" FROM $this->tb_ic WHERE class_nr=?";
+		if($this->result=$db->Execute($this->sql,array((int)$class_nr))){
 		    if($this->result->RecordCount()) {
 			    $this->row=$this->result->FetchRow();
 				return $this->row;
@@ -1377,28 +1339,35 @@ class Encounter extends Notes {
 
 
 		//if(empty($key)) return FALSE;
-		$this->sql="SELECT e.encounter_nr, e.encounter_class_nr, p.pid, p.name_last, p.name_first, p.date_birth, p.addr_zip, p.sex,p.blood_group
+		$this->sql="SELECT MAX(e.encounter_nr) AS encounter_nr, MAX(e.encounter_class_nr) AS encounter_class_nr, p.pid, p.name_last, p.name_first, p.date_birth, p.addr_zip, p.sex,p.blood_group
 				FROM $this->tb_enc AS e LEFT JOIN $this->tb_person AS p ON e.pid=p.pid";
 
+		# Stage 5 laboratory: keyword bound (LIKE-escaped); $add_opt
+		# is code-built only (sort directive from an allowlist, or
+		# the literal 'AND NOT in_ward') and shape-validated here.
+		if(!preg_match('/^(\s*ORDER BY [a-z_.]+ (ASC|DESC)\s*|\s*AND NOT in_ward\s*)?$/i',(string)$add_opt)) $add_opt='';
+		$params=array();
 		if(is_numeric($key)){
-			$key=(int)$key;
-			$this->sql.=" WHERE e.encounter_nr = $key AND  e.is_discharged IN ('',0)".$add_opt;
+			$this->sql.=" WHERE e.encounter_nr = ? AND  e.is_discharged IN ('',0)".$add_opt;
+			$params[]=(int)$key;
 		}elseif($key=='%'||$key=='*'){
-			$this->sql.=" WHERE e.is_discharged IN ('',0) AND e.status NOT IN ($this->dead_stat) ".$add_opt;
+			$this->sql.=" WHERE e.is_discharged IN ('',0) AND (e.status NOT IN ($this->dead_stat) OR e.status IS NULL) ".$add_opt;
 		}else{
-			$this->sql.=" WHERE (e.encounter_nr $sql_LIKE '$key%'
-						OR p.pid $sql_LIKE '$key%'
-						OR p.name_last $sql_LIKE '$key%'
-						OR p.name_first $sql_LIKE '$key%'
-						OR p.date_birth $sql_LIKE '$key%')";
-			if($enc_class) $this->sql.="	AND e.encounter_class_nr=$enc_class";
-			$this->sql.="  AND  e.is_discharged IN ('',0) AND e.status NOT IN ($this->dead_stat) ".$add_opt;
+			$like=addcslashes((string)$key,'%_\\').'%';
+			$this->sql.=" WHERE (e.encounter_nr $sql_LIKE ?
+						OR p.pid $sql_LIKE ?
+						OR p.name_last $sql_LIKE ?
+						OR p.name_first $sql_LIKE ?
+						OR p.date_birth $sql_LIKE ?)";
+			$params=array($like,$like,$like,$like,$like);
+			if($enc_class) {$this->sql.=" AND e.encounter_class_nr=?"; $params[]=(int)$enc_class;}
+			$this->sql.="  AND  e.is_discharged IN ('',0) AND (e.status NOT IN ($this->dead_stat) OR e.status IS NULL) ".$add_opt;
 		}
 
 		if($limit){
-	    	$this->res['sabi']=$db->SelectLimit($this->sql,$len,$so);
+	    	$this->res['sabi']=$db->SelectLimit($this->sql,$len,$so,$params);
 		}else{
-	    	$this->res['sabi']=$db->Execute($this->sql);
+	    	$this->res['sabi']=$db->Execute($this->sql,$params);
 		}
 	    if ($this->res['sabi']){
 		   	if ($this->record_count=$this->res['sabi']->RecordCount()) {
@@ -1477,7 +1446,8 @@ class Encounter extends Notes {
 				case 'BDAY': $option.=' p.date_birth '; break;
 				default: $option.='';
 			}
-			$option.=$order;
+			$option.=(strtoupper((string)$order)==='DESC'?'DESC':'ASC');
+			if(trim($option)==='ORDER BY') $option='';
 		}
 		return $this->_searchAdmissionBasicInfo($key,0,$option); // 0 = all kinds of admission
 	}
@@ -1494,8 +1464,10 @@ class Encounter extends Notes {
 	* @return mixed adodb record object or boolean
 	*/
 	function searchLimitEncounterBasicInfo($key,$len,$so,$sortitem='',$order='ASC'){
-		if(!empty($sortitem)){
-			$option=" ORDER BY $sortitem $order";
+		$option='';
+		$allowed=array('encounter_nr','encounter_class_nr','pid','name_last','name_first','date_birth','addr_zip','sex');
+		if(!empty($sortitem) && in_array($sortitem,$allowed,true)){
+			$option=" ORDER BY $sortitem ".(strtoupper((string)$order)==='DESC'?'DESC':'ASC');
 		}
 		return $this->_searchAdmissionBasicInfo($key,0,$option,TRUE,$len,$so); // 0 = all kinds of admission
 	}
@@ -1520,11 +1492,11 @@ class Encounter extends Notes {
 	*/
 	function EncounterExists($enc_nr){
 	    global $db;
-		$this->sql="SELECT pid FROM $this->tb_enc WHERE encounter_nr='$enc_nr'";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT pid FROM $this->tb_enc WHERE encounter_nr=?";
+		if($this->result=$db->Execute($this->sql,array((int)$enc_nr))){
 		    if($this->result->RecordCount()) {
 			    $this->row=$this->result->FetchRow();
-				return $this->row['pid'];
+				return is_array($this->row) ? ($this->row['pid'] ?? FALSE) : FALSE;
 			} else return FALSE;
 		}else {
 		    return FALSE;
@@ -1542,9 +1514,10 @@ class Encounter extends Notes {
 	*/
 	function _InLocation($type_nr){
 		global $db;
-		if($this->result=$db->Execute("SELECT nr FROM $this->tb_location WHERE encounter_nr=$this->enc_nr AND type_nr=$type_nr AND location_nr=$this->loc_nr AND date_to='0000-00-00'")){
+		if($this->result=$db->Execute("SELECT nr FROM $this->tb_location WHERE encounter_nr=? AND type_nr=? AND location_nr=? AND (date_to IS NULL OR date_to='0000-00-00')",array((int)$this->enc_nr,(int)$type_nr,(int)$this->loc_nr))){
 			if($this->result->RecordCount()){
-				return $this->result['nr'];
+				$row=$this->result->FetchRow();
+				return is_array($row) ? ($row['nr'] ?? FALSE) : FALSE;
 			}else{return FALSE;}
 		}else{return FALSE;}
 	}
@@ -1616,20 +1589,16 @@ class Encounter extends Notes {
 	* @param string Time
 	* @return boolean
 	*/
-	function _setLocation($enr=0,$type_nr=0,$loc_nr=0,$group_nr,$date='',$time=''){
+	function _setLocation($enr=0,$type_nr=0,$loc_nr=0,$group_nr=0,$date='',$time=''){
 		global $_SESSION, $db;
 		//$db->debug=1;
 		//if(!($enr&&$type_nr&&$loc_nr)) return FALSE;
 		if(empty($date)) $date=date('Y-m-d');
 		if(empty($time)) $time=date('H:i:s');
-		$user=$_SESSION['sess_user_name'];
+		$user=($_SESSION['sess_user_name'] ?? '');
 		$history="Create: ".date('Y-m-d H:i:s')." ".$user."\n";
-		$this->sql="INSERT INTO $this->tb_location (encounter_nr,type_nr,location_nr,group_nr,date_from,time_from,history,create_id,create_time)
-						VALUES
-						('$enr','$type_nr','$loc_nr','$group_nr','$date','$time','$history','$user','".date('YmdHis')."')";
-		//echo $this->sql;
-		//if($this->Transact($this->sql))	return true; else	echo $this->sql;
-		return $this->Transact($this->sql);
+		$this->sql="INSERT INTO $this->tb_location (encounter_nr,type_nr,location_nr,group_nr,date_from,time_from,history,create_id,create_time) VALUES (?,?,?,?,?,?,?,?,?)";
+		return $this->Transact($this->sql,array((int)$enr,(int)$type_nr,(int)$loc_nr,(int)$group_nr,(string)$date,(string)$time,$history,(string)$user,date('YmdHis')));
 	}
 	/**
 	* Saves the encounter's ward location.
@@ -1735,24 +1704,18 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function _setCurrentAssignment($enr,$data='',$act='Modified'){
-		global $_SESSION, $dbtype;
 		if(!$enr||empty($data)) return FALSE;
-		/*
-		if($dbtype=='mysql'){
-			$data.=",history=CONCAT(history,'\n$act ".date('Y-m- H:i:s')." ".$_SESSION['sess_user_name']."'), ";
-		}else{
-			$data.=",history=(history || '\n$act ".date('Y-m- H:i:s')." ".$_SESSION['sess_user_name']."'), ";
+		# $data fragments are built only by the setCurrent*/reset*
+		# wrappers below: allowlisted columns, int or fixed-string
+		# values. Anything else is refused, never executed.
+		$allowed=array('current_ward_nr','current_room_nr','current_dept_nr','current_firm_nr','current_att_dr_nr','in_ward','in_dept','encounter_status','current_status');
+		foreach(explode(',',(string)$data) as $assign){
+			if(!preg_match('/^\s*([a-z_]+)\s*=\s*(-?\d+|\'[a-z_]+\')\s*$/',$assign,$m)) return FALSE;
+			if(!in_array($m[1],$allowed,true)) return FALSE;
 		}
-		*/
-		$data.=",history=".$this->ConcatHistory("\n$act ".date('Y-m- H:i:s')." ".$_SESSION['sess_user_name']).", ";
-		$data.="	modify_id='".$_SESSION['sess_user_name']."',
-				modify_time='".date('YmdHis')."'";
-		// PDO refactor
-		$pdo = Database::pdo();
-		$stmt = $pdo->prepare("UPDATE $this->tb_enc SET $data WHERE encounter_nr = :enr");
-		$stmt->execute([':enr'=>$enr]);
-		return true;
-		return $this->Transact($this->sql);
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_enc SET $data,history=CONCAT(history,?),modify_id=?,modify_time=? WHERE encounter_nr=?";
+		return $this->Transact($this->sql,array("\n".$act." ".date('Y-m-d H:i:s')." ".$user,$user,date('YmdHis'),(int)$enr));
 	}
 	/**
 	* Sets encounter's current ward number.
@@ -1762,7 +1725,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setCurrentWard($enr,$assign_nr){
-		return $this->_setCurrentAssignment($enr,"current_ward_nr=$assign_nr",'Set ward');
+		return $this->_setCurrentAssignment($enr,"current_ward_nr=".(int)$assign_nr,'Set ward');
 	}
 	/**
 	* Sets encounter's current ward number and set the "currently in ward" status of the encounter.
@@ -1772,7 +1735,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setCurrentWardInWard($enr,$assign_nr){
-		return $this->_setCurrentAssignment($enr,"encounter_status='disallow_cancel',current_ward_nr=$assign_nr,in_ward",'Set ward + in ward');
+		return $this->_setCurrentAssignment($enr,"encounter_status='disallow_cancel',current_ward_nr=".(int)$assign_nr.",in_ward=1",'Set ward + in ward');
 	}
 	/**
 	* Sets encounter's current room number.
@@ -1782,7 +1745,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setCurrentRoom($enr,$assign_nr){
-		return $this->_setCurrentAssignment($enr,"current_room_nr=$assign_nr",'Set room');
+		return $this->_setCurrentAssignment($enr,"current_room_nr=".(int)$assign_nr,'Set room');
 	}
 	/**
 	* Sets encounter's current department number.
@@ -1792,7 +1755,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setCurrentDept($enr,$assign_nr){
-		return $this->_setCurrentAssignment($enr,"current_dept_nr=$assign_nr",'Set dept');
+		return $this->_setCurrentAssignment($enr,"current_dept_nr=".(int)$assign_nr,'Set dept');
 	}
 	/**
 	* Sets encounter's current department number and sets the "currently in department" status of the encounter..
@@ -1802,7 +1765,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setCurrentDeptInDept($enr,$assign_nr){
-		return $this->_setCurrentAssignment($enr,"encounter_status='disallow_cancel',current_dept_nr=$assign_nr,in_dept=1",'Set dept + in dept');
+		return $this->_setCurrentAssignment($enr,"encounter_status='disallow_cancel',current_dept_nr=".(int)$assign_nr.",in_dept=1",'Set dept + in dept');
 	}
 	/**
 	* Sets encounter's current firm number.
@@ -1812,7 +1775,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setCurrentFirm($enr,$assign_nr){
-		return $this->_setCurrentAssignment($enr,"current_firm_nr=$assign_nr",'Set firm');
+		return $this->_setCurrentAssignment($enr,"current_firm_nr=".(int)$assign_nr,'Set firm');
 	}
 	/**
 	* Sets encounter's current attending physician number.
@@ -1822,7 +1785,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setCurrentAttdDr($enr,$assign_nr){
-		return $this->_setCurrentAssignment($enr,"current_att_dr_nr=$assign_nr",'Set attd dr.');
+		return $this->_setCurrentAssignment($enr,"current_att_dr_nr=".(int)$assign_nr,'Set attd dr.');
 	}
 	/**
 	* Resets encounter's current ward number to 0.
@@ -1849,7 +1812,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setInWard($enr){
-		return $this->_setCurrentAssignment($enr,"current_status='disallow_cancel',in_ward=1",'Set in ward');
+		return $this->_setCurrentAssignment($enr,"encounter_status='disallow_cancel',in_ward=1",'Set in ward');
 	}
 	/**
 	* Resets encounter's current "ward" status to "not in ward".
@@ -1867,7 +1830,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setInDept($enr){
-		return $this->_setCurrentAssignment($enr,"current_status='disallow_cancel',in_dept=1",'Set in dept');
+		return $this->_setCurrentAssignment($enr,"encounter_status='disallow_cancel',in_dept=1",'Set in dept');
 	}
 	/**
 	* Resets encounter's current "department" status to "not in department".
@@ -1888,7 +1851,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setAdmittedInWard($enr,$ward_nr,$room_nr,$bed_nr){
-		return $this->_setCurrentAssignment($enr,"encounter_status='disallow_cancel',current_ward_nr=$ward_nr,current_room_nr=$room_nr,in_ward=1",'Admitted in ward');
+		return $this->_setCurrentAssignment($enr,"encounter_status='disallow_cancel',current_ward_nr=".(int)$ward_nr.",current_room_nr=".(int)$room_nr.",in_ward=1",'Admitted in ward');
 	}
 	/**
 	* Resets encounter's current locations to 0.
@@ -1914,15 +1877,12 @@ class Encounter extends Notes {
 	* @param string Optional name of person responsible for cancellation
 	* @return boolean
 	*/
-	function Cancel($enc_nr=0,$by){
-		global $_SESSION;
+	function Cancel($enc_nr=0,$by=''){
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-		if(empty($by)) $by=$_SESSION['sess_user_name'];
-		// PDO cancel encounter update
-		$pdo = Database::pdo();
-		$historyFragment = $this->ConcatHistory("Cancelled ".date('Y-m-d H:i:s')." by $by, logged-user ".$_SESSION['sess_user_name']."\n");
-		$this->sql="UPDATE $this->tb_enc SET encounter_status='cancelled',status='void',is_discharged=1,history=$historyFragment,modify_id='".$_SESSION['sess_user_name']."',modify_time='".date('YmdHis')."' WHERE encounter_nr=$this->enc_nr AND encounter_status IN ('','0','allow_cancel')";
-		return $this->Transact($this->sql);
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		if(empty($by)) $by=$user;
+		$this->sql="UPDATE $this->tb_enc SET encounter_status='cancelled',status='void',is_discharged=1,history=CONCAT(history,?),modify_id=?,modify_time=? WHERE encounter_nr=? AND (encounter_status IN ('','0','allow_cancel') OR encounter_status IS NULL)";
+		return $this->Transact($this->sql,array("Cancelled ".date('Y-m-d H:i:s')." by ".$by.", logged-user ".$user."\n",$user,date('YmdHis'),(int)$this->enc_nr));
 	}
 	/**
 	* Replaces the current ward number and resets the in_ward flag to 0: status is "not in ward".
@@ -1932,7 +1892,7 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function ReplaceWard($enr,$ward_nr){
-		return $this->_setCurrentAssignment($enr,"current_ward_nr=$ward_nr,in_ward=0",'Replaced ward');
+		return $this->_setCurrentAssignment($enr,"current_ward_nr=".(int)$ward_nr.",in_ward=0",'Replaced ward');
 	}
 	/**
 	* Sets the discharge status that the encounter/admission is fully discharged.
@@ -1944,14 +1904,10 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function setIsDischarged($enr,$date,$time){
-		//$this->sql="UPDATE $this->tb_enc SET is_discharged=1, discharge_date='$date',discharge_time='$time', current_ward_nr=0,current_room_nr=0,current_dept_nr=0,current_firm_nr=0,in_ward=0 WHERE encounter_nr=$enr AND NOT is_discharged";
-		// PDO discharge update
-		$pdo = Database::pdo();
-		$stmt = $pdo->prepare("UPDATE $this->tb_enc SET is_discharged=1, discharge_date=:dd, discharge_time=:dt, in_ward=0, in_dept=0 WHERE encounter_nr=:enr AND is_discharged IN ('',0)");
-		$stmt->execute([':dd'=>$date,':dt'=>$time,':enr'=>$enr]);
-		return true;
-		//if($this->Transact($this->sql)) return true; else echo $this->sql;
-		return $this->Transact($this->sql);
+		if(empty($date)) $date=date('Y-m-d');
+		if(empty($time)) $time=date('H:i:s');
+		$this->sql="UPDATE $this->tb_enc SET is_discharged=1,discharge_date=?,discharge_time=?,in_ward=0,in_dept=0 WHERE encounter_nr=? AND is_discharged IN ('',0)";
+		return $this->Transact($this->sql,array((string)$date,(string)$time,(int)$enr));
 	}
 	/**
 	* Gets the discharge types.
@@ -1985,31 +1941,15 @@ class Encounter extends Notes {
 	* @return boolean
 	*/
 	function _discharge($enr,$loc_types,$d_type_nr,$date='',$time=''){
-		global $_SESSION, $dbf_nodate, $dbtype;
+		global $dbf_nodate;
 		if(empty($date)) $date=date('Y-m-d');
 		if(empty($time)) $time=date('H:i:s');
-		$this->sql="UPDATE $this->tb_location
-							SET	discharge_type_nr=$d_type_nr,
-									date_to='$date',
-									time_to='$time',
-									status='discharged',";
-        /*
-        if($dbtype=='mysql'){
-			$this->sql.=" history=CONCAT(history,'\nUpdate (discharged): ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."'),";
-		}else{
-			$this->sql.=" history= history || '\nUpdate (discharged): ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."' ,";
-		}
-        */
-            $this->sql.= "history =".$this->ConcatHistory("Update (discharged): ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",";
-            $this->sql.=" modify_id='".$_SESSION['sess_user_name']."'
-							WHERE encounter_nr=$enr AND type_nr IN ($loc_types) AND date_to ='$dbf_nodate'";
-		if($this->Transact($this->sql)){
-           return true;
-        }else{
-              //echo $this->sql;
-              return FALSE;
-         }
-		//return $this->Transact($this->sql);
+		$types=array_values(array_filter(array_map('intval',explode(',',str_replace("'",'',(string)$loc_types)))));
+		if(!$types) return FALSE;
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_location SET discharge_type_nr=?,date_to=?,time_to=?,status='discharged',history=CONCAT(history,?),modify_id=? WHERE encounter_nr=? AND type_nr IN (".implode(',',array_fill(0,count($types),'?')).") AND (date_to IS NULL OR date_to=?)";
+		$params=array_merge(array((int)$d_type_nr,(string)$date,(string)$time,"Update (discharged): ".date('Y-m-d H:i:s')." ".$user."\n",$user,(int)$enr),$types,array((string)$dbf_nodate));
+		return $this->Transact($this->sql,$params);
 	}
 	/**
 	* Complete discharge of patient from the hospital or clinic.
@@ -2115,16 +2055,15 @@ class Encounter extends Notes {
 	* @param int Encounter number
 	* @return mixed adodb record object or boolean
 	*/
-	function getBasic4Data($enc_nr){
+	function getBasic4Data($enc_nr=0){
 	    global $db;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT p.name_last, p.name_first, p.date_birth, p.sex
 							FROM $this->tb_enc AS e,
 									 $this->tb_person AS p
-							WHERE e.encounter_nr=$this->enc_nr
+							WHERE e.encounter_nr=?
 								AND e.pid=p.pid";
-		//echo $sql;
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr))) {
 		    if($this->result->RecordCount()) {
 				return $this->result;
 		    } else { return FALSE;}
@@ -2158,9 +2097,8 @@ class Encounter extends Notes {
 		$this->sql="SELECT s.*,d.sig_stamp,d.logo_mime_type
 							FROM $this->tb_sickconfirm AS s
 							LEFT JOIN $this->tb_dept AS d ON s.dept_nr=d.nr
-							WHERE s.nr=$nr";
-		//echo $sql;
-		if($this->result=$db->Execute($this->sql)) {
+							WHERE s.nr=?";
+		if($this->result=$db->Execute($this->sql,array((int)$nr))) {
 		    if($this->rec_count=$this->result->RecordCount()) {
 				return $this->result;
 		    } else { return FALSE;}
@@ -2179,12 +2117,11 @@ class Encounter extends Notes {
 		$this->sql="SELECT s.*,d.LD_var,d.name_formal,d.sig_stamp,d.logo_mime_type
 						FROM $this->tb_sickconfirm AS s
 							LEFT JOIN $this->tb_dept AS d ON s.dept_nr=d.nr
-						WHERE s.encounter_nr=$this->enc_nr AND s.status NOT IN ($this->dead_stat)";
-		if($dept_nr) $this->sql=$this->sql." AND s.dept_nr=$dept_nr";
+						WHERE s.encounter_nr=? AND s.status NOT IN ($this->dead_stat)";
+		$params=array((int)($enc_nr ?: $this->enc_nr));
+		if($dept_nr){ $this->sql.=" AND s.dept_nr=?"; $params[]=(int)$dept_nr; }
 		$this->sql.=' ORDER BY s.date_confirm DESC';
-
-		//echo $this->sql;
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,$params)) {
 		    if($this->rec_count=$this->result->RecordCount()) {
 				return $this->result;
 		    } else { return FALSE;}
@@ -2221,9 +2158,8 @@ class Encounter extends Notes {
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT e.insurance_nr, i.name, i.sub_area FROM $this->tb_enc  AS e
 							LEFT JOIN $this->tb_insco AS i ON e.insurance_firm_id=i.firm_id
-						WHERE e.encounter_nr=$this->enc_nr AND e.status NOT IN ($this->dead_stat)";
-		//echo $sql;
-		if($this->result=$db->Execute($this->sql)) {
+						WHERE e.encounter_nr=? AND e.status NOT IN ($this->dead_stat)";
+		if($this->result=$db->Execute($this->sql,array((int)$this->enc_nr))) {
 		    if($this->rec_count=$this->result->RecordCount()) {
 				return $this->result;
 		    } else { return FALSE;}
@@ -2238,14 +2174,16 @@ class Encounter extends Notes {
 	 * @return boolean
 	 */
 	function markAppointmentDone($appt_nr=0,$class_nr=0,$enc_nr=0){
-	    global $_SESSION;
+	    global $db;
+		$appt_nr=(int)$appt_nr; $class_nr=(int)$class_nr;
 		if(!$appt_nr||!$this->internResolveEncounterNr($enc_nr)) return FALSE;
-		$this->sql="UPDATE $this->tb_appt SET  appt_status='done',encounter_nr=$this->enc_nr,encounter_class_nr=$class_nr,
-							history=".$this->ConcatHistory("Done ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",
-							modify_id='".$_SESSION['sess_user_name']."',
-							modify_time='".date('YmdHis')."'
-							WHERE nr=$appt_nr";
-		return $this->Transact();
+		$user=(string)($_SESSION['sess_user_name'] ?? '');
+		$this->sql="UPDATE $this->tb_appt SET appt_status='done',encounter_nr=?,encounter_class_nr=?,"
+			."history=CONCAT(history,?),modify_id=?,modify_time=? "
+			."WHERE nr=? AND appt_status='pending'";
+		$res=$db->Execute($this->sql,array((int)$this->enc_nr,$class_nr,
+			"Done ".date('Y-m-d H:i:s')." ".$user."\n",$user,date('YmdHis'),$appt_nr));
+		return $res ? true : false;
 	}
 	/**
 	* Gets  basic information of all outpatients.
@@ -2275,7 +2213,8 @@ class Encounter extends Notes {
 	function OutPatientsBasic($dept_nr=0){
 		global $db;
 		//$db->debug=1;
-		if($dept_nr) $cond="e.current_dept_nr=$dept_nr AND";
+		$params=array();
+		if($dept_nr){ $cond="e.current_dept_nr=? AND"; $params[]=(int)$dept_nr; }
 			else $cond='';
 			//$cond='';
 		$this->sql="SELECT e.encounter_nr,e.pid,e.insurance_class_nr,p.title,p.name_last,p.name_first,p.date_birth,p.sex, p.photo_filename,
@@ -2288,12 +2227,12 @@ class Encounter extends Notes {
 									LEFT JOIN $this->tb_notes as n ON (e.encounter_nr=n.encounter_nr AND n.type_nr=6)
 							WHERE $cond e.encounter_class_nr=2 AND
 									e.is_discharged=0  AND
-									e.in_dept<>0 AND e.status NOT IN ($this->dead_stat)
+									(e.in_dept<>0 OR e.status='in_dept' OR e.current_dept_nr NOT IN ('',0)) AND (e.status NOT IN ($this->dead_stat) OR e.status IS NULL)
 							ORDER BY e.encounter_nr";
 							/*							GROUP BY e.encounter_nr,e.pid,e.insurance_class_nr,p.title,p.name_last,p.name_first,p.date_birth,p.sex,
 							p.photo_filename,a.date, a.time,a.urgency,i.LD_var,i.name, n.nr*/
 
-        if($this->res['opb']=$db->Execute($this->sql)) {
+        if($this->res['opb']=$db->Execute($this->sql,$params)) {
             if($this->rec_count=$this->res['opb']->RecordCount()) {
 				 return $this->res['opb'];
 			} else { return FALSE; }
@@ -2324,7 +2263,8 @@ class Encounter extends Notes {
 	function createWaitingOutpatientList($dept_nr=0){
 		global $db;
 		//$db->debug=1;
-		if($dept_nr) $cond="AND current_dept_nr='$dept_nr'";
+		$params=array();
+		if($dept_nr){ $cond="AND current_dept_nr=?"; $params[]=(int)$dept_nr; }
 			else $cond='';
 		$this->sql="SELECT e.encounter_nr, e.encounter_class_nr, e.current_dept_nr,
 									p.pid, p.name_last, p.name_first, p.date_birth, p.sex,
@@ -2333,11 +2273,11 @@ class Encounter extends Notes {
 					LEFT JOIN $this->tb_person AS p ON e.pid=p.pid
 					LEFT JOIN $this->tb_dept AS d ON e.current_dept_nr=d.nr
 				WHERE e.encounter_class_nr='2' AND e.is_discharged=0 $cond
-							AND  e.in_dept=0 AND e.encounter_status <> 'cancelled'
-							AND e.status NOT IN ($this->dead_stat)
+							AND  e.in_dept=0 AND (e.encounter_status <> 'cancelled' OR e.encounter_status IS NULL)
+							AND (e.status NOT IN ($this->dead_stat) OR e.status IS NULL)
 				ORDER BY p.name_last";
 		//echo $sql;
-	    if ($this->res['cwol']=$db->Execute($this->sql)){
+	    if ($this->res['cwol']=$db->Execute($this->sql,$params)){
 		   	if ($this->rec_count=$this->res['cwol']->RecordCount()){
 				return $this->res['cwol'];
 			}else{return FALSE;}
@@ -2366,9 +2306,8 @@ class Encounter extends Notes {
 	    global $db;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT encounter_status,current_ward_nr,current_room_nr,in_ward,current_dept_nr,in_dept,is_discharged,status
-						FROM $this->tb_enc	WHERE encounter_nr=$this->enc_nr AND status NOT IN ($this->dead_stat)";
-		//echo $sql;
-		if($this->res['ast']=$db->Execute($this->sql)) {
+						FROM $this->tb_enc	WHERE encounter_nr=? AND status NOT IN ($this->dead_stat)";
+		if($this->res['ast']=$db->Execute($this->sql,array((int)$this->enc_nr))) {
 		    if($this->rec_count=$this->res['ast']->RecordCount()) {
 				return $this->res['ast'];
 		    } else { return FALSE;}
@@ -2385,25 +2324,26 @@ class Encounter extends Notes {
 	*/
 	function getValue($item, $enr='',$person=FALSE) {
 	    global $db;
-
-	    if($this->is_loaded && isset($this->encounter[$item]) ) {
-		    if(isset($this->encounter[$item])) return $this->encounter[$item];
-		     //   else  return false;
-		} else {
-			if($this->internResolveEncounterNr($enr)){
-				if($person){
-					$this->sql="SELECT p.$item FROM $this->tb_enc AS e, $this->tb_person AS p WHERE e.encounter_nr=$this->enc_nr AND e.pid=p.pid";
-				}else{
-					$this->sql="SELECT $item FROM $this->tb_enc WHERE encounter_nr=$this->enc_nr";
-				}
-
-				if($this->res['ast']=$db->Execute($this->sql)) {
-				    if($this->rec_count=$this->res['ast']->RecordCount()) {
-						return $this->res['ast'];
-				    } else { return FALSE;}
-				} else { return FALSE;}
-			}else{ return false; }
+		$aliases=array('financial_class'=>'financial_class_nr','current_att_dr'=>'current_att_dr_nr');
+		$col=$aliases[$item] ?? $item;
+	    if($this->is_loaded && is_array($this->encounter) && isset($this->encounter[$col])) {
+			return $this->encounter[$col];
 		}
+		if(!$this->internResolveEncounterNr($enr)) return false;
+		$person_fields=array('pid','title','name_last','name_first','name_2','name_3','name_middle','date_birth','sex','addr_str','addr_str_nr','addr_zip','addr_citytown_nr','blood_group','photo_filename','death_date','citizenship','phone_1_nr','cellphone_1_nr');
+		if($person){
+			if(!in_array($col,$person_fields,true)) return FALSE;
+			$this->sql="SELECT p.$col FROM $this->tb_enc AS e, $this->tb_person AS p WHERE e.encounter_nr=? AND e.pid=p.pid";
+		}else{
+			if(!in_array($col,$this->tabfields,true)) return FALSE;
+			$this->sql="SELECT $col FROM $this->tb_enc WHERE encounter_nr=?";
+		}
+		if($this->res['ast']=$db->Execute($this->sql,array((int)$this->enc_nr))) {
+		    if($this->rec_count=$this->res['ast']->RecordCount()) {
+				$row=$this->res['ast']->FetchRow();
+				return is_array($row) ? ($row[$col] ?? FALSE) : FALSE;
+		    } else { return FALSE;}
+		} else { return FALSE;}
 	}
 }
 ?>

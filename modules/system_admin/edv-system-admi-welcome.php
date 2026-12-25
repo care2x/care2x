@@ -49,11 +49,11 @@ $_SESSION['sess_file_return']=basename(__FILE__);
 
 <br><ul>
 <FONT    SIZE=2  FACE="verdana,Arial">
-<?php echo $LDWelcome ?> <FONT    SIZE=3 color=#800000 FACE="Arial"><b><?php echo $_COOKIE[$local_user.$sid];?></b></font>. <p>
+<?php echo $LDWelcome ?> <FONT    SIZE=3 color=#800000 FACE="Arial"><b><?php echo care2x_h($_SESSION['sess_user_name'] ?? $_SESSION['sess_login_userid'] ?? '');?></b></font>. <p>
 <?php echo $LDForeWord ?></font><p>
 
 <p>
-<a href="<?php echo $breakfile ?>" target="_parent"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<a href="<?php echo $breakfile ?>" target="_parent"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 </ul>
 
 <?php

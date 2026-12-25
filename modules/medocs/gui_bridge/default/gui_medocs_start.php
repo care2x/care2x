@@ -16,12 +16,13 @@
  # href for help button
  $smarty->assign('pbHelp',"javascript:gethelp('medocs_start.php')");
 
- $smarty->assign('breakfile',$breakfile);
+ $smarty->assign('breakfile',care2x_h($breakfile ?? ''));
 
  # Window bar title
  $smarty->assign('title',$headframe_title);
 
- if(!isset($encounter_nr) && !isset($pid)){
+ $onLoadJs='';
+ if(empty($encounter_nr) && empty($pid)){
 	$onLoadJs='onLoad="if(document.searchform.searchkey.focus) document.searchform.searchkey.focus();"';
 }
 
@@ -110,7 +111,7 @@ $entry_body_bgcolor='#ffffff';
   </tr>
 </table>
 
- <table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+ <table border=0 cellpadding=10 class="care2x-medocs-search-card">
      <tr>
        <td>
 	   <?php
@@ -130,7 +131,7 @@ $entry_body_bgcolor='#ffffff';
 ?>
 
 <p>
-<a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+<a href="<?php echo care2x_h($breakfile ?? ''); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>
 </ul>
 <p>
 

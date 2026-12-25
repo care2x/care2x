@@ -94,9 +94,9 @@ function ssm(menuId){
 	if (brwsVer>=4) {
 		if (curSubMenu!='') hsm();
 		if (document.all) {
-			eval('document.all.'+menuId).style.visibility='visible';
+			(document.getElementById(menuId)||{}).style && (document.getElementById(menuId).style.visibility='visible');
 		} else {
-			eval('document.'+menuId).visibility='show';
+			document.getElementById(menuId) && (document.getElementById(menuId).style.visibility='visible');
 		}
 		curSubMenu=menuId;
 	}
@@ -106,9 +106,9 @@ function hsm(){
 	else
 	if (brwsVer>=4) {
 		if (document.all) {
-			eval('document.all.'+curSubMenu).style.visibility='hidden';
+			(document.getElementById(curSubMenu)||{}).style && (document.getElementById(curSubMenu).style.visibility='hidden');
 		} else {
-			eval('document.'+curSubMenu).visibility='hide';
+			document.getElementById(curSubMenu) && (document.getElementById(curSubMenu).style.visibility='hidden');
 		}
 		curSubMenu='';
 	}
@@ -156,10 +156,10 @@ var brwsVer=parseInt(navigator.appVersion);var timer;var curSubMenu='';
 <input type="hidden" name="pmonth" value="<?php echo $pmonth ?>">
 <input type="hidden" name="pyear" value="<?php echo $pyear ?>">
 <p>
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> width=99 height=24 align="absmiddle" alt="<?php echo $LDSave ?>">
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="javascript:document.plist.reset()" title="<?php echo $LDReset ?>"><img <?php echo createLDImgSrc($root_path,'reset.gif','0','absmiddle') ?>></a>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="javascript:document.plist.reset()" title="<?php echo $LDReset ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDReset','Reset'),''); ?></a>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="op-logbuch-material-list.php?<?php echo $globdata ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0','absmiddle') ?> alt="<?php echo $LDCancel ?>"></a>
+<a href="op-logbuch-material-list.php?<?php echo $globdata ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 </form>
 
 

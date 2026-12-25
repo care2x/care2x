@@ -10,7 +10,7 @@
 {{* $sPopWin2 = link to pop the personnel list for duty 2 *}}
 
 <tr {{$sRowClass}}>
-	<td>{{$iDayNr}}</td>
+	<td>{{$iDayNr|h}}</td>
 	<td>{{$LDShortDay}}</td>
 	<td><nobr>{{$sIcon1}}&nbsp{{$sInput1}}</nobr></td>
 	<td>{{$sPopWin1}}</td>

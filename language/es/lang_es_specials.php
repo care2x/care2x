@@ -271,4 +271,8 @@ $LDMainMenuTree = 'Estilos del menú principal';
 $LDMainMenuTreeTxt = 'Seleccione el estilo del menú principal';
 $LDStyle = 'Estilo';
 $LDRefreshBrowser = 'Actualice la página de su navegador para ver los cambios';
+$LDImmunizationMngr='Inmunización';
+$LDImmunizationMngrTxt='Inmunización';
+$LDStartNew='Empezar nuevo';
+$LDLogIn='Iniciar sesión';
 ?>

@@ -10,16 +10,22 @@ error_reporting($ErrorLevel);
 *
 * See the file "copy_notice.txt" for the licence notice
 */
-define('LANG_FILE','doctors.php');
+define('LANG_FILE','or.php');
+$LDStandbyPerson='Standby';
+$LDOnCall=$LDOnCall ?? 'On call';
+$LDFullDay=$LDFullDay ?? array('Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 require_once($root_path.'include/core/inc_date_format_functions.php');
 
 require_once($root_path.'include/care_api_classes/class_personell.php');
+$month = $month ?? date('n');
+$year = $year ?? date('Y');
 $pers_obj=new Personell;
-$nurses=&$pers_obj->getNursesOfDept($dept_nr);
+$nurses=$pers_obj->getNursesOfDept($dept_nr);
 
+$elemid = $elemid ?? 0;
 $wkday=date("w",mktime(0,0,0,$month,$elemid+1,$year));
 ?>
 
@@ -40,8 +46,8 @@ function closethis()
 function addelem(elem,hid,last,first,b,nr)
 {
 
-	eval("window.opener.document.forms[0].elements[elem].value=last+','+first;");
-	eval("window.opener.document.forms[0].elements[hid].value=nr;");
+	window.opener.document.forms[0].elements[elem].value=last+','+first;
+	window.opener.document.forms[0].elements[hid].value=nr;
 
 }
 
@@ -83,7 +89,7 @@ echo ' '.$LDOn.'<br>';
  echo '<font color=navy>';
 /* if($month<10) echo '0'.$month; else echo $month;
 */
- echo formatDate2Local($year.'-'.$month.'-'.($elemid+1),$date_format);
+ echo care2x_h(formatDate2Local($year.'-'.$month.'-'.($elemid+1),$date_format));
 
  echo '</font> '.$LDFullDay[$wkday];
 ?>
@@ -98,10 +104,10 @@ if($pers_obj->record_count){
 
     while($row=$nurses->FetchRow()){
 	    echo '
-	    <a href="#" onClick="addelem(\''.$mode.$elemid.'\',\'h'.$mode.$elemid.'\',\''.ucfirst($row['name_last']).'\',\''.ucfirst($row['name_first']).'\',\''.$row['date_birth'].'\',\''.$row['personell_nr'].'\')">
+	    <a href="#" onClick="addelem(\''.care2x_h($mode).care2x_h($elemid).'\',\'h'.care2x_h($mode).care2x_h($elemid).'\',\''.care2x_h(ucfirst($row['name_last'])).'\',\''.care2x_h(ucfirst($row['name_first'])).'\','.care2x_h(json_encode($row['date_birth'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).','.care2x_h(json_encode($row['personell_nr'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">
 	    <img ';
 	    if ($mode=="a") echo createComIcon($root_path,'mans-gr.gif','0') ; else echo  createComIcon($root_path,'mans-red.gif','0');
-	    echo '> '.ucfirst($row['name_last']).', '.ucfirst($row['name_first']).'</a>
+	    echo '> '.care2x_h(ucfirst($row['name_last'])).', '.care2x_h(ucfirst($row['name_first'])).'</a>
 	    <br>';
     }
     echo '
@@ -112,12 +118,12 @@ else
     echo '<form><font face="verdana,arial" size=2>
     <img '.createMascot($root_path,'mascot1_r.gif','0','left').'  > '.$LDNoPersonList.'
     <p>
-    <input type="button" value="'.$LDCreatePersonList.'" onClick="window.opener.location.href=\'nursing-or-dienst-personalliste.php?sid='.$sid.'&lang='.$lang.'&dept_nr='.$dept_nr.'&pmonth='.$month.'&pyear='.$year.'&retpath='.$retpath.'&ipath=plan\';window.opener.focus();window.close();">
+    <input type="button" value="'.$LDCreatePersonList.'" onClick="window.opener.location.href=\'nursing-or-dienst-personalliste.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&dept_nr='.care2x_h(rawurlencode((string)($dept_nr))).'&pmonth='.care2x_h(rawurlencode((string)($month))).'&pyear='.care2x_h(rawurlencode((string)($year))).'&retpath='.care2x_h(rawurlencode((string)($retpath))).'&ipath=plan\';window.opener.focus();window.close();">
     </form>';
 }
 ?>
 <p><br>
-<a href="javascript:closethis()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWindow ?>"></a>
+<a href="javascript:closethis()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 </BODY>
 

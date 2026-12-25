@@ -1,0 +1,41 @@
+<?php
+/* 2003-04-27 EL */
+$LDInsuranceCo='Kampuni ya bima';
+$LDInsuranceCoName='Jina la kampuni ya bima';
+$LDInsuranceCoID='Nambari ya utambulisho wa kampuni ya bima';
+$LDMainPhoneNr='Nambari ya simu';
+$LDMainFaxNr='Nambari ya faksi';
+$LDAuxPhoneNr='Nambari ya simu (ya ziada)';
+$LDAuxFaxNr='Nambari ya faksi (ya ziada)';
+$LDAddress='Anwani kuu';
+$LDEmailAddress='Anwani ya barua pepe';
+$LDMailingAddress='Anwani ya posta';
+$LDBillingAddress='Anwani ya bili';
+$LDContactPerson='Mtu wa kuwasiliana naye';
+$LDContactPersonPhoneNr='Nambari ya simu ya mtu wa kuwasiliana naye';
+$LDContactPersonFaxNr='Nambari ya faksi ya mtu wa kuwasiliana naye';
+$LDContactPersonEmailAddr='Anwani ya barua pepe ya mtu wa kuwasiliana naye.';
+$LDPlsEnterInfo='Tafadhali ingiza taarifa';
+$LDAlertFirmID='Nambari ya utambulisho wa kampuni ya bima haipo!';
+$LDAlertFirmName='Jina la kampuni ya bima halipo!';
+$LDAlertBillingAddress='Anwani ya bili haipo!';
+$LDAlertMailingAddress='Anwani ya posta haipo!';
+$LDEnterAllFields='Tafadhali jaza sehemu zote zilizo na alama <font color="red"><b>*</b></font>';
+$LDFirmID='Nambari ya utambulisho wa kampuni';
+$LDNeedEmptyFormPls='Nahitaji fomu tupu tafadhali.';
+$LDData='Data';
+$LDNewData='Data mpya';
+$LDUpdateData='Sasisha data';
+$LDListAll='Orodhesha zote';
+$LDFirmExists='Nambari ya utambulisho wa kampuni ya bima tayari ipo kwenye hifadhidata.';
+$LDDataNoSave='Data iliyoingizwa haiwezi kuhifadhiwa.';
+$LDPlsChangeFirmID='Tafadhali ingiza nambari tofauti ya utambulisho wa kampuni';
+$LDFirmInfoSaved='Data ya kampuni imehifadhiwa kwa mafanikio.';
+$LDPlsCheckData='Tafadhali kagua data.';
+$LDManager='Meneja';
+$LDNewDataTxt='Ingiza data mpya ya kampuni ya bima';
+$LDListAllTxt='Orodhesha kampuni zote za bima zilizopo';
+$LDSearch='Tafuta';
+$LDSearchTxt='Tafuta kampuni ya bima';
+$LDSearchPrompt='Tafadhali ingiza jina la kampuni, nambari ya utambulisho, au anwani ya barua pepe';
+?>

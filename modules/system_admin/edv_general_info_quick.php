@@ -24,11 +24,12 @@ require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 
 # Save data if save mode
+care2x_require_post_for_modes($mode ?? '',array('save')); // Stage 5: POST-only save (form is method=post; CSRF enforced centrally)
 if(isset($mode) && $mode=='save'){
 
 	$filter='main_info_'; # The index filter
 	$numeric=FALSE; # Values are not strictly numeric
-	$addslash=TRUE; # Slashes should be added to the stored values
+	$addslash=FALSE; # Bound parameters store values verbatim (no addslashes)
 
 	# Save the configuration
 	$glob_obj->saveConfigArray($_POST,$filter,$numeric,'',$addslash);
@@ -83,22 +84,22 @@ $smarty->assign('LDAddress',$LDAddress);
 $smarty->assign('LDEmail',$LDEmail);
 
 # Assign input values
-$smarty->assign('main_info_police_nr',$GLOBAL_CONFIG['main_info_police_nr']);
-$smarty->assign('main_info_fire_dept_nr',$GLOBAL_CONFIG['main_info_fire_dept_nr']);
-$smarty->assign('main_info_emgcy_nr',$GLOBAL_CONFIG['main_info_emgcy_nr']);
-$smarty->assign('main_info_phone',$GLOBAL_CONFIG['main_info_phone']);
-$smarty->assign('main_info_fax',$GLOBAL_CONFIG['main_info_fax']);
-$smarty->assign('main_info_address',$GLOBAL_CONFIG['main_info_address']);
-$smarty->assign('main_info_email',$GLOBAL_CONFIG['main_info_email']);
+$smarty->assign('main_info_police_nr',care2x_h($GLOBAL_CONFIG['main_info_police_nr'] ?? ''));
+$smarty->assign('main_info_fire_dept_nr',care2x_h($GLOBAL_CONFIG['main_info_fire_dept_nr'] ?? ''));
+$smarty->assign('main_info_emgcy_nr',care2x_h($GLOBAL_CONFIG['main_info_emgcy_nr'] ?? ''));
+$smarty->assign('main_info_phone',care2x_h($GLOBAL_CONFIG['main_info_phone'] ?? ''));
+$smarty->assign('main_info_fax',care2x_h($GLOBAL_CONFIG['main_info_fax'] ?? ''));
+$smarty->assign('main_info_address',care2x_h($GLOBAL_CONFIG['main_info_address'] ?? ''));
+$smarty->assign('main_info_email',care2x_h($GLOBAL_CONFIG['main_info_email'] ?? ''));
 
 # Create and assign save button
-$smarty->assign('sSave','<input type="image" '.createLDImgSrc($root_path,'savedisc.gif','0').'>
-	<input type="hidden" name="sid" value="'.$sid.'">
-	<input type="hidden" name="lang" value="'.$lang.'">
+$smarty->assign('sSave',''.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')).'
+	<input type="hidden" name="sid" value="'.care2x_h($sid).'">
+	<input type="hidden" name="lang" value="'.care2x_h($lang).'">
 	<input type="hidden" name="mode" value="save">');
 
 # Cancel button
-$smarty->assign('sCancel','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'cancel.gif','0').'></a>');
+$smarty->assign('sCancel','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'</a>');
 
 # Assign template as include file to the mainframe template
 

@@ -55,22 +55,24 @@ $dbtable='care_ward';
 				FROM $dbtable
 				WHERE is_temp_closed IN ('',0)
 							AND status NOT IN ('hide','delete','void','inactive')
-							AND date_create<='$s_date' ";
+							AND date_create<=? ";
+    $sql_params=array($s_date);
     //gjergji - show only info on my departement
-	if(isset($_SESSION['department_nr']) && !empty($_SESSION['department_nr']) ) {
-		$sql.=" AND ( ";
-		$tmp = '';
-		foreach($_SESSION['department_nr'] as $val) {
-			$tmp .= "dept_nr = " . (int)$val . " OR ";
-		}
-		$sql .= substr($tmp,0,-4);
-		$sql .= " ) ";
-    }
+    # Stage 5: normalize scalar/array session dept list and bind
+    # it; only add the condition when non-empty (a scalar value
+    # previously produced a broken "AND ( )").
+	$dept_list=array();
+	foreach((array)($_SESSION['department_nr'] ?? array()) as $val){
+		if((int)$val>0) $dept_list[]=(int)$val;
+	}
+	if(!empty($dept_list)){
+		$sql.=" AND dept_nr IN (".implode(',',array_fill(0,count($dept_list),'?')).")";
+		$sql_params=array_merge($sql_params,$dept_list);
+	}
 		$sql .=	" ORDER BY nr";
-		//echo $sql.'<p>';
-	if($wards=$db->Execute($sql)){
+	if($wards=$db->Execute($sql,$sql_params)){
 		$rows=$wards->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
 
 	# Get the rooms� info
@@ -78,29 +80,32 @@ $dbtable='care_ward';
 			FROM $dbtable AS w LEFT JOIN care_room AS r   ON r.ward_nr=w.nr
 			WHERE w.is_temp_closed IN ('',0)
 				AND w.status NOT IN ('hide','delete','void','inactive')
-				AND w.date_create<='$s_date'
+				AND w.date_create<=?
 			GROUP BY w.nr
 			ORDER BY w.nr";
-		//echo $sql.'<p>';
-	if($rooms=$db->Execute($sql)){
+	if($rooms=$db->Execute($sql,array($s_date))){
 		$roomcount=$rooms->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
 	# Get the today�s occupancy
   $sql="SELECT  COUNT(l.location_nr) AS maxoccbed, w.nr AS ward_nr
           FROM $dbtable AS w
      LEFT JOIN care_encounter_location AS l ON l.group_nr=w.nr AND l.type_nr=5 ";
-  if($is_today)
-   $sql.=" AND '$s_date'>=l.date_from AND l.date_to = '$dbf_nodate'";
-  else
-   $sql.=" AND '$s_date'>= l.date_from AND '$s_date' <='".date('Y-m-d')."' AND ('$s_date'<=l.date_to OR l.date_to = '$dbf_nodate')";
-
-  $sql.=" WHERE  w.is_temp_closed IN('',0) AND w.status NOT IN ('hide','delete','void','inactive')   AND w.date_create<='$s_date' ";
+  $sql_params=array();
+  if($is_today){
+   $sql.=" AND ?>=l.date_from AND (l.date_to IS NULL OR l.date_to = ?)";
+   $sql_params=array($s_date,$dbf_nodate);
+  }else{
+   $sql.=" AND ?>= l.date_from AND ? <='".date('Y-m-d')."' AND (?<=l.date_to OR l.date_to = ? OR l.date_to IS NULL)";
+   $sql_params=array($s_date,$s_date,$s_date,$dbf_nodate);
+  }
+  $sql.=" WHERE  w.is_temp_closed IN('',0) AND w.status NOT IN ('hide','delete','void','inactive')   AND w.date_create<=? ";
+  $sql_params[]=$s_date;
   $sql.="	GROUP BY w.nr ORDER BY w.nr";
-	if($occbed=$db->Execute($sql)){
+	if($occbed=$db->Execute($sql,$sql_params)){
 	 	//echo $sql;
 		$bedcount=$occbed->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
    /**
  * LOAD Smarty
@@ -159,14 +164,12 @@ $dbtable='care_ward';
   /* Load the common icons */
   $img_mans_gr=createComIcon($root_path,'mans-gr.gif','0','absmiddle');
   $img_mans_red=createComIcon($root_path,'mans-red.gif','0','absmiddle');
-  $img_statbel=createComIcon($root_path,'statbel2.gif','0','absmiddle');
 
 
   $randombett=0;
   $randommaxbett=0;
   $frei=0;
 
-  // srand(time());
 
   $sWardrows = "";
 
@@ -237,7 +240,7 @@ $dbtable='care_ward';
 	if($is_today){
 		echo '
 			<a href="javascript:statbel(\'1\',\''.$result['nr'].'\',\''.$result['ward_id'].'\')" title="'.str_replace("~station~",$result['name'],$LDEditStation).'" >
-			<img '.$img_statbel.' alt="'.str_replace("~station~",$result['name'],$LDEditStation).'" border="0"></a>';
+			'.createCssButton(str_replace("~station~",$result['name'],$LDEditStation),'',array('title'=>str_replace("~station~",$result['name'],$LDEditStation))).'</a>';
 	}
  	if($is_today){
 		echo '</a>';
@@ -269,12 +272,12 @@ $dbtable='care_ward';
  $smarty->assign('LDBedNr',$LDBedNr);
  $smarty->assign('LDOptions',$LDOptions);
 
+ $sWardrows = $sWardrows ?? '';
  $smarty->assign('WardRows',$sWardrows);
 
 // $smarty->assign('maxbed',$roomrow['maxbed']);
 // $smarty->assign('LINKstatbel','javascript:statbel(\'1\',\''.$result['nr'].'\',\''.$result['ward_id'].'\')' );
 // $smarty->assign('altImg_statbel',str_replace("~station~",$result['name'],$LDEditStation));
-// $smarty->assign('gifImg_statbel',$img_statbel);
 
  /**
  * IF ($is_today)
@@ -294,9 +297,9 @@ $dbtable='care_ward';
 	$smarty->assign('from', '');
 }
  $smarty->assign('LINKArchiv','nursing-station-archiv.php'.URL_APPEND.'&pyear='.$pyear.'&pmonth='.$pmonth);
- $smarty->assign('pbBack2',createLDImgSrc($root_path,'back2.gif','0') );
+ $smarty->assign('pbBack2',createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'') );
  /* ELSE */
- $smarty->assign('pbClose2',createLDImgSrc($root_path,'close2.gif','0') );
+ $smarty->assign('pbClose2',createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'') );
  $smarty->assign('breakfile',$breakfile);
 
  # Assign nr of wards available

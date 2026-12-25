@@ -1,6 +1,21 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$thisfile = $thisfile ?? '';
+$firm_id = $firm_id ?? '';
+$name = $name ?? '';
+$addr = $addr ?? '';
+$addr_mail = $addr_mail ?? '';
+$addr_billing = $addr_billing ?? '';
+$addr_email = $addr_email ?? '';
+$phone_main = $phone_main ?? '';
+$phone_aux = $phone_aux ?? '';
+$fax_main = $fax_main ?? '';
+$fax_aux = $fax_aux ?? '';
+$contact_person = $contact_person ?? '';
+$contact_email = $contact_email ?? '';
+$contact_phone = $contact_phone ?? '';
+$contact_fax = $contact_fax ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -36,12 +51,12 @@ if(!isset($mode)){
 		{
 			//$db->debug=true;
 			/* Validate important data */
-			$_POST['firm_id']=trim($_POST['firm_id']);
-			$_POST['name']=trim($_POST['name']);
+			$_POST['firm_id']=trim(($_POST['firm_id'] ?? ''));
+			$_POST['name']=trim(($_POST['name'] ?? ''));
 			if(!(empty($_POST['firm_id'])||empty($_POST['name']))){
 
 				# Check if insurance ID exists
-				if($ins_obj->FirmIDExists($_POST['firm_id'])){
+				if($ins_obj->FirmIDExists(($_POST['firm_id'] ?? ''))){
 
 				# Notify
 					$mode='firm_exists';
@@ -220,8 +235,8 @@ if(!empty($mode)){
     <td class="adm_input"><input type="text" name="contact_fax" size=50 maxlength=60 value="<?php echo $contact_fax ?>"><br></td>
   </tr>
   <tr>
-    <td><input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>></td>
-    <td  align=right><a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a></td>
+    <td><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?></td>
+    <td  align=right><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a></td>
   </tr>
 </table>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">

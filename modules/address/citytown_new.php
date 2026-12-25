@@ -38,12 +38,12 @@ if(!isset($mode)){
 			#
 			# Validate important data
 			#
-			$_POST['name']=trim($_POST['name']);
+			$_POST['name']=trim(($_POST['name'] ?? ''));
 			if(!empty($_POST['name'])){
 				#
 				# Check if address exists
 				#
-				if($address_obj->CityTownExists($_POST['name'],$_POST['iso_country_id'])){
+				if($address_obj->CityTownExists(($_POST['name'] ?? ''),($_POST['iso_country_id'] ?? ''))){
 					#
 					# Do notification
 					#
@@ -212,8 +212,8 @@ if (!isset($info_url)) $info_url='';
     <td class="adm_input"><input type="text" name="info_url" size=50 maxlength=60 value="<?php echo $info_url ?>"><br></td>
   </tr>
   <tr>
-    <td class=pblock><input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>></td>
-    <td  align=right><a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a></td>
+    <td class=pblock><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?></td>
+    <td  align=right><?php echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDCancel','Cancel'),$breakfile); ?></td>
   </tr>
 </table>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">

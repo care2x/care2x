@@ -65,10 +65,11 @@ class Registry {
 		    return false; 
 	    } else {
 	
-	        if ($this->result=$db->Execute("SELECT $type FROM $this->tb WHERE registry_id='$this->id'")) {
+	        if(!preg_match('/^[a-z0-9_]+$/i',(string)$type)) return false;
+	        if ($this->result=$db->Execute("SELECT `$type` FROM $this->tb WHERE registry_id=?",array((string)$this->id))) {
 		        if ($this->result->RecordCount()) {
 		            $this->row=$this->result->FetchRow();
-			        return $this->row[$type];
+			        return is_array($this->row) ? ($this->row[$type] ?? false) : false;
 			    } else {
 			        return false;
 			    }

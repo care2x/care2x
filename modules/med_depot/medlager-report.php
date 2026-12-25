@@ -19,7 +19,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 
 # Create a core object
 require_once($root_path.'include/care_api_classes/class_core.php');
-$core =  Core;
+$core = new Core;
 
 $thisfile='medlager-report.php';
 
@@ -54,8 +54,8 @@ if(($report!=NULL)||($mode!=''))
 							'$report_date',
 							'$report_time',
 							'pending',
-							'Created: ".$_SESSION['sess_user_name']." ".date('Y-m-d H:i:s')."\n\r',
-							'".$_SESSION['sess_user_name']."',
+							'Created: ".($_SESSION['sess_user_name'] ?? '')." ".date('Y-m-d H:i:s')."\n\r',
+							'".($_SESSION['sess_user_name'] ?? '')."',
 							'".date('YmdHis')."'
 						)";
 
@@ -131,9 +131,9 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>"  height="10" >
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp;<?php echo "$LDMedDepot - $LDReport" ?></STRONG></FONT></td>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="10" align=right>
-<a href="#" onClick=history.back(1)><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a
-href="javascript:gethelp('products_db.php','report','<?php echo $mode ?>','<?php echo $cat ?>','<?php echo $update ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a
-href="<?php echo $breakfile ?>?sid=<?php echo "$sid&lang=$lang" ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></td></tr>
+<a href="#" onClick=history.back(1)><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a
+href="javascript:gethelp('products_db.php','report','<?php echo $mode ?>','<?php echo $cat ?>','<?php echo $update ?>')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
+href="<?php echo $breakfile ?>?sid=<?php echo "$sid&lang=$lang" ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td></tr>
 <tr valign=top >
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2><p><br>
 <ul>
@@ -177,7 +177,7 @@ echo '</font>
 <tr>
 <td bgcolor="#dddddd"><FONT    SIZE=-1  FACE="Arial">
 
-<?php echo $LDReporter ?>:<br><input type="text" name="reporter" size=30 value="<?php echo $_COOKIE[$local_user.$sid]; ?>"> <p>
+<?php echo $LDReporter ?>:<br><input type="text" name="reporter" size=30 value="<?php echo ($_COOKIE[$local_user.$sid] ?? ''); ?>"> <p>
 <?php echo $LDPersonellNr ?>:<br><input type="text" name="id_nr" size=30>
 <input type="hidden" name="report_date" value="<?php echo date('Y-m-d') ?>" >
 <input type="hidden" name="report_time" value= "<?php echo date('H:i:s') ?>">
@@ -192,7 +192,7 @@ echo '</font>
 <p>
 <!-- <input type="submit" name="versand" value="<?php echo $LDSend ?>"  >
  -->
- <input type="image" <?php echo createLDImgSrc($root_path,'abschic.gif','0','absmiddle') ?>>
+ <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSend','Send')); ?>
 <input type="reset" value="<?php echo $LDResetAll ?>" >&nbsp;&nbsp;&nbsp;
 </form>
 
@@ -211,7 +211,7 @@ if($mode=='sent')
 else
 {
 ?>
-<a href="<?php echo $breakfile ?>?sid=<?php echo "$sid&lang=$lang&userck=$userck" ?>" ><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  height=24  align="middle"></a>
+<a href="<?php echo $breakfile ?>?sid=<?php echo "$sid&lang=$lang&userck=$userck" ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php
 }
 ?>

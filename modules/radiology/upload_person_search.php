@@ -19,7 +19,7 @@ define('LANG_FILE','radio.php');
 # Resolve the local user based on the origin of the script
 require_once('include/inc_local_user.php');
 //define('NO_2LEVEL_CHK',1);
-$local_user='radio_user';
+$local_user='ck_radio_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 # Set break file

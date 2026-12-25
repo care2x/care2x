@@ -144,16 +144,19 @@ $LDInfoCat[2]='Heating';
 $LDInfoCat[3]='Disposal';
 $LDInfoCat[4]='EDP';
 $LDInfoCat[5]='Computer IP addresses';
-$LDInfoCat[6]='Printing;
-$LDInfoCat[7]=Printer';
-$LDInfoCat[8]='Environment management;
-$LDInfoCat[9]=Maintenance';
+$LDInfoCat[6]='Printing';
+$LDInfoCat[7]='Printer';
+$LDInfoCat[8]='Environment management';
+$LDInfoCat[9]='Maintenance';
 $LDInfoCat[10]='Cleaning';
 $LDInfoCat[11]='Electricity';
 $LDInfoCat[12]='Telephone system';
-$LDInfoCat[13]='Water;
-$LDInfoCat[14]=Supply';
+$LDInfoCat[13]='Water';
+$LDInfoCat[14]='Supply';
 $LDNoFound='I found nothing that corresponds to the search keyword. <br>Please try it again and enter some more information.';
 /* 2003-02-11*/
 $LDCancel='Cancel';
+
+$LDShowReport='Show report';
+$LDAckecho='Acknowledge and print request';
 ?>

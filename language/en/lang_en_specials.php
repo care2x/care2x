@@ -290,6 +290,10 @@ $LDNoIconTxt = 'Shows no icons in submenus. Display of icons is suppressed';
 #2004-07-29
 $LDMainMenuTree = 'Main Menu Styles';
 $LDMainMenuTreeTxt = 'Select the main menu style';
+$LDDesktop = 'Desktop';
+$LDDesktopTxt = 'Select the desktop background image';
 $LDStyle = 'Style';
 $LDRefreshBrowser = 'Refresh your browser to see the change(s)';
+$LDStartNew='Start new';
+$LDLogIn='Log in';
 ?>

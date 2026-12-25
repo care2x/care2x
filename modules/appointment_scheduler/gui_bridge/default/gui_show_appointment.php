@@ -7,22 +7,20 @@ $tbg= 'background="'.$root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg.'"'
 function cancelAppointment(nr) {
 	if(confirm('<?php echo $LDSureCancelAppt; ?>')){
 		if(reason=prompt('<?php echo $LDEnterCancelReason; ?>','')){
-			window.location.href="<?php echo $thisfile.URL_REDIRECT_APPEND."&currYear=$currYear&currMonth=$currMonth&currDay=$currDay&target=$target&mode=appt_cancel&nr="; ?>"+nr+"&reason="+reason;
+			var f=document.createElement('form');f.method='post';f.action='<?php echo $thisfile.URL_REDIRECT_APPEND; ?>';
+			var fields={mode:'appt_cancel',nr:nr,reason:reason,pid:'<?php echo (int)($_SESSION['sess_pid'] ?? 0); ?>',target:'<?php echo care2x_h((string)($target ?? '')); ?>',currYear:'<?php echo care2x_h((string)($currYear ?? '')); ?>',currMonth:'<?php echo care2x_h((string)($currMonth ?? '')); ?>',currDay:'<?php echo care2x_h((string)($currDay ?? '')); ?>',care2x_csrf_token:'<?php echo care2x_csrf_token(); ?>'};
+			for(var k in fields){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=fields[k];f.appendChild(i);}
+			document.body.appendChild(f);f.submit();
 		}
 	}
 }
-function checkApptDate(d,e,n){
-	fg=false;
-	if(d=="<?php echo date('Y-m-d'); ?>"){
-		fg=true;
-	}else{
-		if (confirm("<?php echo $LDAppointNotToday.'\n'.$LDSureAdmitAppoint; ?>")){
-			fg=true;
-		}
-	}
-	if(fg){
-		window.location.href="<?php echo $root_path.'modules/registration_admission/aufnahme_start.php'.URL_REDIRECT_APPEND; ?>&pid=<?php echo $_SESSION['sess_pid'] ?>&origin=patreg_reg&encounter_class_nr="+e+"&appt_nr="+n;
-	}
+function checkApptDate(d){
+	/* Confirm only; the Admit form POSTs pid/encounter_class_nr/
+	   appt_nr (row values, never sess_pid). POST lets
+	   aufnahme_start.php complete the appointment when the
+	   patient already has an open encounter, CSRF-checked. */
+	if(d=="<?php echo date('Y-m-d'); ?>") return true;
+	return confirm("<?php echo $LDAppointNotToday.'\n'.$LDSureAdmitAppoint; ?>");
 }
 
 //  Script End -->
@@ -106,14 +104,21 @@ while($row=$result->FetchRow()){
 		if($row['appt_status']=='pending'){
 			if(!$row['death_date']||$row['death_date']==DBF_NODATE){
 	?>
-	<a href="<?php echo $editorfile.URL_APPEND.'&pid='.$row['pid'].'&target=&mode=select&nr='.$row['nr']; ?>"><img <?php echo createLDImgSrc($root_path,'edit_sm.gif','0'); ?>></a> <br>
-<!-- 	<a href="<?php echo $root_path.'modules/registration_admission/aufnahme_start.php'.URL_APPEND; ?>&pid=<?php echo $row['pid'] ?>&origin=patreg_reg&encounter_class_nr=<?php echo $row['encounter_class_nr']; ?>&appt_nr=<?php echo $row['nr']; ?>"><img <?php echo createLDImgSrc($root_path,'admit_sm.gif','0'); ?>></a> <br>
- -->		<a href="javascript:checkApptDate('<?php echo $row['date'] ?>','<?php echo $row['encounter_class_nr'] ?>','<?php echo $row['nr'] ?>' )"><img <?php echo createLDImgSrc($root_path,'admit_sm.gif','0'); ?>></a> <br>
+	<?php echo createCssButton(care2xLangLabel($root_path,$lang,'specials','LDEdit','Edit'),$editorfile.URL_APPEND.'&pid='.$row['pid'].'&target=&mode=select&nr='.$row['nr']); ?> <br>
+<!-- 	<a href="<?php echo $root_path.'modules/registration_admission/aufnahme_start.php'.URL_APPEND; ?>&pid=<?php echo $row['pid'] ?>&origin=patreg_reg&encounter_class_nr=<?php echo $row['encounter_class_nr']; ?>&appt_nr=<?php echo $row['nr']; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit'),''); ?></a> <br>
+ -->		<form method="post" action="<?php echo $root_path.'modules/registration_admission/aufnahme_start.php'.URL_APPEND; ?>" onsubmit="return checkApptDate('<?php echo $row['date'] ?>')" style="display:inline">
+		<input type="hidden" name="pid" value="<?php echo (int)$row['pid'] ?>">
+		<input type="hidden" name="origin" value="patreg_reg">
+		<input type="hidden" name="encounter_class_nr" value="<?php echo (int)$row['encounter_class_nr'] ?>">
+		<input type="hidden" name="current_dept_nr" value="<?php echo (int)($row['to_dept_nr'] ?? 0) ?>">
+		<input type="hidden" name="appt_nr" value="<?php echo (int)$row['nr'] ?>">
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit')); ?>
+		</form> <br>
 
 	<?php
 			}
 	?>
-	<a href="javascript:cancelAppointment(<?php echo $row['nr']; ?>)"><img <?php echo createLDImgSrc($root_path,'cancel_sm.gif','0'); ?>></a>
+	<?php echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDCancelAppt','Cancel appt.'),'javascript:cancelAppointment('.$row['nr'].')'); ?>
 	<?php
 		}else{
 			echo '&nbsp;';

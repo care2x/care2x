@@ -2,6 +2,7 @@
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
+$custom_lang_file = $custom_lang_file ?? '';
 if (file_exists($custom_lang_file)) {include "./lang_en_custom.php";}
 
 /**
@@ -16,7 +17,10 @@ $lang_tables=array('actions.php');
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if($edit&&!$_COOKIE[$local_user.$sid]) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
+if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
 $thisfile=basename(__FILE__);
 $breakfile="nursing-station-patientdaten.php?sid=$sid&lang=$lang&station=$station&pn=$pn&edit=$edit";
@@ -53,7 +57,7 @@ if($dblink_ok)
 
 		if(($indatetime_date)){
 
-		if ($_POST['editid'] != "") {
+		if (($_POST['editid'] ?? '') != "") {
 
 		    // Load the editor functions
 			include_once($root_path.'modules/news/includes/inc_editor_fx.php');
@@ -69,9 +73,9 @@ if($dblink_ok)
 			$stmt = Database::pdo()->prepare($updateSql);
 			$stmt->execute([
 				':indatetime' => $indatetime_date." ".$indatetime_time,
-				':turntime' => $_POST['turntime'],
-				':position' => $_POST['pos'],
-				':createid' => $_SESSION['sess_login_userid'],
+				':turntime' => ($_POST['turntime'] ?? ''),
+				':position' => ($_POST['pos'] ?? ''),
+				':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 				':nr' => $editid
 			]);
 			if ($stmt->rowCount() > 0) { $saved = true; }
@@ -85,7 +89,7 @@ if($dblink_ok)
 			// Prepare  the date
 			$indatetime_date=formatDate2STD($indatetime_date,$date_format);
 			//$indatetime_time=$_POST['indatetime_time'].':00';
-			$indatetime_time=date("h:i",strtotime($_POST['turntime']));
+			$indatetime_time=date("h:i",strtotime(($_POST['turntime'] ?? '')));
 			// first, check if this date has been added before
 
 
@@ -94,17 +98,17 @@ if($dblink_ok)
 			$stmt = Database::pdo()->prepare($insertSql);
 			$stmt->execute([
 				':encounter_nr' => $pn,
-				':createid' => $_SESSION['sess_login_userid'],
+				':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 				':indatetime' => $indatetime_date." ".$indatetime_time,
-				':time' => $_POST['turntime'],
-				':position' => $_POST['pos']
+				':time' => ($_POST['turntime'] ?? ''),
+				':position' => ($_POST['pos'] ?? '')
 			]);
 			if (Database::pdo()->lastInsertId()) { $saved = true; }
 
 
 			//echo $q;
 
-			echo mysql_error();
+			
 
 
 
@@ -112,7 +116,7 @@ if($dblink_ok)
 
 		} else {
 						$saved=false;
-					echo "<p>$report_obj->sql$LDDbNoSave";
+					echo "<p>"."$LDDbNoSave";
 		}
 
 
@@ -133,7 +137,7 @@ if($dblink_ok)
 }
 
 else{
-	echo "$LDDbNoLink<br>$sql<br>";
+	echo "$LDDbNoLink<br>"."<br>";
 }
 
 
@@ -148,19 +152,19 @@ else{
  $smarty = new smarty_care('nursing');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle',"$TC_title $station");
+ $smarty->assign('sToolbarTitle',care2x_h($TC_title)." ".care2x_h($station));
 
  # hide return button
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','','$station','$TC_title')");
+ $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($TC_title,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$TC_title $station");
+ $smarty->assign('sWindowTitle',care2x_h($TC_title)." ".care2x_h($station));
 
  # Body Onload JS
  $sOnLoadJs ='onLoad="if (window.focus) window.focus();';
@@ -180,6 +184,7 @@ div.fva2_ml3 {font-size: 12; margin-left: 3; }
 div.fa2_ml3 {font-size: 12; margin-left: 3; }
 </style>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script language="javascript">
 <!--
   var urlholder;
@@ -228,8 +233,8 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo $_COOKIE[$local_user.$sid].'"' ?>;
-	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
+	urlholder="nursing-station.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&route=validroute&patient=" + patientID + "&user=<?php echo (care2x_h($_COOKIE[$local_user.$sid] ?? '')).'"' ?>;
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Charts and records');}else{patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 function sethilite(d){
 	d.focus();
@@ -262,14 +267,14 @@ ob_start();
 <tr  valign="top">
 <td colspan=4 bgcolor="#99ccff"  width="50%">
 <?php
-echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.$sid.'&lang='.$lang.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>';
+echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>';
 ?>
 </td>
 <td colspan=4 bgcolor="#99ccff"><div class=fva2_ml10>
 
 <?php
 
-echo '<font size="7">'.$TC_title.' <p><font size=2>';
+echo '<font size="7">'.care2x_h($TC_title).' <p><font size=2>';
 
 ?>
 </div></td></tr>
@@ -285,17 +290,17 @@ function EditRecord(id,rec) {
 
 	// prefill date
 
-	document.getElementById('indatetime_date').value=eval("document.getElementById('date_'+id).value");
+	document.getElementById('indatetime_date').value=document.getElementById('date_'+id).value;
 	document.getElementById('indatetime_date').style.backgroundColor=editcolor;
 
 	// prefill time
 
-	document.getElementById('turntime').value=eval("document.getElementById('time_'+id).innerHTML");
+	document.getElementById('turntime').value=document.getElementById('time_'+id).innerHTML;
 	document.getElementById('turntime').style.backgroundColor=editcolor;
 
 	// prefill turn
 
-	thisturn=eval("document.getElementById('pos_"+id+"').innerHTML");
+	thisturn=document.getElementById('pos_'+id+'').innerHTML;
 
 	for (i=0;i<document.getElementById('pos_sel').options.length;i++) {
 
@@ -325,7 +330,7 @@ function EditRecord(id,rec) {
 
 $res=Database::query("SELECT * FROM care_encounter_custom_tc WHERE encounter_nr = :pn ORDER BY DATE(indatetime), time",[':pn'=>$pn]);
 
-while ($resd=mysql_fetch_assoc($res)) {
+while ($resd=$res->fetch()) {
 
 $thisdate=date("m/d/Y",strtotime($resd['indatetime']));
 
@@ -333,6 +338,7 @@ $alldates[$thisdate][]=$resd['time']."\t".$resd['position']."\t".$resd['nr'];
 
 }
 
+$alldates = $alldates ?? array();
 foreach ($alldates as $var => $val) {
 
 ?>
@@ -364,11 +370,11 @@ $tc++;
 
 ?>
 
-<div id="<?php echo $id?>">
-<table height=10 width=215 bgcolor="<?php echo $color?>" cellpadding=5 cellspacing=0><tr><td>
-<input type=hidden id="date_<?php echo $tc?>" value="<?php echo date("d/m/Y",strtotime($var))?>">
-<span style="font-size:9px"><font color=white><b><span id="time_<?php echo $tc?>"><?php echo date("H:i",strtotime($time))?></span> <span><?php echo " (".date("h:i a",strtotime($time)).")"?></span></b> : <span id="pos_<?php echo $tc?>"><?php echo $pos?></span></font></font>
-</td><td align=right><span style="background-color:yellow">&nbsp;<a href="javascript:EditRecord('<?php echo $tc?>','<?php echo $id?>')"><?php echo $LDEDIT ?></a>&nbsp;</span></td></tr></table>
+<div id="<?php echo care2x_h($id)?>">
+<table height=10 width=215 bgcolor="<?php echo care2x_h($color)?>" cellpadding=5 cellspacing=0><tr><td>
+<input type=hidden id="date_<?php echo care2x_h($tc)?>" value="<?php echo date("d/m/Y",strtotime($var))?>">
+<span style="font-size:9px"><font color=white><b><span id="time_<?php echo care2x_h($tc)?>"><?php echo date("H:i",strtotime($time))?></span> <span><?php echo " (".date("h:i a",strtotime($time)).")"?></span></b> : <span id="pos_<?php echo care2x_h($tc)?>"><?php echo care2x_h($pos)?></span></font></font>
+</td><td align=right><span style="background-color:yellow">&nbsp;<a href="javascript:EditRecord(<?php echo care2x_h(json_encode($tc,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>,<?php echo care2x_h(json_encode($id,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>)"><?php echo $LDEDIT ?></a>&nbsp;</span></td></tr></table>
 </div>
 
 <?php
@@ -426,7 +432,7 @@ $tc++;
 </td>
 
 <td>
-<a href='nursing-station-patientdaten-custom-tc.php<?php echo URL_REDIRECT_APPEND?>&station=<?php echo $station?>&pn=<?php echo $pn?>&edit=<?php echo $edit?>'><span style="background-color:yellow"><?php echo $LDEDIT ?></span></a>
+<a href='nursing-station-patientdaten-custom-tc.php<?php echo URL_REDIRECT_APPEND?>&station=<?php echo care2x_h($station)?>&pn=<?php echo care2x_h($pn)?>&edit=<?php echo care2x_h($edit)?>'><span style="background-color:yellow"><?php echo $LDEDIT ?></span></a>
 </td>
 </tr></table>
 
@@ -436,7 +442,7 @@ $tc++;
 <table width="650"  cellpadding="0" cellspacing="0">
 <tr>
 <td>
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> width=99 height=24 alt="<?php echo $LDSave ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
 </td>
 
 <td>
@@ -449,11 +455,11 @@ $tc++;
 
 <input type=hidden name=editid id=editid value="">
 
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="station" value="<?php echo $station ?>">
-<input type="hidden" name="pn" value="<?php echo $pn ?>">
-<input type="hidden" name="edit" value="<?php echo $edit ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+<input type="hidden" name="edit" value="<?php echo care2x_h($edit) ?>">
 <input type="hidden" name="mode" value="save">
 </form>
 

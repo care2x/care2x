@@ -29,7 +29,7 @@ class Image extends Core{
 	* Default filter string for allowed file extensions
 	* @var string
 	*/
-	var $mimefilter='jpg,jpeg,gif,png,bmp';
+	var $mimefilter='jpg,jpeg,gif,png,bmp,webp';
 	/**
 	* Holder for the uploaded file' extension/mime type
 	* @var string
@@ -105,11 +105,11 @@ class Image extends Core{
 	function ImageNotesExists(&$data){
 		global $db;
 		$row=array();
-		$this->sql="SELECT nr FROM $this->tb_image WHERE encounter_nr=".$data['encounter_nr']." AND shot_date='".$data['shot_date']."' AND shot_nr=".$data['shot_nr'];
-		if($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT nr FROM $this->tb_image WHERE encounter_nr=? AND shot_date=? AND shot_nr=?";
+		if($this->result=$db->Execute($this->sql,array((int)($data['encounter_nr'] ?? 0),(string)($data['shot_date'] ?? ''),(int)($data['shot_nr'] ?? 0)))) {
 		    if($this->result->RecordCount()) {
 				$row=$this->result->FetchRow();
-				return $row['nr'];
+				return is_array($row) ? ($row['nr'] ?? false) : false;
 		    } else { return false;}
 		} else { return false;}
 	}
@@ -125,10 +125,10 @@ class Image extends Core{
 			return false;
 		}else{
 			$this->data_array=$data;
-			$nr=$this->data_array['nr'];
+			$nr=$this->data_array['nr'] ?? 0;
+			if(!$nr) return false;
 			unset($this->data_array['nr']);
-			#$this->data_array['notes']="CONCAT(notes,'[[".date('Y-m-d')."]]\n [[".$this->data_array['modify_id']."]]\n ".$this->data_array['notes']."\n')";
-			$this->data_array['notes']=$this->ConcatNotes("[[".date('Y-m-d')."]]\n [[".$this->data_array['modify_id']."]]\n ".$this->data_array['notes']."\n");
+			$this->data_array['notes']=$this->ConcatNotes("[[".date('Y-m-d')."]]\n [[".($this->data_array['modify_id'] ?? '')."]]\n ".$this->data_array['notes']."\n");
 			return $this->updateDataFromInternalArray($nr);
 		}
 	}
@@ -148,11 +148,13 @@ class Image extends Core{
 	function getImageData(&$data){
 		global $db;
 		if(is_array($data)){
-			$this->sql="SELECT * FROM $this->tb_image WHERE encounter_nr=".$data['encounter_nr']." AND shot_date='".$data['shot_date']."' AND shot_nr=".$data['shot_nr'];
+			$this->sql="SELECT * FROM $this->tb_image WHERE encounter_nr=? AND shot_date=? AND shot_nr=?";
+			$params=array((int)($data['encounter_nr'] ?? 0),(string)($data['shot_date'] ?? ''),(int)($data['shot_nr'] ?? 0));
 		}else{
-			$this->sql="SELECT * FROM $this->tb_image WHERE nr=$data";
+			$this->sql="SELECT * FROM $this->tb_image WHERE nr=?";
+			$params=array((int)$data);
 		}
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,$params)) {
 		    if($this->result->RecordCount()) {
 				return $this->result;
 		    } else { return false;}
@@ -171,11 +173,11 @@ class Image extends Core{
 	*/
 	function getLastShotNr(&$data){
 		global $db;
-		$this->sql="SELECT shot_nr FROM $this->tb_image WHERE encounter_nr=".$data['encounter_nr']." AND shot_date='".$data['shot_date']."' ORDER BY shot_nr DESC";
-		if($this->result=$db->SelectLimit($this->sql,1)) {
+		$this->sql="SELECT shot_nr FROM $this->tb_image WHERE encounter_nr=? AND shot_date=? ORDER BY shot_nr DESC";
+		if($this->result=$db->SelectLimit($this->sql,1,0,array((int)($data['encounter_nr'] ?? 0),(string)($data['shot_date'] ?? '')))) {
 		    if($this->result->RecordCount()) {
 				$row=$this->result->FetchRow();
-				return $row['shot_nr'];
+				return is_array($row) ? ($row['shot_nr'] ?? false) : false;
 		    } else { return false;}
 		} else { return false;}
 	}
@@ -216,11 +218,13 @@ class Image extends Core{
 	function getAllImageData($enc_nr,$shot_date=0){
 		global $db;
 		if($shot_date){
-			$this->sql="SELECT * FROM $this->tb_image WHERE encounter_nr=$enc_nr AND shot_date='$shot_date' ORDER BY shot_date DESC";
+			$this->sql="SELECT * FROM $this->tb_image WHERE encounter_nr=? AND shot_date=? ORDER BY shot_date DESC";
+			$params=array((int)$enc_nr,(string)$shot_date);
 		}else{
-			$this->sql="SELECT * FROM $this->tb_image WHERE encounter_nr=$enc_nr ORDER BY shot_date DESC";
+			$this->sql="SELECT * FROM $this->tb_image WHERE encounter_nr=? ORDER BY shot_date DESC";
+			$params=array((int)$enc_nr);
 		}
-		if($this->result=$db->Execute($this->sql)) {
+		if($this->result=$db->Execute($this->sql,$params)) {
 		    if($this->result->RecordCount()) {
 				return $this->result;
 		    }else{ return false;}
@@ -237,12 +241,40 @@ class Image extends Core{
 	*/
 	function isValidUploadedImage(&$img,$mfilter=''){
 		if(empty($mfilter)) $mfilter=$this->mimefilter;
-		if(is_uploaded_file($img['tmp_name']) && $img['size']){
-			$this->ul_img_ext=substr($img['name'],strrpos($img['name'],'.')+1);
-			if(stristr($mfilter,$this->ul_img_ext)){
-				return true;
-		    }else{ return false;}
-		}else{ return false;}
+		if(empty($img['tmp_name']) || !is_uploaded_file($img['tmp_name']) || empty($img['size'])){
+			return false;
+		}
+		$name=isset($img['name']) ? (string)$img['name'] : '';
+		$pos=strrpos($name,'.');
+		if($pos===false) return false;
+		$ext=strtolower(substr($name,$pos+1));
+		$allowed=array();
+		foreach(explode(',',strtolower($mfilter)) as $f){
+			$f=trim($f);
+			if($f!=='') $allowed[]=$f;
+		}
+		if(!in_array($ext,$allowed,true)) return false;
+		# For the usual image types also check the file content type.
+		# Types without a standard content type (e.g. dcm) rely on the
+		# exact extension check above.
+		$mime_map=array(
+			'jpg'=>array('image/jpeg'),
+			'jpeg'=>array('image/jpeg'),
+			'gif'=>array('image/gif'),
+			'png'=>array('image/png'),
+			'bmp'=>array('image/bmp','image/x-ms-bmp'),
+			'webp'=>array('image/webp'),
+		);
+		if(isset($mime_map[$ext]) && function_exists('finfo_open')){
+			$finfo=finfo_open(FILEINFO_MIME_TYPE);
+			if($finfo){
+				$mime=finfo_file($finfo,$img['tmp_name']);
+				finfo_close($finfo);
+				if(!in_array($mime,$mime_map[$ext],true)) return false;
+			}
+		}
+		$this->ul_img_ext=$ext;
+		return true;
 	}
 	/**
 	* Returns the extension/mime type of the uploaded image file that was checked by the isValidUploadedImage() method.
@@ -263,8 +295,18 @@ class Image extends Core{
 	*/
 	function saveUploadedImage(&$img,$fpath='',$fname=''){
 		if(empty($fpath)) $fpath=$this->def_root_path;
-		if(empty($fname)) return copy($img['tmp_name'],$fpath.$img['name']);
-	 		else return copy($img['tmp_name'],$fpath.$fname);
+		if(empty($img['tmp_name']) || !is_uploaded_file($img['tmp_name'])) return false;
+		if(empty($fname)) $fname=isset($img['name']) ? (string)$img['name'] : '';
+		# Store under a plain file name only: no directory parts, no
+		# leading dots, and only the file types this class accepts.
+		$fname=basename(str_replace('\\','/',$fname));
+		$fname=preg_replace('/[^A-Za-z0-9._-]/','_',$fname);
+		$fname=ltrim($fname,'.');
+		$pos=strrpos($fname,'.');
+		if($pos===false || $pos===0) return false;
+		$ext=strtolower(substr($fname,$pos+1));
+		if(!in_array($ext,array('jpg','jpeg','gif','png','bmp','webp','dcm'),true)) return false;
+		return move_uploaded_file($img['tmp_name'],$fpath.$fname);
 	}
 	/**
 	* Gets a list of dicom images.
@@ -287,27 +329,23 @@ class Image extends Core{
 	*/
 	function DicomImages($key=''){
 		global $db, $sql_LIKE;
-		$this->sql="SELECT i.nr, i.encounter_nr, i.upload_date, i.max_nr, LENGTH(i.notes) AS note_len,
-						p.pid, p.name_last, p.name_first, p.date_birth
-				FROM $this->tb_img_diag AS i, $this->tb_person AS p";
+		$this->sql="SELECT i.nr, i.encounter_nr, i.upload_date, i.max_nr, LENGTH(i.notes) AS note_len, p.pid, p.name_last, p.name_first, p.date_birth FROM $this->tb_img_diag AS i, $this->tb_person AS p";
+		$params=array();
 		if(!empty($key)){
 			if(is_numeric($key)){
-				$key=(int)$key;
-				$this->sql.=" WHERE (i.encounter_nr = $key OR i.pid = $key)";
+				$this->sql.=" WHERE (i.encounter_nr = ? OR i.pid = ?)";
+				$params=array((int)$key,(int)$key);
 			}else{
-				$this->sql.=" WHERE (i.encounter_nr $sql_LIKE '$key%'
-						OR i.pid $sql_LIKE '$key%'
-						OR p.name_last $sql_LIKE '$key%'
-						OR p.name_first $sql_LIKE '$key%' )";
+				$like=addcslashes((string)$key,'%_\\').'%';
+				$this->sql.=" WHERE (i.encounter_nr $sql_LIKE ? OR i.pid $sql_LIKE ? OR p.name_last $sql_LIKE ? OR p.name_first $sql_LIKE ?)";
+				$params=array($like,$like,$like,$like);
 			}
 			$this->sql.=' AND';
 		}else{
 			$this->sql.=' WHERE';
 		}
-		$this->sql.="  i.pid=p.pid AND i.img_type='dicom' AND i.status NOT IN ('cancelled',$this->dead_stat)
-					ORDER BY p.name_last, p.name_first, i.pid";
-		//echo $this->sql;
-	    if ($this->res['pdi']=$db->Execute($this->sql)) {
+		$this->sql.=" i.pid=p.pid AND i.img_type='dicom' AND i.status NOT IN ('cancelled',$this->dead_stat) ORDER BY p.name_last, p.name_first, i.pid";
+	    if ($this->res['pdi']=$db->Execute($this->sql,$params)) {
 		   	if ($this->rec_count=$this->res['pdi']->RecordCount()) {
 				return $this->res['pdi'];
 			}else{return false;}
@@ -323,9 +361,9 @@ class Image extends Core{
 	*/
 	function getDicomImage($nr=''){
 		global $db;
-		$this->sql="SELECT * FROM $this->tb_img_diag WHERE nr=$nr";
-		//echo $this->sql;
-	    if ($this->res['gdi']=$db->Execute($this->sql)) {
+		if(!$nr) return false;
+		$this->sql="SELECT * FROM $this->tb_img_diag WHERE nr=?";
+	    if ($this->res['gdi']=$db->Execute($this->sql,array((int)$nr))) {
 		   	if ($this->rec_count=$this->res['gdi']->RecordCount()){
 				return $this->res['gdi']->FetchRow();
 			}else{return false;}
@@ -363,8 +401,10 @@ class Image extends Core{
 	*/
 	function __delete($nr){
 		if(!$nr) return false;
-		$this->sql="DELETE FROM $this->coretable WHERE nr=$nr";
-		return $this->Transact();
+		$table=$this->_quotedTable($this->coretable);
+		if($table===FALSE) return false;
+		$this->sql="DELETE FROM $table WHERE nr=?";
+		return $this->Transact($this->sql,array((int)$nr));
 	}
 	/**
 	* Sets the value of max_nr of care_encounter_img_diagnostic table.
@@ -376,8 +416,8 @@ class Image extends Core{
 	function setImgMaxNr($nr=0,$count){
 	    global $db;
 		if(!$nr) return false;
-		$this->sql="UPDATE $this->tb_img_diag SET max_nr=$count WHERE nr=$nr";
-		return $this->Transact();
+		$this->sql="UPDATE $this->tb_img_diag SET max_nr=? WHERE nr=?";
+		return $this->Transact($this->sql,array((int)$count,(int)$nr));
 	}
 	/**
 	* Returns the notes of an image.
@@ -389,11 +429,11 @@ class Image extends Core{
 	function ImgNotes($nr=0){
 	    global $db;
 		if(!$nr) return false;
-		$this->sql="SELECT notes FROM $this->tb_img_diag WHERE nr=$nr";
-		if($buff=$db->Execute($this->sql)) {
+		$this->sql="SELECT notes FROM $this->tb_img_diag WHERE nr=?";
+		if($buff=$db->Execute($this->sql,array((int)$nr))) {
 		    if($this->rec_count=$buff->RecordCount()) {
 				$row=$buff->FetchRow();
-				return $row['notes'];
+				return is_array($row) ? ($row['notes'] ?? false) : false;
 		    } else { return false;}
 		} else { return false;}
 	}

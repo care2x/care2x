@@ -18,7 +18,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $thisfile=basename(__FILE__);
 if($update) $breakfile='person_register_show.php'.URL_APPEND.'&pid='.$pid;
-	elseif($_COOKIE['ck_login_logged'.$sid]) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
+	elseif(($_COOKIE['ck_login_logged'.$sid] ?? '')) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
 		else $breakfile='personell_admin_pass.php'.URL_APPEND.'&target='.$target;
 
 if(!isset($_SESSION['sess_pid'])) $_SESSION['sess_pid'] = "";
@@ -88,7 +88,7 @@ $inperson->display();
 
 <p>
 <ul>
-<a href="<?php echo $breakfile;?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'aufnahme','LDCancel','Cancel'),$breakfile,array('title'=>$LDCancelClose)); ?>
 </ul>
 <?php
 

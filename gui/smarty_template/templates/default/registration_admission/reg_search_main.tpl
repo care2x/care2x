@@ -17,17 +17,14 @@
 				<tr>
 					<td>
 						<form {{$sFormParams}}>
-							&nbsp;
-							<br>
-							{{$searchprompt}}
-							<br>
+							<div class="care2x-search-prompt">{{$searchprompt}}</div>
+							<div class="care2x-search-row">
 							{{* Never rename this input. Redimensioning it is allowed. *}}
 							<input type="text" name="searchkey" size=40 maxlength=80>
-							<p>
-							{{$sCheckBoxFirstName}} {{$LDIncludeFirstName}}
-							
 							{{* Do not move the sHiddenInputs outside the <form> block *}}
 							{{$sHiddenInputs}}
+							</div>
+							<div class="care2x-search-options">{{$sCheckBoxFirstName}} {{$LDIncludeFirstName}}</div>
 						</form>
 					</td>
 				</tr>

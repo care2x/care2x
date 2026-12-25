@@ -118,8 +118,8 @@ if(isset($save_ok) && $save_ok){
     <td class="adm_input"><?php echo $immu['status'] ?><br></td>
   </tr>
   <tr>
-    <td><a href="immunization_update.php<?php echo URL_APPEND.'&retpath='.$retpath.'&immu_id='.$immu['nr']; ?>"><img <?php echo createLDImgSrc($root_path,'update.gif','0') ?> border="0"></a></td>
-    <td  align=right><a href="immunization_list.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'list_all.gif','0') ?> border="0"></a><a href="<?php echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a></td>
+    <td><a href="immunization_update.php<?php echo URL_APPEND.'&retpath='.$retpath.'&immu_id='.$immu['nr']; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update'),''); ?></a></td>
+    <td  align=right><a href="immunization_list.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'list_all.gif','0') ?> border="0"></a><a href="<?php echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a></td>
   </tr>
 </table>
 <p>

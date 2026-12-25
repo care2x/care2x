@@ -185,8 +185,8 @@ class Personell extends Core {
 	*/
 	function InitPersonellNrExists($init_nr){
 		global $db;
-		$this->sql="SELECT nr FROM $this->tb WHERE nr=$init_nr";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT nr FROM $this->tb WHERE nr=?";
+		if($this->result=$db->Execute($this->sql,array((int)$init_nr))){
 			if($this->result->RecordCount()){
 				return TRUE;
 			} else { return FALSE; }
@@ -233,7 +233,7 @@ class Personell extends Core {
 	* @param int Role number
 	* @param int Department number
 	*/
-	function _getAllPersonell($loc_type_nr,$role_nr=0,$dept_nr){
+	function _getAllPersonell($loc_type_nr,$role_nr=0,$dept_nr=0){
 	    global $db, $dbf_nodate;
 		$row=array();
 
@@ -241,17 +241,17 @@ class Personell extends Core {
 				FROM 	$this->tb_assign AS a,
 							$this->tb AS ps,
 							$this->tb_person AS p
-				WHERE a.role_nr=$role_nr
-					AND a.location_type_nr=$loc_type_nr
-					AND a.location_nr=$dept_nr
-					AND (a.date_end='$dbf_nodate' OR a.date_end>='".date('Y-m-d')."')
+				WHERE a.role_nr=?
+					AND a.location_type_nr=?
+					AND a.location_nr=?
+					AND (a.date_end=? OR a.date_end>=?)
 					AND a.status NOT IN ($this->dead_stat)
 					AND a.personell_nr=ps.nr
 					AND ps.pid=p.pid
 				ORDER BY a.list_frequency DESC";
 
 
-	    if ($this->result=$db->Execute($sql)) {
+	    if ($this->result=$db->Execute($sql,array((int)$role_nr,(int)$loc_type_nr,(int)$dept_nr,(string)$dbf_nodate,date('Y-m-d')))) {
 		    if ($this->record_count=$this->result->RecordCount()) {
 		    	return $this->result;
 			} else {
@@ -279,15 +279,14 @@ class Personell extends Core {
 				FROM 	$this->tb_assign AS a,
 							$this->tb AS ps,
 							$this->tb_person AS p
-				WHERE ps.nr=$personell_nr
-					AND (a.date_end='$dbf_nodate' OR a.date_end>='".date('Y-m-d')."')
+				WHERE ps.nr=?
+					AND (a.date_end=? OR a.date_end>=?)
 					AND a.status NOT IN ($this->dead_stat)
 					AND a.personell_nr=ps.nr
 					AND ps.pid=p.pid
 				ORDER BY a.list_frequency DESC";
 
-		echo $this->sql;
-	    if ($this->result=$db->Execute($sql)) {
+	    if ($this->result=$db->Execute($sql,array((int)$personell_nr,(string)$dbf_nodate,date('Y-m-d')))) {
 		    if ($this->record_count=$this->result->RecordCount()) {
 		    	return $this->result;
 			} else {
@@ -313,15 +312,15 @@ class Personell extends Core {
 				FROM 	$this->tb_assign AS a,
 							$this->tb AS ps,
 							$this->tb_person AS p
-				WHERE a.role_nr=$role_nr
-					AND (a.date_end='$dbf_nodate' OR a.date_end>='".date('Y-m-d')."')
+				WHERE a.role_nr=?
+					AND (a.date_end=? OR a.date_end>=?)
 					AND a.status NOT IN ($this->dead_stat)
 					AND a.personell_nr=ps.nr
 					AND ps.pid=p.pid
 				ORDER BY p.name_first ASC";
 
 
-	    if ($this->result=$db->Execute($sql)) {
+	    if ($this->result=$db->Execute($sql,array((int)$role_nr,(string)$dbf_nodate,date('Y-m-d')))) {
 		    if ($this->record_count=$this->result->RecordCount()) {
 		    	return $this->result;
 			} else {
@@ -353,7 +352,7 @@ class Personell extends Core {
 			return FALSE;
 		}else{
 	    	if ($this->row= $this->_getOCDutyPlan($role_nr,$dept_nr,$year,$month,'nr')) {
-				return $this->row['nr'];
+				return is_array($this->row) ? ($this->row['nr'] ?? FALSE) : FALSE;
 			}else {
 				return FALSE;
 			}
@@ -407,8 +406,13 @@ class Personell extends Core {
 		if(!$role_nr||!$dept_nr||!$year||!$month){
 			return FALSE;
 		}else{
-			$this->sql="SELECT $elems FROM $this->tb_dpoc WHERE role_nr=$role_nr AND dept_nr=$dept_nr AND year=$year AND month  IN ('$month','".(int)$month."',".(int)$month.")" ;
-	    	if ($this->res['_godp']=$db->Execute($this->sql)) {
+			# Column list is an identifier set: allowlist vs dpoc_fields.
+			if($elems!=='*'){
+				$cols=array_filter(array_map('trim',explode(',',(string)$elems)),function($c){ return in_array($c,$this->dpoc_fields,true); });
+				$elems=$cols ? implode(',',$cols) : 'nr';
+			}
+			$this->sql="SELECT $elems FROM $this->tb_dpoc WHERE role_nr=? AND dept_nr=? AND year=? AND month IN (?,?,?)";
+	    	if ($this->res['_godp']=$db->Execute($this->sql,array((int)$role_nr,(int)$dept_nr,(int)$year,(string)$month,(string)(int)$month,(int)$month))) {
 		    	if ($this->rec_count=$this->res['_godp']->RecordCount()) {
 					return $this->res['_godp']->FetchRow();
 				}else{return FALSE;}
@@ -465,11 +469,11 @@ class Personell extends Core {
 							c.inphone3
 				FROM $this->tb AS ps,
 						$this->tb_person AS p LEFT JOIN
-						$this->tb_cphone AS c ON c.personell_nr=$nr
-				WHERE ps.nr='$nr'
+						$this->tb_cphone AS c ON c.staff_nr=?
+				WHERE ps.nr=?
 				 AND ps.pid=p.pid";
 
-	    if ($this->result=$db->Execute($sql)) {
+	    if ($this->result=$db->Execute($sql,array((int)$nr,(int)$nr))) {
 		   	if ($this->record_count=$this->result->RecordCount()) {
 				return $this->result->FetchRow();
 			} else {
@@ -494,20 +498,20 @@ class Personell extends Core {
 		$x='';
 		$v='';
 		$d=$this->depts;
+		$row = $row ?? '';
 		$row;
 		$buffer=array();
 		if(!$role_nr||!$year||!$month){
 			return FALSE;
 		}else{
-			$first = reset($d);
-			$dept_list = $first['nr'];
-			foreach($d as $x=>$v){
-				$dept_list.=','.$v['nr'];
-			}
+			if(!is_array($d) || !$d) return array();
+			$dept_ids=array();
+			foreach($d as $v){ if(isset($v['nr'])) $dept_ids[]=(int)$v['nr']; }
+			if(!$dept_ids) return array();
 			$buffer=array();
-			$sql="SELECT dept_nr FROM $this->tb_dpoc WHERE role_nr=$role_nr AND dept_nr IN ($dept_list) AND year='$year' AND month='$month'";
+			$sql="SELECT dept_nr FROM $this->tb_dpoc WHERE role_nr=? AND dept_nr IN (".implode(',',array_fill(0,count($dept_ids),'?')).") AND year=? AND month=?";
 
-	    	if ($this->result=$db->Execute($sql)) {
+	    	if ($this->result=$db->Execute($sql,array_merge(array((int)$role_nr),$dept_ids,array((int)$year,(string)$month)))) {
 		    	if ($this->record_count=$this->result->RecordCount()) {
 					$row=$this->result->GetArray();
 					foreach($row as $x=>$v) {
@@ -574,26 +578,24 @@ class Personell extends Core {
 		if(empty($key)) return FALSE;
 		$this->sql="SELECT ps.nr, ps.job_function_title, p.pid, p.name_last, p.name_first, p.date_birth, p.sex
 				FROM $this->tb AS ps, $this->tb_person AS p";
+		$params=array();
 		if(is_numeric($key)){
-			$key=(int)$key;
-			$this->sql.=" WHERE ps.nr = $key AND ps.pid=p.pid";
+			$this->sql.=" WHERE ps.nr = ? AND ps.pid=p.pid";
+			$params=array((int)$key);
 		}else{
-			$this->sql.=" WHERE (ps.nr $sql_LIKE '$key%'
-						OR ps.job_function_title $sql_LIKE '$key%'
-						Or p.pid $sql_LIKE '$key%'
-						OR p.name_last $sql_LIKE '$key%'
-						OR p.name_first $sql_LIKE '$key%'
-						OR p.date_birth $sql_LIKE '$key%')
-						AND p.pid=ps.pid";
+			$like=addcslashes((string)$key,'%_\\').'%';
+			$this->sql.=" WHERE (ps.nr $sql_LIKE ? OR ps.job_function_title $sql_LIKE ? Or p.pid $sql_LIKE ? OR p.name_last $sql_LIKE ? OR p.name_first $sql_LIKE ? OR p.date_birth $sql_LIKE ?) AND p.pid=ps.pid";
+			$params=array($like,$like,$like,$like,$like,$like);
 		}
-		if(!empty($oitem)){
-			if($oitem=='nr'||$oitem=='job_function_title') $this->sql.=" ORDER BY ps.$oitem $odir";
-				else  $this->sql.=" ORDER BY p.$oitem $odir";
-		}
+		# Sort identifiers cannot be bound: allowlist.
+		if(!in_array($oitem,array('nr','job_function_title','pid','name_last','name_first','date_birth','sex'),true)) $oitem='name_last';
+		$odir=(strtoupper((string)$odir)==='DESC') ? 'DESC' : 'ASC';
+		if($oitem=='nr'||$oitem=='job_function_title') $this->sql.=" ORDER BY ps.$oitem $odir";
+			else  $this->sql.=" ORDER BY p.$oitem $odir";
 		if($limit){
-			$this->res['spbi']=$db->SelectLimit($this->sql,$len,$so);
+			$this->res['spbi']=$db->SelectLimit($this->sql,(int)$len,(int)$so,$params);
 		}else{
-			$this->res['spbi']=$db->Execute($this->sql);
+			$this->res['spbi']=$db->Execute($this->sql,$params);
 		}
 	    if ($this->res['spbi']) {
 		   	if ($this->record_count=$this->res['spbi']->RecordCount()) {
@@ -630,8 +632,8 @@ class Personell extends Core {
 		if(!$pid){
 			return FALSE;
 		}else{
-			$sql="SELECT nr FROM $this->tb WHERE pid=$pid";
-			if ($this->result=$db->Execute($sql)) {
+			$sql="SELECT nr FROM $this->tb WHERE pid=?";
+			if ($this->result=$db->Execute($sql,array((int)$pid))) {
 		    		if ($this->result->RecordCount()) {
 					$this->row=$this->result->FetchRow();
 		    			return $this->row['nr'];
@@ -675,10 +677,10 @@ class Personell extends Core {
 							t.name AS citytown_name
 				FROM $this->tb AS ps,
 						$this->tb_person AS p
-						LEFT JOIN $this->tb_cphone AS c ON c.personell_nr=$nr
+						LEFT JOIN $this->tb_cphone AS c ON c.staff_nr=?
 						LEFT JOIN $this->tb_citytown AS t ON p.addr_citytown_nr=t.nr
-				WHERE ps.nr=$nr AND ps.pid=p.pid";
-		if($this->result=$db->Execute($this->sql)) {
+				WHERE ps.nr=? AND ps.pid=p.pid";
+		if($this->result=$db->Execute($this->sql,array((int)$nr,(int)$nr))) {
 		    if($this->record_count=$this->result->RecordCount()) {
 			    $this->personell_data=$this->result->FetchRow();
 				$this->result=NULL;
@@ -703,126 +705,126 @@ class Personell extends Core {
 	*/
 	function Title(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['title'];
+		return ($this->personell_data['title'] ?? '');
 	}
 	/**
 	* Returns the employee's last/family name
 	*/
 	function LastName(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['name_last'];
+		return ($this->personell_data['name_last'] ?? '');
 	}
 	/**
 	* Returns the employee's first/given name
 	*/
 	function FirstName(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['name_first'];
+		return ($this->personell_data['name_first'] ?? '');
 	}
 	/**
 	* Returns date of birth
 	*/
 	function BirthDate(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['date_birth'];
+		return ($this->personell_data['date_birth'] ?? '');
 	}
 	/**
 	* Returns profession info
 	*/
 	function Profession(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['beruf'];
+		return ($this->personell_data['beruf'] ?? '');
 	}
 	/**
 	* Returns room nr.
 	*/
 	function RoomNr(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['beruf'];
+		return ($this->personell_data['roomnr'] ?? '');
 	}
 	/**
 	* Returns the primary key of the phone record
 	*/
 	function PhoneKey(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['phone_pk'];
+		return ($this->personell_data['phone_pk'] ?? '');
 	}
 	/**
 	* Returns first internal phone number
 	*/
 	function InPhone1(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['inphone1'];
+		return ($this->personell_data['inphone1'] ?? '');
 	}
 	/**
 	* Returns second internal phone number
 	*/
 	function InPhone2(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['inphone2'];
+		return ($this->personell_data['inphone2'] ?? '');
 	}
 	/**
 	* Returns third internal phone number
 	*/
 	function InPhone3(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['inphone3'];
+		return ($this->personell_data['inphone3'] ?? '');
 	}
 	/**
 	* Returns first external phone number
 	*/
 	function ExPhone1(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['exphone1'];
+		return ($this->personell_data['exphone1'] ?? '');
 	}
 	/**
 	* Returns second external phone number
 	*/
 	function ExPhone2(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['exphone2'];
+		return ($this->personell_data['exphone2'] ?? '');
 	}
 	/**
 	* Returns third external phone number
 	*/
 	function ExPhone3(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['exphone3'];
+		return ($this->personell_data['exphone3'] ?? '');
 	}
 	/**
 	* Returns first dept
 	*/
 	function Dept1(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['bereich1'];
+		return ($this->personell_data['bereich1'] ?? '');
 	}
 	/**
 	* Returns second dept
 	*/
 	function Dept2(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['bereich2'];
+		return ($this->personell_data['bereich2'] ?? '');
 	}
 	/**
 	* Returns first pager number
 	*/
 	function Beeper1(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['funk1'];
+		return ($this->personell_data['funk1'] ?? '');
 	}
 	/**
 	* Returns second pager number
 	*/
 	function Beeper2(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['funk2'];
+		return ($this->personell_data['funk2'] ?? '');
 	}
 	/**
 	* Returns full address in german format
 	*/
 	function formattedAddress_DE(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['addr_str'].' '.$this->personell_data['addr_str_nr'].'<br>'.$this->personell_data['addr_str_zip'].' '.$this->personell_data['citytown_name'];
+		return ($this->personell_data['addr_str'] ?? '').' '.($this->personell_data['addr_str_nr'] ?? '').'<br>'.($this->personell_data['addr_zip'] ?? '').' '.($this->personell_data['citytown_name'] ?? '');
 	}
 	/**#@-*/
 	/**
@@ -834,7 +836,7 @@ class Personell extends Core {
 	*/
 	function PID(){
 	    //if(!$this->is_loaded) return FALSE;
-		return $this->personell_data['pid'];
+		return ($this->personell_data['pid'] ?? '');
 	}
 }
 ?>

@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -25,7 +26,7 @@ require_once($root_path.'include/care_api_classes/class_core.php');
 $core=new Core;
 
 if (!empty($_SESSION['sess_path_referer'])){
-	$breakfile=$_SESSION['sess_path_referer'];
+	$breakfile=($_SESSION['sess_path_referer'] ?? '');
 } else {
 	/* default startpage */
 	$breakfile = $root_path.'main/op-doku.php';
@@ -43,9 +44,9 @@ switch($retpath)
 }
 
 
-$pday=date(j);
-$pmonth=date(n);
-$pyear=date(Y);
+$pday=date('j');
+$pmonth=date('n');
+$pyear=date('Y');
 $abtarr=array();
 $abtname=array();
 $datum=date("d.m.Y");
@@ -83,7 +84,7 @@ if(!$is_cached || ($is_cached && $force_no_cache)){
 	$dept_OC=$dept_obj->getAllActiveWithNOC();
 	include_once($root_path.'include/care_api_classes/class_personell.php');
 	$pers_obj=new Personell;
-	$quicklist=&$pers_obj->getNOCQuicklist($dept_OC,$pyear,$pmonth);
+	$quicklist=$pers_obj->getNOCQuicklist($dept_OC,$pyear,$pmonth);
 }
 
 # Start Smarty templating here
@@ -123,7 +124,7 @@ if(!$is_cached || ($is_cached && $force_no_cache)){
   var urlholder;
 function popinfo(l,d)
 {
-	urlholder="nursing-or-dienstplan-popinfo.php<?php echo URL_REDIRECT_APPEND ?>&nr="+l+"&dept_nr="+d+"&user=<?php echo $aufnahme_user.'"' ?>;
+	urlholder="nursing-or-dienstplan-popinfo.php<?php echo URL_REDIRECT_APPEND ?>&nr="+l+"&dept_nr="+d+"&user=<?php echo care2x_h($aufnahme_user).'"' ?>;
 
 	infowin=window.open(urlholder,"dienstinfo","width=400,height=300,menubar=no,resizable=yes,scrollbars=yes");
 
@@ -171,17 +172,17 @@ if(!$force_no_cache&&$is_cached){
 	# Start generating the NOC list
 	$temp_out='';
 
-	foreach( as =>){
+	foreach($dept_OC as $x=>$v){
 
 	if(in_array($v['nr'],$quicklist)){
 		if($dutyplan=$pers_obj->getNOCDutyplan($v['nr'],$pyear,$pmonth)){
 
-			$a=unserialize($dutyplan['duty_1_txt']);
-			$r=unserialize($dutyplan['duty_2_txt']);
-			$ha=unserialize($dutyplan['duty_1_pnr']);
-			$hr=unserialize($dutyplan['duty_2_pnr']);
-			if($ha['ha'.($plan_day-1)]) $OC_1=$pers_obj->getPersonellInfo($ha['ha'.($plan_day-1)]);
-			if($hr['hr'.($plan_day-1)]) $OC_2=$pers_obj->getPersonellInfo($hr['hr'.($plan_day-1)]);
+			$a=care2x_serial_decode(is_array($dutyplan) ? ($dutyplan['duty_1_txt'] ?? '') : '',array());
+			$r=care2x_serial_decode(is_array($dutyplan) ? ($dutyplan['duty_2_txt'] ?? '') : '',array());
+			$ha=care2x_serial_decode(is_array($dutyplan) ? ($dutyplan['duty_1_pnr'] ?? '') : '',array());
+			$hr=care2x_serial_decode(is_array($dutyplan) ? ($dutyplan['duty_2_pnr'] ?? '') : '',array());
+			if(!empty($ha['ha'.($plan_day-1)])) $OC_1=$pers_obj->getPersonellInfo($ha['ha'.($plan_day-1)]);
+			if(!empty($hr['hr'.($plan_day-1)])) $OC_2=$pers_obj->getPersonellInfo($hr['hr'.($plan_day-1)]);
 		}
 
 	}else{
@@ -212,33 +213,33 @@ if(!$force_no_cache&&$is_cached){
 
 	//if ($aelems[l]!="") echo $aelems[l].', ';
 	//echo $aelems[f].'</b></a></td>';
-	if(in_array($v['nr'],$quicklist) && $OC_1['name_last']){$temp_out.='<a href="javascript:popinfo(\''.$ha['ha'.(date('d')-1)].'\',\''.$v['nr'].'\')" title="Click für mehr Info."><b>'.$OC_1['name_last'].', '.$OC_1['name_first'].'</b></a>'; }
+	if(in_array($v['nr'],$quicklist) && !empty(($OC_1['name_last'] ?? ''))){$temp_out.='<a href="javascript:popinfo(\''.(care2x_h($ha['ha'.(date('d')-1)] ?? '')).'\','.care2x_h(json_encode($v['nr'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')" title="Click fï¿½r mehr Info."><b>'.(care2x_h($OC_1['name_last'] ?? '')).', '.(care2x_h($OC_1['name_first'] ?? '')).'</b></a>'; }
 	$temp_out.='</td>
 	<td>';
-	if ($a['a'.(date('d')-1)]!='')
+	if (!empty($a['a'.(date('d')-1)]))
 	{
-		$temp_out.=' <font color=red> '.$OC_1['funk1'].'</font>';
-		if($OC_1['inphone1']) $temp_out.=' / '.$OC_1['inphone1'];
+		$temp_out.=' <font color=red> '.(care2x_h($OC_1['funk1'] ?? '')).'</font>';
+		if(($OC_1['inphone1'] ?? '')) $temp_out.=' / '.($OC_1['inphone1'] ?? '');
 	}
 	$temp_out.='&nbsp;
 	</td><td>
 	<img '.createComIcon($root_path,'mans-red.gif','0').'>&nbsp;';
-	if(in_array($v['nr'],$quicklist) && $OC_2['name_last']){$temp_out.='<a href="javascript:popinfo(\''.$hr['hr'.(date('d')-1)].'\',\''.$v['nr'].'\')" title="Click für mehr Info."><b>'.$OC_2['name_last'].', '.$OC_2['name_first'].'</b></a>';}
+	if(in_array($v['nr'],$quicklist) && !empty(($OC_2['name_last'] ?? ''))){$temp_out.='<a href="javascript:popinfo(\''.(care2x_h($hr['hr'.(date('d')-1)] ?? '')).'\','.care2x_h(json_encode($v['nr'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')" title="Click fï¿½r mehr Info."><b>'.(care2x_h($OC_2['name_last'] ?? '')).', '.(care2x_h($OC_2['name_first'] ?? '')).'</b></a>';}
 	$temp_out.='</td>
 	<td>';
-	if ($r['r'.(date('d')-1)]!='')
+	if (!empty($r['r'.(date('d')-1)]))
 	{
-		$temp_out.=' <font color=red> '.$OC_2['funk1'].'</font>';
-		if($OC_2['inphone1']) $temp_out.=' / '.$OC_2['inphone1'];
+		$temp_out.=' <font color=red> '.(care2x_h($OC_2['funk1'] ?? '')).'</font>';
+		if(($OC_2['inphone1'] ?? '')) $temp_out.=' / '.($OC_2['inphone1'] ?? '');
 	}
 
 	$temp_out.='&nbsp;
-	</td><td >&nbsp; <a href="nursing-or-dienstplan.phpURLAPPEND&dept_nr='.$v['nr'].'&retpath=qview">
-	<button onClick="javascript:window.location.href=\'nursing-or-dienstplan.phpURLREDIRECTAPPEND&dept_nr='.$v['nr'].'&retpath=qview\'"><img '.createComIcon($root_path,'new_address.gif','0','absmiddle').' alt="IMGALT" ><font size=1> SHOWBUTTON </font></button></a> </td></tr>';
+	</td><td >&nbsp; <a href="nursing-or-dienstplan.phpURLAPPEND&dept_nr='.care2x_h(rawurlencode((string)($v['nr']))).'&retpath=qview">
+	<button onClick="javascript:window.location.href=\'nursing-or-dienstplan.phpURLREDIRECTAPPEND&dept_nr='.care2x_h(rawurlencode((string)($v['nr']))).'&retpath=qview\'"><img '.createComIcon($root_path,'new_address.gif','0','absmiddle').' alt="IMGALT" ><font size=1> SHOWBUTTON </font></button></a> </td></tr>';
 }
 
 # Save in cache
-if(!$force_no_cache || ($force_no_cache && !$is_cached) ) $dept_obj->saveDBCache('NOCS_'.date('Y-m-d'),addslashes($temp_out));
+if(!$force_no_cache || ($force_no_cache && !$is_cached) ) $dept_obj->saveDBCache('NOCS_'.date('Y-m-d'),$temp_out);
 
 # Display list
 $temp_out=str_replace('URLAPPEND',URL_APPEND,$temp_out);
@@ -249,7 +250,7 @@ echo str_replace('URLREDIRECTAPPEND',URL_REDIRECT_APPEND,$temp_out);
 ?>
 </table>
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseAlt ?>"></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 <?php
 

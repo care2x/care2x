@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'op_room', array('mode'=>'403')); // Stage 3 guard
 error_reporting($ErrorLevel);
 /*
 CARE2X Integrated Information System for Hospitals and Health Care Organizations and Services
@@ -104,12 +105,12 @@ $element=array("entry_out","cut_close","wait_time","bandage_time","repos_time");
 
 for($i=0,$j=1;$i<sizeof($element);$i++,$j++)
 {
-   $datarray=explode("~",trim($result[$element[$i]]));
+   $datarray=explode("~",trim(($result[$element[$i]] ?? '')));
    for($n=0;$n<sizeof($datarray);$n++)
    {
       parse_str($datarray[$n],$dat);
 
-      if((!$dat['s']&&!$dat['e'])) continue;
+      if((!($dat['s'] ?? '')&&!($dat['e'] ?? ''))) continue;
 
       if($dat['s']!=NULL)
       {

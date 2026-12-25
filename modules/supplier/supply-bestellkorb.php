@@ -10,7 +10,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 if(!isset($supplier_nr)||!$supplier_nr)
 {
-	if(isset($_COOKIE['ck_thispc_dept'])&&!empty($_COOKIE['ck_thispc_dept'])) $dept=$_COOKIE['ck_thispc_dept'];
+	if(isset($_COOKIE['ck_thispc_dept'])&&!empty($_COOKIE['ck_thispc_dept'])) $dept=($_COOKIE['ck_thispc_dept'] ?? '');
 	 else $dept='plop';//default is plop dept
 }
 
@@ -19,7 +19,7 @@ $thisfile=basename(__FILE__);
 $dbtable='care_supply' ;
 
 
-$encbuf=$_SESSION['sess_user_name'];
+$encbuf=($_SESSION['sess_user_name'] ?? '');
 
 //$db->debug=1;
 
@@ -65,7 +65,7 @@ if($mode!=''){
 									order_time='".$content['order_time']."',
 									sent_datetime='".$content['sent_datetime']."',
 									ip_addr='".$content['ip_addr']."',
-									modify_id= '".$_COOKIE[$local_user.$sid]."'
+									modify_id= '".($_COOKIE[$local_user.$sid] ?? '')."'
 							   		WHERE idcare_supply='".$content['idcare_supply']."'
 									AND idcare_supplier='$supplier_nr'";
 
@@ -297,7 +297,7 @@ for($n=0;$n<sizeof($artikeln);$n++)	{
 
     $rows=0;
 
-    $ergebnis=&$product_obj->OrderDraftsSupplier($supplier_nr,$cat);
+    $ergebnis=$product_obj->OrderDraftsSupplier($supplier_nr,$cat);
 	$rows=$product_obj->LastRecordCount();
 
 # +++++++++ show the last lists+++++++++++++++++++++++++++++++++++++++++

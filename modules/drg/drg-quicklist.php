@@ -39,8 +39,9 @@ if($saveok) {
 	}
 ?>
  <script language="javascript" >
- window.opener.location.href='<?php echo "$openerfile?sid=$sid&lang=$lang&pn=$pn&opnr=$opnr&edit=$edit&ln=$ln&fn=$fn&bd=$bd&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm&y=$y&m=$m&d=$d&display=composite&newsave=1" ?>';
- window.close();
+var _op=window.opener;try{if(!_op&&window.top&&window.top.__care2xDrgReturn)_op=window.top.__care2xDrgReturn;}catch(e){}
+ if(_op)_op.location.href='<?php echo "$openerfile?sid=$sid&lang=$lang&pn=$pn&opnr=$opnr&edit=$edit&ln=$ln&fn=$fn&bd=$bd&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm&y=$y&m=$m&d=$d&display=composite&newsave=1" ?>';
+ try{if(window.top&&window.top.__care2xDrgClose)window.top.__care2xDrgClose();else window.close();}catch(e){window.close();}
 </script>
 <?php
 
@@ -79,6 +80,8 @@ $toggle=0;
 
 $thisfile="drg-quicklist.php";
 
+if(!isset($mode)) $mode='';
+$linecount=0;
 if($mode=='save')
 {
 	$itemselector='sel';
@@ -113,7 +116,7 @@ function checkselect(d)
 	var ret=false;
 	var x=d.lastindex.value;
 	for(i=0;i<x;i++)
-	if(eval("d.sel"+i+".checked"))
+	if(d["sel"+i].checked)
 	{
 		ret=true;
 		break;
@@ -129,10 +132,10 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 
 </HEAD>
 
-<BODY   onLoad="if(window.focus) window.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
+<BODY class="care2x-drg-page"   onLoad="if(window.focus) window.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
 <?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
-<FONT    SIZE=3  FACE="Arial" color="<?php echo $rowcolor ?>">
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> align="right"></a>
+<FONT    SIZE=3  FACE="Arial" color="#0d5c63">
+<a class="care2x-modal-hide" href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <b><?php echo "$LDQuickList $title" ?></b>
 <ul>
 
@@ -141,10 +144,8 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <form name="quicklist" onSubmit="return checkselect(this)" method="post">
 
 <table border=0 cellpadding=0 cellspacing=0 width='100%'>
-<tr bgcolor="<?php echo $rowcolor ?>">
-<td width="20">
-<img <?php echo createComIcon($root_path,'delete2.gif','0') ?> alt="<?php echo $LDReset ?>" onClick="javascript:document.quicklist.reset()">
-</td>
+<tr class="care2x-drg-header">
+<td width="20"></td>
 <td><font face=arial size=2 color=#ffffff>&nbsp;<b><nobr><?php echo $title ?></nobr></b>&nbsp;</td>
 
 <td><font face=arial size=2 color=#ffffff>&nbsp;&nbsp;&nbsp;<b><?php echo $LDDescription ?></b>
@@ -159,8 +160,8 @@ function drawdata(&$data)
  	global $idx,$keyword,$showonly,$hidselector;
 
 	echo '
-	<tr bgcolor="';
-	if($toggle) { echo '#efefef">';} else {echo '#ffffff">'; };
+	<tr class="';
+	if($toggle) { echo 'wardlistrow2">';} else {echo 'wardlistrow1">'; };
 	$toggle=!$toggle;
 	echo '
 	<td>';
@@ -174,7 +175,8 @@ function drawdata(&$data)
 	echo $data['code'].'&nbsp;';
 	echo '&nbsp;</nobr></td><td>&nbsp;';
 	echo '<font face=arial size=2>';
-	echo $data['parent_desc'].':<b>'.$data['description'].'</b>&nbsp;';
+	$parent_desc=trim((string)($data['parent_desc']??''));
+	echo ($parent_desc!==''?$parent_desc.': ':'').'<b>'.$data['description'].'</b>&nbsp;';
 
 	echo '</td>';
 	echo '</tr>';
@@ -193,7 +195,7 @@ if ($linecount) {
 </table>
 <?php if($linecount>0) : ?>
 <input type="hidden" name="lastindex" value="<?php echo $idx ?>">
-<input type="submit" value="<?php echo $LDApplySelection ?>">
+<?php echo createCssSubmitButton($LDApplySelection); ?>
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="pn" value="<?php echo $pn; ?>">
@@ -214,9 +216,10 @@ if ($linecount) {
 <?php else : ?>
 <p>
 <img <?php echo createMascot($root_path,'mascot1_r.gif','0','bottom') ?> align="bottom"><?php echo $LDNoQuickList ?>
+<p><font size=2><?php echo isset($LDQuickListEmptyHint)?$LDQuickListEmptyHint:'The quicklist builds itself from codes you save from search. It stays empty until the first code is saved, and search needs the ICD/OPS code catalog tables imported.'; ?></font></p>
 <a href="<?php echo "$searchfile?sid=$sid&lang=$lang&pn=$pn&opnr=$opnr&edit=$edit&ln=$ln&fn=$fn&bd=$bd&dept_nr=$dept_nr&oprm=$oprm&display=$display&target=$target" ?>"><u><?php echo $LDClick2Search ?></u></a>
 <p>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a>
+<a class="care2x-modal-hide" href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php endif ?>
 
 </ul>

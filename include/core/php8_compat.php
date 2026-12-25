@@ -11,21 +11,17 @@ if (!function_exists('each')) {
     }
 }
 
-if (!function_exists('create_function')) {
-    function create_function($args, $code) {
-        $wrapped = 'return function(' . $args . '){' . $code . '};';
-        $fn = eval($wrapped);
-        if ($fn instanceof Closure) return $fn;
-        throw new Exception('create_function polyfill failed');
-    }
-}
+// Stage 6: the create_function() polyfill (an eval wrapper) was
+// removed. Grep found no live callers in the application - only
+// commented-out lines in the xmlrpc wrappers and a Smarty comment -
+// so nothing may resurrect eval through it. Use closures instead.
 
 if (!function_exists('ereg')) {
     function ereg($pattern, $string, &$regs = null) {
         $delim = '/';
         $pat = $pattern;
         if ($pattern === '' || $pattern[0] !== $delim) {
-            $pat = $delim . str_replace($delim, '\' . $delim, $pattern) . $delim;
+            $pat = $delim . str_replace($delim, '\\' . $delim, $pattern) . $delim;
         }
         $res = @preg_match($pat, $string, $matches);
         if ($res && $regs !== null) $regs = $matches;
@@ -38,7 +34,7 @@ if (!function_exists('eregi')) {
         $delim = '/';
         $pat = $pattern;
         if ($pattern === '' || $pattern[0] !== $delim) {
-            $pat = $delim . str_replace($delim, '\' . $delim, $pattern) . $delim . 'i';
+            $pat = $delim . str_replace($delim, '\\' . $delim, $pattern) . $delim . 'i';
         }
         $res = @preg_match($pat, $string, $matches);
         if ($res && $regs !== null) $regs = $matches;
@@ -51,7 +47,7 @@ if (!function_exists('split')) {
         $delim = '/';
         $pat = $pattern;
         if ($pattern === '' || $pattern[0] !== $delim) {
-            $pat = $delim . str_replace($delim, '\' . $delim, $pattern) . $delim;
+            $pat = $delim . str_replace($delim, '\\' . $delim, $pattern) . $delim;
         }
         return preg_split($pat, $string, $limit);
     }

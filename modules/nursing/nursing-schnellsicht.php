@@ -18,6 +18,10 @@ error_reporting($ErrorLevel);
  define('NO_2LEVEL_CHK',1);
  require_once($root_path.'include/core/inc_front_chain_lang.php');
 
+ $toggler=0;
+ $img_mangr='';
+ $bgc='';
+ $sWardrows='';
  $breakfile='nursing.php'.URL_APPEND;
  $thisfile=basename($_SERVER['PHP_SELF']);
 
@@ -29,16 +33,16 @@ error_reporting($ErrorLevel);
 
  // Let us make some interface for calendar class
  if($from=='arch'){
-	 if($pday=='') $pday=date('d');
-	 if($pmonth=='') $pmonth=date('m');
-	 if($pyear=='') $pyear=date('Y');
+	 if(empty($pday)) $pday=date('d');
+	 if(empty($pmonth)) $pmonth=date('m');
+	 if(empty($pyear)) $pyear=date('Y');
 	 $currDay=$pday;
 	 $currMonth=$pmonth;
 	 $currYear=$pyear;
  } else {
-	 if($currDay=='') $currDay=date('d');
-	 if($currMonth=='') $currMonth=date('m');
-	 if($currYear=='') $currYear=date('Y');
+	 if(empty($currDay)) $currDay=date('d');
+	 if(empty($currMonth)) $currMonth=date('m');
+	 if(empty($currYear)) $currYear=date('Y');
 	 $pday=$currDay;
 	 $pmonth=$currMonth;
 	 $pyear=$currYear;
@@ -61,12 +65,11 @@ error_reporting($ErrorLevel);
 				FROM $dbtable
 				WHERE is_temp_closed IN ('',0)
 							AND status NOT IN ('hide','delete','void','inactive')
-							AND date_create<='$s_date'
+							AND date_create<=?
 				ORDER BY nr";
-		//echo $sql.'<p>';
-	if($wards=$db->Execute($sql)){
+	if($wards=$db->Execute($sql,array($s_date))){
 		$rows=$wards->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
 
 	# Get the rooms� info
@@ -74,25 +77,28 @@ error_reporting($ErrorLevel);
 			FROM $dbtable AS w LEFT JOIN care_room AS r   ON r.ward_nr=w.nr
 			WHERE w.is_temp_closed IN ('',0)
 				AND w.status NOT IN ('hide','delete','void','inactive')
-				AND w.date_create<='$s_date'
+				AND w.date_create<=?
 			GROUP BY w.nr
 			ORDER BY w.nr";
-		//echo $sql.'<p>';
-	if($rooms=$db->Execute($sql)){
+	if($rooms=$db->Execute($sql,array($s_date))){
 		$roomcount=$rooms->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
 	# Get the today�s occupancy
 	# NOTE: this qry HAS to correspond to Ward._getWardOccupants($ward_nr,$date) which is used to generate ward quick info
   $sqlSnippet=" FROM $dbtable AS w
      LEFT JOIN care_encounter_location AS l ON l.group_nr=w.nr AND l.type_nr=5 ";
-  if($is_today)
-   $sqlSnippet.=" AND '$s_date'>=l.date_from AND l.date_to = '$dbf_nodate'";
-  else
-   $sqlSnippet.=" AND '$s_date'>= l.date_from AND '$s_date' <='".date('Y-m-d')."' AND ('$s_date'<=l.date_to OR l.date_to = '$dbf_nodate')";
-
+  $snippet_params=array();
+  if($is_today){
+   $sqlSnippet.=" AND ?>=l.date_from AND (l.date_to IS NULL OR l.date_to = ?)";
+   $snippet_params=array($s_date,$dbf_nodate);
+  }else{
+   $sqlSnippet.=" AND ?>= l.date_from AND ? <='".date('Y-m-d')."' AND (?<=l.date_to OR l.date_to = ? OR l.date_to IS NULL)";
+   $snippet_params=array($s_date,$s_date,$s_date,$dbf_nodate);
+  }
   $sqlSnippet.=" LEFT JOIN care_encounter ce ON l.encounter_nr = ce.encounter_nr ";
-  $sqlSnippet.=" WHERE  w.is_temp_closed IN('',0) AND w.status NOT IN ($ward_obj->dead_stat)   AND w.date_create<='$s_date' ";
+  $sqlSnippet.=" WHERE  w.is_temp_closed IN('',0) AND w.status NOT IN ($ward_obj->dead_stat)   AND w.date_create<=? ";
+  $snippet_params[]=$s_date;
   $sqlSnippet.=" AND ce.status NOT IN ('discharged')";
   $sqlSnippet.=" AND l.status NOT IN ('discharged','closed',$ward_obj->dead_stat)";
 
@@ -102,7 +108,7 @@ error_reporting($ErrorLevel);
   	WHERE
   	  is_temp_closed IN ('',0)
   	  AND status NOT IN ($ward_obj->dead_stat)
-  	  AND date_create<='$s_date'
+  	  AND date_create<=?
   	  AND nr NOT IN (SELECT distinct w.nr AS ward_nr ";
   $sql.=$sqlSnippet.")";
   $sql.=") UNION (";
@@ -111,10 +117,11 @@ error_reporting($ErrorLevel);
   $sql.=" GROUP BY w.nr)";
   $sql.=" ORDER BY ward_nr";
 
-	if($occbed=$db->Execute($sql)){
+	# Snippet (with its placeholders) is used twice in the UNION.
+	if($occbed=$db->Execute($sql,array_merge(array($s_date),$snippet_params,$snippet_params))){
 	 	//echo $sql;
 		$bedcount=$occbed->RecordCount();
-	}else{echo "$sql<br>$LDDbNoRead";}
+	}else{echo "<br>$LDDbNoRead";}
 
    /**
  * LOAD Smarty
@@ -127,7 +134,7 @@ error_reporting($ErrorLevel);
 
   $sTemp = $sid.'&lang='.$lang.'&pday='.$pday.'&pmonth='.$pmonth.'&pyear='.$pyear;
  $smarty->assign('SID_Parameter',$sTemp);
- $smarty->assign('aufnahme_user',$aufnahme_user);
+ $smarty->assign('aufnahme_user',$aufnahme_user ?? '');
 
  $smarty->assign('sToolbarTitle',$LDNursing );
  $smarty->assign('Subtitle',$LDQuickView ); // Nursing-Subtitle (header_toblock.tpl)
@@ -167,14 +174,12 @@ error_reporting($ErrorLevel);
   $img_mangr=createComIcon($root_path,'man-gr.gif','0');
   $img_mans_gr=createComIcon($root_path,'mans-gr.gif','0','absmiddle');
   $img_mans_red=createComIcon($root_path,'mans-red.gif','0','absmiddle');
-  $img_statbel=createComIcon($root_path,'statbel2.gif','0','absmiddle');
 
 
   $randombett=0;
   $randommaxbett=0;
   $frei=0;
 
-  // srand(time());
 
   $sWardrows = "";
 
@@ -245,7 +250,7 @@ error_reporting($ErrorLevel);
 	if($is_today){
 		echo '
 			<a href="javascript:statbel(\'1\',\''.$result['nr'].'\',\''.$result['ward_id'].'\')" title="'.str_replace("~station~",$result['name'],$LDEditStation).'" >
-			<img '.$img_statbel.' alt="'.str_replace("~station~",$result['name'],$LDEditStation).'" border="0"></a>';
+			'.createCssButton(str_replace("~station~",$result['name'],$LDEditStation),'',array('title'=>str_replace("~station~",$result['name'],$LDEditStation))).'</a>';
 	}
  	if($is_today){
 		echo '</a>';
@@ -282,7 +287,6 @@ error_reporting($ErrorLevel);
 // $smarty->assign('maxbed',$roomrow['maxbed']);
 // $smarty->assign('LINKstatbel','javascript:statbel(\'1\',\''.$result['nr'].'\',\''.$result['ward_id'].'\')' );
 // $smarty->assign('altImg_statbel',str_replace("~station~",$result['name'],$LDEditStation));
-// $smarty->assign('gifImg_statbel',$img_statbel);
 
  /**
  * IF ($is_today)
@@ -298,9 +302,9 @@ error_reporting($ErrorLevel);
  */
  $smarty->assign('from',$from);
  $smarty->assign('LINKArchiv','nursing-station-archiv.php'.URL_APPEND.'&pyear='.$pyear.'&pmonth='.$pmonth);
- $smarty->assign('pbBack2',createLDImgSrc($root_path,'back2.gif','0') );
+ $smarty->assign('pbBack2',createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'') );
  /* ELSE */
- $smarty->assign('pbClose2',createLDImgSrc($root_path,'close2.gif','0') );
+ $smarty->assign('pbClose2',createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'') );
  $smarty->assign('breakfile',$breakfile);
 
  # Assign nr of wards available

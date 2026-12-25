@@ -6,7 +6,8 @@ $LDPwNeeded='Password needed';
 $LDIntroTo='Introduction to editing news articles in';
 $LDWhatTo='What and how can I edit news articles in';
 
-$LDWrongEntry='Wrong entries!';
+$LDWrongEntry='Wrong username or password';
+$LDSessionExpired='Your session expired. Please log in again. Any unsaved changes were not saved.';
 $LDNoAuth='You have no access permission!';
 $LDAuthLocked='Your access permission is locked!';
 
@@ -86,7 +87,7 @@ $LDNoChange='Do not change current settings';
 $LDClose='Close';
 $LDLogout='Log out';
 $LDNewLogin='New login';
-$LDLogoutConfirm='Do you really want to log out?';
+$LDLogoutConfirm='Are you sure you want to log out?';
 $LDOK='OK';
 $LDYes='Yes';
 $LDNotReally='No, not really.';

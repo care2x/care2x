@@ -85,4 +85,8 @@ $LDImageNotes='Image notes';
 
 #2004-08-05 EL
 $LDMissingImageFile = 'Missing image file(s)!';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDDownload='Télécharger';
+$LDFileName='Nom de fichier';
 ?>

@@ -39,7 +39,7 @@ $append='&status='.$status.'&target='.$target.'&user_origin='.$user_origin;
 
 # Initialize page´s control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 	//$searchkey='USE_SESSION_SEARCHKEY';
 	//$mode='search';
 }else{
@@ -51,7 +51,7 @@ if($mode=='paginate'){
 }
 # Paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
@@ -70,7 +70,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
 	include_once($root_path.'include/core/inc_date_format_functions.php');
 	include_once($root_path.'include/care_api_classes/class_encounter.php');
 	$enc_obj=new Encounter;
-	$encounter=& $enc_obj->searchLimitEncounterBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
+	$encounter=$enc_obj->searchLimitEncounterBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
 	//echo $enc_obj->getLastQuery();
 	# Get the resulting record count
 	$linecount=$enc_obj->LastRecordCount();
@@ -145,7 +145,7 @@ ob_start();
    </table>
 
 <p>
-<a href="<?php	echo $breakfile; ?>" target='_parent'><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<a href="<?php	echo $breakfile; ?>" target='_parent'><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <p>
 </ul>
 <?php
@@ -221,7 +221,7 @@ if($mode=='search'||$mode=='paginate'){
 						echo "&nbsp;".$zeile['addr_zip'];
                         echo "</td>";
 */
-					    if($_COOKIE[$local_user.$sid]) echo '
+					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
 						<td>&nbsp;
 							<a href="fotolab-dir-select.php'.URL_APPEND.'&patnum='.$zeile['encounter_nr'].'&lastname='.strtr($zeile['name_last'],' ','+').'&firstname='.strtr($zeile['name_first'],' ','+').'&bday='.$zeile['date_birth'].'&maxpic='.$aux1.'">
 							<img '.$img_options.' alt="'.$LDSelect.'"></a>&nbsp;
@@ -254,7 +254,7 @@ if($mode=='search'||$mode=='paginate'){
      	</tr>
    		</table>
 		<p>
-		<a href="<?php	echo $breakfile; ?>" target='_parent'><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+		<a href="<?php	echo $breakfile; ?>" target='_parent'><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 		</ul>
 					<?php
 					}

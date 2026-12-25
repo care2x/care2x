@@ -1,24 +1,25 @@
 <?php
 define('LANG_FILE','aufnahme.php');
 # Resolve the local user based on the origin of the script
-if($_SESSION['sess_user_origin']=='admission') {
-	$breakfile=$root_path.'modules/registration_admission/aufnahme_daten_zeigen.php'.URL_APPEND.'&encounter_nr='.$_SESSION['sess_en'];
+if(($_SESSION['sess_user_origin'] ?? '')=='admission') {
+	$breakfile=$root_path.'modules/registration_admission/aufnahme_daten_zeigen.php'.URL_APPEND.'&encounter_nr='.($_SESSION['sess_en'] ?? '');
 	$local_user='aufnahme_user';
-}elseif($_SESSION['sess_user_origin']=='registration'){
-	$breakfile=$root_path.'modules/registration_admission/patient_register_show.php'.URL_APPEND.'&pid='.$_SESSION['sess_pid'];
+}elseif(($_SESSION['sess_user_origin'] ?? '')=='registration'){
+	$breakfile=$root_path.'modules/registration_admission/patient_register_show.php'.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '');
 	$local_user='aufnahme_user';
 }else{
 	$breakfile='radio_pass.php';
 	$local_user='ck_radio_user';
 }
 
+$root_path = $root_path ?? '';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'include/core/inc_date_format_functions.php');
 require_once($root_path.'include/care_api_classes/class_person.php');
 
 $admissionfile='aufnahme_start.php'.URL_APPEND;
 
-if((!isset($pid)||!$pid) && $_SESSION['sess_pid']) $pid=$_SESSION['sess_pid'];
+if((!isset($pid)||!$pid) && ($_SESSION['sess_pid'] ?? '')) $pid=($_SESSION['sess_pid'] ?? '');
 	elseif($pid) $_SESSION['sess_pid']=$pid;
 
 //$_SESSION['sess_path_referer']=$top_dir.$thisfile;
@@ -38,10 +39,10 @@ if(isset($pid) && ($pid!='')) {
 	$person_obj=new Person($pid);
 
 
-	if($data_obj=&$person_obj->getAllInfoObject()){
+	if($data_obj=$person_obj->getAllInfoObject()){
 		$zeile=$data_obj->FetchRow();
 
-		//foreach( as =>)	${$x}=$v;
+		//foreach($zeile as $x=>$v)	${$x}=$v;
 		extract($zeile);
 
 	}

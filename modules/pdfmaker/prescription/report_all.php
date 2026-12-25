@@ -1,5 +1,4 @@
 <?php
-error_reporting($ErrorLevel);
 ///$db->debug=true;
 $report_textsize=12;
 $report_titlesize=14;
@@ -8,6 +7,8 @@ $report_authorsize=10;
 
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
+error_reporting($ErrorLevel);
 
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -57,8 +58,8 @@ function dec2frac( $decimal ) {
     if( $dec ) $den *= 10;
 
     // find the decimal place/ build the numberator
-    if( $decimal{$i} == '.' ) $dec = true;
-    else $num .= $decimal{$i};
+    if( $decimal[$i] == '.' ) $dec = true;
+    else $num .= $decimal[$i];
   }
   $num = (int)$num;
 
@@ -97,31 +98,33 @@ $app_types=$objPrescription->getAppTypes();
 $pres_types=$objPrescription->getPrescriptionTypes();
 //gjergji
 //update the status of the prescription to printed
-$objPrescription->setPrescriptionStatus($presnr,'printed');
+$objPrescription->setPrescriptionStatus($presnr ?? 0,'printed');
 
 // Get the encouter data
 require_once($root_path.'include/care_api_classes/class_encounter.php');
-$enc_obj= Encounter($enc);
-$encounter = '';
+$enc_obj= new Encounter($enc ?? '');
+$encounter = array();
 if($enc_obj->loadEncounterData()){
-	$encounter=&$enc_obj->getLoadedEncounterData();
+	$encounter=$enc_obj->getLoadedEncounterData();
 }
 
 
 // Get the Deparment name
 require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj = new Department();
-$deptName = $dept_obj->FormalName($enc_obj->encounter['current_dept_nr']);
+$deptName = $dept_obj->FormalName($enc_obj->encounter['current_dept_nr'] ?? 0);
 require_once($root_path.'include/care_api_classes/class_ward.php');
 $ward_obj = new Ward();
-$wardName = $ward_obj->getWardInfo($enc_obj->encounter['current_ward_nr']);
-$roomName = $ward_obj->_getActiveRoomInfo($enc_obj->encounter['current_room_nr'],$enc_obj->encounter['current_ward_nr']);
-$roomNumber = $enc_obj->encounter['current_room_nr'];
+$wardName = $ward_obj->getWardInfo($enc_obj->encounter['current_ward_nr'] ?? 0);
+if(!is_array($wardName)) $wardName=array('name'=>'','roomprefix'=>'');
+$roomName = $ward_obj->_getActiveRoomInfo($enc_obj->encounter['current_room_nr'] ?? 0,$enc_obj->encounter['current_ward_nr'] ?? 0);
+if(!is_string($roomName)) $roomName='';
+$roomNumber = $enc_obj->encounter['current_room_nr'] ?? '';
 
 // get Allergy notes type = 22
 include_once($root_path.'include/care_api_classes/class_charts.php');
 $charts_obj= new Charts;
-$allergy=&$charts_obj->getChartNotes($enc,22);
+$allergy=$charts_obj->getChartNotes($enc ?? 0,22);
 $patientAllergy = '';
 if(is_object($allergy)){
 	while($buff=$allergy->FetchRow()){
@@ -132,7 +135,7 @@ if( $patientAllergy == "" ) $patientAllergy = " -- ";
 include_once($root_path.'include/care_api_classes/class_drg.php');
 $patientDiagnosis = '';
 $diag=new DRG();
-$diagnosis=&$diag->DiagnosisCodes(0,$enc);
+$diagnosis=$diag->DiagnosisCodes(0,$enc ?? 0);
 if(is_object($diagnosis)){
 	while($buff=$diagnosis->FetchRow()){
 		if($buff['localization'] == "1")
@@ -144,12 +147,12 @@ $classpath=$root_path.'classes/phppdf/';
 $fontpath=$classpath.'fonts/';
 
 include($classpath.'class.ezpdf.php');
-$pdf= Cezpdf();
+$pdf= new Cezpdf();
 
 
 $logo=$root_path.'gui/img/logos/care_logo_print.png';
-$pidbarcode=$root_path.'cache/barcodes/pn_'.$encounter['pid'].'.png';
-$encbarcode=$root_path.'cache/barcodes/en_'.$enc.'.png';
+$pidbarcode=$root_path.'cache/barcodes/pn_'.($encounter['pid'] ?? '').'.png';
+$encbarcode=$root_path.'cache/barcodes/en_'.($enc ?? '').'.png';
 
 // Patch for empty file names 2004-05-2 EL
 if(empty($encounter['photo_filename'])){
@@ -168,19 +171,19 @@ $data=NULL;
 // make empty line
 $y=$pdf->ezText("\n",14);
 
-if(!stristr($filter,$nr)){
+$filter=$filter ?? ''; $nr=$nr ?? '';
+if(!stristr((string)$filter,(string)$nr)){
 
 	// Get the report title
-	if(isset(${$LD_var})&&!empty(${$LD_var})){
+	if(isset($LD_var)&&isset(${$LD_var})&&!empty(${$LD_var})){
 		$title=${$LD_var};
 	}else{
-		$title=$name;
+		$title=$name ?? ($LDPrescription ?? 'Prescription');
 	}
 
 	$data=NULL;
 	$data[]=array($title);
 	$pdf->ezTable($data,'','',array('xPos'=>'left','xOrientation'=>'right','showLines'=>0,'fontSize'=>$report_titlesize,'showHeadings'=>0,'shaded'=>2,'shadeCol2'=>array(0.9,0.9,0.9),'width'=>555));
-	$data[]=array(" $LDDate: ".formatDate2Local($report['date'],$date_format)."   $LDTime: ".$report['time']."   $LDBy: ".$report['personell_name']);
 	$dataInfo[] = array (
 		$LDDepartment . ' :' => $LDDepartment . ' : ' . $deptName ,
 		$LDWard . ' :' => $LDWard. ' : ' . $wardName['name'],
@@ -212,21 +215,28 @@ if(!stristr($filter,$nr)){
 
 	$presPrescriber = '';
 	$prescribeDate = '';
+	$prescriptionNotes = '';
 	$countCompanions = 0;
-	if($notes=& getNotes($nr,$presnr)){
+	if($notes=getNotes($nr ?? 0,$presnr ?? 0)){
 		// get the report
 		while($report=$result->FetchRow()){
 			$presPrescriber = $report['prescriber'];
 			$prescribeDate = formatDate2Local($report['create_time'],$date_format,1);
 			$prescriptionNotes = $report['notes'];
+			$app_type='';
 			reset($app_types);
-			foreach( as =>){
+			foreach($app_types as $x=>$v){
 				if( $report['application_type_nr'] == $v['nr'] ) {
 					if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) $app_type =  ${$v['LD_var']};
 						else $app_type =  $v['name'];
 						break;
 				}
 			}
+			# companion: JSON (Stage 6) or legacy serialized scalar; a plain
+			# stored value (e.g. '0' or '123,456') passes through unchanged.
+			$companion_decoded=care2x_serial_decode($report['companion'] ?? null,null);
+			$companion_value=is_scalar($companion_decoded) ? (string)$companion_decoded : (is_string($report['companion'] ?? null) && $report['companion']!=='' ? $report['companion'] : '0');
+			if($companion_value==='') $companion_value='0';
 			$prescriptionData[] = array(
 				 'bestellnum' => $report['bestellnum'],
 				 'article' => $report['article'] ,
@@ -235,19 +245,20 @@ if(!stristr($filter,$nr)){
 				 'application_type_nr' => $app_type,
 				 'sub_speed' => $report['sub_speed'] ,
 				 'notes_sub' => $report['notes_sub'],
-				 'companion' => unserialize($report['companion']));
+				 'companion' => $companion_value);
 		}
 	}
 }
+$prescriptionData = $prescriptionData ?? array();
 $prescriptionTable = array();
 $billTable = array();
 $countPrescriptionData = count($prescriptionData);
 if ($countPrescriptionData > 1 ) {
-	for($i=0;$i<=$countPrescriptionData; $i++) {
+	for($i=0;$i<$countPrescriptionData; $i++) {
 		if($prescriptionData[$i]['companion'] != '0') {
-			$companionNr = explode(",",$prescriptionData[0]['companion']);
-			for($j=$i;$j<count($companionNr)&&(in_array($prescriptionData[$j]['bestellnum'],$companionNr,true));$j++){
-				if($prescriptionTable[$i][$LDDrug]) {
+			$companionNr = explode(",",(string)$prescriptionData[$i]['companion']);
+			for($j=$i;$j<$countPrescriptionData&&$j<$i+count($companionNr)&&(in_array((string)$prescriptionData[$j]['bestellnum'],$companionNr,true));$j++){
+				if(!empty($prescriptionTable[$i][$LDDrug])) {
 					$prescriptionTable[$i][$LDDrug] = $prescriptionTable[$i][$LDDrug] . "\n" . $prescriptionData[$j]['article'];
 					$prescriptionTable[$i][$LDQty] = $prescriptionTable[$i][$LDQty] . "\n" . $prescriptionData[$j]['dosage'];
 					$prescriptionTable[$i][$LDHour] = $prescriptionTable[$i][$LDHour] ;
@@ -272,8 +283,8 @@ if ($countPrescriptionData > 1 ) {
 				}
 			}
 		}
-		if($j) $i=$j;
-		if ($prescriptionData[$i]['companion'] == '0'){
+		if(!empty($j)) $i=$j; $j=0;
+		if (isset($prescriptionData[$i]) && $prescriptionData[$i]['companion'] == '0'){
 			$prescriptionTable[$i][$LDDrug] = $prescriptionData[$i]['article'];
 			$prescriptionTable[$i][$LDQty] = $prescriptionData[$i]['dosage'];
 			$prescriptionTable[$i][$LDHour] = $prescriptionData[$i]['admin_time'];
@@ -287,7 +298,7 @@ if ($countPrescriptionData > 1 ) {
 		}
 
 	}
-} else {
+} elseif($countPrescriptionData == 1) {
 	$prescriptionTable[0][$LDDrug] = $prescriptionData[0]['article'];
 	$prescriptionTable[0][$LDQty] = $prescriptionData[0]['dosage'];
 	$prescriptionTable[0][$LDHour] = $prescriptionData[0]['admin_time'];
@@ -301,8 +312,9 @@ if ($countPrescriptionData > 1 ) {
 
 }
 //sort them out depending on the Hour to be administered
+$sortAux=array();
 foreach($prescriptionTable as $res)
-     $sortAux[] = substr($res[$LDHour],0,2);
+     $sortAux[] = substr((string)($res[$LDHour] ?? ''),0,2);
 
 array_multisort($sortAux, SORT_ASC, SORT_NUMERIC, $prescriptionTable);
 
@@ -314,7 +326,7 @@ $pdf->ezTable($billTable,'','',$billTableOptions);
 // make empty line
 $pdf->ezText("\n",14);
 $pdf->ezText("Data : " . $prescribeDate ,12,array('justification'=>'left'));
-$pdf->ezText($LDNotes . " : " .$prescriptionNotes,12);
+$pdf->ezText($LDNotes . " : " .($prescriptionNotes ?? ''),12);
 $pdf->ezText("\n",14);$y=$pdf->ezText("\n",14);
 $pdf->ezText("      " . $LDDoctor . "                                            " . $LDPharmacist . "  ",12);
 $pdf->ezText($presPrescriber,12);

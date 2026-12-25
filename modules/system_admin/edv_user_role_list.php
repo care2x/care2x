@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$ck_edvzugang_src = $ck_edvzugang_src ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -33,10 +34,9 @@ include_once($root_path.'include/core/inc_date_format_functions.php');
 
 $sql='SELECT * FROM care_user_roles ORDER BY role_name';
 
-if($ergebnis=$db->Execute($sql)) {
-
-	$rows=$ergebnis->RecordCount();
-}
+$ergebnis=$db->Execute($sql);
+$rows=$ergebnis ? $ergebnis->RecordCount() : 0;
+$remark=$remark ?? '';
 
 # Start Smarty templating here
  /**
@@ -49,6 +49,7 @@ if($ergebnis=$db->Execute($sql)) {
  $smarty = new smarty_care('system_admin');
 
 # Title in toolbar
+ $LDListActualRoles = $LDListActualRoles ?? '';
  $smarty->assign('sToolbarTitle',$LDListActualRoles);
 
  # href for return button
@@ -76,8 +77,9 @@ if ($remark=='itemdelete') echo '<img '.createMascot($root_path,'mascot1_r.gif',
 				<table border="0" cellpadding="5" cellspacing="1">';
         echo '
 					<tr class="submenu">';
+		$LDActualAccessRoles = $LDActualAccessRoles ?? '';
 		echo "
-					<td colspan=8><FONT color=\"#800000\"><b>$LDActualAccessRoles</b></td>";
+		<td colspan=8><FONT color=\"#800000\"><b>$LDActualAccessRoles</b></td>";
         echo "
 					</tr>";
         echo '
@@ -91,21 +93,21 @@ if ($remark=='itemdelete') echo '<img '.createMascot($root_path,'mascot1_r.gif',
 		$img_padlock=createComIcon($root_path,'padlock.gif','0');
 		$img_arrow=createComIcon($root_path,'arrow-gr.gif','0');
 
-		while ($zeile=$ergebnis->FetchRow()) {
+		while ($ergebnis && ($zeile=$ergebnis->FetchRow())) {
 			 echo "
 						<tr class=\"wardlistrow1\">\n";
 			echo "
-						<td>".$zeile['role_name']."</td>\n";
+						<td>".care2x_h($zeile['role_name'] ?? '')."</td>\n";
 			echo "
 						</td>\n <td>";
 
 			/* Display the permitted areas */
-			$area=explode(' ',$zeile['permission']);
-			for($n=0;$n<sizeof($area);$n++) echo $area_opt[$area[$n]].'<br>';
+			$area=explode(' ',(string)($zeile['permission'] ?? ''));
+			for($n=0;$n<sizeof($area);$n++) if(isset($area_opt[$area[$n]])) echo $area_opt[$area[$n]].'<br>';
             echo "
 					<td>
-					<a href=edv_user_role_edit.php?sid=$sid&lang=$lang&mode=edit&id=".$zeile['id']." title=\"$LDChange\"> $LDInitChange</a> \n
-					<a href=edv_user_role_delete.php?sid=$sid&lang=$lang&itemname=".$zeile['id']." title=\"$LDDelete\">	$LDInitDelete</a>
+					<a href=\"edv_user_role_edit.php?sid=".care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&mode=edit&id=".(int)$zeile['id']."\" title=\"$LDChange\"> $LDInitChange</a> \n
+					<a href=\"edv_user_role_delete.php?sid=".care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang))."&itemname=".(int)$zeile['id']."\" title=\"$LDDelete\">	$LDInitDelete</a>
 					</td>";
 			echo "</tr>";
         };
@@ -119,8 +121,8 @@ if ($remark=='itemdelete') echo '<img '.createMascot($root_path,'mascot1_r.gif',
 <p>
 
 <FORM method="post" action="<?php if($ck_edvzugang_src=="listpass") echo "edv-accessplan-list-pass.php"; else echo "edv_user_role_edit.php"; ?>" >
-	<input type=hidden name="sid" value="<?php echo $sid; ?>">
-	<input type=hidden name="lang" value="<?php echo $lang; ?>">
+	<input type=hidden name="sid" value="<?php echo care2x_h($sid); ?>">
+	<input type=hidden name="lang" value="<?php echo care2x_h($lang); ?>">
 	<input type=hidden name="remark" value="fromlist">
 	<INPUT type="submit"  value=" <?php echo $LDOK ?> ">
 </FORM>

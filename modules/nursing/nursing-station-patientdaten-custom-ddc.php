@@ -2,6 +2,7 @@
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
+$custom_lang_file = $custom_lang_file ?? '';
 if (file_exists($custom_lang_file)) {include "./lang_en_custom.php";}
 
 /**
@@ -16,7 +17,10 @@ $lang_tables=array('actions.php');
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if($edit&&!$_COOKIE[$local_user.$sid]) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
+if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
 $thisfile=basename(__FILE__);
 $breakfile="nursing-station-patientdaten.php?sid=$sid&lang=$lang&station=$station&pn=$pn&edit=$edit";
@@ -56,7 +60,7 @@ if($dblink_ok)
 
 		if(($indatetime_date&&$indatetime_time&&$urinesugar&&$acetone&&$bloodsugar) || ($indatetime_date&&$indatetime_time&&$insulin&&$insulinamount)){
 
-		if ($_POST['editid'] != "") {
+		if (($_POST['editid'] ?? '') != "") {
 
 		    // Load the editor functions
 			include_once($root_path.'modules/news/includes/inc_editor_fx.php');
@@ -64,14 +68,14 @@ if($dblink_ok)
 			include_once($root_path.'include/core/inc_visual_signalling_fx.php');
 			// Prepare  the date
 			$indatetime_date=formatDate2STD($indatetime_date,$date_format);
-			$indatetime_time=$_POST['indatetime_time'].':00';
+			$indatetime_time=($_POST['indatetime_time'] ?? '').':00';
 
 			// PDO update
 			$updateSql = "UPDATE care_encounter_custom_ddc SET indatetime = :indatetime, createid = :createid, urinesugar = :urinesugar, acetone = :acetone, bloodsugar = :bloodsugar, tablets = :tablets, insulin = :insulin WHERE nr = :nr";
 			$stmt = Database::pdo()->prepare($updateSql);
 			$stmt->execute([
 				':indatetime' => $indatetime_date." ".$indatetime_time,
-				':createid' => $_SESSION['sess_login_userid'],
+				':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 				':urinesugar' => $urinesugar,
 				':acetone' => $acetone,
 				':bloodsugar' => $bloodsugar,
@@ -89,13 +93,13 @@ if($dblink_ok)
 			include_once($root_path.'include/core/inc_visual_signalling_fx.php');
 			// Prepare  the date
 			$indatetime_date=formatDate2STD($indatetime_date,$date_format);
-			$indatetime_time=$_POST['indatetime_time'].':00';
+			$indatetime_time=($_POST['indatetime_time'] ?? '').':00';
 			// PDO insert
 			$insertSql = "INSERT INTO care_encounter_custom_ddc (encounter_nr, createid, indatetime, urinesugar, acetone, bloodsugar, tablets, insulin) VALUES (:encounter_nr, :createid, :indatetime, :urinesugar, :acetone, :bloodsugar, :tablets, :insulin)";
 			$stmt = Database::pdo()->prepare($insertSql);
 			$stmt->execute([
 				':encounter_nr' => $pn,
-				':createid' => $_SESSION['sess_login_userid'],
+				':createid' => ($_SESSION['sess_login_userid'] ?? ''),
 				':indatetime' => $indatetime_date." ".$indatetime_time,
 				':urinesugar' => $urinesugar,
 				':acetone' => $acetone,
@@ -109,7 +113,7 @@ if($dblink_ok)
 
 		} else {
 						$saved=false;
-					echo "<p>$report_obj->sql$LDDbNoSave";
+					echo "<p>"."$LDDbNoSave";
 		}
 
 
@@ -130,7 +134,7 @@ if($dblink_ok)
 }
 
 else{
-	echo "$LDDbNoLink<br>$sql<br>";
+	echo "$LDDbNoLink<br>"."<br>";
 }
 
 
@@ -145,19 +149,19 @@ else{
  $smarty = new smarty_care('nursing');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle',"$DDC_title $station");
+ $smarty->assign('sToolbarTitle',care2x_h($DDC_title)." ".care2x_h($station));
 
  # hide return button
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','','$station','$DDC_title')");
+ $smarty->assign('pbHelp',"javascript:gethelp('nursing_report.php','','',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($DDC_title,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$DDC_title $station");
+ $smarty->assign('sWindowTitle',care2x_h($DDC_title)." ".care2x_h($station));
 
  # Body Onload JS
  $sOnLoadJs ='onLoad="if (window.focus) window.focus();';
@@ -177,6 +181,7 @@ div.fva2_ml3 {font-size: 12; margin-left: 3; }
 div.fa2_ml3 {font-size: 12; margin-left: 3; }
 </style>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script language="javascript">
 <!--
   var urlholder;
@@ -210,8 +215,8 @@ function select_this(formtag){
 	}
 
 function getinfo(patientID){
-	urlholder="nursing-station.php?sid=<?php echo "$sid&lang=$lang" ?>&route=validroute&patient=" + patientID + "&user=<?php echo $_COOKIE[$local_user.$sid].'"' ?>;
-	patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");
+	urlholder="nursing-station.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))) ?>&route=validroute&patient=" + patientID + "&user=<?php echo (care2x_h($_COOKIE[$local_user.$sid] ?? '')).'"' ?>;
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Charts and records');}else{patientwin=window.open(urlholder,patientID,"width=600,height=400,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 function sethilite(d){
 	d.focus();
@@ -251,14 +256,14 @@ ob_start();
 		'.nl2br($result[address]).'<p>
 		'.$station.'&nbsp;'.$result[kasse].' '.$result[kassename].'</div>';*/
 
-echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.$sid.'&lang='.$lang.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>';
+echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>';
 ?>
 </td>
 <td colspan=4 bgcolor="#99ccff"><div class=fva2_ml10>
 
 <?php
 
-echo '<font size="7">'.$DDC_title.' <p><font size=2>';
+echo '<font size="7">'.care2x_h($DDC_title).' <p><font size=2>';
 
 ?>
 </div></td></tr>
@@ -286,25 +291,25 @@ echo '	<tr bgcolor="#99ccff">
 
 			document.getElementById('editid').value=id;
 
-			document.getElementById('indatetime_date').value=eval("document.getElementById('id_"+id+"_indatetime_date').innerHTML");
+			document.getElementById('indatetime_date').value=document.getElementById('id_'+id+'_indatetime_date').innerHTML;
 			document.getElementById('indatetime_date').style.backgroundColor=editcolor;
 
-			document.getElementById('indatetime_time').value=eval("document.getElementById('id_"+id+"_indatetime_time').innerHTML");
+			document.getElementById('indatetime_time').value=document.getElementById('id_'+id+'_indatetime_time').innerHTML;
 			document.getElementById('indatetime_time').style.backgroundColor=editcolor;
 
-			document.getElementById('urinesugar').value=eval("document.getElementById('id_"+id+"_urinesugar').innerHTML");
+			document.getElementById('urinesugar').value=document.getElementById('id_'+id+'_urinesugar').innerHTML;
 			document.getElementById('urinesugar').style.backgroundColor=editcolor;
 
-			document.getElementById('acetone').value=eval("document.getElementById('id_"+id+"_acetone').innerHTML");
+			document.getElementById('acetone').value=document.getElementById('id_'+id+'_acetone').innerHTML;
 			document.getElementById('acetone').style.backgroundColor=editcolor;
 
-			document.getElementById('bloodsugar').value=eval("document.getElementById('id_"+id+"_bloodsugar').innerHTML");
+			document.getElementById('bloodsugar').value=document.getElementById('id_'+id+'_bloodsugar').innerHTML;
 			document.getElementById('bloodsugar').style.backgroundColor=editcolor;
 
-			document.getElementById('tablets').value=eval("document.getElementById('id_"+id+"_tablets').innerHTML");
+			document.getElementById('tablets').value=document.getElementById('id_'+id+'_tablets').innerHTML;
 			document.getElementById('tablets').style.backgroundColor=editcolor;
 
-			document.getElementById('insulin').value=eval("document.getElementById('id_"+id+"_insulin').innerHTML");
+			document.getElementById('insulin').value=document.getElementById('id_'+id+'_insulin').innerHTML;
 			document.getElementById('insulin').style.backgroundColor=editcolor;
 
 
@@ -319,7 +324,7 @@ $res=Database::query("SELECT * FROM care_encounter_custom_ddc WHERE encounter_nr
 
 $rows=0;
 
-while ($iod=mysql_fetch_assoc($res)) {
+while ($iod=$res->fetch()) {
 
 	$rows++;
 
@@ -327,14 +332,14 @@ while ($iod=mysql_fetch_assoc($res)) {
 		?>
 
 	<tr bgcolor="#99ccff">
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_indatetime_date"><?php echo date("d/m/Y",strtotime($iod['indatetime']))?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_indatetime_time"><?php echo date("H:i",strtotime($iod['indatetime']))?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_urinesugar"><?php echo $iod['urinesugar']?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_acetone"><?php echo $iod['acetone']?></div></td>
-		<td align=right><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_bloodsugar"><?php echo $iod['bloodsugar']?></div></td>
-		<td><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_tablets"><?php echo $iod['tablets']?></div></td>
-		<td align=right><div class=fva2_ml3 id="id_<?php echo $iod['nr']?>_insulin"><?php echo $iod['insulin']?></div></td>
-		<td align=center><div class=fva2_ml3><a href='#' OnClick=Edit('<?php echo $iod['nr']?>')><span style='background-color:#FFFF00'><?php echo $LDEDIT; ?></span></a></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_indatetime_date"><?php echo date("d/m/Y",strtotime($iod['indatetime']))?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_indatetime_time"><?php echo date("H:i",strtotime($iod['indatetime']))?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_urinesugar"><?php echo care2x_h($iod['urinesugar'])?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_acetone"><?php echo care2x_h($iod['acetone'])?></div></td>
+		<td align=right><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_bloodsugar"><?php echo care2x_h($iod['bloodsugar'])?></div></td>
+		<td><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_tablets"><?php echo care2x_h($iod['tablets'])?></div></td>
+		<td align=right><div class=fva2_ml3 id="id_<?php echo care2x_h($iod['nr'])?>_insulin"><?php echo care2x_h($iod['insulin'])?></div></td>
+		<td align=center><div class=fva2_ml3><a href='#' OnClick=Edit('<?php echo care2x_h($iod['nr'])?>')><span style='background-color:#FFFF00'><?php echo $LDEDIT; ?></span></a></div></td>
 	</tr>
 
 		<?php
@@ -386,27 +391,27 @@ if($edit) {
          </td>
 
 		<td valign="top"><?php echo $LDClockTime ?>:<br>
-		<input type=text size=4 maxlength=5 name="indatetime_time" id="indatetime_time"  value="<?php echo date('H:i'); ?>" onKeyUp=setTime(this,'<?php echo $lang ?>') onFocus=this.select()><br>
+		<input type=text size=4 maxlength=5 name="indatetime_time" id="indatetime_time"  value="<?php echo date('H:i'); ?>" onKeyUp=setTime(this,'<?php echo care2x_h($lang) ?>') onFocus=this.select()><br>
 		</td>
 
 		<td valign="top"><?php echo $LDUrineSugar ?>:<br>
-		<input type=text size=15 maxlength=35 name="urinesugar"  id="urinesugar" value="<?php if (!($saved)) echo $_POST['urinesugar']?>">
+		<input type=text size=15 maxlength=35 name="urinesugar"  id="urinesugar" value="<?php if (!($saved)) echo care2x_h($_POST['urinesugar'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDAcetone ?>:<br>
-		<input type=text size=15 maxlength=35 name="acetone"  id="acetone" value="<?php if (!($saved)) echo $_POST['acetone']?>">
+		<input type=text size=15 maxlength=35 name="acetone"  id="acetone" value="<?php if (!($saved)) echo care2x_h($_POST['acetone'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDBloodSugar ?>:<br>
-		<input type=text size=10 maxlength=6 name="bloodsugar"  id="bloodsugar" value="<?php if (!($saved)) echo $_POST['bloodsugar']?>">
+		<input type=text size=10 maxlength=6 name="bloodsugar"  id="bloodsugar" value="<?php if (!($saved)) echo care2x_h($_POST['bloodsugar'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDTablets ?>:<br>
-		<input type=text size=15 maxlength=35 name="tablets"  id="tablets" value="<?php if (!($saved)) echo $_POST['tablets']?>">
+		<input type=text size=15 maxlength=35 name="tablets"  id="tablets" value="<?php if (!($saved)) echo care2x_h($_POST['tablets'] ?? '')?>">
 		</td>
 		<td valign="top"><?php echo $LDInsulin ?>:<br>
-		<input type=text size=10 maxlength=6 name="insulin"  id="insulin" value="<?php if (!($saved)) echo $_POST['insulin']?>">
+		<input type=text size=10 maxlength=6 name="insulin"  id="insulin" value="<?php if (!($saved)) echo care2x_h($_POST['insulin'] ?? '')?>">
 		</td>
 	<td align=center><a <?php
 
-			echo 'href=\'nursing-station-patientdaten-custom-ddc.php'.URL_REDIRECT_APPEND.'&station='.$station.'&pn='.$pn.'&edit='.$edit.'\'';
+			echo 'href=\'nursing-station-patientdaten-custom-ddc.php'.URL_REDIRECT_APPEND.'&station='.care2x_h(rawurlencode((string)($station))).'&pn='.care2x_h(rawurlencode((string)($pn))).'&edit='.care2x_h(rawurlencode((string)($edit))).'\'';
 
 			?>> <span style="background-color:#FFFF00"> <?php echo $LDCLEAR; ?> </span> </a></td>
 		</tr>
@@ -421,7 +426,7 @@ if($edit) {
 <table width="650"  cellpadding="0" cellspacing="0">
 <tr>
 <td>
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> width=99 height=24 alt="<?php echo $LDSave ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'','',array('title'=>($LDSave ?? ''))); ?>
 </td>
 
 <td>
@@ -432,11 +437,11 @@ if($edit) {
 </tr>
 </table>
 
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="station" value="<?php echo $station ?>">
-<input type="hidden" name="pn" value="<?php echo $pn ?>">
-<input type="hidden" name="edit" value="<?php echo $edit ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+<input type="hidden" name="edit" value="<?php echo care2x_h($edit) ?>">
 <input type="hidden" name="mode" value="save">
 </form>
 

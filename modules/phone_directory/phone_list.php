@@ -60,11 +60,12 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <tr>
 <td colspan=3><nobr>
 <?php
-if (!$edit) { echo '<a href="phone.php'.URL_APPEND.'"><img '.createLDImgSrc($root_path,'such-gray.gif','0').'';
-if($cfg['dhtml'])echo' class="fadeOut" ';
-echo '></a>'; } ?><img <?php echo createLDImgSrc($root_path,'phonedir-b.gif','0') ?>><?php if(!$edit) echo '<a href="phone_edit_pass.php'.URL_APPEND.'">';
-	else echo "<a href=\"phone_edit.php".URL_APPEND."&remark=fromlist&sid=$sid&edit=$edit\">";
-?><img <?php echo createLDImgSrc($root_path,'newdata-gray.gif','0') ?> border=0 <?php if($cfg['dhtml'])echo' class="fadeOut" '; ?>></a></nobr></td>
+if (!$edit) echo createCssButton($LDSearch,'phone.php'.URL_APPEND);
+echo createCssButton(care2xLangLabel($root_path,$lang,'indexframe','LDDirectory','Directory'),'',array('class'=>'care2x-btn-active'));
+if(!$edit) $newdatafile='phone_edit_pass.php'.URL_APPEND;
+else $newdatafile='phone_edit.php'.URL_APPEND.'&remark=fromlist&sid='.$sid.'&edit='.$edit;
+echo createCssButton($LDNewData,$newdatafile);
+?></nobr></td>
 </tr>
 
 <tr>
@@ -127,7 +128,7 @@ if($rows){
 					{
 					echo "<td nowrap>";
 
-					  if (($update)&&($zeile[item]==$itemname)) echo "<FONT SIZE=1 color=red>";
+					  if (($update)&&($zeile['item']==$itemname)) echo "<FONT SIZE=1 color=red>";
 						  else echo "<FONT SIZE=1>";
 					echo '<nobr>&nbsp;';
 
@@ -186,7 +187,7 @@ if($rows){
 				<input type=hidden name=edit value=\"$edit\">
     				<input type=text name=displaysize value=".$displaysize." size=2> $LDRows ";
 
-		echo '<INPUT type="image" src="../../gui/img/common/default/bul_arrowgrnlrg.gif"></font></FORM>';
+		echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'phone','LDShow','Show')).'</font></FORM>';
 
 		//echo "<INPUT type=submit  value=\"$LDShow\".></font></FORM>";
 }// end of if(rows)
@@ -203,7 +204,7 @@ if($rows){
 <p>
 <?php else : ?>
 <p>
-<a href="<?php echo $sBreakUrl; ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0'); ?>></a>
+<a href="<?php echo $sBreakUrl; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 
 <?php endif; ?>
 

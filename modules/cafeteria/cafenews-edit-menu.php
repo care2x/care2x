@@ -17,7 +17,11 @@ $breakfile='cafenews.php'.URL_APPEND;
 $returnfile='cafenews-edit-menu-select-week.php'.URL_APPEND;
 
 require_once($root_path.'include/care_api_classes/class_core.php');
-$core= Core();
+$core= new Core();
+if(empty($week)) $week=1;
+$item=$item ?? '';
+$content=array('menu'=>'','item'=>'');
+$rows=0;
 
 //$db->debug=true;
 
@@ -47,13 +51,13 @@ $core= Core();
 	$daytag=date("w",mktime(0,0,0,$month,$day,$year));
  }
 
-if(!$mday)
+if(empty($mday))
 {
 	if($week==1)
 	{
-	$mday=date(d);
-	$mmonth=date(m);
-	$myear=date(Y);
+	$mday=date('d');
+	$mmonth=date('m');
+	$myear=date('Y');
 	}
 	else
 	{
@@ -80,7 +84,7 @@ if($dblink_ok)
 				if($update)
 				{
 					$sql="UPDATE $dbtable SET menu='$menuplan',
-					modify_id='".$_COOKIE[$local_user.$sid]."',
+					modify_id='".($_COOKIE[$local_user.$sid] ?? '')."',
 					modify_time='".date('YmdHis')."'  WHERE  item='".$item."'";
 				}
 				else
@@ -97,7 +101,7 @@ if($dblink_ok)
 						    '$lang',
 						    '".formatDate2STD($myear."-".$mmonth."-".$mday,"yyyy-mm-dd")."',
 							'$menuplan',
-							'".$_COOKIE[$local_user.$sid]."',
+							'".($_COOKIE[$local_user.$sid] ?? '')."',
 							'".date('YmdHis')."'
 							)";
 				}
@@ -244,28 +248,28 @@ if($mode=="saveok") {
 <table border=0 cellspacing=0>
   <tr bgcolor="#ccffff" >
     <td colspan=3><b><?php echo $LDMenu ?>:</b><br><font size=1><?php echo $LDPlsEnter ?>.<br>
-	<textarea name="menuplan" cols=35 rows=10 wrap="physical"><?php echo $content['menu'] ?></textarea>
+	<textarea name="menuplan" cols=35 rows=10 wrap="physical"><?php echo $content['menu'] ?? '' ?></textarea>
  </td>
   </tr>
 
  <tr>
     <td ><p><br>
-	<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
-    <input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?>>
+	<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
+    <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
   </td>
     <td align=right ><p><br>&nbsp;&nbsp;
-	<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+	<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
   </td>
   </tr>
  </table>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="week" value="<?php echo $week ?>">
 <input type="hidden" name="mode" value="save">
-<input type="hidden" name="item" value="<?php echo $content['item'] ?>">
+<input type="hidden" name="item" value="<?php echo $content['item'] ?? '' ?>">
 <input type="hidden" name="myear" value="<?php echo $myear ?>">
 <input type="hidden" name="mmonth" value="<?php echo $mmonth ?>">
 <input type="hidden" name="mday" value="<?php echo $mday ?>">
-<input type="hidden" name="update" value="<?php echo $rows ?>">
+<input type="hidden" name="update" value="<?php echo $rows ?? 0 ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 </form></body>
 </html>

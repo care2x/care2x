@@ -10,10 +10,12 @@
 
 /**
 * LOAD Smarty Library
+* Composer Smarty 5 preferred, bundled 3.1.40 fallback
+* (see include/core/inc_smarty_loader.php).
 */
-require_once ($root_path.'classes/smarty/libs/Smarty.class.php');
+require_once (dirname(__DIR__, 2).'/include/core/inc_smarty_loader.php');
 
-class smarty_care extends Smarty {
+class smarty_care extends Care2xSmartyBase {
 
 	var $bInitGUI = TRUE;
 	var $bShowCopyright = TRUE;
@@ -48,10 +50,37 @@ class smarty_care extends Smarty {
 
 //		$this->smarty();
 		parent::__construct();
+		# Plain-data escaping modifier (security Stage 5): {{$var|h}}.
+		# Autoescape (escape_html) stays OFF: most template variables
+		# are intentional HTML fragments (s*/pb*) or LD labels, so
+		# escaping is opt-in per plain-data variable. care2x_h() is
+		# loaded by inc_environment_global.php; require it here too
+		# in case a page builds smarty_care without that bootstrap.
+		require_once($root_path.'include/core/inc_escape.php');
+		$this->registerPlugin('modifier','h','care2x_h');
+		# Templates reference many optional variables; on PHP 8 each
+		# unassigned one warns. Suppress warnings inside templates only
+		# (real PHP warnings outside templates still show).
+		if (method_exists($this,'setErrorReporting')) $this->setErrorReporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED);
+		else $this->error_reporting = E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED;
 		$this->root_path = $root_path;
 
 		# Set the root path
 		$this->assign('root_path',$root_path);
+
+		# Defaults for optional template variables (pages may override)
+		$this->assign('bHideTitleBar',FALSE);
+		$this->assign('sTitleImage','');
+		$this->assign('Subtitle','');
+		$this->assign('sToolbarTitle','');
+		$this->assign('pbAux1',FALSE);
+		$this->assign('pbAux2',FALSE);
+		$this->assign('pbBack',FALSE);
+		$this->assign('pbHelp',FALSE);
+		$this->assign('breakfile','');
+		$this->assign('sCloseTarget','');
+		$this->assign('sMainBlockIncludeFile','');
+		$this->assign('sMainFrameBlockData','');
 
 		# Path to the smarty care templates and classes
 		$this->sDocRoot = $root_path.'gui/smarty_template';
@@ -76,7 +105,8 @@ class smarty_care extends Smarty {
 
 			# If the global config template is not available, use hard coded template theme
 			if(!isset($GLOBAL_CONFIG['template_smarty'])||empty($GLOBAL_CONFIG['template_smarty'])){
-				if(isset($template_theme)) $this->templatedir=$template_theme; // use this theme if the global item is not available
+				$template_theme = $template_theme ?? '';
+				if(!empty($template_theme)) $this->templatedir=$template_theme; // use this theme if the global item is not available
 					 else $this->templatedir = $this->default_template;
 			}else{
 				$this->templatedir=$GLOBAL_CONFIG['template_smarty'];
@@ -96,16 +126,31 @@ class smarty_care extends Smarty {
 		# Another check if the working directory is really inside the template theme.
 		# If not, use default template theme.
 
+		# Smarty 5 compiled templates are incompatible with the
+		# Smarty 3 cache, so Composer mode compiles into its own
+		# directory; fallback mode keeps the legacy directory.
+		$compileBase = $this->templateCache.(defined('CARE2X_SMARTY_COMPOSER') && CARE2X_SMARTY_COMPOSER ? '/smarty5' : '');
 		if(file_exists($this->sDocRoot."/templates/$this->templatedir/$dirname/.")){
-			$this->template_dir = $this->sDocRoot."/templates/$this->templatedir";
-			$this->compile_dir = $this->templateCache."/$this->templatedir";
+			$templateDir = $this->sDocRoot."/templates/$this->templatedir";
+			$compileDir = $compileBase."/$this->templatedir";
 		}else{
-			$this->template_dir = $this->sDocRoot."/templates/$this->default_template";
-			$this->compile_dir = $this->templateCache."/$this->default_template";
+			$templateDir = $this->sDocRoot."/templates/$this->default_template";
+			$compileDir = $compileBase."/$this->default_template";
 		}
-
-		$this->config_dir = $this->sDocRoot.'/configs';
-		$this->cache_dir = $this->templateCache.'/cache';
+		foreach (array($compileDir, $this->templateCache.'/cache') as $dir) {
+			if (!is_dir($dir)) @mkdir($dir, 0775, true);
+		}
+		if (method_exists($this,'setTemplateDir')) {
+			$this->setTemplateDir($templateDir);
+			$this->setCompileDir($compileDir);
+			$this->setConfigDir($this->sDocRoot.'/configs');
+			$this->setCacheDir($this->templateCache.'/cache');
+		} else {
+			$this->template_dir = $templateDir;
+			$this->compile_dir = $compileDir;
+			$this->config_dir = $this->sDocRoot.'/configs';
+			$this->cache_dir = $this->templateCache.'/cache';
+		}
 
 		# For temporary debugging
 /*		 if(0){
@@ -118,14 +163,20 @@ class smarty_care extends Smarty {
 		/* global configs
 		*/
 
-		$this->debug = true;
+		$this->debug = false;
+		if (method_exists($this,'setDebugging')) $this->setDebugging(false);
 		// $this->caching = true;
 
 		/**
 		* Smarty delimiters
 		*/
-		$this->left_delimiter = '{{';
-		$this->right_delimiter = '}}';
+		if (method_exists($this,'setLeftDelimiter')) {
+			$this->setLeftDelimiter('{{');
+			$this->setRightDelimiter('}}');
+		} else {
+			$this->left_delimiter = '{{';
+			$this->right_delimiter = '}}';
+		}
 
 		# Now assign standard GUI elements if bInitGUI flag is set to TRUE (default is TRUE)
 
@@ -146,6 +197,7 @@ class smarty_care extends Smarty {
 
 		# collect JavaScript for Smarty. By default collect the help javascript and css stylesheets
 
+		$sTemp = '';
 		if($this->bLoadJS){
 			ob_start();
 				include($this->root_path.'include/core/inc_js_gethelp.php');
@@ -160,16 +212,21 @@ class smarty_care extends Smarty {
 		$this->assign('HTMLtag',html_ret_rtl($this->lang));
 
 		# Set colors
-		$this->assign('top_txtcolor',$this->cfg['top_txtcolor']);
-		$this->assign('top_bgcolor',$this->cfg['top_bgcolor']);
-		$this->assign('body_bgcolor',$this->cfg['body_bgcolor']);
-		$this->assign('body_txtcolor',$this->cfg['body_txtcolor']);
-		$this->assign('bot_bgcolor',$this->cfg['bot_bgcolor']);
+		$this->assign('top_txtcolor',care2x_h($this->cfg['top_txtcolor'] ?? ''));
+		$this->assign('top_bgcolor',care2x_h($this->cfg['top_bgcolor'] ?? ''));
+		$this->assign('body_bgcolor',care2x_h($this->cfg['body_bgcolor'] ?? ''));
+		$this->assign('body_txtcolor',care2x_h($this->cfg['body_txtcolor'] ?? ''));
+		$this->assign('bot_bgcolor',care2x_h($this->cfg['bot_bgcolor'] ?? ''));
 
-		# Set title bar buttons
-		$this->assign('gifBack2',createLDImgSrc($this->root_path,'back2.gif','0') );
-		$this->assign('gifHilfeR',createLDImgSrc($this->root_path,'hilfe-r.gif','0') );
-		$this->assign('gifClose2',createLDImgSrc($this->root_path,'close2.gif','0') );
+		# Set title bar buttons (Back/Help/Close are CSS capsules with
+		# translated text; variable names kept for template compatibility)
+		$LDHelp='Help'; $LDClose='Close';
+		$sHelpLangFile=$this->root_path.'language/'.$lang.'/lang_'.$lang.'_help.php';
+		if(file_exists($sHelpLangFile)) include($sHelpLangFile);
+		$LDBack=care2xLangLabel($this->root_path,$lang,'actions','LDBack','Back');
+		$this->assign('gifBack2','<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars($LDBack,ENT_QUOTES,'UTF-8',false).'</span>' );
+		$this->assign('gifHilfeR','<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars($LDHelp,ENT_QUOTES,'UTF-8',false).'</span>' );
+		$this->assign('gifClose2','<span class="care2x-btn care2x-btn-titlebar">'.htmlspecialchars($LDClose,ENT_QUOTES,'UTF-8',false).'</span>' );
 		$this->assign('LDCloseAlt',$this->LDCloseAlt );
 
 		# Set default href of the title bar buttons
@@ -180,7 +237,7 @@ class smarty_care extends Smarty {
 		$this->assign('pbHelp',"javascript:gethelp()");
 
 		# By default the break/close button points to the main startframe
-		$this->assign('breakfile',$this->root_path.'main/startframe.php'.URL_APPEND);
+		$this->assign('breakfile',$this->root_path.'main/landing.php'.URL_APPEND);
 
 
 		# By default the toolbar title is empty
@@ -195,9 +252,9 @@ class smarty_care extends Smarty {
 
 			# Overload css  document body attributes
 
-			$this->assign('bgcolor','bgcolor='.$this->cfg['body_bgcolor']);
+			$this->assign('bgcolor','bgcolor="'.care2x_h($this->cfg['body_bgcolor'] ?? '').'"');
 			$this->assign('dhtml','class="fadedOut"');
-			$this->assign('sLinkColors','link='.$this->cfg['idx_txtcolor'].' alink='.$this->cfg['body_alink'].' vlink='.$this->cfg['idx_txtcolor']);
+			$this->assign('sLinkColors','link="'.care2x_h($this->cfg['idx_txtcolor'] ?? '').'" alink="'.care2x_h($this->cfg['body_alink'] ?? '').'" vlink="'.care2x_h($this->cfg['idx_txtcolor'] ?? '').'"');
 		}
 
 		# Show Copyright

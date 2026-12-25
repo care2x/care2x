@@ -39,8 +39,8 @@ class TimeOut extends GlobalConfig {
 	*   format e.g.  530 = 5 minutes, 20 seconds or e.g. 2000 = 20 minutes, 00 seconds
 	*/
 	function __construct(&$tostart,$tcheck=TRUE,$totime=10){
-		$this->$tostart=$tostart;
-		$this->$tcheck=$tcheck;
+		$this->tostart=&$tostart;
+		$this->tcheck=$tcheck;
 		$this->totime=$totime;
 	}
 	/**
@@ -60,9 +60,9 @@ class TimeOut extends GlobalConfig {
 	* return TRUE if timed out, FALSE if not
 	*/
 	function isTimedOut($tnow=0){
-		if($this->tstatus&&!$now){
-	  		# Check if session is still valid
-			if(($tnow-$this->tostart) >= $this->$totime){
+		if($this->tcheck){
+			if(!$tnow) $tnow=date('is');
+			if(($tnow-$this->tostart) >= $this->totime){
 				 return TRUE;
 			}else{
 				# Reset the time-out start time

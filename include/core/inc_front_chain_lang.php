@@ -6,12 +6,13 @@ if (stristr($_SERVER['SCRIPT_NAME'],'inc_front_chain_lang.php'))
 die('<meta http-equiv="refresh" content="0; url=../">');
 #------end-----
 
-# Set  to TRUE if you want to disable the time-out feature,
-# Once this value is taken from the database, this will be used as the last resort default value
-$TIME_OUT_INACTIVE=TRUE;
-# Set for  the time out value. The format is MinutesSeconds, e.g.  530 = 5 minutes, 20 seconds or e.g. 2000 = 20 minutes, 00 seconds
-# Once the time-out value is taken from the database, this will be used as the last resort default value
-$TIME_OUT_TIME=1500;
+# Last-resort defaults, used only when the database has no
+# timeout rows. The database values (System Admin > Timeout)
+# always win when present, including timeout_inactive='0'
+# (timeout active). $TIME_OUT_TIME format is MinutesSeconds,
+# e.g. 3000 = 30 minutes, 00 seconds.
+$TIME_OUT_INACTIVE=FALSE;
+$TIME_OUT_TIME=3000;
 
 # Establish db connection
 require_once($root_path.'include/core/inc_db_makelink.php');
@@ -30,7 +31,7 @@ function getLang($chk_file) {
    if(!isset($lang)||empty($lang))   {
 	  $ck_lang_buffer='ck_lang'.$sid;
       if(!isset($_COOKIE[$ck_lang_buffer])||empty($_COOKIE[$ck_lang_buffer])) include($root_path.'chklang.php');
-         else $lang=$_COOKIE[$ck_lang_buffer];
+         else $lang=($_COOKIE[$ck_lang_buffer] ?? '');
    }
 
    if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_'.$chk_file)) return 1;
@@ -40,93 +41,93 @@ function getLang($chk_file) {
 # Load charset function
 require_once($root_path.'include/core/inc_charset_fx.php'); // charset functions
 
-# The following lines of code is the script chaining detector. It compares the sid values propagated via
-# the relative url with the ck_sid+sid (decrypted) cookie values. If the two don't match, a warning message will apear and
-# the script exits stopping the execution. If the caller script does not require chaining, it must set the
-# constant NO_CHAIN to 1 before including this script.
+# Server-side session gate (security Stage 3). This include keeps
+# its filename and language duties; what changed is the gate. The
+# old script-chaining detector compared the sid in the URL against
+# encrypted chain cookies (ck_sid..., ck_2level_sid..., and a
+# per-module <local_user> cookie). Those cookies are not consulted
+# here at all, and since Stage 6 the encrypted ck_sid/ck_2level_sid
+# cookies are not minted anywhere either (nothing decoded them).
+# The remaining login/user/language cookies are display/navigation
+# compatibility only and neither grant nor deny access. Access is decided by the authenticated
+# server-side session (marker + login id, written only after a
+# password login) plus, on pass pages and guarded endpoints, the
+# exact-token permission check in inc_session_auth.php.
+#
+# Which pages are gated here:
+#  - NO_CHAIN pages: unchanged this stage. They are the public
+#    home/menu/help frames and image/popup fragments; auditing
+#    them one by one is a separate, deferred list.
+#  - Pre-auth pages: main/login.php, main/logout.php,
+#    main/logout_confirm.php and the module pass pages
+#    (*-pass.php / *_pass.php, plus my-passw-change.php) are not
+#    gated here. They must render for a logged-out user: the pass
+#    page either forwards a logged-in, area-permitted user
+#    straight through or shows the password prompt (inc_passcheck
+#    decides, against the database).
+#  - Every other chained page requires an authenticated session,
+#    whether or not it defines NO_2LEVEL_CHK. That constant used
+#    to mean "chain cookie only", and 155 non-pass inside pages
+#    carry it (nursing station, cafeteria, calendar, duty plans,
+#    ...); exempting them would have left direct URLs to those
+#    pages open to anyone. A logged-in user notices nothing; a
+#    logged-out direct hit is redirected to the login page with
+#    the language preserved, never to a dead-end warning.
 
-if(!defined('NO_CHAIN')||NO_CHAIN!=1){
-   $no_valid=0;
+require_once($root_path.'include/core/inc_auth_hardening.php');
 
-   if(!isset($sid)) $sid=NULL;
+$care2x_chain_script=isset($_SERVER['SCRIPT_NAME'])
+	? basename($_SERVER['SCRIPT_NAME']) : '';
+$care2x_chain_no_chain=(defined('NO_CHAIN') && NO_CHAIN==1);
+$care2x_chain_pre_auth=in_array($care2x_chain_script,
+		array('login.php','logout.php','logout_confirm.php',
+			'my-passw-change.php'),true)
+	|| preg_match('/(^|[-_])pass\.php$/',$care2x_chain_script);
 
-   $ck_sid_buffer='ck_sid'.$sid;
-
-   define('INIT_DECODE',1); # set flag to decrypt
-
-   include('inc_init_crypt.php'); # initialize crypt
-
-   $clear_ck_sid = $dec_hcemd5->DecodeMimeSelfRand($_COOKIE[$ck_sid_buffer]);
-
-	$tnow=date('His');
-   // echo $tnow."<p>";
-	$time_out=FALSE;
-
-   if(!defined('NO_2LEVEL_CHK')||NO_2LEVEL_CHK!=1){
-
-		# Let us check if the calling script is the time-out configuration script, if yes, then we skip the time out
-		if (!stristr('edv_system_timeout.php',$_SERVER['SCRIPT_NAME'])) {
-			# Load the global time out configs
-			include_once($root_path.'include/care_api_classes/class_globalconfig.php');
-			if(!isset($GLOBAL_CONFIG)) $GLOBAL_CONFIG=array();
-			$gc_obj= new GlobalConfig($GLOBAL_CONFIG);
-			$gc_obj->getConfig('timeout_%');
-			# If config data available, use it
-			if($GLOBAL_CONFIG['timeout_inactive']) $TIME_OUT_INACTIVE=$GLOBAL_CONFIG['timeout_inactive'];
-			if((int)$GLOBAL_CONFIG['timeout_time']) $TIME_OUT_TIME=(int)$GLOBAL_CONFIG['timeout_time'];
-
-			if(!$TIME_OUT_INACTIVE){
-    				//echo $tnow."<br>";
-					//echo $_SESSION['sess_tos']."<br>";
-					//echo ($tnow-$_SESSION['sess_tos'])."<br>";
-	  			# Check if session is still valid
-	  			if(isset($_SESSION['sess_tos'])||isset($_SESSION['sess_tos'])){
-					# Check if time out value is positive or not zero
-					# current time minus start time
-					if(($tnow - $_SESSION['sess_tos']) >= $TIME_OUT_TIME) $time_out=TRUE;
-						else $_SESSION['sess_tos']=$tnow;
-				}else{
-					$time_out=TRUE;
-				}
-
-    			if($time_out||!$_SESSION['sess_tos']){
-					# Show session time out warning and exit the script to stop the module
-					include($root_path."include/core/inc_session_timeout_warning.php");
-					exit;
-				}else{
-					# Reset the time-out start time
-					$_SESSION['sess_tos']=$tnow;
-				}
-			}
+if(!$care2x_chain_no_chain && !$care2x_chain_pre_auth){
+	if(!care2x_session_authenticated()){
+		$care2x_chain_options=array();
+		if(isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+			&& strtolower($_SERVER['HTTP_X_REQUESTED_WITH'])==='xmlhttprequest'){
+			$care2x_chain_options['mode']='403';
 		}
-	  # Decrypt the second level cookie sid and compare to sid
-       $dec_2level = new Crypt_HCEMD5($key_2level, '');
-       $clear_2sid = $dec_2level->DecodeMimeSelfRand($_COOKIE[('ck_2level_sid'.$sid)]);
-
-       if(!$sid||($sid!=$clear_ck_sid)||($sid!=$clear_2sid)||!isset($_COOKIE[$local_user.$sid])||empty($_COOKIE[$local_user.$sid])) $no_valid=1;
-
-   }elseif (!$sid||($sid!=$clear_ck_sid)){
-   		$no_valid=1;
-	}else{
-		# Reset the time-out start time
-		$_SESSION['sess_tos']=$tnow;
+		care2x_auth_deny($root_path,$care2x_chain_options,false);
 	}
 
-
-   if ($no_valid) {
-
-       if(getLang('invalid-access-warning.php')) {
-
-	       header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php');
-	   }
-	     else {
-
-		     header('Location:'.$root_path.'language/'.LANG_DEFAULT.'/lang_'.LANG_DEFAULT.'_invalid-access-warning.php');
-		 }
-
-	   exit;
-   }
-};
+	# Idle + absolute session timeout. Policy comes from
+	# care_config_global (System Admin > Timeout):
+	# timeout_inactive '0' = active, '1' = off; timeout_time is
+	# HHMMSS idle limit; optional timeout_absolute HHMMSS caps
+	# total session age ('000000' disables the cap). Missing rows
+	# fall back to 30 minutes idle / 12 hours absolute. The
+	# policy is cached in the session so require_login /
+	# require_area AJAX guards enforce the same limits without a
+	# config query. Expired HTML requests land on the login page
+	# with a notice; AJAX gets a bare 401 before any save code
+	# runs. The timeout admin page itself is exempt from expiry
+	# (still requires login) so a too-short setting can always
+	# be corrected - no lockout dead end.
+	include_once($root_path.'include/care_api_classes/class_globalconfig.php');
+	if(!isset($GLOBAL_CONFIG) || !is_array($GLOBAL_CONFIG)) $GLOBAL_CONFIG=array();
+	$gc_obj=new GlobalConfig($GLOBAL_CONFIG);
+	$gc_obj->getConfig('timeout_%');
+	if(function_exists('care2x_session_timeout_apply_config')){
+		$care2x_timeout_policy=
+			care2x_session_timeout_apply_config($GLOBAL_CONFIG);
+		$TIME_OUT_INACTIVE=empty($care2x_timeout_policy['enabled']);
+		$TIME_OUT_TIME=(int)($care2x_timeout_policy['idle']/60)*100
+			+ ($care2x_timeout_policy['idle']%60);
+		unset($care2x_timeout_policy);
+	}
+	if($care2x_chain_script!=='edv_system_timeout.php'
+		&& function_exists('care2x_session_timeout_check')){
+		care2x_session_timeout_check($root_path);
+	}
+	$_SESSION['sess_last_activity']=time();
+	$_SESSION['sess_tos']=date('His');
+}
+unset($care2x_chain_script,$care2x_chain_no_chain,$care2x_chain_pre_auth,
+	$care2x_chain_options,$care2x_timeout_seconds,$care2x_last_activity);
 
 # The constant LANG_FILE contains the file name of the language table without the lang_xx_ component.
 # This constant  must be set by the script that calls this file.
@@ -134,7 +135,7 @@ if(!defined('NO_CHAIN')||NO_CHAIN!=1){
 
 if(defined('LANG_FILE')&&LANG_FILE!='') {
     if(getLang(LANG_FILE)) include($root_path.'language/'.$lang.'/lang_'.$lang.'_'.LANG_FILE);
-	    else include ($root_path.'language/'.LANG_DEFAULT.'/lang_'.LANG_DEFAULT.'_'.LANG_FILE);
+	    elseif(file_exists($root_path.'language/'.LANG_DEFAULT.'/lang_'.LANG_DEFAULT.'_'.LANG_FILE)) include ($root_path.'language/'.LANG_DEFAULT.'/lang_'.LANG_DEFAULT.'_'.LANG_FILE);
 }
 
 # Load additional language tables

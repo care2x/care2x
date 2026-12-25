@@ -48,8 +48,8 @@ if(isset($pn) && $pn){
 	if(isset($mode) && $mode=='save'){
 
 		//$_POST['history']="CONCAT(history,'Notes ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n')";
-		$_POST['history']=$img_obj->ConcatHistory("Notes ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
-		$_POST['modify_id']=$_SESSION['sess_user_name'];
+		$_POST['history']=$img_obj->ConcatHistory("Notes ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
+		$_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$_POST['modify_time']=date('YmdHis');
 		//$img_obj->setDataArray($_POST);
 		if($img_obj->updateImageNotes($_POST)){
@@ -84,6 +84,7 @@ function check(d) {
 <?php //echo $LDPreview ?>
 <?php
 
+$picsource = $picsource ?? '';
 if(file_exists($picsource)){
 	#
 	# If java applet class exists, show link
@@ -203,7 +204,7 @@ if(!empty($image['notes'])){
 <input type="hidden" name="bShowImageJApplet" value="<?php echo $bShowImageJApplet ?>">
 <input type="hidden" name="preview_size" value="<?php if(isset($preview_size)) echo $preview_size ?>">
 <input type="hidden" name="mode" value="save">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 <?php
 }
 ?>

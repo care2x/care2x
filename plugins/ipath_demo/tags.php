@@ -24,7 +24,7 @@ $sPluginDescription = 'A well featured, useful collaborative telemedicine and di
 # must be included in the path. e.g. $sPluginStartLocator = 'biometric/start.php';
 #
 */
-$sPluginStartLocator = 'http://ipath.sourceforge.net/ipath/';
+$sPluginStartLocator = 'https://sourceforge.net/p/ipath/';
 
 /*
 # Small size icon for the plugin menu or submenus.

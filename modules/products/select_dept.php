@@ -16,7 +16,7 @@ $local_user='ck_prod_order_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 
-switch($_SESSION['sess_user_origin'])
+switch(($_SESSION['sess_user_origin'] ?? ''))
 {
 	case 'pharma':
 		$breakfile=$root_path.'modules/pharmacy/apotheke.php'.URL_APPEND;
@@ -48,10 +48,11 @@ elseif($cat=='pharma')
 		$dept=$dept_obj->getAllMedical();
 //end:gjergji
 
+$title='';
 if($cat=='medlager')
-	$title=$LDSelectPharma;
+	$title=$LDSelectPharma ?? 'Select a Pharmacy';
 elseif($cat=='pharma')
-	$title=$LDSelectDept;
+	$title=$LDSelectDept ?? 'Select a Department';
 # Set forward file
 switch($target){
 	case 'catalog': $fileforward=$root_path."modules/products/products-bestellkatalog-edit.php".URL_APPEND."&cat=$cat";
@@ -84,16 +85,16 @@ switch($target){
 
 $smarty->assign('sMascotImg','<img '.createMascot($root_path,'mascot1_r.gif','0','bottom').' align="absmiddle">');
 if($cat=='medlager')
-	$smarty->assign('LDPlsSelectDept',$LDPlsSelectFarma);
+	$smarty->assign('LDPlsSelectDept',$LDPlsSelectFarma ?? 'Please select a pharmacy');
 elseif($cat=='pharma')
-	$smarty->assign('LDPlsSelectDept',$LDPlsSelectDept);
+	$smarty->assign('LDPlsSelectDept',$LDPlsSelectDept ?? 'Please select a department');
 
  # Buffer department rows output
  ob_start();
 
 $toggler=0;
 
-foreach( as =>){
+foreach((is_array($dept)?$dept:array()) as $x=>$v){
 
 	$bold='';
 	$boldx='';
@@ -107,7 +108,7 @@ foreach( as =>){
 		else echo $v['name_formal'];
 	echo $boldx.'&nbsp;</td>';
 	echo '<td >&nbsp; <a href="'.$fileforward.'&dept_nr='.$v['nr'].'">
-	<img '.createLDImgSrc($root_path,'ok_small.gif','0','absmiddle').' alt="'.$LDShowActualPlan.'" ></a> </td></tr>';
+	'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>'Select')).'</a> </td></tr>';
 	echo "\n";
 
 	}
@@ -119,7 +120,7 @@ $sTemp = ob_get_contents();
 
  $smarty->assign('sDeptRows',$sTemp);
 
-$smarty->assign('sBackLink','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0').' alt="'.$LDCloseAlt.'">');
+$smarty->assign('sBackLink','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'');
 
  $smarty->assign('sMainBlockIncludeFile','or/select_dept.tpl');
 

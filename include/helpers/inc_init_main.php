@@ -11,7 +11,12 @@ $dbpassword='root';
 # Database host name, default = localhost
 $dbhost='localhost';
 
-# First key used for simple chaining protection of scripts
+# Legacy chaining keys ($key, $key_2level, $key_login): no longer
+# used since Stage 6 removed the HCEMD5 chain cookies. The values
+# are kept only so existing configuration files keep loading; the
+# bootstrap still rotates shipped sample values on configured
+# systems. Do not use them for anything new.
+# First key (legacy, unused)
 $key='13721709165944';
 
 # Second key used for accessing modules

@@ -33,7 +33,7 @@ class NursingNotes extends Notes {
 	* @return boolean
 	*/
 	function Exists($enr){
-		if($this->_RecordExists("type_nr=15 AND encounter_nr=$enr")){
+		if($this->_RecordExists("type_nr=15 AND encounter_nr=?",array($enr))){
 			return true;
 		}else{return false;}
 	}
@@ -43,7 +43,7 @@ class NursingNotes extends Notes {
 	* @return boolean
 	*/
 	function EffectivityExists($enr){
-		if($this->_RecordExists("type_nr=17 AND encounter_nr=$enr")){
+		if($this->_RecordExists("type_nr=17 AND encounter_nr=?",array($enr))){
 			return true;
 		}else{return false;}
 	}
@@ -53,8 +53,9 @@ class NursingNotes extends Notes {
 	* @return mixed integer = record number if exists, FALSE=boolean if not exists
 	*/
 	function DailyWardNotesExists($enr){
+		$buf = $buf ?? array();
 		$buf;
-		if($this->_RecordExists("type_nr=6 AND encounter_nr=$enr")){
+		if($this->_RecordExists("type_nr=6 AND encounter_nr=?",array($enr))){
 			$buf=$this->result->FetchRow();
 			return $buf['nr'];
 		}else{return false;}
@@ -65,7 +66,7 @@ class NursingNotes extends Notes {
 	* @return mixed adodby record object if exists, FALSE=boolean if not exists
 	*/
 	function getNursingReport($enr){
-		if($this->_getNotes(" type_nr=15 AND encounter_nr=$enr","ORDER BY date,time")){
+		if($this->_getNotes(" type_nr=15 AND encounter_nr=?","ORDER BY date,time",array($enr))){
 			return $this->result;
 		}else{
 			return false;
@@ -77,7 +78,7 @@ class NursingNotes extends Notes {
 	* @return mixed adodby record object if exists, FALSE=boolean if not exists
 	*/
 	function getEffectivityReport($enr){
-		if($this->_getNotes(" type_nr=17 AND encounter_nr=$enr","ORDER BY date,time")){
+		if($this->_getNotes(" type_nr=17 AND encounter_nr=?","ORDER BY date,time",array($enr))){
 			return $this->result;
 		}else{
 			return false;
@@ -90,18 +91,19 @@ class NursingNotes extends Notes {
 	*/
 	function getNursingAndEffectivityReport($enr){
 		global $db;
-		$this->sql="SELECT n.*,
+		$acols=$this->_authorColumns();
+		$this->sql="SELECT n.*, n.".$acols['name']." AS personell_name,
 						e.nr AS eff_nr,
 						e.notes AS eff_notes,
 						e.aux_notes AS eff_aux_notes,
 						e.date AS eff_date,
 						e.time AS eff_time,
-						e.personell_name AS eff_personell_name
-					FROM $this->tb_notes AS n LEFT JOIN $this->tb_notes AS e ON n.nr=e.ref_notes_nr AND e.encounter_nr=$enr
-					WHERE (n.type_nr=15 AND n.encounter_nr=$enr)
-						OR (n.type_nr=17 AND n.encounter_nr=$enr)
+						e.".$acols['name']." AS eff_personell_name
+					FROM $this->tb_notes AS n LEFT JOIN $this->tb_notes AS e ON n.nr=e.ref_notes_nr AND e.encounter_nr=?
+					WHERE (n.type_nr=15 AND n.encounter_nr=?)
+						OR (n.type_nr=17 AND n.encounter_nr=?)
 					ORDER BY date,time";
-		if($this->result=$db->Execute($this->sql)){
+		if($this->result=$db->Execute($this->sql,array($enr,$enr,$enr))){
 			if($this->result->RecordCount()){
 				return $this->result;
 			}else{return false;}
@@ -156,7 +158,7 @@ class NursingNotes extends Notes {
 	* @return mixed 1 dimensional array or boolean
 	*/
 	function getNursingReportDateRange($enr){
-		if($this->_getNotesDateRange($enr,0,"encounter_nr=$enr AND (type_nr=15 OR type_nr=17)")){
+		if($this->_getNotesDateRange($enr,0,"encounter_nr=? AND (type_nr=15 OR type_nr=17)",array($enr))){
 			return $this->result->FetchRow();
 		}else{return false;}
 	}
@@ -166,7 +168,7 @@ class NursingNotes extends Notes {
 	* @return mixed adodb record object or boolean
 	*/
 	function getDailyWardNotes($enr){
-		if($this->_getNotes("type_nr=6 AND encounter_nr=$enr","ORDER BY date,time")){
+		if($this->_getNotes("type_nr=6 AND encounter_nr=?","ORDER BY date,time",array($enr))){
 			return $this->result;
 		}else{
 			return false;
@@ -178,6 +180,7 @@ class NursingNotes extends Notes {
 	* @return boolean
 	*/
 	function saveDailyWardNotes(&$data){
+		$buf = $buf ?? array();
 		$buf;
 		if(empty($data)){
 			return false;

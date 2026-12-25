@@ -1,6 +1,8 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$sPrompt = $sPrompt ?? '';
+$sAction = $sAction ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -17,7 +19,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 switch($dbtype){
 	case 'mysql' :
 		$sPrompt = $LDMySQLManage;
-		$sAction = $root_path.'modules/phpmyadmin/index.php';
+		$sAction = $root_path.'../phpMyAdmin5/';
 		break;
 	case 'postgre':
 	case 'postgres7':

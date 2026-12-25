@@ -44,7 +44,7 @@ if(isset($cfg['thispc_room_nr'])&&!empty($cfg['thispc_room_nr']) && $dept_obj->i
 	$or_ok=true;
 }
 if($dept_ok&&$or_ok){
-	header("Location:$targetfile".URL_REDIRECT_APPEND."&dept_nr=".$cfg['thispc_dept_nr']."&saal=".$cfg['thispc_room_nr']."&retpath=".$retpath);
+	header("Location:".care2x_safe_redirect($targetfile.URL_REDIRECT_APPEND."&dept_nr=".rawurlencode((string)$cfg['thispc_dept_nr'])."&saal=".rawurlencode((string)$cfg['thispc_room_nr'])."&retpath=".rawurlencode((string)$retpath),'op-pflege-logbuch-javastart.php'.URL_REDIRECT_APPEND));
 	exit;
 }
 
@@ -202,7 +202,7 @@ ob_start();
 				echo '<td >&nbsp;';
 
 				/*	echo '<a href="'.$fileforward.'&dept_nr='.$v['nr'].'">
-				<img '.createLDImgSrc($root_path,'ok_small.gif','0','absmiddle').' alt="'.$LDShowActualPlan.'" ></a>';
+				'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDShowActualPlan ?? ''))).'</a>';
 				*/
 				echo '</td></tr>';
         		echo "\n";
@@ -230,15 +230,14 @@ ob_start();
 
 				$bold='';
 				$boldx='';
-				if($saal==$room['room_nr']) 	{ echo '<tr bgcolor="yellow">'; $bold="<font color=\"red\" size=2><b>";$boldx="</b></font>"; }
+				if(!empty($saal) && $saal==$room['room_nr']) 	{ echo '<tr bgcolor="yellow">'; $bold="<font color=\"red\" size=2><b>";$boldx="</b></font>"; }
 					elseif ($toggler==0){ echo '<tr class="wardlistrow1">'; }
 						else { echo '<tr class="wardlistrow2">';}
 				$toggler=!$toggler;
 				echo '<td >&nbsp;';
 
 				echo '<input type="radio" name="saal" value="'.$room['room_nr'].'"';
-				$saal = isset($saal) ? $saal : 0;
-				if($saal==$room['room_nr']) echo ' checked';
+				if(!empty($saal) && $saal==$room['room_nr']) echo ' checked';
 				echo '>&nbsp;&nbsp;'.$bold;
 				echo $LDORoom.' '.$room['room_nr'];
 
@@ -266,8 +265,8 @@ ob_start();
 
 
     <tr>
-      <td colspan=2><a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCloseAlt ?>"></a></td>
-      <td align="right"><input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>></td>
+      <td colspan=2><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCloseAlt ?? ''))); ?></a></td>
+      <td align="right"><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?></td>
     </tr>
 
 </table>

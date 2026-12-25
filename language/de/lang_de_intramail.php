@@ -142,27 +142,32 @@ $LDNameIsUsed="Die E-mail adresse wird schon von jemand benutzt. Bitte geben Sie
 * software. Please be aware of the dependecies.
 */
 $LDEmailDomains=array(
-intranet=>"intranet",
-allg_chir=>"allgemeine.chirurgie",
-anaesth=>"anaesthesie",
-gyn=>"gynokologie",
-icu=>"intensiv",
-imc=>"intermediate",
-plast=>"plastische.chirurgie",
-unfall=>"unfall.chirurgie",
-hno=>"hno",
-pallia=>"palliativ",
-augen=>"augen",
-neuro=>"neurologie",
-radio=>"radiologie",
-inn1=>"innere.1",
-inn2=>"innere.2",
-plop=>"plastische.op",
-hnop=>"hno.op",
-allg_op=>"allgemeine.chirurgie.op",
-unfall_op=>"unfall.op",
-gyn_op=>"gyn.op",
-augen_op=>"augen.op"
+'intranet'=>"intranet",
+'allg_chir'=>"allgemeine.chirurgie",
+'anaesth'=>"anaesthesie",
+'gyn'=>"gynokologie",
+'icu'=>"intensiv",
+'imc'=>"intermediate",
+'plast'=>"plastische.chirurgie",
+'unfall'=>"unfall.chirurgie",
+'hno'=>"hno",
+'pallia'=>"palliativ",
+'augen'=>"augen",
+'neuro'=>"neurologie",
+'radio'=>"radiologie",
+'inn1'=>"innere.1",
+'inn2'=>"innere.2",
+'plop'=>"plastische.op",
+'hnop'=>"hno.op",
+'allg_op'=>"allgemeine.chirurgie.op",
+'unfall_op'=>"unfall.op",
+'gyn_op'=>"gyn.op",
+'augen_op'=>"augen.op"
 );
 
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDOrderArchive='Bestellungsarchiv';
+$LDDept='Abteilung';
+$LDPrio='Priorität';
+$LDComposeMail='Neue E-Mail schreiben';
 ?>

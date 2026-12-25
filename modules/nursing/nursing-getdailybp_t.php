@@ -14,6 +14,9 @@ $lang_tables=array('date_time.php');
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
 //$db->debug=true;
 $thisfile=basename(__FILE__);
 /* Create charts object */
@@ -30,7 +33,7 @@ $maxelement=10;
 		$saved=0;
 		$data_array=array();
 		$data_array['encounter_nr']=$pn;
-        $data_array['measured_by']=$_SESSION['sess_user_name'];
+        $data_array['measured_by']=($_SESSION['sess_user_name'] ?? '');
 		$data_array['unit_nr']=14; // 14 = mmHg unit of measurement , must be set to local standards
 		$data_array['msr_date']=date('Y-m-d',mktime(0,0,0,$mo,$dy,$yr));
 		// Save the blood pressure data
@@ -85,13 +88,13 @@ $maxelement=10;
 					//echo $sql."<br>";
 				}
 			}
-				else {echo "<p>$sql$LDDbNoRead";}*/
+				else {echo "<p>$LDDbNoRead";}*/
 	 }
 ?>
 <?php html_rtl($lang); ?>
 <HEAD>
 <?php echo setCharSet(); ?>
-<TITLE><?php echo "$title $LDInputWin" ?></TITLE>
+<TITLE><?php echo care2x_h($title)." $LDInputWin" ?></TITLE>
 <?php
 require($root_path.'include/core/inc_js_gethelp.php');
 require($root_path.'include/core/inc_css_a_hilitebu.php');
@@ -111,7 +114,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 	else return true
 	}
  function parentrefresh(){
-	window.opener.location.href="nursing-station-patientdaten-kurve.php?sid=<?php echo "$sid&lang=$lang&edit=$edit&station=$station&pn=$pn&tag=$dystart&monat=$monstart&jahr=$yrstart&tagname=$dyname" ?>&nofocus=1";
+	window.opener.location.href="nursing-station-patientdaten-kurve.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit)))."&station=".care2x_h(rawurlencode((string)($station)))."&pn=".care2x_h(rawurlencode((string)($pn)))."&tag=".care2x_h(rawurlencode((string)($dystart)))."&monat=".care2x_h(rawurlencode((string)($monstart)))."&jahr=".care2x_h(rawurlencode((string)($yrstart)))."&tagname=".care2x_h(rawurlencode((string)($dyname))) ?>&nofocus=1";
 	}
 //-->
 </script>
@@ -129,12 +132,12 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
   <tr>
     <td><b><font face=verdana,arial size=5 color=maroon>
 <?php
-	echo $title.'<br><font size=4>';
-	echo $LDFullDayName[$dyidx].' ('.formatDate2Local(date('Y-m-d',mktime(0,0,0,$mo,$dy,$yr)),$date_format).')</font>';
+	echo care2x_h($title).'<br><font size=4>';
+	echo $LDFullDayName[$dyidx].' ('.care2x_h(formatDate2Local(date('Y-m-d',mktime(0,0,0,$mo,$dy,$yr)),$date_format)).')</font>';
 ?>
 	</font></b>
 	</td>
-    <td align="right" valign="top"><a href="javascript:gethelp('nursing_feverchart_xp.php','<?php echo $winid ?>','','','<?php echo $title ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="javascript:window.close()" ><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a></nobr>
+    <td align="right" valign="top"><a href="javascript:gethelp('nursing_feverchart_xp.php',<?php echo care2x_h(json_encode($winid,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>,'','',<?php echo care2x_h(json_encode($title,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>)"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="javascript:window.close()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></nobr>
 </td>
   </tr>
 </table>
@@ -150,7 +153,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 <table border=0 width=100% cellspacing=1>
 <?php
 if($bpcount||$tempcount){
-	$rcount=($bpcount<$tempcount)?$tempcount:$bpcount;
+	$rcount=($bpcount<$tempcount)?care2x_h($tempcount):care2x_h($bpcount);
 ?>
   <tr>
     <td align=center bgcolor="#ffffff">
@@ -173,13 +176,13 @@ if($bpcount||$tempcount){
 		$toggle=!$toggle;
 ?>
 
-  <tr  bgcolor="<?php echo $bgc; ?>"  valign="top">
+  <tr  bgcolor="<?php echo care2x_h($bgc); ?>"  valign="top">
     <td><FONT SIZE=1  FACE="Arial" color="#000033">
 	<?php
-		if(!empty($bb['msr_time'])) echo $bb['msr_time'];
+		if(!empty($bb['msr_time'])) echo care2x_h($bb['msr_time']);
 	?>
 	</td>
-    <td><FONT SIZE=-1  FACE="Arial"><?php if($bb['value']) echo $bb['value'];else echo '&nbsp;'; ?></td>
+    <td><FONT SIZE=-1  FACE="Arial"><?php if($bb['value']) echo care2x_h($bb['value']);else echo '&nbsp;'; ?></td>
   </tr>
 
 <?php
@@ -205,13 +208,13 @@ if($bpcount||$tempcount){
 		$toggle=!$toggle;
 ?>
 
-  <tr  bgcolor="<?php echo $bgc; ?>"  valign="top">
+  <tr  bgcolor="<?php echo care2x_h($bgc); ?>"  valign="top">
     <td><FONT SIZE=1  FACE="Arial" color="#000033">
 	<?php
-		if(!empty($bb['msr_time'])) echo $bb['msr_time'];
+		if(!empty($bb['msr_time'])) echo care2x_h($bb['msr_time']);
 	?>
 	</td>
-    <td><FONT SIZE=-1  FACE="Arial"><?php if($bb['value']) echo $bb['value']; else echo '&nbsp;';?></td>
+    <td><FONT SIZE=-1  FACE="Arial"><?php if($bb['value']) echo care2x_h($bb['value']); else echo '&nbsp;';?></td>
   </tr>
 
 <?php
@@ -246,9 +249,9 @@ if($bpcount||$tempcount){
 				if($bpcount) $bb=$chart_bp->FetchRow();
 				echo '
  						 <tr>
-   						 <td ><input type="text" name="btime'.$i.'" size=6 maxlength=5 value="'.$bb['msr_time'].'" onKeyUp="isvalidtime(this,\''.$lang.'\')">
+   						 <td ><input type="text" name="btime'.$i.'" size=6 maxlength=5 value="'.care2x_h($bb['msr_time']).'" onKeyUp="isvalidtime(this,'.care2x_h(json_encode($lang,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">
         				</td>
-   						 <td class="v12"><input type="text" name="bdata'.$i.'" size=8 maxlength=7 value="'.$bb['value'].'">mm/Hg'.$GLOBAL_CONFIG['measure_bp_unit_id'].'</td>
+   						 <td class="v12"><input type="text" name="bdata'.$i.'" size=8 maxlength=7 value="'.care2x_h($bb['value']).'">mm/Hg'.care2x_h($GLOBAL_CONFIG['measure_bp_unit_id']).'</td>
   						</tr>
  						 ';
 				}
@@ -269,9 +272,9 @@ if($bpcount||$tempcount){
 				if($tempcount) $bb=$chart_temp->FetchRow();
 				echo '
  						 <tr>
-   						 <td><input type="text" name="ttime'.$i.'" size=6 maxlength=5 value="'.$bb['msr_time'].'" onKeyUp="isvalidtime(this,\''.$lang.'\')">
+   						 <td><input type="text" name="ttime'.$i.'" size=6 maxlength=5 value="'.care2x_h($bb['msr_time']).'" onKeyUp="isvalidtime(this,'.care2x_h(json_encode($lang,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">
         				</td>
-   						 <td class="v12"><input type="text" name="tdata'.$i.'" size=8 maxlength=7 value="'.$bb['value'].'">°C'.$GLOBAL_CONFIG['measure_temp_unit_id'].'</td>
+   						 <td class="v12"><input type="text" name="tdata'.$i.'" size=8 maxlength=7 value="'.care2x_h($bb['value']).'">°C'.care2x_h($GLOBAL_CONFIG['measure_temp_unit_id']).'</td>
   						</tr>
   						';
 			}
@@ -286,33 +289,32 @@ if($bpcount||$tempcount){
 </table>
 
 
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="winid" value="<?php echo $winid ?>">
-<input type="hidden" name="station" value="<?php echo $station ?>">
-<input type="hidden" name="yr" value="<?php echo $yr ?>">
-<input type="hidden" name="mo" value="<?php echo $mo ?>">
-<input type="hidden" name="dy" value="<?php echo $dy ?>">
-<input type="hidden" name="dyidx" value="<?php echo $dyidx ?>">
-<input type="hidden" name="dystart" value="<?php echo $dystart ?>">
-<input type="hidden" name="monstart" value="<?php echo $monstart ?>">
-<input type="hidden" name="yrstart" value="<?php echo $yrstart ?>">
-<input type="hidden" name="dyname" value="<?php echo $dyname ?>">
-<input type="hidden" name="pn" value="<?php echo $pn ?>">
-<input type="hidden" name="edit" value="<?php echo $edit ?>">
-<!-- <input type="hidden" name="sformat" value="<?php echo $sformat ?>"> -->
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="winid" value="<?php echo care2x_h($winid) ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+<input type="hidden" name="yr" value="<?php echo care2x_h($yr) ?>">
+<input type="hidden" name="mo" value="<?php echo care2x_h($mo) ?>">
+<input type="hidden" name="dy" value="<?php echo care2x_h($dy) ?>">
+<input type="hidden" name="dyidx" value="<?php echo care2x_h($dyidx) ?>">
+<input type="hidden" name="dystart" value="<?php echo care2x_h($dystart) ?>">
+<input type="hidden" name="monstart" value="<?php echo care2x_h($monstart) ?>">
+<input type="hidden" name="yrstart" value="<?php echo care2x_h($yrstart) ?>">
+<input type="hidden" name="dyname" value="<?php echo care2x_h($dyname) ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+<input type="hidden" name="edit" value="<?php echo care2x_h($edit) ?>">
+<!-- <input type="hidden" name="sformat" value="<?php echo care2x_h($sformat) ?>"> -->
 <input type="hidden" name="mode" value="save">
 
 </form>
 <p>
-<a href="javascript:document.infoform.submit();"><img <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> alt="<?php echo $LDSave ?>"></a>
+<a href="javascript:document.infoform.submit();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'',array('title'=>($LDSave ?? ''))); ?></a>
 &nbsp;&nbsp;
-<!-- <a href="javascript:resetinput()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?> alt="<?php echo $LDReset ?>"></a>
- -->&nbsp;&nbsp;
+&nbsp;&nbsp;
 <?php if($saved)  : ?>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php else : ?>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDClose ?>">
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?>
 </a>
 <?php endif ?>
 

@@ -1,0 +1,42 @@
+<?php
+$LDPlsFindPersonFirst='Vă rugăm să găsiți mai întâi persoana';
+$LDSearchPersonell='Caută un angajat';
+$LDPersonRegister='Înregistrare persoană';
+$LDShortID='ID scurt';
+$LDJobNr='Nr. post';
+$LDJobFunction='Funcție';
+$LDDateJoin='Data angajării';
+$LDDateExit='Data plecării';
+$LDContractClass='Tip de contract';
+$LDContractStart='Începutul contractului';
+$LDContractEnd='Sfârșitul contractului';
+$LDPayClass='Categorie de salarizare';
+$LDPaySubClass='Subcategorie de salarizare';
+$LDLocalPremiumID='Categorie locală de bonus';
+$LDTaxAccountNr='Nr. cont fiscal';
+$LDInternalRevenueCode='Cod de venit intern';
+$LDNrWorkDay='Nr. de zile lucrătoare';
+$LDNrWeekHour='Nr. de ore pe săptămână';
+$LDNrVacationDay='Nr. de zile de concediu';
+$LDMultipleEmployer='Angajat la mai mulți angajatori?';
+$LDPersonellNr='Nr. angajat';
+$LDPersonCurrentlyEmployed='Persoana este în prezent angajată';
+$LDRecordedBy='Înregistrat de';
+$LDNrDependent='Nr. de persoane în întreținere';
+$LDPersonellData='Datele angajatului';
+$LDEnterNewEmployment='Introduceți datele noului angajat';
+$LDRegNewPerson='Înregistrați datele de bază ale unei persoane noi';
+$LDFindPersonell='Găsește un angajat';
+$LDPersonalID='ID personal';
+$LDAssignDoctorDept='Atribuie ca MEDIC la o secție';
+$LDAssignNurseDept='Atribuie ca ASISTENTĂ la o secție';
+$LDAddPhoneInfo='Adaugă informații telefon/pager';
+$LDOptions4Employee='Opțiuni pentru acest angajat';
+$LDPayrollOptions='Opțiuni de salarizare';
+$LDLegalDocuments='Documente legale';
+$LDShowPersonalData='Afișează datele personale';
+/* 2003-05-17 EL */
+$LDEnterEmployeeSearchKey='Introduceți cuvântul-cheie de căutare: de ex. nr. angajat, prenume sau nume de familie.';
+$LDPersonnelManagement='Managementul personalului';
+$LDNewEmployee='Angajat nou';
+?>

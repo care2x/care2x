@@ -13,9 +13,9 @@ error_reporting($ErrorLevel);
 * 19.oct.2003 Daniel Hinostroza: Spanish switch lang added
 */
 if(!isset($lang))
-  if(isset($_GET['lang'])) $lang=$_GET['lang'];
-    elseif (isset($_POST['lang'])) $lang=$_POST['lang'];
-	  elseif(isset($_COOKIE['ck_lang'])) $lang=$_COOKIE['ck_lang'];
+  if(isset($_GET['lang'])) $lang=($_GET['lang'] ?? '');
+    elseif (isset($_POST['lang'])) $lang=($_POST['lang'] ?? '');
+	  elseif(isset($_COOKIE['ck_lang'])) $lang=($_COOKIE['ck_lang'] ?? '');
 	    else $lang="en";
 
 require_once($root_path.'include/core/inc_charset_fx.php');

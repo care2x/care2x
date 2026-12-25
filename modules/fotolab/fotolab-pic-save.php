@@ -107,10 +107,10 @@ if($maxpic){
 
 		$data=array('encounter_nr'=>$patnum,
 									'upload_date'=>date('Y-m-d'),
-									'history'=>"Upload ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n",
+									'history'=>"Upload ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n",
 									'modify_id'=>'',
 									'modify_time'=>0,
-									'create_id'=>$_SESSION['sess_user_name'],
+									'create_id'=>($_SESSION['sess_user_name'] ?? ''),
 									'create_time'=>date('YmdHis'));
 
 		for ($i=0;$i<$maxpic;$i++)
@@ -125,7 +125,7 @@ if($maxpic){
 		  $picext=$img->UploadedImageMimeType();
 
 		   $picext=strtolower($picext);
-		   if(stristr($picext,'gif')||stristr($picext,'jpg')||stristr($picext,'png'))
+		   if(in_array($picext,array('gif','jpg','png'),true))
 		   {
 				$data['shot_date']=formatDate2STD(${$shotdate},$date_format);
 				$data['shot_nr']=${$shotnr};
@@ -199,7 +199,7 @@ if(!$disc_pix_mode)
 			$filelist=ftp_nlist($conn_id,"$curdir/");
 			if($filelist)
 			{
-				//foreach( as =>) echo $v."<br>";
+				//foreach($filelist as $x=>$v) echo $v."<br>";
 				if(in_array(strtolower($picdir),$filelist))
 			 	{
 					if(ftp_chdir($conn_id,"$picdir/"))	$cdok=1;
@@ -229,8 +229,8 @@ if(!$disc_pix_mode)
 			 				if(empty($mainidx)||($i<>$mainidx))
 							{
 								# If the ftp save was successful, remove the image file from the cache
-								$removefile='unlink("'.$root_path.'cache/'.$picfilename[$i].'");';
-								eval($removefile);
+								# Stage 6: was eval('unlink("...")'); call unlink directly.
+								unlink($root_path.'cache/'.$picfilename[$i]);
 							}
 						}
 					}

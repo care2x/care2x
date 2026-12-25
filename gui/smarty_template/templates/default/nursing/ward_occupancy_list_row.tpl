@@ -14,8 +14,7 @@
 		<td>&nbsp;{{$sBirthDate}}</td>
 		<td>&nbsp;{{$sPatNr}}</td>
 		<td>&nbsp;{{$sInsuranceType}}</td>
-		<td>&nbsp;{{$sYellowPaper}} {{$sTarget}} {{$sChartFolderIcon}}<br>
-		{{$sAdmitDataIcon}} {{$sTransferIcon}} {{$sDischargeIcon}}
+		<td class="care2x-ward-options">&nbsp;{{$sYellowPaper}} {{$sTarget}} {{$sChartFolderIcon}} {{$sAdmitDataIcon}} {{$sTransferIcon}} {{$sDischargeIcon}}
 		</td>
 		</tr>
 		<tr>

@@ -1,10 +1,10 @@
 <?php
 
-$returnfile=$_SESSION['sess_file_return'];
+$returnfile=($_SESSION['sess_file_return'] ?? '');
 
 $_SESSION['sess_file_return']=$thisfile;
 
-if($_COOKIE["ck_login_logged".$sid]) $breakfile = $root_path."main/startframe.php".URL_APPEND;
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) $breakfile = $root_path."main/landing.php".URL_APPEND;
 	else $breakfile = $breakfile.URL_APPEND."&target=entry";
 
 # Start Smarty templating here
@@ -23,12 +23,12 @@ if (!isset($rows)) {
 } else {
 	$smarty->assign('bShowNoRecord',false);
 }
-if($parent_admit) $sTitleNr= ($_SESSION['sess_full_en']);
-	else $sTitleNr = ($_SESSION['sess_full_pid']);
+if($parent_admit) $sTitleNr= (($_SESSION['sess_full_en'] ?? ''));
+	else $sTitleNr = (($_SESSION['sess_full_pid'] ?? ''));
 
 # Title in the toolbar
- $smarty->assign('sWindowTitle',"$page_title ($sTitleNr)");
- $smarty->assign('sToolbarTitle',"$page_title ($sTitleNr)");
+ $smarty->assign('sWindowTitle',care2x_h($page_title)." ($sTitleNr)");
+ $smarty->assign('sToolbarTitle',care2x_h($page_title)." ($sTitleNr)");
  # href for help button
  $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDPatientRegister')");
 $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'calendar.gif','0').'>');
@@ -40,13 +40,14 @@ $smarty->assign('sTitleImage','<img '.createComIcon($root_path,'calendar.gif','0
  $smarty->assign('sOnLoadJs',"if (window.focus) window.focus();");
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('notes_router.php','echo $notestype','".strtr($subtitle,' ','+')."','$mode','$rows')");
+ $notestype = $notestype ?? '';
+ $smarty->assign('pbHelp',"javascript:gethelp('notes_router.php',".care2x_h(json_encode((string)($notestype ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($subtitle ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($mode ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($rows ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).")");
 
   # href for return button
  if (!isset($type_nr))
-	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=show');
+	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=show');
  else
-	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=show&type_nr='.$type_nr);
+	$smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.care2x_h(rawurlencode((string)($target ?? ''))).'&mode=show&type_nr='.(int)($type_nr));
 
 # Start buffering extra javascript output
 ob_start();
@@ -70,6 +71,9 @@ if($parent_admit) include($root_path.'main/imgcreator/inc_js_barcode_wristband_p
 $sTemp = ob_get_contents();
 ob_end_clean();
 $smarty->append('JavaScript',$sTemp);
+
+# Options AJAX, person + admission (menu clicks load contents card only)
+$smarty->append('JavaScript','<script language="javascript" src="'.$root_path.'js/care2x-options-ajax.js?v='.@filemtime($root_path.'js/care2x-options-ajax.js').'"></script>');
 
 /* Load the tabs */
 if($parent_admit) {
@@ -101,26 +105,34 @@ if($parent_admit&&$is_discharged){
 if($parent_admit) $smarty->assign('LDCaseNr',$LDAdmitNr);
 	else $smarty->assign('LDCaseNr',$LDRegistrationNr);
 
-if($parent_admit) $smarty->assign('sEncNrPID',$_SESSION['sess_full_en']);
-	else $smarty->assign('sEncNrPID',$_SESSION['sess_full_pid']);
+if($parent_admit) $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_en'] ?? '')));
+	else $smarty->assign('sEncNrPID',(care2x_h($_SESSION['sess_full_pid'] ?? '')));
 
 $smarty->assign('img_source',"<img $img_source>");
+$smarty->assign('bPhotoAbove',TRUE);
 
 $smarty->assign('LDTitle',$LDTitle);
+$title = $title ?? '';
 $smarty->assign('title',$title);
 $smarty->assign('LDLastName',$LDLastName);
+$name_last = $name_last ?? '';
 $smarty->assign('name_last',$name_last);
 $smarty->assign('LDFirstName',$LDFirstName);
+$name_first = $name_first ?? '';
 $smarty->assign('name_first',$name_first);
+$name_2 = $name_2 ?? '';
 $smarty->assign('name_2',$name_2);
+$name_3 = $name_3 ?? '';
 $smarty->assign('name_3',$name_3);
+$name_middle = $name_middle ?? '';
 $smarty->assign('name_middle',$name_middle);
 
 # If person is dead show a black cross and assign death date
 
+$death_date = $death_date ?? '';
 if($death_date && $death_date != DBF_NODATE){
 	$smarty->assign('sCrossImg','<img '.createComIcon($root_path,'blackcross_sm.gif','0','',TRUE).'>');
-	$smarty->assign('sDeathDate',@formatDate2Local($death_date,$date_format));
+	$smarty->assign('sDeathDate',care2x_h(@formatDate2Local($death_date,$date_format)));
 } else {
 	$smarty->assign('sCrossImg','');
 	$smarty->assign('sDeathDate','');
@@ -156,16 +168,18 @@ if($death_date && $death_date != DBF_NODATE){
 	*/
 
 
-$smarty->assign('sRowSpan',"rowspan=\"$iRowSpan\"");
+$smarty->assign('sRowSpan',"rowspan=\"".care2x_h($iRowSpan)."\"");
 
 $smarty->assign('LDBday',$LDBday);
-$smarty->assign('sBdayDate',@formatDate2Local($date_birth,$date_format));
+$smarty->assign('sBdayDate',care2x_h(@formatDate2Local($date_birth,$date_format)));
 
 $smarty->assign('LDSex',$LDSex);
+$sex = $sex ?? '';
 if($sex=='m') $smarty->assign('sSexType',$LDMale);
 	elseif($sex=='f') $smarty->assign('sSexType',$LDFemale);
 
 $smarty->assign('LDBloodGroup',$LDBloodGroup);
+$blood_group = $blood_group ?? '';
 if($blood_group){
 	$buf='LD'.$blood_group;
 	$smarty->assign('blood_group',${$buf});
@@ -183,6 +197,10 @@ ob_end_clean();
 
 $smarty->assign('sOptionsMenu',$sTemp);
 
+# Inner card header title = the selected menu item name ($subtitle is set
+# by each show_*.php to its menu label, e.g. $LDImmunization)
+$smarty->assign('sCardTitle',care2x_h($subtitle ?? ''));
+
 # If mode = show then display data
 
 if($mode=='show'){
@@ -190,7 +208,7 @@ if($mode=='show'){
 	if($parent_admit) $bgimg='tableHeaderbg3.gif';
 		else $bgimg='tableHeader_gr.gif';
 
-	$tbg= 'background="'.$root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg.'"';
+	$tbg= 'background=\"'.care2x_h($root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg).'\"';
 
 	if($rows){
 
@@ -209,8 +227,8 @@ if($mode=='show'){
 		$smarty->assign('norecordyet',$norecordyet);
 
 		if($parent_admit && !$is_discharged && $thisfile!='show_diagnostics_result.php'){
-			$smarty->assign('sPromptIcon','<img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle',TRUE).'>');
-			$smarty->assign('sPromptLink','<a href="'.$thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=new">'.$LDEnterNewRecord.'</a>');
+			$smarty->assign('sPromptIcon','');
+			$smarty->assign('sPromptLink',createCssButton($LDEnterNewRecord,$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.rawurlencode((string)($target ?? '')).'&mode=new',array('class'=>'care2x-option-ajax-link')));
  		}else{
 			$smarty->assign('sPromptIcon','');
 			$smarty->assign('sPromptLink','');
@@ -221,7 +239,7 @@ if($mode=='show'){
 }else {
 	# Buffer the option input block
 	ob_start();
-		include('./gui_bridge/default/gui_input_'.$thisfile);
+		if(file_exists('./gui_bridge/default/gui_input_'.$thisfile)) include('./gui_bridge/default/gui_input_'.$thisfile);
 		$sTemp = ob_get_contents();
 	ob_end_clean();
 	$smarty->assign('sOptionBlock',$sTemp);
@@ -246,7 +264,7 @@ ob_end_clean();
 $smarty->assign('sBottomControls',$sTemp);
 
 
-$smarty->assign('pbBottomClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0').'  title="'.$LDCancel.'"  align="absmiddle"></a>');
+$smarty->assign('pbBottomClose',createCssButton($LDClose,$breakfile,array('title'=>$LDCancel)));
 
 $smarty->assign('pbPersonData','');
 $smarty->assign('pbAdmitData','');
@@ -260,6 +278,17 @@ $smarty->assign('sArchiveLink','');
 
 $smarty->assign('sMainBlockIncludeFile','registration_admission/common_option.tpl');
 
-$smarty->display('common/mainframe.tpl');
+# AJAX option load: contents-card fragment only (session/auth already
+# enforced upstream; GET only, entry forms POST normally with CSRF
+# field injected by the output filter). JS falls back to the plain
+# link if this fragment is absent (e.g. session expired -> login).
+if(($_SERVER['REQUEST_METHOD'] ?? 'GET')==='GET' && !empty($_GET['care2x_ajax'])){
+	if(!headers_sent()) header('Content-Type: text/html; charset=UTF-8');
+	echo '<div class="care2x-option-ajax-fragment">';
+	$smarty->display('registration_admission/option_result_fragment.tpl');
+	echo '</div>';
+} else {
+	$smarty->display('common/mainframe.tpl');
+}
 
 ?>

@@ -1,0 +1,27 @@
+# Files in this directory tree are uploaded data (photos, scans, logos).
+# They are served as static files only, never run as code.
+# Note: this file only takes effect when the web server allows
+# per-directory configuration for this folder (Apache AllowOverride).
+# On MAMP, check that AllowOverride is not set to None for the
+# document root; if it is, add the same rules to the server config.
+Options -ExecCGI
+<FilesMatch "(?i)\.(phtml|phar|cgi|pl|py|asp|aspx|shtml)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+# PHP files are denied as well, except the index.php placeholder
+# files that ship with the upload folders.
+<FilesMatch "(?i)^(?!index\.php$).+\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

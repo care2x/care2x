@@ -1,3 +1,3 @@
-<a href="<?php echo $updatefile.URL_APPEND.'&encounter_nr='.$_SESSION['sess_en'].'&update=1&target='.$target; ?>"><img <?php echo createLDImgSrc($root_path,'update_data.gif','0','top') ?>></a>
-<a href="javascript:makeBarcodeLabel('<?php echo $_SESSION['sess_en'];  ?>')"><img <?php echo createLDImgSrc($root_path,'barcode_label.gif','0','top') ?>></a>
-<a href="javascript:makeWristBands('<?php echo $_SESSION['sess_en']; ?>')"><img <?php echo createLDImgSrc($root_path,'barcode_wristband.gif','0','top') ?>></a>
+<?php echo createCssButton($LDUpdateData,$updatefile.URL_APPEND.'&encounter_nr='.((int)($_SESSION['sess_en'] ?? '')).'&update=1&target='.rawurlencode((string)$target),array('title'=>$LDUpdateData)); ?>
+<?php echo createCssButton($LDMakeBarcodeLabels,"javascript:makeBarcodeLabel('".((int)($_SESSION['sess_en'] ?? ''))."')",array('title'=>$LDMakeBarcodeLabels)); ?>
+<?php echo createCssButton($LDMakeWristBand,"javascript:makeWristBands('".((int)($_SESSION['sess_en'] ?? ''))."')",array('title'=>$LDMakeWristBand)); ?>

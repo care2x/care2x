@@ -14,9 +14,20 @@ $lang_tables[]='prompt.php';
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('release'));
 require_once($root_path.'global_conf/inc_remoteservers_conf.php');
 //$db->debug=true;
-if(!$encoder) $encoder=$_COOKIE[$local_user.$sid];
+$encoder = $encoder ?? '';
+$lock = $lock ?? '';
+$info = $info ?? '';
+$x_date = $x_date ?? '';
+$x_time = $x_time ?? '';
+$relart = $relart ?? '';
+$dept = $dept ?? '';
+$dept_nr = $dept_nr ?? '';
+if(!$encoder) $encoder=($_COOKIE[$local_user.$sid] ?? '');
 
 $breakfile="nursing-station.php".URL_APPEND."&edit=1&station=$station&ward_nr=$ward_nr";
 $thisfile=basename(__FILE__);
@@ -28,7 +39,7 @@ $enc_obj=new Encounter;
 
 if( $enc_obj->loadEncounterData($pn)) {
 
-	if(($mode=='release')&&!(isset($lock)||$lock)){
+	if(($mode=='release')&&empty($lock)){
 		$date=(empty($x_date))?date('Y-m-d'):formatDate2STD($x_date,$date_format);
 		$time=(empty($x_time))?date('H:i:s'):convertTimeToStandard($x_time);
 		switch($relart)
@@ -66,7 +77,7 @@ if( $enc_obj->loadEncounterData($pn)) {
 				$death['modify_id']=$encoder;
 				$death['modify_time']=date('YmdHis');
 				@$person->setDeathInfo($enc_obj->PID(),$death);
-				//echo $person->getLastQuery();
+				//echo $LDDbNoSave;
 			}
 			//echo ("location:$thisfile?sid=$sid&lang=$lang&pn=$pn&bd=$bd&rm=$rm&pyear=$pyear&pmonth=$pmonth&pday=$pday&mode=$mode&released=1&lock=1&x_date=$x_date&x_time=$x_time&relart=$relart&encoder=".strtr($encoder," ","+")."&info=".strtr($info," ","+")."&station=$station&ward_nr=$ward_nr");
 			header("location:$thisfile?sid=$sid&lang=$lang&pn=$pn&bd=$bd&rm=$rm&pyear=$pyear&pmonth=$pmonth&pday=$pday&mode=$mode&released=1&lock=1&x_date=$x_date&x_time=$x_time&relart=$relart&encoder=".strtr($encoder," ","+")."&info=".strtr($info," ","+")."&station=$station&ward_nr=$ward_nr");
@@ -82,14 +93,14 @@ if( $enc_obj->loadEncounterData($pn)) {
 		$glob_obj->getConfig('patient_%');
 		$glob_obj->getConfig('person_%');
 
-		$result=&$enc_obj->encounter;
+		$result=$enc_obj->encounter;
 		/* Check whether config foto path exists, else use default path */
 		$default_photo_path='uploads/photos/registration';
 		$photo_filename=$result['photo_filename'];
 		$photo_path = (is_dir($root_path.$GLOBAL_CONFIG['person_photo_path'])) ? $GLOBAL_CONFIG['person_photo_path'] : $default_photo_path;
 		require_once($root_path.'include/core/inc_photo_filename_resolve.php');
 		/* Load the discharge types */
-		$discharge_types=&$enc_obj->getDischargeTypesData();
+		$discharge_types=$enc_obj->getDischargeTypesData();
 
 		$patient_ok=TRUE;
 }else{
@@ -115,7 +126,7 @@ if( $enc_obj->loadEncounterData($pn)) {
  $smarty->assign('pbBack',FALSE);
 
 # href for the  button
- $smarty->assign('pbHelp',"javascript:gethelp('inpatient_discharge.php','','','$station','$LDReleasePatient')");
+ $smarty->assign('pbHelp',"javascript:gethelp('inpatient_discharge.php','','',".care2x_h(json_encode($station,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",".care2x_h(json_encode($LDReleasePatient,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  $smarty->assign('breakfile',$breakfile);
 
@@ -124,6 +135,7 @@ if( $enc_obj->loadEncounterData($pn)) {
 
  # Collect extra javascrit code if patient is not released yet
 
+ $released = $released ?? '';
  if(!$released){
 
 	ob_start();
@@ -143,6 +155,7 @@ function pruf(d){
 		}
 		if (!d.x_date.value){ alert("<?php echo "$LDAlertNoDate ";
  $dfbuffer="LD_".strtr($date_format,".-/","phs");
+  $LD_ddsMMsyyyy = $LD_ddsMMsyyyy ?? '';
   echo ${$dfbuffer};
 ?>"); d.x_date.focus();return false;}
 		if (!d.x_time.value){ alert("<?php echo $LDAlertNoTime ?>"); d.x_time.focus();return false;}
@@ -174,10 +187,10 @@ if(($mode=="release")&&($released)){
 if($patient_ok){
 
 	$smarty->assign('thisfile',$thisfile);
-	$smarty->assign('sBarcodeLabel','<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.$sid.'&lang='.$lang.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>');
+	$smarty->assign('sBarcodeLabel','<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>');
 	$smarty->assign('img_source','<img '.$img_source.' align="top">');
 	$smarty->assign('LDLocation',$LDPatListElements[0]);
-	$smarty->assign('sLocation',$rm.strtoupper(chr($bd+96)));
+	$smarty->assign('sLocation',care2x_h($rm).care2x_h(strtoupper(chr($bd+96))));
 	$smarty->assign('LDDate',$LDDate);
 
 	//gjergji : new calendar
@@ -197,7 +210,7 @@ if($patient_ok){
 	$smarty->assign('LDClockTime',$LDClockTime);
 
 	if($released) $smarty->assign('x_time',nl2br($x_time));
-		else $smarty->assign('sTimeInput','<input type="text" name="x_time" size=12 maxlength=12 value="'.convertTimeToLocal(date('H:i:s')).'" onKeyUp=setTime(this,\''.$lang.'\')>');
+		else $smarty->assign('sTimeInput','<input type="text" name="x_time" size=12 maxlength=12 value="'.convertTimeToLocal(date('H:i:s')).'" onKeyUp=setTime(this,'.care2x_h(json_encode($lang,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')>');
 	$smarty->assign('LDReleaseType',$LDReleaseType);
 
 	$sTemp = '';
@@ -217,7 +230,7 @@ if($patient_ok){
               # We will display only discharge types 1 to 7
               if($dis_type['nr']<8){
 			     $sTemp = $sTemp.'&nbsp;';
-			     $sTemp = $sTemp.'<input type="radio" name="relart" value="'.$dis_type['nr'].'"';
+			     $sTemp = $sTemp.'<input type="radio" name="relart" value="'.care2x_h($dis_type['nr']).'"';
 			     if($init){
 				    $sTemp = $sTemp.' checked';
 				    $init=0;
@@ -233,7 +246,7 @@ if($patient_ok){
 
 	$smarty->assign('LDNotes',$LDNotes);
 
-	if($released) $smarty->assign('info',nl2br($info));
+	if($released) $smarty->assign('info',nl2br(care2x_h($info)));
 
 	$smarty->assign('LDNurse',$LDNurse);
 
@@ -242,7 +255,7 @@ if($patient_ok){
 	if(!(($mode=='release')&&($released))) {
 
 		$smarty->assign('bShowValidator',TRUE);
-		$smarty->assign('pbSubmit','<input type="submit" value="'.$LDRelease.'">');
+		$smarty->assign('pbSubmit',createCssSubmitButton($LDRelease));
 		$smarty->assign('sValidatorCheckBox','<input type="checkbox" name="sure" value="1">');
 		$smarty->assign('LDYesSure',$LDYesSure);
 	}
@@ -251,19 +264,19 @@ if($patient_ok){
 
 	if(($released)||($lock)) $sTemp = $sTemp.'<input type="hidden" name="lock" value="1">';
 
-	$sTemp = $sTemp.'<input type="hidden" name="sid" value="'.$sid.'">
-		<input type="hidden" name="lang" value="'.$lang.'">
-		<input type="hidden" name="station" value="'.$station.'">
-		<input type="hidden" name="ward_nr" value="'.$ward_nr.'">
-		<input type="hidden" name="dept" value="'.$dept.'">
-		<input type="hidden" name="dept_nr" value="'.$dept_nr.'">
-		<input type="hidden" name="pday" value="'.$pday.'">
-		<input type="hidden" name="pmonth" value="'.$pmonth.'">
-		<input type="hidden" name="pyear" value="'.$pyear.'">
-		<input type="hidden" name="rm" value="'.$rm.'">
-		<input type="hidden" name="bd" value="'.$bd.'">
-		<input type="hidden" name="pn" value="'.$pn.'">
-		<input type="hidden" name="s_date" value="'."$pyear-$pmonth-$pday".'">';
+	$sTemp = $sTemp.'<input type="hidden" name="sid" value="'.care2x_h($sid).'">
+		<input type="hidden" name="lang" value="'.care2x_h($lang).'">
+		<input type="hidden" name="station" value="'.care2x_h($station).'">
+		<input type="hidden" name="ward_nr" value="'.care2x_h($ward_nr).'">
+		<input type="hidden" name="dept" value="'.care2x_h($dept).'">
+		<input type="hidden" name="dept_nr" value="'.care2x_h($dept_nr).'">
+		<input type="hidden" name="pday" value="'.care2x_h($pday).'">
+		<input type="hidden" name="pmonth" value="'.care2x_h($pmonth).'">
+		<input type="hidden" name="pyear" value="'.care2x_h($pyear).'">
+		<input type="hidden" name="rm" value="'.care2x_h($rm).'">
+		<input type="hidden" name="bd" value="'.care2x_h($bd).'">
+		<input type="hidden" name="pn" value="'.care2x_h($pn).'">
+		<input type="hidden" name="s_date" value="'.care2x_h($pyear)."-".care2x_h($pmonth)."-".care2x_h($pday).'">';
 
 	$smarty->assign('sHiddenInputs',$sTemp);
 
@@ -272,8 +285,8 @@ if($patient_ok){
 	$smarty->assign('sPrompt',"$LDErrorOccured $LDTellEdpIfPersist");
 }
 
-if(($mode=='release')&&($released)) $sBreakButton= '<img '.createLDImgSrc($root_path,'close2.gif','0').'>';
-	else $sBreakButton= '<img '.createLDImgSrc($root_path,'cancel.gif','0').' border="0">';
+if(($mode=='release')&&($released)) $sBreakButton= ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'';
+	else $sBreakButton= ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'').'';
 
 $smarty->assign('pbCancel','<a href="'.$breakfile.'">'.$sBreakButton.'</a>');
 

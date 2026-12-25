@@ -1,19 +1,24 @@
 <?php
-if (($sid == NULL) || ($sid != ${$ck_sid_buffer}) || ($user == NULL)) {
+require('./roots.php');
+require($root_path.'include/core/inc_environment_global.php');
+error_reporting($ErrorLevel);
+care2x_require_area($root_path, 'op_room'); // Stage 3 guard
+?><?php
+$sid = $sid ?? '';
+if ((($user ?? NULL) == NULL)) { // Stage 3: sid-cookie part removed, user check kept
 	header ( "Location: invalid-access-warning.php?mode=close" ) ;
 	exit () ;
 }
 ;
 
-srand ( time () * 10000 ) ;
-$r = rand ( 1, 10000 ) ;
+$r = random_int ( 1, 10000 ) ;
 // initializations
 require_once ($root_path . 'include/core/inc_config_color.php') ;
 
 $pdata = array ( ) ;
 $filetitles = array ( ) ;
 $template = array ( ) ;
-$monat = array ( "januar" , "februar" , "märz" , "april" , "mai" , "juni" , "juli" , "august" , "september" , "oktober" , "november" , "dezember" ) ;
+$monat = array ( "januar" , "februar" , "mï¿½rz" , "april" , "mai" , "juni" , "juli" , "august" , "september" , "oktober" , "november" , "dezember" ) ;
 if ($pyear == "")
 	$pyear = date ( Y ) ;
 if ($pmonth == "")
@@ -29,7 +34,7 @@ $mainpath = "op/abteilung/" . strtolower ( $dept ) . "/op_saal_" . strtolower ( 
 
 function getlastnum ( $xyr , $xmon , $xday ) {
 
-	$xmonat = array ( "januar" , "februar" , "märz" , "april" , "mai" , "juni" , "juli" , "august" , "september" , "oktober" , "november" , "dezember" ) ;
+	$xmonat = array ( "januar" , "februar" , "mï¿½rz" , "april" , "mai" , "juni" , "juli" , "august" , "september" , "oktober" , "november" , "dezember" ) ;
 	while ( ! sizeof ( $titles ) ) {
 
 		if ($xday > 1) {
@@ -48,6 +53,8 @@ function getlastnum ( $xyr , $xmon , $xday ) {
 
 		if ($xyr < 1950)
 			break ; //limits the backwards lookup
+		$dept = $dept ?? '';
+		$saal = $saal ?? '';
 		$xpath = "op/abteilung/" . strtolower ( $dept ) . "/op_saal_" . strtolower ( $saal ) . "/opbuch/" . $xyr . "/" . $xmonat [ ( int ) $xmon - 1 ] . "/" . $xday . "/" ;
 		//  echo $xday." ".$xpath."   ".$lastnum[0]; echo "<br>";
 		if (file_exists ( $xpath )) {
@@ -88,17 +95,17 @@ switch ( $mode) {
 
 			if (! file_exists ( $filename )) {
 				$path = "op/abteilung/" . strtolower ( $dept ) . "/op_saal_" . strtolower ( $saal ) . "/opbuch/template.opb" ;
-				$template = get_meta_tags ( $path ) ;
+				$template = file_exists($path) ? get_meta_tags($path) : array();
 				$pdata = $template ;
 			} else {
-				$template = get_meta_tags ( $filename ) ;
+				$template = file_exists($filename) ? get_meta_tags($filename) : array();
 			}
 
 			$file = fopen ( $filename, "w+" ) ;
 			if ($file) {
 				reset ( $template ) ;
 				reset ( $_POST ) ;
-				foreach( as =>) {
+				foreach($_POST as $k=>$v) {
 					$template [ $k ] = addcslashes ( $v, "\n\r" ) ;
 					$pdata [ $k ] = $v ;
 				}
@@ -117,7 +124,7 @@ switch ( $mode) {
 				}
 
 				reset ( $template ) ;
-				foreach( as =>) {
+				foreach($template as $k=>$v) {
 					$line = '<meta name="' . $k . '" content="' . $v . '">' ;
 					fputs ( $file, $line ) ;
 					fputs ( $file, "\r\n" ) ;
@@ -212,7 +219,7 @@ function isnum(val,idx)
 			}
 
 
-//			alert("Zeitangabe ist ungültig! (ausserhalb des 24H Zeitrahmens)");
+//			alert("Zeitangabe ist ungï¿½ltig! (ausserhalb des 24H Zeitrahmens)");
 
 		}
 		switch(v3.length)
@@ -344,7 +351,7 @@ function checksubmit()
 
 	if (xdoc.patnumber.value=="")
 	{
-		react=confirm("Die Aufnahmenummer fehlt! Möchten Sie trotzdem speichern?!");
+		react=confirm("Die Aufnahmenummer fehlt! Mï¿½chten Sie trotzdem speichern?!");
 		xdoc.patnumber.focus();
 		return react;
 	}
@@ -436,7 +443,7 @@ if (($mode != "") && ($mode != "fresh")) {
 	echo "\r\n" ;
 	echo '<input name="date" type="hidden" value="' . $pdata [ 'date' ] . '">' ;
 } else {
-	echo '<INPUT NAME="date" TYPE="text" VALUE="' . strftime ( "%d.%m.%Y" ) . '" SIZE="10">' ;
+	echo '<INPUT NAME="date" TYPE="text" VALUE="' . date('d.m.Y') . '" SIZE="10">' ;
 	echo "\r\n" ;
 }
 ?>
@@ -510,7 +517,7 @@ echo $filename . '&pyear=' . date ( Y ) . '&pmonth=' . date ( m ) . '&pday=' . d
 				?>>Standby</option>
 			<option value="X">...</option>
 		</select> <BR>
-		Anästhesist<br>
+		Anï¿½sthesist<br>
 		<TEXTAREA NAME="anadoc1" Content-Type="text/html" COLS="17" ROWS="2"><?php
 		echo stripcslashes ( $pdata [ 'anadoc1' ] ) ;
 		?></TEXTAREA>
@@ -568,9 +575,8 @@ echo $filename . '&pyear=' . date ( Y ) . '&pmonth=' . date ( m ) . '&pday=' . d
 
 
 <ul>
-	<input type="image" src="../img/save.gif" border=0>
-	<p><a href="#" onClick="window.close()"><img src="../img/close.gif"
-		border=0 width=103 height=24></a>
+	<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
+	<p><a href="#" onClick="window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 </ul></FORM>
 

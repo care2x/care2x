@@ -35,7 +35,7 @@ function prepareSampleDate()
 								for($i=0;$i<7;$i++)
 								{
 								   $tday="day_".$i;
-								   if($_POST[$tday])
+								   if(($_POST[$tday] ?? ''))
 								   {
 									  $sday=$i;
 									  break;
@@ -45,7 +45,7 @@ function prepareSampleDate()
 								for($i=1;$i<13;$i++)
 								{
 								   $tmon="month_".$i;
-								   if($_POST[$tmon])
+								   if(($_POST[$tmon] ?? ''))
 								   {
 									  $smon=$i;
 									  break;
@@ -76,6 +76,9 @@ else
   $breakfile=$root_path."modules/nursing/nursing-station-patientdaten.php".URL_APPEND."&edit=$edit&station=$station&pn=$pn";
 }
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save','update'));
 
 ///$db->debug=1;
 
@@ -103,7 +106,7 @@ define('_BATCH_NR_INIT_',30000000);
 	    if( $enc_obj->loadEncounterData($pn)) {
 			$full_en=$pn;
 			if($enc_obj->is_loaded){
-				$result=&$enc_obj->encounter;
+				$result=$enc_obj->encounter;
 			}
 			include_once($root_path.'include/care_api_classes/class_diagnostics.php');
 			$bac_obj=new Diagnostics;
@@ -129,14 +132,14 @@ define('_BATCH_NR_INIT_',30000000);
 									$data['batch_nr'] = $batch_nr;
 									$data['encounter_nr'] = $pn;
 									$data['dept_nr'] = $dept_nr;
-									$data['material_note'] = htmlspecialchars($material_note);
-									$data['diagnosis_note'] = htmlspecialchars($diagnosis_note);
-									$data['immune_supp'] = htmlspecialchars($immune_supp);
+									$data['material_note'] = $material_note;
+									$data['diagnosis_note'] = $diagnosis_note;
+									$data['immune_supp'] = $immune_supp;
 									$data['send_date'] = date('Y-m-d');
 									$data['sample_date'] = date('Y-m-d');
 									$data['status'] = $status;
-									$data['history'] = 'Create: '.date('Y-m-d H:i:s').' = '.$_SESSION['sess_user_name'].'\n';
-									$data['create_id'] = $_SESSION['sess_user_name'];
+									$data['history'] = 'Create: '.date('Y-m-d H:i:s').' = '.($_SESSION['sess_user_name'] ?? '').'\n';
+									$data['create_id'] = ($_SESSION['sess_user_name'] ?? '');
 									$data['create_time'] = date('YmdHis');
 							  		$bac_obj->setDataArray($data);
 								    if($bac_obj->insertDataFromInternalArray()){
@@ -177,7 +180,7 @@ define('_BATCH_NR_INIT_',30000000);
 										 header("location:".$root_path."modules/laboratory/labor_test_request_aftersave.php?sid=$sid&lang=$lang&edit=$edit&saved=insert&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&noresize=$noresize&batch_nr=$batch_nr");
 										 exit;
 									  } else {
-									     echo "<p>$sql<p>$LDDbNoSave";
+									     echo "<p>"."<p>$LDDbNoSave";
 										 $mode="";
 									  }
 		                        } //end of prepareTestElements()
@@ -190,15 +193,15 @@ define('_BATCH_NR_INIT_',30000000);
 
 							  if($material_type_list || $test_type_list) {
 							  	$data['dept_nr']=$dept_nr;
-							  	$data['material_note']=htmlspecialchars($material_note);
-							  	$data['diagnosis_note']=htmlspecialchars($diagnosis_note);
+							  	$data['material_note']=$material_note;
+							  	$data['diagnosis_note']=$diagnosis_note;
 							  	$data['immune_supp']=$immune_supp;
 							  	$data['status']=$status;
-							  	$data['history']=$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".$_SESSION['sess_user_name']."\n");
-							  	$data['modify_id']=$_COOKIE[$local_user.$sid];
+							  	$data['history']=$enc_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n");
+							  	$data['modify_id']=($_COOKIE[$local_user.$sid] ?? '');
 							  	$data['modify_time']=date('YmdHis');
 								$bac_obj->setDataArray($data);
-								$bac_obj->setWhereCond(" batch_nr=$batch_nr");
+								$bac_obj->setWhereCond('batch_nr=?',array($batch_nr));
 
 								if($ergebnis=$bac_obj->updateDataFromInternalArray($batch_nr)) {
 							      	//sub values management
@@ -239,7 +242,7 @@ define('_BATCH_NR_INIT_',30000000);
 									 header("location:".$root_path."modules/laboratory/labor_test_request_aftersave.php?sid=$sid&lang=$lang&edit=$edit&saved=update&pn=$pn&station=$station&user_origin=$user_origin&status=$status&target=$target&batch_nr=$batch_nr&noresize=$noresize");
 									 exit;
 								} else {
-								      echo "<p>$sql<p>$LDDbNoSave";
+								      echo "<p>"."<p>$LDDbNoSave";
 								      $mode="";
 								   }
 
@@ -256,13 +259,13 @@ define('_BATCH_NR_INIT_',30000000);
 			*  If the "test_type" element is not empty, parse it to the $stored_test_type variable
 			*/
 			case 'edit':
-		                //$sql="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr='".$batch_nr."' AND (status='pending' OR status='draft')";
+		                //$sql="SELECT * FROM care_test_request_".$db_request_table." WHERE batch_nr=? AND (status='pending' OR status='draft')";
 				    $sql  = "SELECT * FROM care_test_request_".$db_request_table." ";
 					$sql .= "INNER JOIN care_test_request_".$db_request_table_sub." ON ";
 					$sql .= "( care_test_request_".$db_request_table.".batch_nr = care_test_request_".$db_request_table_sub.".batch_nr) ";
-					$sql .= "WHERE care_test_request_".$db_request_table.".batch_nr='".$batch_nr."' ";
+					$sql .= "WHERE care_test_request_".$db_request_table.".batch_nr=? ";
 					$sql .= "AND (status='pending' OR status='draft')";
-		                if($ergebnis=$db->Execute($sql)) {
+		                if($ergebnis=$db->Execute($sql,array($batch_nr))) {
 		                	if($editable_rows=$ergebnis->RecordCount()) {
 							    while ( !$ergebnis->EOF ) {
 									$stored_param[$ergebnis->fields['material']] = $ergebnis->fields['material'];
@@ -291,7 +294,7 @@ define('_BATCH_NR_INIT_',30000000);
 					            $batch_nr=_BATCH_NR_INIT_;
 					          }
 			             }
-			               else {echo "<p>$sql<p>$LDDbNoRead"; exit;}
+			               else {echo "<p>"."<p>$LDDbNoRead"; exit;}
 						 $mode="save";
 		   }
 
@@ -307,7 +310,7 @@ define('_BATCH_NR_INIT_',30000000);
  $smarty = new smarty_care('common');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle', "$LDDiagnosticTest :: $formtitle");
+ $smarty->assign('sToolbarTitle', "$LDDiagnosticTest :: ".care2x_h($formtitle));
 
  # href for help button
  $smarty->assign('pbHelp',"javascript:gethelp('request_baclabor.php')");
@@ -319,12 +322,12 @@ define('_BATCH_NR_INIT_',30000000);
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle', "$LDDiagnosticTest :: $formtitle");
+ $smarty->assign('sWindowTitle', "$LDDiagnosticTest :: ".care2x_h($formtitle));
 
  # Prepare new form start button
  if($user_origin=='lab' && $pn){
- 	$smarty->assign('gifAux1',createLDImgSrc($root_path,'newpat2.gif','0'));
-	$smarty->assign('pbAux1',$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=baclabor&subtarget=baclabor&noresize=$noresize");
+	$smarty->assign('pbAux1',$thisfile.URL_APPEND."&station=".care2x_h(rawurlencode((string)($station)))."&user_origin=".care2x_h(rawurlencode((string)($user_origin)))."&status=".care2x_h(rawurlencode((string)($status)))."&target=baclabor&subtarget=baclabor&noresize=".care2x_h(rawurlencode((string)($noresize))));
+	$smarty->assign('sAux1Button',createCssButton(care2xLangLabel($root_path,$lang,'specials','LDStartNew','Start new'),$thisfile.URL_APPEND."&station=$station&user_origin=$user_origin&status=$status&target=baclabor&subtarget=baclabor&noresize=$noresize",array('class'=>'care2x-btn-titlebar')));
 }
 
 # Prepare Body onLoad javascript code
@@ -364,8 +367,8 @@ function loadM(fn)
 
 function setM(m)
 {
-    eval("marker=document.images."+m);
-	eval("element=document."+form_name+"."+m);
+    marker=document.images[m];
+	element=document[form_name][m];
 
     if(marker.src!=mFilled.src)
 	{
@@ -389,9 +392,9 @@ function sendLater()
 
 function printOut()
 {
-	urlholder="<?php echo $root_path; ?>modules/laboratory/labor_test_request_printpop.php?sid=<?php echo $sid ?>&lang=<?php echo $lang ?>&user_origin=<?php echo $user_origin ?>&subtarget=<?php echo $target ?>&batch_nr=<?php echo $batch_nr ?>&pn=<?php echo $pn ?>";
-	testprintout<?php echo $sid ?>=window.open(urlholder,"testprintout<?php echo $sid ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
-    testprintout<?php echo $sid ?>.print();
+	urlholder="<?php echo $root_path; ?>modules/laboratory/labor_test_request_printpop.php?sid=<?php echo care2x_h($sid) ?>&lang=<?php echo care2x_h($lang) ?>&user_origin=<?php echo care2x_h($user_origin) ?>&subtarget=<?php echo care2x_h($target) ?>&batch_nr=<?php echo care2x_h($batch_nr) ?>&pn=<?php echo care2x_h($pn) ?>";
+	testprintout<?php echo care2x_h($sid) ?>=window.open(urlholder,"testprintout<?php echo care2x_h($sid) ?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
+    testprintout<?php echo care2x_h($sid) ?>.print();
 }
 <?php require($root_path.'include/core/inc_checkdate_lang.php'); ?>
 //-->
@@ -409,6 +412,7 @@ ob_start();
 
 # Show actual form
 
+$noresize = $noresize ?? '';
 if(!$noresize){
 
 ?>
@@ -458,30 +462,31 @@ if($edit){
 
 
     <tr >
-      <td colspan=4 bgcolor="#ffe3e3"  align="center"><font size=3 color="#cc0000" face="verdana,arial"><b> <?php echo $LDCentralLab." - ".$formtitle ?></b></td>
+      <td colspan=4 bgcolor="#ffe3e3"  align="center"><font size=3 color="#cc0000" face="verdana,arial"><b> <?php echo $LDCentralLab." - ".care2x_h($formtitle) ?></b></td>
     </tr>
 
   <tr bgcolor="#ee6666">
-    <td><font size=1 color="#ffffff" face="arial"><b><?php echo strtoupper($LDMaterial); ?></b></td>
-    <td><font size=1 color="#ffffff" face="arial"><b><?php echo strtoupper($LDRequestedTest); ?></b></td>
-    <td align="center"><font size=1 color="#ffffff" face="verdana,arial"><b><?php echo strtoupper($LDLabel); ?></b></td>
-    <td bgcolor="<?php echo $bgc1 ?>"></td>
+    <td><font size=1 color="#ffffff" face="arial"><b><?php echo care2x_h(strtoupper($LDMaterial)); ?></b></td>
+    <td><font size=1 color="#ffffff" face="arial"><b><?php echo care2x_h(strtoupper($LDRequestedTest)); ?></b></td>
+    <td align="center"><font size=1 color="#ffffff" face="verdana,arial"><b><?php echo care2x_h(strtoupper($LDLabel)); ?></b></td>
+    <td bgcolor="<?php echo care2x_h($bgc1) ?>"></td>
   </tr>
 
 		<tr  valign="top">
 
-      <td bgcolor="<?php echo $bgc1 ?>"><font size=1 color="#990000" face="arial">
+      <td bgcolor="<?php echo care2x_h($bgc1) ?>"><font size=1 color="#990000" face="arial">
 	  <table border=0 cellpadding=0 cellspacing=0 class="lab">
 
 
 <?php
+  $bac_mat_vals=array_values($LDBacLabMaterialType); $bac_mat_i=0;
   foreach($LDBacLabTestType as $x => $v)
 	{
-	   list($x2,$v2)=each($LDBacLabMaterialType);
+	   $v2=$bac_mat_vals[$bac_mat_i++] ?? '';
 	   echo '
 	   <tr>
 	   <td><font size=1 color="#990000" face="arial">'.$v.'&nbsp;</td>
-	   <td><font size=1 color="#990000" face="arial">'.$v2.'&nbsp;</td>
+	   <td><font size=1 color="#990000" face="arial">'.care2x_h($v2).'&nbsp;</td>
 	   </tr>
 	   <tr>
 	   <td>';
@@ -508,10 +513,10 @@ if($edit){
 
 	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.$x.'">';
 
-	   if($edit) echo '</a><input type="hidden" name="'.$x.'" value="'.$inp_v.'">';
+	   if($edit) echo '</a><input type="hidden" name="'.$x.'" value="'.care2x_h($inp_v).'">';
 	   echo '</td>
 	   <td>';
-	   if($edit) echo '<a href="javascript:setM(\''.$x2.'\')">';
+	   if($edit) echo '<a href="javascript:setM('.care2x_h(json_encode($x2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 
 	   $inp_v='0';
 	   if($edit_form || $read_form )
@@ -531,9 +536,9 @@ if($edit){
 	     echo '<img src="b.gif" ';
 	   }
 
-	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.$x2.'">';
+	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.care2x_h($x2).'">';
 
-	   if($edit) echo '</a><input type="hidden" name="'.$x2.'" value="'.$inp_v.'">';
+	   if($edit) echo '</a><input type="hidden" name="'.care2x_h($x2).'" value="'.care2x_h($inp_v).'">';
 	   echo '</td>
 	   </tr>';
 	 }
@@ -542,21 +547,22 @@ if($edit){
    </table>
 
 </td>
-      <td bgcolor="<?php echo $bgc1 ?>"><font size=1 color="#990000" face="arial">
+      <td bgcolor="<?php echo care2x_h($bgc1) ?>"><font size=1 color="#990000" face="arial">
 	  <table border=0 cellpadding=0 cellspacing=0 class="lab">
 
 <?php
+  $bac_test_vals=array_values($LDBacLabTestType); $bac_test_i=0;
   foreach($LDBacLabMaterialType as $x3 => $v3)
 	{
-	   list($x4,$v4)=each($LDBacLabTestType);
+	   $v4=$bac_test_vals[$bac_test_i++] ?? '';
 	   echo '
 	   <tr>
-	   <td><font size=1 color="#990000" face="arial">'.$v3.'&nbsp;</td>
-	   <td><font size=1 color="#990000" face="arial">'.$v4.'&nbsp;</td>
+	   <td><font size=1 color="#990000" face="arial">'.care2x_h($v3).'&nbsp;</td>
+	   <td><font size=1 color="#990000" face="arial">'.care2x_h($v4).'&nbsp;</td>
 	   </tr>
 	   <tr>
 	   <td>';
-	   if($edit) echo '<a href="javascript:setM(\''.$x3.'\')">';
+	   if($edit) echo '<a href="javascript:setM('.care2x_h(json_encode($x3,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 
 	   $inp_v='0';
 	   if($edit_form || $read_form )
@@ -576,12 +582,12 @@ if($edit){
 	     echo '<img src="b.gif" ';
 	   }
 
-	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.$x3.'">';
+	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.care2x_h($x3).'">';
 
-	   if($edit) echo '</a><input type="hidden" name="'.$x3.'" value="'.$inp_v.'">';
+	   if($edit) echo '</a><input type="hidden" name="'.care2x_h($x3).'" value="'.care2x_h($inp_v).'">';
 	   echo '</td>
 	   <td>';
-	   if($edit) echo '<a href="javascript:setM(\''.$x4.'\')">';
+	   if($edit) echo '<a href="javascript:setM('.care2x_h(json_encode($x4,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 
 	   $inp_v='0';
 	   if($edit_form || $read_form )
@@ -601,8 +607,8 @@ if($edit){
 	     echo '<img src="b.gif" ';
 	   }
 
-	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.$x4.'">';
-	   if($edit) echo '</a><input type="hidden" name="'.$x4.'" value="'.$inp_v.'">';
+	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.care2x_h($x4).'">';
+	   if($edit) echo '</a><input type="hidden" name="'.care2x_h($x4).'" value="'.care2x_h($inp_v).'">';
 	   echo '</td>
 	   </tr>';
 	 }
@@ -613,7 +619,7 @@ if($edit){
 </td>
 
 
-         <td  bgcolor="<?php echo $bgc1 ?>"  align="right">
+         <td  bgcolor="<?php echo care2x_h($bgc1) ?>"  align="right">
 		 <table border=0 cellpadding=10 bgcolor="#ee6666">
      <tr>
        <td>
@@ -622,7 +628,7 @@ if($edit){
                  /* The patient label */
  if($edit)
         {
-		   echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.$sid.'&lang='.$lang.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>';
+		   echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php?sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>';
 		}
         elseif($pn=="")
 		{
@@ -636,7 +642,7 @@ if($edit){
     </td>
 
 <!-- The right block for the case nr code and sampling date code -->
-<td align="right" bgcolor="<?php echo $bgc1 ?>">
+<td align="right" bgcolor="<?php echo care2x_h($bgc1) ?>">
 
    <table border=0 cellspacing=0 cellpadding=0>
 <?php
@@ -674,15 +680,15 @@ for($n=0;$n<8;$n++)
 
 	if(!file_exists('../cache/barcodes/form_'.$batch_nr.'.png'))
 	{
-          echo "<img src='".$root_path."classes/barcode/image.php?code=".$batch_nr."&style=68&type=I25&width=145&height=40&xres=2&font=5&label=1&form_file=1' border=0 width=0 height=0>";
+          echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($batch_nr)))."&style=68&type=I25&width=145&height=40&xres=2&font=5&label=1&form_file=1' border=0 width=0 height=0>";
 	      if(!file_exists('../cache/barcodes/form_'.$batch_nr.'.png'))
 	     {
-             echo "<img src='".$root_path."classes/barcode/image.php?code=".$batch_nr."&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>";
+             echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($batch_nr)))."&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>";
 			 $in_cache=0;
 		 }
 	}
 
-    if($in_cache)   echo '<img src="'.$root_path.'cache/barcodes/form_'.$batch_nr.'.png"  border=0>';
+    if($in_cache)   echo '<img src="'.$root_path.'cache/barcodes/form_'.care2x_h($batch_nr).'.png"  border=0>';
 ?>
 
 <!--  Table for the day and month code -->
@@ -802,12 +808,12 @@ for($n=0;$n<8;$n++)
 	<tr bgcolor="#ee6666">
 
 	<td colspan=4><font size=1 color="#ffffff" face="verdana,arial">
-	<b><?php echo $LDBatchNumber." ".$batch_nr ?>  </b>
+	<b><?php echo $LDBatchNumber." ".care2x_h($batch_nr) ?>  </b>
     </td>
 
 	</tr>
 <!--  The row for material and diagnosis -->
-	<tr bgcolor="<?php echo $bgc1 ?>">
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>">
 	<td ><font size=3 color="#cc0000" face="verdana,arial">
 	<b><?php echo $LDMaterial ?></b><br>
 	<b><?php echo $LDDiagnosis ?></b></font>
@@ -816,12 +822,12 @@ for($n=0;$n<8;$n++)
     </td>
 
 	<td colspan=3><font size=3 color="#cc0000" face="verdana,arial">
-	<input type="text" name="material_note" size=40 maxlength=40 value="<?php if($edit_form || $read_form) echo stripslashes($stored_request['material_note']); ?>">
+	<input type="text" name="material_note" size=40 maxlength=40 value="<?php if($edit_form || $read_form) echo care2x_h(htmlspecialchars_decode(stripslashes($stored_request['material_note']),ENT_QUOTES)); ?>">
                  <br>
-	<input type="text" name="diagnosis_note" size=40 maxlength=40 value="<?php if($edit_form || $read_form) echo stripslashes($stored_request['diagnosis_note']); ?>"><br>
+	<input type="text" name="diagnosis_note" size=40 maxlength=40 value="<?php if($edit_form || $read_form) echo care2x_h(htmlspecialchars_decode(stripslashes($stored_request['diagnosis_note']),ENT_QUOTES)); ?>"><br>
 	</font>
 	<font size=1 color="#990000" face="verdana,arial">
-	<input type="radio" name="immune_supp" value=1 <?php if(($edit_form || $read_form) && $stored_request['immune_supp']) echo "checked" ; ?>> <?php echo $LDYes ?>	<input type="radio" name="immune_supp" value=0  <?php if(!$mode || !$stored_request['immune_supp'] ) echo "checked" ; ?>> <?php echo $LDNo ?><br>
+	<input type="radio" name="immune_supp" value=1 <?php if(($edit_form || $read_form) && ($stored_request['immune_supp'] ?? '')) echo "checked" ; ?>> <?php echo $LDYes ?>	<input type="radio" name="immune_supp" value=0  <?php if(!$mode || !($stored_request['immune_supp'] ?? '') ) echo "checked" ; ?>> <?php echo $LDNo ?><br>
     </td>
 
 	</tr>

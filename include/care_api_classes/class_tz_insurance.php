@@ -147,7 +147,7 @@ class Insurance_tz extends Core {
 
 	}
 
-  function GetAllInsurancesAsArray($JUST_CONTRACTED=FALSE,$hide_flag) {
+  function GetAllInsurancesAsArray($JUST_CONTRACTED=FALSE,$hide_flag=FALSE) {
     /**
     * If you want just a list of contracted companies, give this function a TRUE as parameter
     */
@@ -498,6 +498,7 @@ class Insurance_tz extends Core {
     $debug=FALSE;
     ($debug) ? $db->debug=TRUE : $db->debug=FALSE;
     $company = $this->GetInsuranceAsArray($id);
+    $pid='';
     $this->sql="INSERT INTO care_tz_insurance SET
     	parent=-1,
     	company_id='".$id."',
@@ -536,7 +537,7 @@ class Insurance_tz extends Core {
     	cancel_flag=0";
     $this->result = $db->Execute($this->sql);
 
-    $newId= $this->GetInsuranceIDByCompanyID($id);
+    $newId= $this->GetInsuranceIDByCompanyID($company_id);
     $this->RenewContractMembers($newId, $company_parent, $company_id);
     return $newId;
 
@@ -1065,6 +1066,7 @@ class Insurance_tz extends Core {
 		<td align="center" width="100">'.$LDplan.'</td>
 		<td align="center" width="100">'.$LDCeiling.'</td>
 		<td align="center" width="150">'.$LDPrepaidAmount.'</td>';
+	$LDBalance = $LDBalance ?? '';
 	if(!$this->company['invoice_flag'])
 		echo '<td align="center" width="150">'.$LDBalance.'</td>';
 	echo '
@@ -1195,7 +1197,7 @@ class Insurance_tz extends Core {
     </tr>
     ';
     if(is_array($this->contract_array))
-	    foreach( as =>)
+	    foreach($this->contract_array as $x=>$v)
 	    {
 	    	if($bg=="#ffffaa")
 	    		$bg="#ffffdd";
@@ -1273,7 +1275,7 @@ class Insurance_tz extends Core {
     </tr>
     ';
     if(is_array($this->contract_array)) {
-	    foreach( as =>) {
+	    foreach($this->contract_array as $x=>$v) {
 
 	    	// switch background color
 	    	($bg=="#ffffaa") ? $bg="#ffffdd" : $bg="#ffffaa";
@@ -1312,7 +1314,7 @@ class Insurance_tz extends Core {
 						$this->ShowMemberBillsOfContract($v['id'], false);
 				echo '</td>
 				</tr>';
-	    } // end of foreach( as =>)
+	    } // end of foreach($this->contract_array as $x=>$v)
 	} else {
 		echo '
 	      <tr bgcolor=#ffffaa>
@@ -1339,6 +1341,7 @@ function CheckCurrentContractValidity($company_id) {
 
 	 $this->sql="SELECT max(id) from care_tz_insurance WHERE company_id = $company_id AND cancel_flag=0 AND  end_date >= UNIX_TIMESTAMP()";
 
+	$debug = $debug ?? '';
 	if ($debug) echo $this->sql;
 	    $this->result = $db->Execute($this->sql);
 
@@ -1365,7 +1368,7 @@ function CheckCurrentContractValidity($company_id) {
 
     if(!$company_id || !$start_date || !$end_date || $start_date >= $end_date) return false;
     $this->contract_array = $this->GetContractsForCompanyAsArray($company_id);
-    foreach( as =>)
+    foreach($this->contract_array as $x=>$v)
     {
     	if(($v['end_date']>$start_date || $v['start_date']>$start_date) && $v['cancel_flag']!=1) return false;
   	}
@@ -1452,7 +1455,7 @@ function CheckCurrentContractValidity($company_id) {
     </tr>
 
     ';
-    foreach( as =>)
+    foreach($this->insurance_array as $x=>$v)
     {
     	if($bg=="#ffffaa")
     		$bg="#ffffdd";
@@ -1536,7 +1539,7 @@ function CheckCurrentContractValidity($company_id) {
     $this->insurance_array = $this->GetAllInsurancesAsArray(FALSE, TRUE);
     echo '<select name="'.$name.'">
     <option selected value="-1">'.$LDPleaseSelectCompany.' </option>';
-    foreach( as =>)
+    foreach($this->insurance_array as $x=>$v)
     {
       	echo '<option ';
       	if($v['id']==$selected) echo 'selected ';
@@ -1578,7 +1581,7 @@ function CheckCurrentContractValidity($company_id) {
 
 	if(count($contractarray)>0) {
 		if(is_array($array))
-		    foreach( as =>)
+		    foreach($array as $x=>$v)
 		    {
 		    		$result = $person_obj->getAllInfoObject($v['PID']);
 		    		$person = $result->FetchRow();
@@ -1643,7 +1646,7 @@ function CheckCurrentContractValidity($company_id) {
 		echo '<tr bgcolor="ffffaa"><td colspan="3" align="center">'.$LDNoValidContract.'<br><a href="insurance_company_tz_contracts_new.php?company_id='.$company_id.'">'.$LDClickCreateContract.'</a></td></tr>';
   	}
 
-  	foreach( as =>)   	{
+  	foreach($allcontracts as $x=>$v)   	{
 			$result = $person_obj->getAllInfoObject($v['PID']);
 			if ($result)
 				$person = $result->FetchRow(); // Just if there are results, there should be a FetchRow()...
@@ -1733,6 +1736,7 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
   	 *
   	 */
 	global $db;
+  	$debug = $debug ?? '';
   	($debug) ? $db->debug=TRUE : $db->debug=FALSE;
   	$this->sql="SELECT
   					plan, name
@@ -1766,7 +1770,7 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
     $this->result = $db->Execute($this->sql);
     $sum=0;
     if($this->row and $this->row = $this->result->FetchRow()) {
-    	if ($this->row[invoice_flag]==1) {
+    	if ($this->row['invoice_flag']==1) {
     		$this->return_value=TRUE;
     	} else {
     		$this->return_value=FALSE;
@@ -2179,6 +2183,7 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
 	} // end of function GetMembersOfCompany($company_id, $year)
 
   function Display_Header($Title){
+		global $lang, $sid;
 
 	global $URL_APPEND, $LDBillingInsurance;
 
@@ -2191,14 +2196,14 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
 			<meta name="Generator" content="various: Quanta, AceHTML 4 Freeware, NuSphere, PHP Coder">
 			 <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
 
+			<script language="javascript" src="../../js/care2x-help-modal.js?v='.@filemtime(dirname(__FILE__).'/../../js/care2x-help-modal.js').'"></script>
 			<script language="javascript" >
 			<!--
 			function gethelp(x,s,x1,x2,x3,x4)
 			{
 			if (!x) x="";
 			urlholder="../../main/help-router.php'.URL_APPEND.'&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
-			helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
-			window.helpwin.moveTo(0,0);
+			if(window.care2xOpenHelpModal){care2xOpenHelpModal(urlholder);}else{window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");}
 			}
 			// -->
 			</script>
@@ -2227,7 +2232,7 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
 			<!--
 			function closewin()
 			{
-				location.href=\'startframe.php?sid='.$sid.'&lang='.$lang.'\';
+				location.href=\'../../main/landing.php?sid='.$sid.'&lang='.$lang.'\';
 			}
 			// -->
 			</script>
@@ -2237,19 +2242,20 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
 
 
   function Display_Headline($Headline, $Help_file, $Help_Tag){
+	global $root_path, $lang;
 
 	echo '<table cellspacing="0"  class="titlebar" border=0 height="35" width="100%">
 	          <tr valign=top  class="titlebar" >
 	            <td bgcolor="#99ccff" >&nbsp;&nbsp;<font color="#330066">'.$Headline.'</font></td>
 	  	    <td bgcolor="#99ccff" align=right><a
-   href="javascript:window.history.back()"><img src="../../gui/img/control/default/en/en_back2.gif" border=0 width="110" height="24" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)" ></a>';
+   href="javascript:window.history.back()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'</a>';
 
-		if($_SESSION['ispopup']=="true")
+		if(($_SESSION['ispopup'] ?? '')=="true")
 	  		$closelink='javascript:window.close();';
 	  	else
 	  		$closelink='insurance_tz.php?ntid=false&lang=$lang';
 
-	  echo '<a href="javascript:gethelp(\''.$Help_file.'\',\''. $Help_Tag.'\')"><img src="../../gui/img/control/default/en/en_hilfe-r.gif" border=0 width="75" height="24" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a><a href="insurance_tz.php?ntid=false&lang=$lang" ><img src="../../gui/img/control/default/en/en_close2.gif" border=0 width="103" height="24" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a>  </td>
+	  echo '<a href="javascript:gethelp(\''.$Help_file.'\',\''. $Help_Tag.'\')">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')).'</a><a href="insurance_tz.php?ntid=false&lang='.$lang.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>  </td>
 	 </tr>
 	 </table>
 	<table width=100% border=0 cellspacing=0 height=80%>
@@ -2260,6 +2266,7 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
   }
 
   function Display_Footer($Headline, $Help_file, $Help_Tag){
+	global $root_path, $lang;
 
 	echo '</td></tr></table> <table cellspacing="0" class="titlebar" border=0>
 	          <tr valign=bottom class="titlebar">
@@ -2268,16 +2275,16 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
 
 	       	    </td>
 	  	    <td bgcolor="#99ccff" align=right><a
-	   href="javascript:window.history.back()"><img src="../../gui/img/control/default/en/en_back2.gif" border=0 width="110" height="24" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)" ></a>';
+	   href="javascript:window.history.back()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'</a>';
 
-		if($_SESSION['ispopup']=="true")
+		if(($_SESSION['ispopup'] ?? '')=="true")
 	  		$closelink='javascript:window.close();';
 	  	else
 	  		$closelink='insurance_tz.php?ntid=false&lang=$lang';
 
 	  echo '<a
-	   href="javascript:gethelp(\' '.$Help_file.'\', \''. $Help_Tag.'\')(\'insurance_reports_companies.php\',\'Insurance Reports :: Company Overview\')"><img src="../../gui/img/control/default/en/en_hilfe-r.gif" border=0 width="75" height="24" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a><a
-	   href="insurance_tz.php?ntid=false&lang=$lang" ><img src="../../gui/img/control/default/en/en_close2.gif" border=0 width="103" height="24" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a>  </td>
+	   href="javascript:gethelp(\' '.$Help_file.'\', \''. $Help_Tag.'\')(\'insurance_reports_companies.php\',\'Insurance Reports :: Company Overview\')">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')).'</a><a
+	   href="insurance_tz.php?ntid=false&lang='.$lang.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>  </td>
 	 	</tr>
 	 </table>';
   	return TRUE;

@@ -27,26 +27,27 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'include/core/inc_date_format_functions.php');
 require_once($root_path.'include/care_api_classes/class_encounter.php');
 # Get the encouter data
-$enc_obj= Encounter($enc);
+$encounter=array();
+$enc_obj= new Encounter($enc ?? '');
 if($enc_obj->loadEncounterData()){
 	$encounter=$enc_obj->getLoadedEncounterData();
 	//extract($encounter);
 }
 
 # Get the report data
-$notes=$enc_obj->getEncounterNotes($recnr);
+$notes=$enc_obj->getEncounterNotes($recnr ?? 0);
 
 
 $classpath=$root_path.'classes/phppdf/';
 $fontpath=$classpath.'fonts/';
 
 include($classpath.'class.ezpdf.php');
-$pdf= Cezpdf();
+$pdf= new Cezpdf();
 
 
 $logo=$root_path.'gui/img/logos/care_logo_print.png';
-$pidbarcode=$root_path.'cache/barcodes/pn_'.$encounter['pid'].'.png';
-$encbarcode=$root_path.'cache/barcodes/en_'.$enc.'.png';
+$pidbarcode=$root_path.'cache/barcodes/pn_'.($encounter['pid'] ?? '').'.png';
+$encbarcode=$root_path.'cache/barcodes/en_'.($enc ?? '').'.png';
 
 # Patch for empty file names 2004-05-2 EL
 if(empty($encounter['photo_filename'])){
@@ -66,22 +67,21 @@ if(empty($encounter['photo_filename'])){
 	$y=$pdf->ezText("\n",14);
 
 	#Get the report title
-	if(isset(${$LD_var})&&!empty(${$LD_var})){
+	if(isset($LD_var)&&isset(${$LD_var})&&!empty(${$LD_var})){
 		$title=${$LD_var};
 	}else{
 		# Get the notes type info
-		$notestype=$enc_obj->getType($type_nr);
-		$title=$notestype['name'];
+		$notestype=$enc_obj->getType($type_nr ?? 0);
+		$title=$notestype['name'] ?? '';
 	}
 
 	$data[]=array($title);
 	$pdf->ezTable($data,'','',array('xPos'=>'left','xOrientation'=>'right','showLines'=>0,'fontSize'=>$report_titlesize,'showHeadings'=>0,'shaded'=>2,'shadeCol2'=>array(0.9,0.9,0.9),'width'=>555));
 
 
-	if(is_object($notes)){
-		$report=$notes->FetchRow();
-		$y=$pdf->ezText("\n$LDBy: ".$report['personell_name']."   $LDDate: ".formatDate2Local($report['date'],$date_format)."   $LDTime: ".$report['time'],$report_authorsize);
-		$y=$pdf->ezText("\n".$report['notes']."\n",$report_textsize);
+	if(is_object($notes)&&($report=$notes->FetchRow())){
+		$y=$pdf->ezText("\n$LDBy: ".($report['personell_name'] ?? $report['staff_name'] ?? '')."   $LDDate: ".formatDate2Local($report['date'] ?? '',$date_format)."   $LDTime: ".($report['time'] ?? ''),$report_authorsize);
+		$y=$pdf->ezText("\n".($report['notes'] ?? '')."\n",$report_textsize);
 		if(!empty($report['short_notes'])){
 			$y=$pdf->ezText("$LDShortNotes\n",$report_auxtitlesize);
 			$y=$pdf->ezText($report['short_notes'],$report_textsize);

@@ -13,6 +13,54 @@
 * @copyright 2002,2003,2004,2005,2005 Elpidio Latorilla
 * @package care_api
 */
+/**
+* Code-only SQL expression value for the Core insert/update builder.
+*
+* Constructible only in PHP code (never from request data): the builder
+* recognizes values solely by `instanceof SqlExpr`, so every string --
+* including "NULL", "nullable" or text containing "concat" -- is bound
+* as data. This replaces the old substring test that inserted any value
+* containing 'null' or 'concat' into the SQL unquoted.
+*/
+class SqlExpr {
+	private $kind;
+	private $column;
+	private $suffix;
+	private function __construct($kind,$column=null,$suffix=null){
+		$this->kind=$kind;
+		$this->column=$column;
+		$this->suffix=$suffix;
+	}
+	/** SQL NULL literal; binds no parameter. */
+	public static function null(){
+		return new SqlExpr('null');
+	}
+	/** Append $suffix to the current value of $column: `col`=CONCAT(`col`,?) with $suffix bound. */
+	public static function concatSelf($column,$suffix){
+		return new SqlExpr('concat',$column,(string)$suffix);
+	}
+	public function kind(){ return $this->kind; }
+	public function column(){ return $this->column; }
+	public function suffix(){ return $this->suffix; }
+	/**
+	* Legacy string form for raw-SQL call sites that still interpolate
+	* ConcatHistory()/ConcatFieldString() into a query string (Stage 5
+	* sweep territory). The suffix is quote-escaped here; builder call
+	* sites never use this form -- they bind the suffix as a parameter.
+	*/
+	public function __toString(){
+		if($this->kind==='null') return 'NULL';
+		if(!is_string($this->column)||!preg_match('/^[a-z0-9_]+$/i',$this->column)){
+			error_log('SqlExpr: invalid concat column dropped');
+			return 'NULL';
+		}
+		global $dbtype;
+		$esc=str_replace("'","''",$this->suffix);
+		if($dbtype=='postgres7'||$dbtype=='postgres') return $this->column." || '".$esc."'";
+		return "CONCAT(".$this->column.",'".$esc."')";
+	}
+}
+
 class Core {
 	/**
 	* @var string Table name used for core routines. Default table name.
@@ -42,6 +90,14 @@ class Core {
 	* @var string  For update sql queries condition
 	*/
 	var $where;
+	/**
+	* @var array Bound parameters for the $where template, in placeholder order.
+	*/
+	var $where_params=array();
+	/**
+	* @var string Last transaction error message (never contains bound values).
+	*/
+	var $last_error='';
 	/**
 	* @var int  For counting resulting rows. Can be extracted w/ the "LastRecordCount()" method.
 	*/
@@ -121,21 +177,207 @@ class Core {
 	    $this->data_array=$array;
 	}
 	/**
+	* Legacy column-name aliases vs the installed schema.
+	*
+	* Several tables were renamed in the installer schema
+	* (care_encounter_notes, care_target_test, care_yellow_paper,
+	* care_phone, care_users: staff_nr/staff_name) while the code --
+	* field lists, form fields, data arrays -- kept the old
+	* personell_nr/personell_name names, so builder inserts/updates
+	* died with "Unknown column 'personell_name'" (Medocs, target
+	* paper, yellow paper, phone directory). Map the legacy key to
+	* the installed column, but only when the actual table proves
+	* it: source column present = keep as-is (e.g.
+	* care_personell_assignment.personell_nr is real), target
+	* present = rename, neither = drop the legacy key instead of
+	* failing the whole save (e.g. personell_nr on
+	* care_yellow_paper, which has staff_name only).
+	* costitution_type is the same story on care_target_test
+	* (installed: tipo_costituzionale).
+	* @access private
+	*/
+	function _legacyColumnAliases(){
+		return array('personell_name'=>'staff_name',
+			'personell_nr'=>'staff_nr',
+			'financial_class'=>'financial_class_nr',
+			'current_att_dr'=>'current_att_dr_nr',
+			'costitution_type'=>'tipo_costituzionale');
+	}
+	/** Installed column names of the coretable, cached; null if unknown. */
+	function _tableColumns(){
+		static $cache=array();
+		$table=is_string($this->coretable)?trim($this->coretable,"` \t"):'';
+		if($table===''||!$this->_validIdentifier($table)) return null;
+		if(array_key_exists($table,$cache)) return $cache[$table];
+		$cols=null;
+		global $db;
+		if(isset($db)&&$db){
+			try {
+				$res=$db->Execute("SHOW COLUMNS FROM `".$table."`");
+				if(is_object($res)){
+					$cols=array();
+					while($row=$res->FetchRow()){
+						if(isset($row['Field'])) $cols[$row['Field']]=true;
+					}
+					if(empty($cols)) $cols=null;
+				}
+			} catch(Throwable $ignored){ $cols=null; }
+		}
+		$cache[$table]=$cols;
+		return $cols;
+	}
+	/**
+	* Translate legacy alias keys in a data array (by reference)
+	* to the installed column names of the coretable.
+	* @access private
+	*/
+	function _mapLegacyColumns(&$array){
+		if(!is_array($array)) return;
+		$aliases=$this->_legacyColumnAliases();
+		$hit=false;
+		foreach($aliases as $from=>$to){
+			if(array_key_exists($from,$array)) $hit=true;
+		}
+		if(!$hit) return;
+		$cols=$this->_tableColumns();
+		if($cols===null) return;
+		foreach($aliases as $from=>$to){
+			if(!array_key_exists($from,$array)) continue;
+			if(isset($cols[$from])) continue;
+			if(isset($cols[$to])){
+				if(!array_key_exists($to,$array)) $array[$to]=$array[$from];
+			}
+			unset($array[$from]);
+		}
+	}
+	/** Same translation for the ref (field-name) array. */
+	function _mapLegacyRefArray(){
+		if(!is_array($this->ref_array)) return;
+		$aliases=$this->_legacyColumnAliases();
+		$hit=false;
+		foreach($this->ref_array as $v){
+			if(isset($aliases[$v])) $hit=true;
+		}
+		if(!$hit) return;
+		$cols=$this->_tableColumns();
+		if($cols===null) return;
+		$ref=array();
+		foreach($this->ref_array as $v){
+			if(isset($aliases[$v])&&!isset($cols[$v])){
+				if(isset($cols[$aliases[$v]])) $ref[]=$aliases[$v];
+				// neither column installed: drop the field name
+			}else{
+				$ref[]=$v;
+			}
+		}
+		$this->ref_array=$ref;
+	}
+	/**
 	* Checks if a certain database record exists based onthe supplied query condition.
 	*
 	* Should be used privately.
 	* @param string The query "where" condition without the WHERE word.
 	* @return boolean
 	*/
-	function _RecordExists($cond=''){
-		global $db;
+	function _RecordExists($cond='',$params=array()){
 		if(empty($cond)) return FALSE;
+		$table=$this->_quotedTable($this->coretable);
+		if($table===FALSE) return FALSE;
+		# $cond is a code-side fragment; values are bound. Refuse
+		# anything beyond column comparisons joined by AND/OR.
+		if(!preg_match('/^[a-z0-9_]+\s*(=|<>|!=|>=|<=|>|<)\s*(\?|\'[a-z0-9_ -]*\'|-?\d+)(\s+(AND|OR)\s+[a-z0-9_]+\s*(=|<>|!=|>=|<=|>|<)\s*(\?|\'[a-z0-9_ -]*\'|-?\d+))*$/i',trim((string)$cond))) return FALSE;
+		global $db;
+		if(!isset($db)||!$db) return FALSE;
 		try {
-			$pdo = Database::pdo();
-			$stmt = $pdo->prepare("SELECT create_time FROM $this->coretable WHERE $cond");
-			$stmt->execute();
-			return $stmt->fetch() ? TRUE : FALSE;
+			$res=$db->Execute("SELECT create_time FROM $table WHERE $cond",is_array($params)?array_values($params):array($params));
+			return ($res && $res->RecordCount()) ? TRUE : FALSE;
 		} catch(Throwable $e){ return FALSE; }
+	}
+	/** Identifier allowlist: letters, digits, underscore only. */
+	function _validIdentifier($name){
+		return is_string($name)&&preg_match('/^[a-z0-9_]+$/i',$name)===1;
+	}
+	/** Backquoted identifier, or FALSE if it fails the allowlist. */
+	function _quotedIdentifier($name){
+		if(!$this->_validIdentifier($name)){
+			error_log('Core builder: invalid column identifier dropped: '.(is_string($name)?$name:gettype($name)));
+			return FALSE;
+		}
+		global $dbtype;
+		if($dbtype=='postgres7'||$dbtype=='postgres') return $name;
+		return '`'.$name.'`';
+	}
+	/** Backquoted table name (optional schema.table form), or FALSE if invalid. */
+	function _quotedTable($table){
+		if(!is_string($table)||$table===''){
+			error_log('Core builder: missing table name');
+			return FALSE;
+		}
+		$parts=explode('.',$table);
+		if(sizeof($parts)>2){
+			error_log('Core builder: invalid table identifier dropped');
+			return FALSE;
+		}
+		$quoted=array();
+		foreach($parts as $part){
+			$q=$this->_quotedIdentifier($part);
+			if($q===FALSE) return FALSE;
+			$quoted[]=$q;
+		}
+		return implode('.',$quoted);
+	}
+	/**
+	* SQL fragment for one builder value; appends bound parameters to $params.
+	* Strings are always bound as data. Only SqlExpr (code-only) emits SQL.
+	* Returns FALSE for values that cannot be stored (array/object).
+	*/
+	function _valueFragment($column,$value,&$params,$is_update){
+		if($value instanceof SqlExpr){
+			if($value->kind()==='null') return 'NULL';
+			if($value->kind()==='concat'){
+				$col=$this->_quotedIdentifier($value->column());
+				if($col===FALSE) return FALSE;
+				$params[]=$value->suffix();
+				// On INSERT there is no existing row value to append to;
+				// store the suffix itself (the old raw CONCAT(col,...) in
+				// VALUES evaluated to NULL and lost the history text).
+				if(!$is_update) return '?';
+				global $dbtype;
+				if($dbtype=='postgres7'||$dbtype=='postgres') return $col.' || ?';
+				return 'CONCAT('.$col.',?)';
+			}
+			error_log('Core builder: unknown SqlExpr kind dropped');
+			return FALSE;
+		}
+		if(is_array($value)||is_object($value)){
+			error_log('Core builder: non-scalar value for column '.$column.' dropped');
+			return FALSE;
+		}
+		if(is_bool($value)) $value=$value?1:0;
+		if(is_float($value)) $value=(string)$value;
+		// null stays null, int stays int, everything else (including
+		// numeric strings and empty string) stays a string: no sniffing.
+		$params[]=$value;
+		return '?';
+	}
+	/**
+	* Builds "`col`=fragment,..." for UPDATE; appends params in column order.
+	* Invalid column keys are dropped and logged, never interpolated.
+	* Note: ref_array membership is enforced by _prepSaveArray() on the
+	* internal-array path; direct-array callers use code-written keys that
+	* may legitimately include columns outside the current ref_array, so
+	* here the identifier allowlist is the gate.
+	*/
+	function _buildSetList(&$array,&$params){
+		$elems=array();
+		foreach($array as $x=>$v){
+			$col=$this->_quotedIdentifier(is_string($x)?$x:(string)$x);
+			if($col===FALSE) continue;
+			$frag=$this->_valueFragment($x,$v,$params,TRUE);
+			if($frag===FALSE) continue;
+			$elems[]=$col.'='.$frag;
+		}
+		return empty($elems)?FALSE:implode(',',$elems);
 	}
 	/**
 	* Sets the internal sql query variable to the sql query.
@@ -172,19 +414,19 @@ class Core {
 	* @global ADODB db link
 	* @access public
 	*/
-	function Transact($sql='') {
+	function Transact($sql='',$params=null) {
 		global $db;
 		if(!empty($sql)) $this->sql=$sql;
-		// PDO transaction replacement
+		// Route through the ADOdb shim so legacy inserts get the
+		// missing-default-column retry on strict-mode servers.
 		try {
-			$pdo = Database::pdo();
-			$pdo->beginTransaction();
-			$stmt = $pdo->prepare($this->sql);
-			$this->ok = $stmt->execute();
-			$this->last_insert = $pdo->lastInsertId();
-			if($this->ok) { $pdo->commit(); return TRUE; } else { $pdo->rollBack(); return FALSE; }
+			$db->BeginTrans();
+			$this->ok = $db->Execute($this->sql,$params);
+			$this->last_insert = $db->Insert_ID();
+			if($this->ok) { $db->CommitTrans(); return TRUE; } else { $db->RollbackTrans(); return FALSE; }
 		} catch(Throwable $e){
-			if(isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+			$this->last_error = $e->getMessage();
+			try { $db->RollbackTrans(); } catch(Throwable $ignored) {}
 			return FALSE;
 		}
 		if($this->ok) {
@@ -199,13 +441,20 @@ class Core {
 	function _prepSaveArray(){
 		$x='';
 		$v='';
+		# Legacy personell_*/costitution_type keys -> installed
+		# staff_*/tipo_costituzionale columns (see _legacyColumnAliases).
+		# This is the choke point for every insert/update from the
+		# internal array, including direct callers that bypass the
+		# Notes::_insertNotesFromInternalArray() mapping (Medocs).
+		$this->_mapLegacyColumns($this->data_array);
+		$this->_mapLegacyRefArray();
 		reset($this->ref_array);
 		reset($this->data_array);
 		foreach($this->ref_array as $v){
 			// deleted && ($this->data_array[$v]!='') gives errors when var value == 0
 			if(array_key_exists($v, $this->data_array)) {
 				$this->buffer_array[$v] = $this->data_array[$v];
-				if($v==='create_time' && !empty($this->data_array['create_time'])) $this->buffer_array[$v] = date('YmdHis');
+				if($v==='create_time' && !empty($this->data_array['create_time']) && !($this->data_array['create_time'] instanceof SqlExpr)) $this->buffer_array[$v] = date('YmdHis');
 			}
 		}
 		# Reset the source array index to start
@@ -246,9 +495,27 @@ class Core {
 	* </code>
 	*
 	*/
+	# Validate a comma-separated select-item list: identifiers,
+	# optional table prefix, optional AS alias, or *. FALSE if bad.
+	function _validItemList($items){
+		if(!is_string($items)||trim($items)==='') return FALSE;
+		$out=array();
+		foreach(explode(',',$items) as $part){
+			$part=trim($part);
+			if($part==='*'){ $out[]='*'; continue; }
+			if(preg_match('/^([a-z0-9_]+\.)?([a-z0-9_]+)(\s+AS\s+"?([a-z0-9_]+)"?)?$/i',$part,$m)){
+				$col=(isset($m[1])&&$m[1]!=='') ? $m[1].'`'.$m[2].'`' : '`'.$m[2].'`';
+				if(!empty($m[4])) $col.=' AS "'.$m[4].'"';
+				$out[]=$col;
+			}else return FALSE;
+		}
+		return implode(', ',$out);
+	}
 	function getAllItemsObject(&$items) {
 		global $db;
-		$this->sql="SELECT $items  FROM $this->coretable";
+		$cols=$this->_validItemList($items); $table=$this->_quotedTable($this->coretable);
+		if($cols===FALSE||$table===FALSE) return FALSE;
+		$this->sql="SELECT $cols FROM $table";
         	if($this->res['gaio']=$db->Execute($this->sql)) {
 			if($this->rec_count=$this->res['gaio']->RecordCount()) {
 				 return $this->res['gaio'];
@@ -273,7 +540,8 @@ class Core {
 	*/
 	function getAllDataObject() {
 	    global $db;
-	    $this->sql="SELECT *  FROM $this->coretable";
+	    $table=$this->_quotedTable($this->coretable); if($table===FALSE) return FALSE;
+	    $this->sql="SELECT * FROM $table";
         if($this->res['gado']=$db->Execute($this->sql)) {
             if($this->rec_count=$this->res['gado']->RecordCount()) {
 				 return $this->res['gado'];
@@ -301,7 +569,9 @@ class Core {
 	*/
 	function getAllItemsArray(&$items) {
 	    global $db;
-	    $this->sql="SELECT $items  FROM $this->coretable";
+	    $cols=$this->_validItemList($items); $table=$this->_quotedTable($this->coretable);
+	    if($cols===FALSE||$table===FALSE) return FALSE;
+	    $this->sql="SELECT $cols FROM $table";
         if($this->result=$db->Execute($this->sql)) {
             if($this->result->RecordCount()) {
 				 //while($this->ref_array=$this->result->FetchRow());
@@ -328,11 +598,11 @@ class Core {
 	*/
 	function getAllDataArray() {
 	    global $db;
-	    $this->sql="SELECT *  FROM $this->coretable";
+	    $table=$this->_quotedTable($this->coretable); if($table===FALSE) return FALSE;
+	    $this->sql="SELECT * FROM $table";
         if($this->result=$db->Execute($this->sql)) {
             if($this->result->RecordCount()) {
-				 while($this->ref_array=$this->result->FetchRow());
-				 return $this->ref_array;
+				 return $this->result->GetArray();
 			} else { return FALSE; }
 		} else { return FALSE; }
 	}
@@ -346,29 +616,25 @@ class Core {
 	* @return boolean
 	*/
    function insertDataFromArray(&$array) {
-   		global $dbtype;
-		$x='';
-		$v='';
-		$index='';
-		$values='';
-		//gjergji : bug for concat  when inserting...
-		if($dbtype=='postgres7'||$dbtype=='postgres') $concatfx='||';
-			else $concatfx='concat';
-		if(!is_array($array)){ return FALSE;}
+		if(!is_array($array)||empty($array)){ return FALSE;}
+		$this->_mapLegacyColumns($array);
+		$table=$this->_quotedTable($this->coretable);
+		if($table===FALSE) return FALSE;
+		$cols=array();
+		$frags=array();
+		$params=array();
 		foreach($array as $x=>$v) {
-			# use backquoting for mysql and no-quoting for other dbs
-			if ($dbtype=='mysqli') $index.="`$x`,";
-				else $index.="$x,";
-
-			if(stristr($v,$concatfx)||stristr($v,'null')) $values.=" $v,";
-				else $values.="'$v',";
+			$col=$this->_quotedIdentifier(is_string($x)?$x:(string)$x);
+			if($col===FALSE) continue;
+			$frag=$this->_valueFragment($x,$v,$params,FALSE);
+			if($frag===FALSE) continue;
+			$cols[]=$col;
+			$frags[]=$frag;
 		}
 		reset($array);
-		$index=substr_replace($index,'',(strlen($index))-1);
-		$values=substr_replace($values,'',(strlen($values))-1);
-		$this->sql="INSERT INTO $this->coretable ($index) VALUES ($values)";
-		reset($array);
-		return $this->Transact();
+		if(empty($cols)) return FALSE;
+		$this->sql="INSERT INTO $table (".implode(',',$cols).") VALUES (".implode(',',$frags).")";
+		return $this->Transact('',$params);
 	}
 	/**
 	* Updates a record with the data from an array  (passed by reference) based on the primary key.
@@ -382,31 +648,33 @@ class Core {
 	* @return boolean
 	*/
     function updateDataFromArray(&$array,$item_nr='',$isnum=TRUE) {
-    	global $dbtype;
-		$x='';
-		$v='';
-		$elems='';
-		if($dbtype=='postgres7'||$dbtype=='postgres') $concatfx='||';
-			else $concatfx='concat';
-		if(empty($array)) return FALSE;
+		if(empty($array)||!is_array($array)) return FALSE;
+		$this->_mapLegacyColumns($array);
 		if(empty($item_nr)||($isnum&&!is_numeric($item_nr))) return FALSE;
-		foreach($array as $x=>$v) {
-			# use backquoting for mysql and no-quoting for other dbs.
-			if ($dbtype=='mysqli') $elems.="`$x`=";
-				else $elems.="$x=";
-
-			if(stristr($v,$concatfx)||stristr($v,'null')) $elems.=" $v,";
-				else $elems.="'$v',";
-		}
-		# Bug fix. Reset array.
+		$table=$this->_quotedTable($this->coretable);
+		if($table===FALSE) return FALSE;
+		$params=array();
+		$elems=$this->_buildSetList($array,$params);
 		reset($array);
-
-		$elems=substr_replace($elems,'',(strlen($elems))-1);
-		if(empty($this->where)) $this->where="nr=$item_nr";
-        $this->sql="UPDATE $this->coretable SET $elems WHERE $this->where";
-		# Bug fix. Reset the condition variable to prevent affecting subsequent update calls.
+		if($elems===FALSE){
+			$this->where='';
+			$this->where_params=array();
+			return FALSE;
+		}
+		if(empty($this->where)){
+			$where='`nr`=?';
+			// int only for integer-shaped keys; other numeric/string keys
+			// bind as strings and MySQL coerces, as before.
+			$params[]=($isnum&&preg_match('/^-?[0-9]+$/',(string)$item_nr))?(int)$item_nr:(string)$item_nr;
+		}else{
+			$where=$this->where;
+			foreach($this->where_params as $wp) $params[]=$wp;
+		}
+		$this->sql="UPDATE $table SET $elems WHERE $where";
+		# Reset the condition to prevent affecting subsequent update calls.
 		$this->where='';
-		return $this->Transact();
+		$this->where_params=array();
+		return $this->Transact('',$params);
 	}
 	/**
 	* Updates a table using data from an internal array previously filled with data by the <var>setDataArray()</var> method.
@@ -429,6 +697,7 @@ class Core {
 	* @return string
 	*/
 	function getLastQuery(){
+		// Placeholder template only; bound values are never interpolated.
 		return $this->sql;
 	}
 	/**
@@ -453,8 +722,9 @@ class Core {
 	* @param string cond The constraint for the sql query.
 	* @return void
 	*/
-	function setWhereCondition($cond){
+	function setWhereCondition($cond,$params=array()){
 		$this->where=$cond;
+		$this->where_params=is_array($params)?array_values($params):array($params);
 	}
 	/**
 	* Returns the value of is_preloaded that is set by methods that preload large number of data.
@@ -481,8 +751,8 @@ class Core {
 	function saveDBCache($id,$data,$bin=FALSE){
 		if($bin) $elem='cbinary';
 			else $elem='ctext';
-		$this->sql="INSERT INTO care_cache (id,$elem,tstamp) VALUES ('$id','$data','".date('YmdHis')."')";
-		return $this->Transact();
+		$this->sql="INSERT INTO care_cache (id,$elem,tstamp) VALUES (?,?,?)";
+		return $this->Transact('',array($id,$data,date('YmdHis')));
 	}
 	/**
 	* Gets temporary data from the database cache.
@@ -494,15 +764,18 @@ class Core {
 	*/
 	function getDBCache($id,&$data,$bin=FALSE){
 		global $db;
+		$buf = $buf ?? array();
 		$buf;
+		$row = $row ?? array();
 		$row;
 		if($bin) $elem='cbinary';
 			else $elem='ctext';
-		$this->sql="SELECT $elem FROM care_cache WHERE id = '$id'";
-        if($buf=$db->Execute($this->sql)) {
+		$this->sql="SELECT $elem FROM care_cache WHERE id = ?";
+        if($buf=$db->Execute($this->sql,array($id))) {
             if($buf->RecordCount()) {
 				 $row=$buf->FetchRow();
-				 $data=$row[$elem];
+				 if(!is_array($row)) return FALSE;
+				 $data=$row[$elem] ?? '';
 				 return TRUE;
 			} else { return FALSE; }
 		} else { return FALSE; }
@@ -516,8 +789,8 @@ class Core {
 	function deleteDBCache($id){
 		global $sql_LIKE;
 		if(empty($id)) return FALSE;
-		$this->sql="DELETE  FROM care_cache WHERE id = '$id'";
-		return $this->Transact();
+		$this->sql="DELETE  FROM care_cache WHERE id = ?";
+		return $this->Transact('',array($id));
 	}
 	/**
 	* Deletes data from a database table based on the job_id and
@@ -530,8 +803,10 @@ class Core {
 	*/
 	function deleteOldValues($batch_nr, $encounter_nr){
 		if(empty($batch_nr) || empty($encounter_nr)) return FALSE;
-		$this->sql="DELETE  FROM $this->coretable WHERE batch_nr = '$batch_nr' AND encounter_nr = '$encounter_nr'";
-		return $this->Transact();
+		$table=$this->_quotedTable($this->coretable);
+		if($table===FALSE) return FALSE;
+		$this->sql="DELETE FROM $table WHERE `batch_nr`=? AND `encounter_nr`=?";
+		return $this->Transact('',array($batch_nr,$encounter_nr));
 	}
 	/**
 	* Returns the  core field names of the core table in an array.
@@ -554,7 +829,8 @@ class Core {
 		//echo "<br>$localpath<br>";
 		$this->res['fla']=array();
 		if(file_exists($localpath)){
-			$handle=opendir($path);
+			$handle=@opendir($path);
+			if($handle===FALSE) return FALSE;
 			$count=0;
  			while (FALSE!==($file = readdir($handle))) {
      			if ($file != "." && $file != ".."){
@@ -597,11 +873,13 @@ class Core {
 		if(empty($oid)){
 			 return 0;
 		}else{
-			$this->sql="SELECT $pk FROM $table WHERE oid=$oid";
-			if($result=$db->Execute($this->sql)) {
+			$qt=$this->_quotedTable($table); $qp=$this->_quotedIdentifier($pk);
+			if($qt===FALSE||$qp===FALSE) return 0;
+			$this->sql="SELECT $qp FROM $qt WHERE oid=?";
+			if($result=$db->Execute($this->sql,array((int)$oid))) {
 				if($result->RecordCount()) {
 					$buf=$result->FetchRow();
-					 return $buf[$pk];
+					 return is_array($buf) ? ($buf[$pk] ?? 0) : 0;
 				} else { return 0; }
 			} else { return 0; }
 		}
@@ -639,17 +917,10 @@ class Core {
 	* @return string
 	*/
 	function ConcatFieldString($fieldname,$str=''){
-		global $dbtype;
-
-		switch($dbtype){
-			case 'mysqli': return "CONCAT($fieldname,'$str')";
-				break;
-			case 'postgres': return "$fieldname || '$str'";
-				break;
-			case 'postgres7':return "$fieldname || '$str'";
-				break;
-			default: return "$fieldname || '$str'";
-		}
+		// Returns a code-only SqlExpr: bound as a parameter by the builder,
+		// or rendered as an escaped legacy fragment if interpolated into
+		// raw SQL by a not-yet-swept call site.
+		return SqlExpr::concatSelf($fieldname,$str);
 	}
 	/**
 	* Returns  a "history" field concat string for sql query.
@@ -681,13 +952,13 @@ class Core {
 	* @return string
 	*/
 	function ReplaceFieldString($fieldname,$str1='',$str2=''){
-		global $dbtype;
-
-		switch($dbtype){
-			case 'mysqli': return "REPLACE($fieldname,'$str1','$str2')";
-				break;
-				default: return "REPLACE($fieldname,'$str1','$str2')";
+		if(!$this->_validIdentifier($fieldname)){
+			error_log('Core: invalid ReplaceFieldString column dropped');
+			return 'NULL';
 		}
+		$esc1=str_replace("'","''",(string)$str1);
+		$esc2=str_replace("'","''",(string)$str2);
+		return "REPLACE($fieldname,'$esc1','$esc2')";
 	}
 }
 ?>

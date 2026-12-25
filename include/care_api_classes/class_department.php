@@ -105,6 +105,14 @@ class Department extends Core {
 		$this->setRefArray($this->tabfields);
 		$this->dept_nr=$nr;
 	}
+	# Allowlisted ORDER BY clause: tabfield + optional ASC/DESC.
+	function _sortClause($sort){
+		$parts=preg_split('/\s+/',trim((string)$sort));
+		$field=$parts[0] ?? '';
+		if(!in_array($field,$this->tabfields,true)) $field='name_formal';
+		$dir=(isset($parts[1]) && strtoupper($parts[1])==='DESC') ? ' DESC' : '';
+		return $field.$dir;
+	}
 	/**
 	* Gets all data from the care_department table
 	* @access private
@@ -113,11 +121,13 @@ class Department extends Core {
 	* @param string  Determines the return type whether adodb object (_OBJECT) or assoc array (_ARRAY, '', empty)
 	* @return mixed boolean or adodb record object or assoc array, determined by param $ret_type
 	*/
-	function _getalldata($cond='1',$sort='',$ret_type=''){
+	function _getalldata($cond='1',$sort='',$ret_type='',$params=array()){
 	    global $db;
-		if(empty($sort)) $sort='name_formal';
+		# $cond is a code-side fragment only (internal callers);
+		# values travel in $params. Sort is an identifier: allowlist.
+		$sort=$this->_sortClause($sort);
 		$this->sql="SELECT *, LD_var AS \"LD_var\" FROM $this->tb WHERE $cond AND status NOT IN ($this->dead_stat) ORDER BY $sort";
-	    if ($this->res['_gald']=$db->Execute($this->sql)) {
+	    if ($this->res['_gald']=$db->Execute($this->sql,$params)) {
 		    if ($this->dept_count=$this->res['_gald']->RecordCount()){
 				$this->rec_count=$this->dept_count;
 		        if($ret_type=='_OBJECT') return $this->res['_gald'];
@@ -138,7 +148,7 @@ class Department extends Core {
 	function getAllNoCondition($sort=''){
 	    global $db;
 
-		if(!empty($sort)) $sort=" ORDER BY $sort";
+		$sort=!empty($sort) ? " ORDER BY ".$this->_sortClause($sort) : '';
 		$this->sql="SELECT *, LD_var AS \"LD_var\" FROM $this->tb $sort";
 	    if ($this->result=$db->Execute($this->sql)) {
 		    if ($this->dept_count=$this->result->RecordCount()) {
@@ -172,7 +182,7 @@ class Department extends Core {
 	* @return mixed boolean or adodb record object or assoc array
 	*/
 	function getAllSubDepts($dept_nr) {
-		return $this->_getalldata('is_inactive=\'0\' AND parent_dept_nr='.$dept_nr);
+		return $this->_getalldata("is_inactive='0' AND parent_dept_nr=?",'','',array((int)$dept_nr));
 	}
 	/**
 	* Gets all ACTIVE departments. The result is adodb record object sorted by departments formal name
@@ -223,8 +233,8 @@ class Department extends Core {
 	*/
 	function getPharmaAllInfo($nr){
 	    global $db;
-		$this->sql="SELECT name_formal FROM $this->tb WHERE nr=$nr AND is_pharmacy=1";
-	    if ($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT name_formal FROM $this->tb WHERE nr=? AND is_pharmacy=1";
+	    if ($this->result=$db->Execute($this->sql,array((int)$nr))) {
 		    if ($this->result->RecordCount()) {
 		        return $this->result->FetchRow();
 			} else {
@@ -242,8 +252,9 @@ class Department extends Core {
 	*/
 	function getPharmaOfDept($nr){
 	    global $db;
-		$this->sql="SELECT pharma_dept_nr FROM $this->tb WHERE nr=$nr";
-	    if ($this->result=$db->Execute($this->sql)) {
+		if(!is_numeric($nr)) return FALSE;
+		$this->sql="SELECT pharma_dept_nr FROM $this->tb WHERE nr=?";
+	    if ($this->result=$db->Execute($this->sql,array((int)$nr))) {
 		    if ($this->result->RecordCount()) {
 		        return $this->result->FetchRow();
 			} else {
@@ -338,7 +349,7 @@ class Department extends Core {
 	function getTypeInfo($type_nr){
 	    global $db;
 
-	    if ($this->result=$db->Execute("SELECT type,name,LD_var AS \"LD_var\", description FROM $this->tb_types WHERE nr=$type_nr")) {
+	    if ($this->result=$db->Execute("SELECT type,name,LD_var AS \"LD_var\", description FROM $this->tb_types WHERE nr=?",array((int)$type_nr))) {
 		    if ($this->result->RecordCount()) {
 		        return $this->result->FetchRow();
 			} else {
@@ -356,8 +367,8 @@ class Department extends Core {
 	*/
 	function getDeptAllInfo($nr){
 	    global $db;
-		$this->sql="SELECT *, LD_var AS \"LD_var\" FROM $this->tb WHERE nr=$nr";
-	    if ($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT *, LD_var AS \"LD_var\" FROM $this->tb WHERE nr=?";
+	    if ($this->result=$db->Execute($this->sql,array((int)$nr))) {
 		    if ($this->result->RecordCount()) {
 		        return $this->result->FetchRow();
 			} else {
@@ -377,8 +388,8 @@ class Department extends Core {
 	function preloadDept($nr=0){
 	    global $db;
 		if(!$nr) return FALSE;
-		$this->sql="SELECT *, LD_var AS \"LD_var\" FROM $this->tb WHERE nr=$nr";
-	    if ($this->result=$db->Execute($this->sql)) {
+		$this->sql="SELECT *, LD_var AS \"LD_var\" FROM $this->tb WHERE nr=?";
+	    if ($this->result=$db->Execute($this->sql,array((int)$nr))) {
 		    if ($this->dept_count=$this->result->RecordCount()) {
 		        $this->preload_dept=$this->result->FetchRow();
 				$this->is_preloaded=TRUE;
@@ -408,7 +419,7 @@ class Department extends Core {
 	*/
 	function Nr(){
 		if(!$this->is_preloaded) return FALSE;
-		return $this->preload_dept['nr'];
+		return is_array($this->preload_dept) ? ($this->preload_dept['nr'] ?? FALSE) : FALSE;
 	}
 	/**
 	* Returns the department ID. Use preferably after the department was successfully preloaded by the preloadDept() method.
@@ -416,7 +427,7 @@ class Department extends Core {
 	*/
 	function ID(){
 		if(!$this->is_preloaded) return FALSE;
-		return $this->preload_dept['id'];
+		return is_array($this->preload_dept) ? ($this->preload_dept['id'] ?? FALSE) : FALSE;
 	}
 	/**
 	* Returns the department type. Use preferably after the department was successfully preloaded by the preloadDept() method.
@@ -424,7 +435,7 @@ class Department extends Core {
 	*/
 	function Type(){
 		if(!$this->is_preloaded) return FALSE;
-		return $this->preload_dept['type'];
+		return is_array($this->preload_dept) ? ($this->preload_dept['type'] ?? FALSE) : FALSE;
 	}
 	/**
 	* Returns the department formal name. Use preferably after the department was successfully preloaded by the preloadDept() method.
@@ -432,7 +443,7 @@ class Department extends Core {
 	*/
 	function FormalName($nr=0){
 		if($this->is_preloaded){
-			return $this->preload_dept['name_formal'];
+			return is_array($this->preload_dept) ? ($this->preload_dept['name_formal'] ?? FALSE) : FALSE;
 		}elseif($nr){
 			$this->dept_nr=$nr;
 			return $this->_getItem('name_formal');
@@ -446,7 +457,7 @@ class Department extends Core {
 	*/
 	function ShortName(){
 		if(!$this->is_preloaded) return FALSE;
-		return $this->preload_dept['name_short'];
+		return is_array($this->preload_dept) ? ($this->preload_dept['name_short'] ?? FALSE) : FALSE;
 	}
 	/**
 	* Returns the department address. Use preferably after the department was successfully preloaded by the preloadDept() method.
@@ -457,7 +468,7 @@ class Department extends Core {
 			if($nr) $this->dept_nr=$nr;
 			return $this->_getItem('address');
 		}
-		return $this->preload_dept['address'];
+		return is_array($this->preload_dept) ? ($this->preload_dept['address'] ?? FALSE) : FALSE;
 	}
 	/**
 	* Returns the department signature stamp. Use preferably after the department was successfully preloaded by the preloadDept() method.
@@ -468,7 +479,7 @@ class Department extends Core {
 			if($nr) $this->dept_nr=$nr;
 			return $this->_getItem('sig_stamp');
 		}
-		return $this->preload_dept['sig_stamp'];
+		return is_array($this->preload_dept) ? ($this->preload_dept['sig_stamp'] ?? FALSE) : FALSE;
 	}
 	/**
 	* Returns the department's language dependent variable name. Use preferably after the department was successfully preloaded by the preloadDept() method.
@@ -479,7 +490,7 @@ class Department extends Core {
 			if($nr) $this->dept_nr=$nr;
 			return $this->_getItem('LD_var AS "LD_var"','LD_var');
 		}
-		return $this->preload_dept['LD_var'];
+		return is_array($this->preload_dept) ? ($this->preload_dept['LD_var'] ?? FALSE) : FALSE;
 	}
 	/**
 	* Gets the item information of a department from the care_department table.
@@ -493,11 +504,16 @@ class Department extends Core {
 	    global $db;
 		$row='';
 		if(empty($item)) return FALSE;
-	    if ($this->result=$db->Execute("SELECT $item FROM $this->tb WHERE nr=$this->dept_nr")) {
+		# Identifier allowlist (incl. the LD_var alias form).
+		if($item==='LD_var AS "LD_var"'){ $col='LD_var AS "LD_var"'; $key='LD_var'; }
+		elseif(in_array($item,$this->tabfields,true)){ $col=$item; $key=$item; }
+		else return FALSE;
+	    if ($this->result=$db->Execute("SELECT $col FROM $this->tb WHERE nr=?",array((int)$this->dept_nr))) {
 		    if ($this->result->RecordCount()) {
 		        $row=$this->result->FetchRow();
-				if(!empty($retname)) return $row[$retname];
-					else return $row[$item];
+				if(!is_array($row)) return FALSE;
+				if(!empty($retname)) return $row[$retname] ?? FALSE;
+					else return $row[$key] ?? FALSE;
 			} else {
 				return FALSE;
 			}
@@ -514,9 +530,9 @@ class Department extends Core {
 	*/
 	function getPhoneInfo($nr){
 		global $db;
-		$sql="SELECT * FROM $this->tb_cphone WHERE dept_nr=$nr";
+		$sql="SELECT * FROM $this->tb_cphone WHERE dept_nr=?";
 
-	    if ($this->res['gpi']=$db->Execute($sql)) {
+	    if ($this->res['gpi']=$db->Execute($sql,array((int)$nr))) {
 		   	if ($this->record_count=$this->res['gpi']->RecordCount()) {
 				return $this->res['gpi']->FetchRow();
 			} else {
@@ -559,8 +575,8 @@ class Department extends Core {
 	function isSurgery($dept_nr=0){
 		global $db;
 		if(!$dept_nr) return FALSE;
-		$this->sql="SELECT nr FROM care_department WHERE nr=$dept_nr AND does_surgery=1";
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT nr FROM care_department WHERE nr=? AND does_surgery=1";
+		if($this->result=$db->Execute($this->sql,array((int)$dept_nr))){
 			if($this->result->RecordCount()){
 				return TRUE;
 			}else{return FALSE;}
@@ -575,8 +591,8 @@ class Department extends Core {
 	function isOR($room_nr=0){
 		global $db;
 		if(!$room_nr) return FALSE;
-		$this->sql="SELECT nr FROM care_room WHERE room_nr=$room_nr AND type_nr=2"; // 2=  op room type
-		if($this->result=$db->Execute($this->sql)){
+		$this->sql="SELECT nr FROM care_room WHERE room_nr=? AND type_nr=2"; // 2=  op room type
+		if($this->result=$db->Execute($this->sql,array((int)$room_nr))){
 			if($this->result->RecordCount()){
 				return TRUE;
 			}else{return FALSE;}

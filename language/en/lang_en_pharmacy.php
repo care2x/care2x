@@ -145,7 +145,12 @@ $LDForInventory = 'For Inventory';
 $LDDrugPrescriptionOPD ='Drug Prescriptions Outpatients';
 $LDDrugPrescriptionIPD ='Drug Prescriptions Inpatients';
 $LDShowPrescriptionsofPatientsOPD = 'Show Prescriptions of Outpatients';
-$LDShowPrescriptionsofpatientsIPD = 'Show Prescriptions of Inpatients';
+$LDShowPrescriptionsofPatientsIPD = 'Show Prescriptions of Inpatients';
 
 $LDDisabled ='ITEM STATUS';
+$LDPrescriptions='Prescriptions';
+$LDStoredPriceList_header='Stored price list';
+$LDBillingInsurance='Billing / Insurance';
+$LDPrescrWithoutServices='Prescription without services';
+$LDPendingPresc='Pending prescriptions';
 ?>

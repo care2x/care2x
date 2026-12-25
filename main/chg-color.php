@@ -1,6 +1,11 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$btb = $btb ?? '';
+$tb = $tb ?? '';
+$tt = $tt ?? '';
+$bb = $bb ?? '';
+$d = $d ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -15,7 +20,7 @@ define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 //create unique id
-$r=uniqid("");
+$r=bin2hex(random_bytes(8)); // cache-buster uid
 $breakfile='javascript:window.close()';
 
 ?>
@@ -52,7 +57,7 @@ function set(c)
 </td>
 <td bgcolor="<?php echo $tb; ?>" height="10" align=right>
 <a href="<?php echo $breakfile;?>">
-<img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>"  <?php if($cfg['dhtml'])echo'class="fadeOut"  class="fadeOut">';?> /></a></td>
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?> /></a></td>
 </tr>
 <tr>
 <td colspan=2  bgcolor=<?php echo $bb; ?>>
@@ -535,7 +540,7 @@ function set(c)
 </table>
 
 <ul>
-<a href="#" <?php if ($d) echo 'onClick="opener.focus();window.close()"'; else echo 'onClick="window.close()"'; ?>><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>  alt="<?php echo $LDCancel ?>"></a>
+<a href="#" <?php if ($d) echo 'onClick="opener.focus();window.close()"'; else echo 'onClick="window.close()"'; ?>><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 </ul>
 
 <hr>

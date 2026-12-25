@@ -318,6 +318,7 @@ $LDEmergency='Urgence';
 /* 2003-03-09 EL*/
 $LDCancelReason='Raison de l\'annulation';
 $LDSureCancelAppt='Etes-vous sûr de vouloir annuler ce rendez-vous?';
+$LDCancelAppt='Annuler le rendez-vous';
 $LDEnterCancelReason='Entrez une raison d\'annulation';
 $LDpending='en suspens';
 $LDcancelled='annulé';
@@ -411,4 +412,36 @@ $LDNr='Nr.';
 $LDOtherHospitalNr='Other Hospital Nr.';
 $LDSelectOtherHospital = 'Select other hospital to change the number';
 $LDNoNrNoDelete = 'no number = delete';
+$LDNoAddress='Aucune ville définie pour le moment. Veuillez aller au menu principal et<br>cliquer sur Outils spéciaux -> Gestionnaire d\'adresses -> Nouvelles données et <br>saisir les données de ville et de code postal<br>.';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDElements[0]='';
+$LDElements[1]='Nom de famille';
+$LDElements[2]='Prénom';
+$LDElements[3]='Date de naissance';
+$LDElements[4]='N° patient';
+$LDElements[5]='Date d\'admission';
+$LDMedocsElements[0]='';
+$LDMedocsElements[1]='Nom de famille';
+$LDMedocsElements[2]='Prénom';
+$LDMedocsElements[3]='Date de naissance';
+$LDMedocsElements[4]='N° patient';
+$LDMedocsElements[5]='N° document';
+$LDMedocsElements[6]='Département';
+$LDMedocsElements[7]='Date';
+$LDMedocsElements[8]='Heure';
+$LDRegistration='Enregistrement';
+$LDAdmitShowTypeInput='Code de triage';
+$LDTestThisPatient='Tester ce patient';
+$LDDoctor='Médecin';
+$LDPharmacist='Pharmacien';
+$LDBed='$LDBed';
+$LDAllergy='Allergie';
+$LDHour='Heure';
+$LDQty='Qté';
+$LDSpeed='Vitesse';
+$LDDose='Dose';
+$LDApplicationType='Type';
+$LDDrug='Médicament';
+$LDPrice='Prix';
 ?>

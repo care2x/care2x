@@ -9,25 +9,25 @@ switch($mode){
 		case 'create':
 						if($obj->insertDataFromInternalArray()) {
 							if(!$no_redirect){
-								header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&type_nr=$type_nr&allow_update=1&pid=".$_SESSION['sess_pid']);
-								//echo "$obj->getLastQuery<br>$LDDbNoSave";
+								header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&type_nr=$type_nr&allow_update=1&pid=".($_SESSION['sess_pid'] ?? ''));
+								//echo "<br>$LDDbNoSave";
 								exit;
 							}
 						} else{
-                           echo "$obj->getLastQuery<br>$LDDbNoSave";
+                           echo "<br>$LDDbNoSave";
                            $error=TRUE;
                         }
 						break;
 		case 'update':
-						$obj->where=' nr='.$nr;
+						$obj->setWhereCondition('nr=?',array($nr));
 						if($obj->updateDataFromInternalArray($nr)) {
 							if(!$no_redirect){
-								header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&type_nr=$type_nr&allow_update=1&pid=".$_SESSION['sess_pid']);
+								header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&type_nr=$type_nr&allow_update=1&pid=".($_SESSION['sess_pid'] ?? ''));
 								//echo "$obj->sql<br>$LDDbNoUpdate";
 								exit;
 							}
 						} else{
-                          echo "$obj->getLastQuery<br>$LDDbNoUpdate";
+                          echo "<br>$LDDbNoUpdate";
                           $error=TRUE;
                         }
 						break;

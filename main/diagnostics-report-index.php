@@ -19,10 +19,11 @@ if($user_origin=='lab')
 else
 {
   $local_user='ck_pflege_user';
+  $rel_url = $rel_url ?? '';
   $breakfile='pflege-station-patientdaten.php'.$rel_url;
 }
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if($edit&&!$_COOKIE[$local_user.$sid]) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 require_once($root_path.'include/core/inc_config_color.php'); // load color preferences
 
 $thisfile='diagnostics-report-index.php';
@@ -30,7 +31,7 @@ $breakfile="pflege-station-patientdaten.php?sid=$sid&lang=$lang&station=$station
 
 $bgc1='#fefefe';
 
-$abtname=get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid");
+$abtname=file_exists($root_path."global_conf/$lang/konsil_tag_dept.pid") ? get_meta_tags($root_path."global_conf/$lang/konsil_tag_dept.pid") : array();
 
 /* Establish db connection */
 if(!isset($db)||!$db) include($root_path.'include/core/inc_db_makelink.php');

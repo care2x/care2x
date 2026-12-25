@@ -15,6 +15,7 @@ $local_user='ck_prod_db_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $breakfile='apotheke.php'.URL_APPEND;
+$userck=$userck ?? '';
 
 # Start Smarty templating here
  /**
@@ -31,19 +32,19 @@ $breakfile='apotheke.php'.URL_APPEND;
  $smarty2 = new smarty_care('common', FALSE);
 
  # Title in the title bar
- $smarty->assign('sToolbarTitle',"$LDPharmacy::$LDPharmaDb");
+ $smarty->assign('sToolbarTitle',($LDPharmacy ?? '')."::".($LDPharmaDb ?? ''));
 
  # href for the back button
 // $smarty->assign('pbBack',$returnfile);
 
  # href for the help button
- $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDPharmacy $LDPharmaDb')");
+ $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','".($LDPharmacy ?? '')." ".($LDPharmaDb ?? '')."')");
 
  # href for the close button
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('title',"$LDPharmacy::$LDPharmaDb");
+ $smarty->assign('title',($LDPharmacy ?? '')."::".($LDPharmaDb ?? ''));
 
  # Prepare the submenu icons
 
@@ -54,28 +55,28 @@ $breakfile='apotheke.php'.URL_APPEND;
 
 # Prepare the submenu item descriptions
 
-$aSubMenuText=array(					$LDNewProductTxt,
-										$LDSearchDb,
-										$LDPharmaDbTxt
+$aSubMenuText=array(					($LDNewProductTxt ?? ''),
+										($LDSearchDb ?? ''),
+										($LDPharmaDbTxt ?? '')
 										);
 
 # Prepare the submenu item links indexed by their template tags
 
-$aSubMenuItem=array(					'LDNewProductTxt' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-eingabe.php'. URL_APPEND."&userck=$userck".'&cat=pharma">'.$LDNewProduct.'</a>',
-										'LDSearchDb' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-such.php'. URL_APPEND."&userck=$userck".'&cat=pharma">'.$LDSearch.'</a>',
-										'LDPharmaDbTxt' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-manage.php'. URL_APPEND."&userck=$userck".'&cat=pharma"><nobr>'.$LDManage.'</nobr></a>'
+$aSubMenuItem=array(					'LDNewProductTxt' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-eingabe.php'. URL_APPEND."&userck=".rawurlencode((string)$userck).'&cat=pharma">'.($LDNewProduct ?? '').'</a>',
+										'LDSearchDb' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-such.php'. URL_APPEND."&userck=".rawurlencode((string)$userck).'&cat=pharma">'.($LDSearch ?? '').'</a>',
+										'LDPharmaDbTxt' => '<a href="'.$root_path.'modules/products/products-datenbank-functions-manage.php'. URL_APPEND."&userck=".rawurlencode((string)$userck).'&cat=pharma"><nobr>'.($LDManage ?? '').'</nobr></a>'
 										);
 
 # Create the submenu rows
 
 $iRunner = 0;
 
-foreach( as =>){
+foreach($aSubMenuItem as $x=>$v){
 	$sTemp='';
 	ob_start();
-		if($cfg['icons'] != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');
+		if(($cfg['icons'] ?? '') != 'no_icon') $smarty2->assign('sIconImg','<img '.($aSubMenuIcon[$iRunner] ?? '').'>');
 		$smarty2->assign('sSubMenuItem',$v);
-		$smarty2->assign('sSubMenuText',$aSubMenuText[$iRunner]);
+		$smarty2->assign('sSubMenuText',$aSubMenuText[$iRunner] ?? '');
 		$smarty2->display('common/submenu_row.tpl');
  		$sTemp = ob_get_contents();
  	ob_end_clean();

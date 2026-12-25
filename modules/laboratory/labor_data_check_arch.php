@@ -25,7 +25,7 @@ $lab_obj=new Lab();
 # Load the date formatter
 require_once($root_path.'include/core/inc_date_format_functions.php');
 
-$lab_results=&$lab_obj->createResultsList($encounter_nr);
+$lab_results=$lab_obj->createResultsList($encounter_nr);
 $linecount=$lab_obj->LastRecordCount();
 if (!$linecount) {
 
@@ -54,10 +54,10 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 
 <BODY BACKGROUND="leinwand.gif">
 
-<img <?php echo createComIcon($root_path,'micros.gif','0','absmiddle') ?>><FONT  COLOR="<?php echo $cfg[top_txtcolor] ?>"  SIZE=5  FACE="verdana"> <b><?php echo "$LDLabReport - $LDNewData" ?></b></font>
+<img <?php echo createComIcon($root_path,'micros.gif','0','absmiddle') ?>><FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']) ?>"  SIZE=5  FACE="verdana"> <b><?php echo "$LDLabReport - $LDNewData" ?></b></font>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
-<td colspan=3><img <?php echo createLDImgSrc($root_path,'newdata-b.gif','0') ?>><a href="labor_data_patient_such.php?sid=<?php echo "$sid&lang=$lang&mode=$mode" ?>"><img <?php echo createLDImgSrc($root_path,'such-gray.gif','0') ?>></a></td>
+<td colspan=3><img <?php echo createLDImgSrc($root_path,'newdata-b.gif','0') ?>><a href="labor_data_patient_such.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&mode=".care2x_h(rawurlencode((string)($mode))) ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),''); ?></a></td>
 </tr>
 <tr >
 <td bgcolor=#333399 colspan=3>
@@ -72,7 +72,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <?php
 if($linecount>1) echo "<p>$LDReportFoundMany";
 	else echo "<p>$LDReportFound";
-echo " <font color=red><b>$encounter_nr</b></font>.";
+echo " <font color=red><b>".care2x_h($encounter_nr)."</b></font>.";
 if($linecount>1) echo "<br> $LDIfWantEditMany<p>";
 	else echo "<br> $LDIfWantEdit<p>";
 					//	$abuf=array(); $last=array();
@@ -104,19 +104,19 @@ if($linecount>1) echo "<br> $LDIfWantEditMany<p>";
 						     /* Print the job id or batch nr., test date and time */
 							echo'
 							<td>
-							&nbsp;<a href='.$fwd_url.'>'.$zeile['job_id'].'</a>
+							&nbsp;<a href="'.care2x_h($fwd_url).'">'.care2x_h($zeile['job_id']).'</a>
 							</td>
 							<td>
-							&nbsp;<a href='.$fwd_url.'>'.$parametergruppe[$zeile['group_id']].'</a>
+							&nbsp;<a href="'.care2x_h($fwd_url).'">'.care2x_h($parametergruppe[$zeile['group_id']] ?? '').'</a>
 							</td>
-							<td>&nbsp;'.formatDate2Local($zeile['test_date'],$date_format).'
+							<td>&nbsp;'.care2x_h(formatDate2Local($zeile['test_date'],$date_format)).'
 							</td>
-							<td>&nbsp;'.convertTimeToLocal($zeile['test_time']).'
+							<td>&nbsp;'.care2x_h(convertTimeToLocal($zeile['test_time'])).'
 							</td>';
 						    echo'<td>&nbsp';
 
 						    /* Create the link button */
-					        echo '<a href='.$fwd_url.'><img
+					        echo '<a href="'.care2x_h($fwd_url).'"><img
 										'.createComIcon($root_path,'bul_arrowgrnlrg.gif','0').' alt="'.$LDClk2Edit.'"></a>&nbsp;</td></tr>';
 
 					}
@@ -127,17 +127,17 @@ if($linecount>1) echo "<br> $LDIfWantEditMany<p>";
 <b><?php echo $LDNewJob ?></b></font><br>
 <?php echo "$LDNew $LDJobIdNr" ?>:<br>
 <input type="text" name="job_id" size=15 maxlength=15>
-<input type="hidden" name="encounter_nr" value="<?php echo $encounter_nr ?>">
+<input type="hidden" name="encounter_nr" value="<?php echo care2x_h($encounter_nr) ?>">
 <input type="hidden" name="newid" value="1">
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
 <input type="submit" value="<?php echo $LDCreate ?>">
 </form>
 
 <p>
 <p>
 <hr width=80% align=left>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?>
 </a><p>
 
 </ul>

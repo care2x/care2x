@@ -28,7 +28,7 @@ if(!isset($artopt) || !$artopt) {
 }
 
 /* Set navigation paths for this page*/
-$breakfile=$root_path.$_SESSION['sess_file_break'].URL_APPEND;
+$breakfile=$root_path.($_SESSION['sess_file_break'] ?? '').URL_APPEND;
 $returnfile='headline-edit-select-art.php'.URL_APPEND;
 
 /* Set the new return file for the suceeding page */
@@ -36,7 +36,7 @@ $returnfile='headline-edit-select-art.php'.URL_APPEND;
 
 $_SESSION['sess_file_forward']='headline-read.php';
 
-$title= (!empty($title)) ? $title : $_SESSION['sess_title'];
+$title= (!empty($title)) ? $title : ($_SESSION['sess_title'] ?? '');
 
 /* Load the date formatter */
 require_once($root_path.'include/core/inc_date_format_functions.php');
@@ -96,7 +96,7 @@ var _editor_url="<?php echo $root_path.'js/html_editor/'; ?>";
 <table border=0>
   <tr >
 <?php if($artopt!=2) : ?>
-    <td valign=top><img <?php echo createLDImgSrc($root_path,'x-blank.gif') ?> id="headpic"><br>
+    <td valign=top><img <?php echo 'src="'.$root_path.'gui/img/common/profile_placeholder.gif" border=0 width=150 height=150'; ?> id="headpic"><br>
   </td>
 <?php endif ?>
     <td class="submenu" colspan=2><FONT color="#0000cc" size=3><b><?php echo $LDTitleTag ?>:</b><br>
@@ -126,26 +126,26 @@ var _editor_url="<?php echo $root_path.'js/html_editor/'; ?>";
 	 ?>
 </td>
 <?php if($alignright) : ?>
-    <td valign=top><img <?php echo createLDImgSrc($root_path,'x-blank.gif','0','absmiddle') ?> id="headpic"><br>
+    <td valign=top><img <?php echo 'src="'.$root_path.'gui/img/common/profile_placeholder.gif" border=0 width=150 height=150'; ?> id="headpic"><br>
   </td>
 <?php endif ?>
   </tr>
   <tr>
 <?php if(!$alignright) : ?>
     <td align=right >
-		<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+		<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 	&nbsp;
   </td>
 <?php endif ?>
     <td >
 <?php if($alignright) : ?>
-		<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+		<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 <?php endif ?>
- <input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>>
+ <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>
 <!-- <a href="javascript:chkForm(document.selectform)"><img <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>></a> -->
   </td>
     <td align=right >
-		<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+		<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
  </td>
 <?php if($alignright) : ?>
     <td align=right >&nbsp;

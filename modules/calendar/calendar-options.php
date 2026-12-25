@@ -1,6 +1,10 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$nofocus = $nofocus ?? '';
+$day = $day ?? '';
+$month = $month ?? '';
+$year = $year ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -26,8 +30,8 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 $_SESSION['sess_user_origin']='calendar_opt'; // set the origin
 if(!isset($forceback)||empty($forceback)){
 	if(!isset($dept_nr)||empty($dept_nr)){
-		if(isset($_SESSION['sess_dept_nr']) && $_SESSION['sess_dept_nr']){
-			$dept_nr=$_SESSION['sess_dept_nr'];
+		if(isset($_SESSION['sess_dept_nr']) && ($_SESSION['sess_dept_nr'] ?? '')){
+			$dept_nr=($_SESSION['sess_dept_nr'] ?? '');
 		}elseif(isset($cfg['thispc_dept_nr']) && $cfg['thispc_dept_nr']){
 			$dept_nr=$cfg['thispc_dept_nr'];
 		}else{
@@ -45,7 +49,7 @@ if(!isset($_SESSION['sess_date_process'])) $_SESSION['sess_date_process'] = "";
 /* Filter the date */
 if(empty($month)||empty($day)||empty($year)){
 	if(isset($_SESSION['sess_date_process'])&&!empty($_SESSION['sess_date_process'])){
-		list($year,$month,$day)=explode('-',$_SESSION['sess_date_process']);
+		list($year,$month,$day)=explode('-',($_SESSION['sess_date_process'] ?? ''));
 	}else{
 		$no_date=true;
 	}
@@ -93,10 +97,10 @@ if($dept_nr){
 <font face="Verdana, Arial" size=2>
 
 <?php
-if(isset($_COOKIE['ck_login_logged'.$sid])&&($_SESSION['sess_login_username'])) {
+if(isset($_COOKIE['ck_login_logged'.$sid])&&(($_SESSION['sess_login_username'] ?? ''))) {
 ?>
 <!--
-<b> <?php echo "$LDOptions $LDFor ".$_SESSION['sess_login_username']." ".$LDOn." ".formatDate2Local($i_date,$date_format) ?></b>
+<b> <?php echo "$LDOptions $LDFor ".($_SESSION['sess_login_username'] ?? '')." ".$LDOn." ".formatDate2Local($i_date,$date_format) ?></b>
 <ul>
 <li><a href="#"><?php echo $LDShowMyCalendar ?></a></li>
 <li><a href="#"><?php echo $LDShowMySched ?></a></li>
@@ -159,6 +163,6 @@ window.close();
 </font>
 
 <p><br>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0','absmiddle') ?> onClick="window.opener.focus()"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </body>
 </html>

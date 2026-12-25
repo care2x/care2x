@@ -33,7 +33,7 @@ if(($mode=='send') && isset($idcare_supply) && $idcare_supply){
 	#Check authenticity of validator person
 
 	include_once($root_path.'include/care_api_classes/class_access.php');
-	$user =  Access($validator,$vpw);
+	$user =  new Access($validator,$vpw);
 
 	if($user->isKnown()){
 
@@ -176,7 +176,7 @@ echo '
 
 		echo formatDate2Local($content['order_date'],$date_format);
 
-		echo ' '.$LDTime.': '.convertTimeToLocal(str_replace('24','00',$content[order_time])).')</font>
+		echo ' '.$LDTime.': '.convertTimeToLocal(str_replace('24','00',$content['order_time'])).')</font>
 		<table border=0 cellspacing=0 cellpadding=0 bgcolor="#666666" width="100%"><tr><td>
 		<table border=0 cellspacing=1 cellpadding=3 width="100%">
   		<tr bgcolor="#ffffff">';
@@ -187,7 +187,7 @@ echo '
 
 $i=1;
 
-$artikeln=explode(" ",$content[articles]);
+$artikeln=explode(" ",$content['articles']);
 for($n=0;$n<sizeof($artikeln);$n++)	{
 	parse_str($artikeln[$n],$r);
 	if($tog) { echo '<tr bgcolor="#ffffff">'; $tog=0; }else{ echo '<tr bgcolor="#ffffff">'; $tog=1; }
@@ -216,7 +216,7 @@ for($n=0;$n<sizeof($artikeln);$n++)	{
   			Shenime<br>
   			<textarea name="notes" cols="35" rows="4"></textarea>
   			<br>'.$LDListindex[4].'<br>
-			<input type="text" name="sender" size=30 maxlength=40 value="'. $_COOKIE[$local_user.$sid].'"> <br>
+			<input type="text" name="sender" size=30 maxlength=40 value="'. ($_COOKIE[$local_user.$sid] ?? '').'"> <br>
    			<p>'.$LDValidatedBy.':<br>
 			<input type="text" name="validator" size=30 maxlength=40 value="'.$validator.'"><br>
 			<font size=1>'.$LDPassword.':</font><br>

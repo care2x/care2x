@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pharmacy TZ icon: original mortar-and-pestle drawing for Care2X Mac Style, 2026-12-22. Square viewBox so it fills the 39px menu tile. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Pharmacy TZ">
+  <!-- Pestle (drawn first so its lower end sits inside the mortar) -->
+  <path d="M36 34 L52 12" fill="none" stroke="#0b5563" stroke-width="11" stroke-linecap="round"/>
+  <path d="M36 34 L52 12" fill="none" stroke="#17a2b8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M43 23 L50 14" fill="none" stroke="#bfeef2" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+  <!-- Mortar bowl -->
+  <path d="M10 37 H46 L42.5 51.5 Q41.8 55 37.5 55 H18.5 Q14.2 55 13.5 51.5 Z"
+        fill="#128091" stroke="#083f4a" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Rim -->
+  <rect x="6" y="29" width="44" height="8" rx="4" fill="#0b5563"/>
+  <ellipse cx="28" cy="33" rx="15" ry="2.6" fill="#bfeef2"/>
+  <!-- Base -->
+  <rect x="18" y="56" width="20" height="4.5" rx="2.25" fill="#083f4a"/>
+  <!-- Pharmacy cross on the bowl -->
+  <path d="M26.2 41.5 h3.6 v3.1 h3.1 v3.6 h-3.1 v3.1 h-3.6 v-3.1 h-3.1 v-3.6 h3.1 Z" fill="#ffffff"/>
+</svg>

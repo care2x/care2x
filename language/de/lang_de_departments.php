@@ -50,4 +50,17 @@ $LDSelectDept='Abteilung auswählen';
 $LDPlsSelectDept='Bitte wählen Sie eine Abteilung aus';
 $LD_AllMedicalDept='__Alle medizinische Abteilungen__';
 $LDClinic='Ambulanz';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDARVClinic='ARV-Ambulanz';
+$LDGeneralOutpatientClinic='Allgemeine Ambulanz';
+$LDPlsNameFormal='Bitte den offiziellen Namen eintragen';
+$LDPlsDeptID='Bitte die Abteilungs-ID eintragen';
+$LDPlsSelectType='Bitte den Typ auswählen';
+$LDIsPharmacy='Ist Apotheke ?';
+$LDClose='Schliessen';
+$LDBack='Zurück';
+$LDHelp='Hilfe';
+$LDPharmacy='Apotheke';
+$LDSelectPharma='Apotheke auswählen';
+$LDPlsSelectFarma='Bitte eine Apotheke auswählen';
 ?>

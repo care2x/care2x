@@ -32,7 +32,7 @@ else
  ?>
 <script language="javascript">
 <!-- Script Begin
-document.write('<img src="<?php if($disc_pix_mode) echo $xray_film_localpath; else echo $xray_film_server_http; ?>thorax.jpg" width="'+(screen.availWidth*0.83)+'">');
+document.currentScript.insertAdjacentHTML('afterend','<img src="<?php if($disc_pix_mode) echo $xray_film_localpath; else echo $xray_film_server_http; ?>thorax.jpg" width="'+(screen.availWidth*0.83)+'">');
 //  Script End -->
 </script>
 <?php

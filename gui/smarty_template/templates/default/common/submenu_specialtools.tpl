@@ -27,6 +27,8 @@
 					{{include file='common/submenu_row_spacer.tpl'}}
 					{{$LDNews}}
 					{{include file='common/submenu_row_spacer.tpl'}}
+					{{$LDHeadlines}}
+					{{include file='common/submenu_row_spacer.tpl'}}
 					{{$LDCalc}}
 					{{include file='common/submenu_row_spacer.tpl'}}
 
@@ -48,5 +50,5 @@
 	</TBODY>
 </TABLE>
 <p>
-<a href="{{$breakfile}}"><img {{$gifClose2}} alt="{{$LDCloseAlt}}" {{$dhtml}}></a>
+<a href="{{$breakfile}}">{{$gifClose2}}</a>
 </blockquote>

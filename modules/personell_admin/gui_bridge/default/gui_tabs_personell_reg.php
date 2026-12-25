@@ -8,19 +8,15 @@ if(!isset($notabs)||!$notabs){
 
 <!-- Tabs  -->
 <tr>
-<td colspan=3><?php if($target=="personell_reg") $img='add_employee_blue.gif'; //echo '<img '.createLDImgSrc($root_path,'such-b.gif','0').' alt="'.$LDSearch.'">';
+<td colspan=3><?php if($target=="personell_reg") $img='add_employee_blue.gif';
 								else{ $img='add_employee_gray.gif'; }
-							echo '<a href="personell_register.php'.URL_APPEND.'&target=personell_reg"><img '.createLDImgSrc($root_path,$img,'0').' alt="'.$LDEnterNewEmployment.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';
-							if($target=="personell_search") $img='src_emp_blu.gif'; //echo '<img '.createLDImgSrc($root_path,'arch-blu.gif','0').'  alt="'.$LDArchive.'">';
-								else{$img='src_emp_gray.gif'; }
-							echo '<a href="personell_search.php'.URL_APPEND.'&target=personell_search"><img '.createLDImgSrc($root_path,$img,'0').' alt="'.$LDFindPersonell.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';
-							if($target=="personell_listall") $img='lista-blu.gif'; //echo '<img '.createLDImgSrc($root_path,'arch-blu.gif','0').'  alt="'.$LDArchive.'">';
-								else{$img='lista-gray.gif'; }
-							echo '<a href="personell_listall.php'.URL_APPEND.'&target=personell_listall"><img '.createLDImgSrc($root_path,$img,'0').' alt="'.$LDFindPersonell.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';
+							echo createCssButton($LDEnterNewEmployment,'personell_register.php'.URL_APPEND.'&target=personell_reg',array('class'=>($target=="personell_reg"?'care2x-btn-active':'')));
+							echo createCssButton(care2xLangLabel($root_path,$lang,'personell','LDSearchPersonell','Search an employee'),'personell_search.php'.URL_APPEND.'&target=personell_search',array('class'=>($target=="personell_search"?'care2x-btn-active':''),'title'=>$LDFindPersonell));
+							echo createCssButton(care2xLangLabel($root_path,$lang,'stdpass','LDListAll','List all'),'personell_listall.php'.URL_APPEND.'&target=personell_listall',array('class'=>($target=="personell_listall"?'care2x-btn-active':''),'title'=>$LDFindPersonell));
 							echo '<img src="'.$root_path.'gui/img/common/default/pixel.gif" width=20>';
-							if($target=="person_reg")  $img='register_green.gif'; //echo '<img '.createLDImgSrc($root_path,'admit-blue.gif','0').' alt="'.$LDAdmit.'">';
+							if($target=="person_reg")  $img='register_green.gif'; //echo ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit'),'').'';
 								else{ $img='register_gray.gif';}
-							echo'<a href="person_register.php'.URL_APPEND.'&target=person_reg"><img '.createLDImgSrc($root_path,$img,'0').' alt="'.$LDRegNewPerson.'"'; if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';
+							echo createCssButton($LDRegNewPerson,'person_register.php'.URL_APPEND.'&target=person_reg',array('class'=>($target=="person_reg"?'care2x-btn-active':'')));
 							?></td>
 </tr> 
 <?php

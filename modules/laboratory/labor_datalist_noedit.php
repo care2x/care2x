@@ -30,47 +30,47 @@ function checkParamValue($paramValue,$pName) {
 	switch ($dobDiff) {
 	case ( ($dobDiff >= 1) and ($dobDiff <= 30 ) ) :
 			if($pName['hi_bound_n']&&$paramValue>$pName['hi_bound_n']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}elseif($paramValue<$pName['lo_bound_n']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}else{
-				$txt.=htmlspecialchars($paramValue);
+				$txt.=care2x_h($paramValue);
 			}
 			break;
 	case ( ($dobDiff >= 31) and ($dobDiff <= 360 ) ) :
 			if($pName['hi_bound_y']&&$paramValue>$pName['hi_bound_y']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}elseif($paramValue<$pName['lo_bound_y']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}else{
-				$txt.=htmlspecialchars($paramValue);
+				$txt.=care2x_h($paramValue);
 			}
 			break;
 	case ( $dobDiff >= 361) and ($dobDiff <= 5040 ) :
 			if($pName['hi_bound_c']&&$paramValue>$pName['hi_bound_c']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}elseif($paramValue<$pName['lo_bound_c']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}else{
-				$txt.=htmlspecialchars($paramValue);
+				$txt.=care2x_h($paramValue);
 			}
 			break;
 	case $dobDiff > 5040 :
 		if($patient['sex']=='m')
 			if($pName['hi_bound']&&$paramValue>$pName['hi_bound']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}elseif($paramValue<$pName['lo_bound']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}else{
-				$txt.=htmlspecialchars($paramValue);
+				$txt.=care2x_h($paramValue);
 			}
 		elseif($patient['sex']=='f')
 			if($pName['hi_bound_f']&&$paramValue>$pName['hi_bound_f']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_up_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}elseif($paramValue<$pName['lo_bound_f']){
-				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.htmlspecialchars($paramValue).'</font>';
+				$txt.='<img '.createComIcon($root_path,'arrow_red_dwn_sm.gif','0','',TRUE).'> <font color="red">'.care2x_h($paramValue).'</font>';
 			}else{
-				$txt.=htmlspecialchars($paramValue);
+				$txt.=care2x_h($paramValue);
 			}
 			break;
 	}
@@ -91,7 +91,7 @@ if($user_origin=='lab'||$user_origin=='lab_mgmt'){
   	$breakfile=$root_path.'modules/nursing/nursing-station-patientdaten.php'.URL_APPEND.'&pn='.$pn.'&edit='.$edit;
 	$encounter_nr=$pn;
 }
-if(!$_COOKIE[$local_user.$sid]) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+if(!($_COOKIE[$local_user.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
 if(!$encounter_nr) header("location:".$root_path."modules/laboratory/labor_data_patient_such.php?sid=$sid&lang=$lang");
 
@@ -112,13 +112,13 @@ if($nostat) $ret=$root_path."modules/laboratory/labor_data_patient_such.php?sid=
 # Load the date formatter */
 require_once($root_path.'include/core/inc_date_format_functions.php');
 
-$enc_obj->setWhereCondition("encounter_nr='$encounter_nr'");
+$enc_obj->setWhereCondition('encounter_nr=?',array($encounter_nr));
 
-if($encounter=&$enc_obj->getBasic4Data($encounter_nr)) {
+if($encounter=$enc_obj->getBasic4Data($encounter_nr)) {
 
 	$patient=$encounter->FetchRow();
 
-	$recs=&$lab_obj->getAllResults($encounter_nr);
+	$recs=$lab_obj->getAllResults($encounter_nr);
 
 	if ($rows=$lab_obj->LastRecordCount()){
 
@@ -129,8 +129,9 @@ if($encounter=&$enc_obj->getBasic4Data($encounter_nr)) {
 		# If cache not available, get the lab results and param items
 		if(empty($cache)){
 			$records=array();
-			$dt=array();
-			while($buffer=&$recs->FetchRow()){
+			$tdate=array();
+			$ttime=array();
+			while($buffer=$recs->FetchRow()){
 				# Prepare the values
 				$tmp = array($buffer['paramater_name'] => $buffer['parameter_value']);
 				$records[$buffer['job_id']][] = $tmp;
@@ -145,7 +146,7 @@ if($encounter=&$enc_obj->getBasic4Data($encounter_nr)) {
 	}
 
 }else{
-	echo "<p>".$lab_obj->getLastQuery()."sql$LDDbNoRead";exit;
+	echo "<p>$LDDbNoRead";exit;
 }
 
 # Start Smarty templating here
@@ -159,10 +160,10 @@ if($encounter=&$enc_obj->getBasic4Data($encounter_nr)) {
  $smarty = new smarty_care('common');
 
 # Title in toolbar
- $smarty->assign('sToolbarTitle',"$LDLabReport $station");
+ $smarty->assign('sToolbarTitle',"$LDLabReport ".care2x_h($station));
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('lab_list.php','','','','$LDLabReport')");
+ $smarty->assign('pbHelp',"javascript:gethelp('lab_list.php','','','',".care2x_h(json_encode($LDLabReport,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # hide return  button
  $smarty->assign('pbBack',FALSE);
@@ -171,7 +172,7 @@ if($encounter=&$enc_obj->getBasic4Data($encounter_nr)) {
  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
- $smarty->assign('sWindowTitle',"$LDLabReport $station");
+ $smarty->assign('sWindowTitle',"$LDLabReport ".care2x_h($station));
 
  # collect extra javascript code
  ob_start();
@@ -264,8 +265,8 @@ function wichOne(nr) {
 
 
 function openReport() {
-	enc = <?php echo $encounter_nr ?>;
-	userId = '<?php echo $_SESSION['sess_user_name']; ?>';
+	enc = <?php echo (int)$encounter_nr ?>;
+	userId = <?php echo care2x_h(json_encode($_SESSION['sess_user_name'] ?? '',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>;
 	urlholder="<?php echo $root_path ?>modules/pdfmaker/laboratory/report_all.php<?php echo URL_REDIRECT_APPEND; ?>&encounter_nr="+enc+"&skipme="+skipme+"&userId="+userId;
 	window.open(urlholder,'<?php echo $LDOpenReport; ?>',"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");
 }
@@ -287,9 +288,9 @@ $smarty->assign('LDBday',$LDBday);
 
 # Assign patient basic data
 $smarty->assign('encounter_nr',$encounter_nr);
-$smarty->assign('sLastName',$patient['name_last']);
-$smarty->assign('sName',$patient['name_first']);
-$smarty->assign('sBday',formatDate2Local($patient['date_birth'],$date_format));
+$smarty->assign('sLastName',care2x_h($patient['name_last']));
+$smarty->assign('sName',care2x_h($patient['name_first']));
+$smarty->assign('sBday',care2x_h(formatDate2Local($patient['date_birth'],$date_format)));
 
 # Assign link  to generate graphic display of results
 $smarty->assign('sMakeGraphButton', '<img '.createComIcon($root_path,'chart.gif','0','absmiddle').'> '.$LDClk2Graph);
@@ -314,9 +315,9 @@ if(empty($cache)){
 		<td  class="j"><font color="#ffffff">&nbsp;<b>'.$LDNormalValue.'</b>&nbsp;</td>
 		<td  class="j"><font color="#ffffff">&nbsp;<b>'.$LDMsrUnit.'</b>&nbsp;</td>
 		';
-	foreach($records as $x => $v){
+	foreach($tdate as $x => $v){
 		$cache.= '
-		<td class="a12_b"><font color="#ffffff">&nbsp;<b>'.formatDate2Local($v,$date_format).'<br>'.$x.'</b>&nbsp;<br><input type="checkbox" name="skipme[]" value="'.$x.'" id="'.$x.'" onclick="wichOne(this.id);"></td>';
+		<td class="a12_b"><font color="#ffffff">&nbsp;<b>'.care2x_h(formatDate2Local($v,$date_format)).'<br>'.care2x_h($x).'</b>&nbsp;<br><input type="checkbox" name="skipme[]" value="'.care2x_h($x).'" id="'.care2x_h($x).'" onclick="wichOne(this.id);"></td>';
 	}
 
 	$cache.= '
@@ -329,9 +330,9 @@ if(empty($cache)){
 		<td  class="j"><font color="#ffffff">&nbsp;</td>';
 
 
-	foreach($records as $x => $v){
+	foreach($ttime as $x => $v){
 		$cache.= '
-		<td class="a12_b"><font color="#0000cc">&nbsp;<b>'.convertTimeToLocal($v).'</b> '.$LDOClock.'&nbsp;</td>';
+		<td class="a12_b"><font color="#0000cc">&nbsp;<b>'.care2x_h(convertTimeToLocal($v)).'</b> '.$LDOClock.'&nbsp;</td>';
 	}
 
 
@@ -360,36 +361,36 @@ $columns=0;
 $ptrack=0;
 foreach($requestData as $groupId => $params) {
 	$gName = $lab_obj->getGroupName($groupId) ;
-	$cache .= "<tr><td  class=\"va12_n\" colspan=\"".($cols + 4)."\"><b>" .$gName->fields['name'] . "</b></td></tr>";
+	$cache .= "<tr><td  class=\"va12_n\" colspan=\"".($cols + 4)."\"><b>" .care2x_h($gName->fields['name'] ?? '') . "</b></td></tr>";
 	foreach($params as $paramId => $paramJobs) {
 		$pName = $lab_obj->TestParamsDetails($paramId);
 		$cache .=  "<tr>";
-		$cache .=  "<td class=\"" . $class ."\">" . $pName['name'] . "</td>";
-		$cache .=  "<td class=\"" . $class ."\">" . $pName['median'] . "</td>";
-		$cache .=  "<td class=\"" . $class ."\">" . $pName['msr_unit'] . "</td>";
+		$cache .=  "<td class=\"" . care2x_h($class) ."\">" . care2x_h($pName['name'] ?? '') . "</td>";
+		$cache .=  "<td class=\"" . care2x_h($class) ."\">" . care2x_h($pName['median'] ?? '') . "</td>";
+		$cache .=  "<td class=\"" . care2x_h($class) ."\">" . care2x_h($pName['msr_unit'] ?? '') . "</td>";
 		for($i=0;$i<count($jIDArray);$i++) {
-			if(array_key_exists($jIDArray[$i],$encounterNr)) {
-				$cache .= "<td align=\"right\" class=\"" . $class ."\">";
-				$cache .= checkParamValue($encounterNr[$jIDArray[$i]],$pName);
+			if(array_key_exists($jIDArray[$i],$paramJobs)) {
+				$cache .= "<td align=\"right\" class=\"" . care2x_h($class) ."\">";
+				$cache .= checkParamValue($paramJobs[$jIDArray[$i]],is_array($pName) ? $pName : array());
 				$cache .= "</td>";
 				$ptrack++;
 				$columns++;
 			} else {
-				$cache .= "<td align=\"right\" class=\"" . $class ."\">&nbsp;</td>";
+				$cache .= "<td align=\"right\" class=\"" . care2x_h($class) ."\">&nbsp;</td>";
 				$ptrack++;
 				$columns++;
 			}
 		}
-		$cache .= "<td align=\"right\" colspan=\"". ($cols-$columns+1) ."\" class=\"" . $class ."\"><input type=\"checkbox\" name=tk value=\"" . $pName['id'] . "\"></td></tr>";
+		$cache .= "<td align=\"right\" colspan=\"". ($cols-$columns+1) ."\" class=\"" . care2x_h($class) ."\"><input type=\"checkbox\" name=tk value=\"" . care2x_h($pName['id'] ?? '') . "\"></td></tr>";
 		$class=='wardlistrow1' ? $class='wardlistrow2' : $class='wardlistrow1';
 		$columns=0;
 	}
 }
 //end:gjergji
 $cache.='
-	<input type="hidden" name="colsize" value="'.$cols.'">
+	<input type="hidden" name="colsize" value="'.care2x_h($cols).'">
 	<input type="hidden" name="params" value="">
-	<input type="hidden" name="ptk" value="'.$ptrack.'">
+	<input type="hidden" name="ptk" value="'.care2x_h($ptrack).'">
 	';
 # Delete old cache data first
 $lab_obj->deleteDBCache('chemlabs_result_'.$encounter_nr.'_%');
@@ -404,21 +405,21 @@ echo $cache;
 echo '</table>';
 
 echo '
-<input type="hidden" name="sid" value="'.$sid.'">
-<input type="hidden" name="from" value="'.$from.'">
-<input type="hidden" name="encounter_nr" value="'.$encounter_nr.'">
-<input type="hidden" name="edit" value="'.$edit.'">
-<input type="hidden" name="lang" value="'.$lang.'">';
+<input type="hidden" name="sid" value="'.care2x_h($sid).'">
+<input type="hidden" name="from" value="'.care2x_h($from).'">
+<input type="hidden" name="encounter_nr" value="'.care2x_h($encounter_nr).'">
+<input type="hidden" name="edit" value="'.care2x_h($edit).'">
+<input type="hidden" name="lang" value="'.care2x_h($lang).'">';
 
 if($from=='input'){
 	echo '
-<input type="hidden" name="parameterselect" value="'.$parameterselect.'">
-<input type="hidden" name="job_id" value="'.$job_id.'">
-<input type="hidden" name="allow_update" value="'.$allow_update.'">';
+<input type="hidden" name="parameterselect" value="'.care2x_h($parameterselect).'">
+<input type="hidden" name="job_id" value="'.care2x_h($job_id).'">
+<input type="hidden" name="allow_update" value="'.care2x_h($allow_update).'">';
 }
 
 echo '
-<input type="hidden" name="user_origin" value="'.$user_origin.'">
+<input type="hidden" name="user_origin" value="'.care2x_h($user_origin).'">
 </form>';
 
 $sTemp = ob_get_contents();
@@ -426,7 +427,7 @@ ob_end_clean();
 
 $smarty->assign('sLabResultsTable',$sTemp);
 
-$smarty->assign('sClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0','absmiddle').' alt="'.$LDClose.'"></a>');
+$smarty->assign('sClose','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 # Assign the include file to main frame template
 

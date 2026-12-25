@@ -12,52 +12,37 @@ if(!isset($db) || !$db) include_once($root_path.'include/core/inc_db_makelink.ph
 if($dblink_ok)
 {
 
- if(($mode=='save')&&($old_main_item!=$new_main_item))
+ $new_main_currency=0;
+ if(($mode=='save')&&(int)($old_main_item ?? 0)!=(int)($new_main_item ?? 0)&&(int)($new_main_item ?? 0)>0)
  {
-  	$new_main_currency=0;
-
-       $sql="UPDATE care_currency SET status='main',
-       		modify_id='".$_COOKIE['ck_cafenews_user'.$sid]."',
-		modify_time='".date('YmdHis')."'
-		WHERE item_no=".$new_main_item;
-
-	   $date_result= $db->Execute($sql);
-
-	   if($db->Affected_Rows())
+       $sql="UPDATE care_currency SET status='main', modify_id=?, modify_time=? WHERE item_no=?";
+	   $date_result=$db->Execute($sql,array((string)($_COOKIE['ck_cafenews_user'.($sid ?? '')] ?? $_SESSION['sess_user_name'] ?? ''),date('YmdHis'),(int)$new_main_item));
+	   if($date_result && $db->Affected_Rows())
 	  {
-
   	      $new_main_currency=1;
-
-	      $sql="UPDATE care_currency SET status='',  modify_time='".date('YmdHis')."' WHERE item_no=".$old_main_item;
-
-	      $date_result=$db->Execute($sql);
-
+	      $sql="UPDATE care_currency SET status='', modify_time=? WHERE item_no=?";
+	      $date_result=$db->Execute($sql,array(date('YmdHis'),(int)($old_main_item ?? 0)));
 	  }
-
  }
- elseif (($mode=='delete') && $item_no)
+ elseif (($mode=='delete') && (int)($item_no ?? 0)>0)
  {
-
-    $sql="DELETE FROM care_currency WHERE item_no=".$item_no;
-
-	if(!$db->Execute($sql)) echo "$LDDbNoDelete<p>";
-
+    # Server-side gate: the main currency can never be deleted
+    # (previously only the JS confirm checked this).
+    $sql="DELETE FROM care_currency WHERE item_no=? AND status<>'main'";
+	if(!$db->Execute($sql,array((int)$item_no))) echo ($LDDbNoDelete ?? 'Delete failed')."<p>";
  }
 
- if($GLOBAL_CONFIG['kwamoja_database']=='') {
+ $kwamoja_db=(string)($GLOBAL_CONFIG['kwamoja_database'] ?? '');
+ if($kwamoja_db==='' || !preg_match('/^[a-z0-9_]+$/i',$kwamoja_db)) {
   $sql="SELECT * FROM care_currency WHERE status<>'hidden' ORDER BY short_name";
 } else {
-	 $sql = "SELECT currabrev AS item_no,
-					symbol AS short_name,
-					currabrev AS long_name,
+	 $sql = "SELECT currabrev AS item_no, symbol AS short_name, currabrev AS long_name, '' AS status,
 					CONCAT(currency,' (ISO=',currabrev,')') AS info
-					FROM " . $GLOBAL_CONFIG['kwamoja_database'] . ".currencies";
+					FROM `" . $kwamoja_db . "`.currencies";
 }
-  if($ergebnis=$db->Execute($sql))
-  {
-     $rows=$ergebnis->RecordCount();
-  } // else get default from ini file
+  $ergebnis=$db->Execute($sql);
+  $rows=$ergebnis ? $ergebnis->RecordCount() : 0;
 
-} else { echo "$LDDbNoLink<br> $sql<br>"; }
+} else { echo ($LDDbNoLink ?? 'No database link')."<br>"; $rows=0; }
 
 ?>

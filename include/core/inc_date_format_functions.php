@@ -43,7 +43,7 @@ function getDateFormat()
 
 	if($errFormat)	{
 
-	    $df=get_meta_tags($root_path.'global_conf/format_date_default.pid');
+	    $df=file_exists($root_path.'global_conf/format_date_default.pid') ? get_meta_tags($root_path.'global_conf/format_date_default.pid') : array();
 
         if($df['date_format']!='') return $df['date_format'];
 	        else return 'dd.MM.yyyy'; // this is the last alternative format (german traditional)
@@ -75,7 +75,7 @@ function formatDate2Local($stdDate, $localFormat, $retTime=FALSE, $timeOnly=FALS
 	  if($timeOnly) return $stdTime; /* If time only is needed */
    }
 
-   $stdArray=explode('-',$stdDate);
+   $stdArray=array_pad(explode('-',(string)$stdDate),3,'00');
 
    /* Detect time separator and explode localFormat */
    for($i=0;$i<sizeof($sepChars);$i++)
@@ -90,9 +90,9 @@ function formatDate2Local($stdDate, $localFormat, $retTime=FALSE, $timeOnly=FALS
 
    for($i=0;$i<3;$i++)
    {
-     if($localArray[$i]=='yyyy') $localArray[$i]=$stdArray[0];
-	  elseif($localArray[$i]=='mm') $localArray[$i]=$stdArray[1];
-	    elseif($localArray[$i]=='dd') $localArray[$i]=$stdArray[2];
+     if(($localArray[$i] ?? '')=='yyyy') $localArray[$i]=$stdArray[0] ?? '0000';
+	  elseif(($localArray[$i] ?? '')=='mm') $localArray[$i]=$stdArray[1] ?? '00';
+	    elseif(($localArray[$i] ?? '')=='dd') $localArray[$i]=$stdArray[2] ?? '00';
    }
 
    //if ($lang=='de') $stdTime=strtr($stdTime,':','.'); // This is a hard coded time  format translator for german "de" language
@@ -104,6 +104,7 @@ function formatDate2Local($stdDate, $localFormat, $retTime=FALSE, $timeOnly=FALS
 
 function formatShortDate2Local($month,$day,$localFormat)
 {
+   $sepChars = $sepChars ?? array();
    if(!$sepChars) $sepChars=array('-','.','/',':',',');
    $localFormat=strtolower($localFormat);
 

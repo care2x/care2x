@@ -1,0 +1,27 @@
+-- Stage 3 rollback: money only. Zero-date/utf8mb4 rollback = restore backup.
+SET SESSION sql_mode='';
+ALTER TABLE `care_billing_archive` MODIFY `bill_amt` double(16,4) NOT NULL DEFAULT 0;
+ALTER TABLE `care_billing_bill` MODIFY `bill_amount` float(10,2) NULL DEFAULT NULL;
+ALTER TABLE `care_billing_bill` MODIFY `bill_outstanding` float(10,2) NULL DEFAULT NULL;
+ALTER TABLE `care_billing_bill_item` MODIFY `bill_item_unit_cost` float(10,2) NULL DEFAULT 0;
+ALTER TABLE `care_billing_bill_item` MODIFY `bill_item_amount` float(10,2) NULL DEFAULT NULL;
+ALTER TABLE `care_billing_final` MODIFY `final_total_bill_amount` float(10,2) NULL DEFAULT NULL;
+ALTER TABLE `care_billing_final` MODIFY `final_total_receipt_amount` float(10,2) NULL DEFAULT NULL;
+ALTER TABLE `care_billing_final` MODIFY `final_amount_due` float(10,2) NULL DEFAULT NULL;
+ALTER TABLE `care_billing_final` MODIFY `final_amount_recieved` float(10,2) NULL DEFAULT NULL;
+ALTER TABLE `care_billing_item` MODIFY `item_unit_cost` float(10,2) NULL DEFAULT 0;
+ALTER TABLE `care_billing_payment` MODIFY `payment_cash_amount` float(10,2) NULL DEFAULT 0;
+ALTER TABLE `care_billing_payment` MODIFY `payment_cheque_amount` float(10,2) NULL DEFAULT 0;
+ALTER TABLE `care_billing_payment` MODIFY `payment_creditcard_amount` float(10,2) NULL DEFAULT 0;
+ALTER TABLE `care_billing_payment` MODIFY `payment_amount_total` float(10,2) NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `b_group_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `a_subgroup_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `extra_factors_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `coombs_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `ab_test_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `crosstest_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `ab_diff_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `x_test_1_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `x_test_2_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_test_request_blood` MODIFY `x_test_3_price` float(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE `care_cafe_prices` MODIFY `price` varchar(10) NOT NULL DEFAULT '0';

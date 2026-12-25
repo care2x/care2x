@@ -28,8 +28,10 @@ class Language {
 	function createSelectForm($curr_lang){
 		global $root_path;
 		$str='';
-		$handle=opendir($root_path.$this->lang_path.'.');
+		$handle=@opendir($root_path.$this->lang_path.'.');
+		if($handle===false) return '';
 		$langdirs=array();
+		$lang_iso_code=''; $lang_name='';
 		while (false!==($langcode = readdir($handle))) { 
    			if ($langcode != '.' && $langcode != '..') {
 				if(is_dir($root_path.$this->lang_path.$langcode)&&file_exists($root_path.$this->lang_path.$langcode.'/tags.php')){
@@ -39,10 +41,11 @@ class Language {
 			} 
 		}
 		@ksort($langdirs,SORT_STRING);
+		closedir($handle);
 		foreach($langdirs as $x=>$v){
-			$str.= '<option value="'.$x.'"';
-			if($curr_lang==$x) $str.='selected';
-			$str.= '> '.$v.'</option>\n';
+			$str.= '<option value="'.care2x_h($x).'"';
+			if($curr_lang==$x) $str.=' selected';
+			$str.= '> '.care2x_h($v).'</option>\n';
 		}
 		return $str;
 	}

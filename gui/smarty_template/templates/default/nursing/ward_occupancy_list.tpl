@@ -1,7 +1,7 @@
 {{* ward_occupancy_list.tpl  2004-05-15 Elpidio Latorilla *}}
 {{* Table frame for the occupancy list *}}
 
-<table cellspacing="0">
+<table class="care2x-ward-bed-table" cellspacing="0" width="100%">
 <tbody>
 	<tr>
 		<td class="wardlisttitlerow">&nbsp;</td>

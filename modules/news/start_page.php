@@ -14,9 +14,11 @@ define('LANG_FILE','startframe.php');
 define('NO_CHAIN',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
-$cksid='ck_sid'.$sid;
-
-if(!$_COOKIE[$cksid] && !$cookie) { header("location:".$root_path."cookies.php?lang=$lang&startframe=1"); exit;}
+# Cookies-disabled check. Stage 6 removed the ck_sid<sid> chain
+# cookie this used to look for; the session cookie (named "sid")
+# is set by index.php/login, so its absence means cookies are off
+# or this page was hit before the start page.
+if(empty($_COOKIE[session_name()]) && !$cookie) { header("location:".$root_path."cookies.php?lang=$lang&startframe=1"); exit;}
 
 if(!isset($_SESSION['sess_news_nr'])) $_SESSION['sess_news_nr'] = "";
 

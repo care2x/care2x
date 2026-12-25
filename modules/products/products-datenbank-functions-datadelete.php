@@ -15,7 +15,7 @@ $local_user='ck_prod_db_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 require_once($root_path.'include/care_api_classes/class_core.php');
-$core =  Core;
+$core = new Core;
 
 $thisfile=basename(__FILE__);
 
@@ -127,7 +127,7 @@ require("includes/inc_products_search_result_mod.php");
 
 ?>
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0','right') ?>></a>
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 
 <?php
 

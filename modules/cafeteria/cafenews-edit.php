@@ -1,6 +1,7 @@
 <?php
 require_once('./roots.php');
 require_once($root_path.'include/core/inc_environment_global.php');
+$artopt = $artopt ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -15,7 +16,7 @@ $local_user='ck_cafenews_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 /* Set navigation paths for this page*/
-$breakfile=$_SESSION['sess_file_break'].URL_APPEND;
+$breakfile=($_SESSION['sess_file_break'] ?? '').URL_APPEND;
 /* Set the new return file for the suceeding page */
 $_SESSION['sess_file_return']=basename(__FILE__);
 $_SESSION['sess_file_return']='cafenews-edit-select-art.php';
@@ -31,7 +32,7 @@ $calendar = new DHTML_Calendar('../../js/jscalendar/', $lang, 'calendar-system',
 $calendar->load_files();
 //end : gjergji
 
-$title=$_SESSION['sess_title'];
+$title=($_SESSION['sess_title'] ?? '');
 ?>
 <?php html_rtl($lang); ?>
 <head>
@@ -74,7 +75,7 @@ var _editor_url="<?php echo $root_path.'js/html_editor/'; ?>";
 <table border=0>
   <tr >
 <?php if($artopt!=2) : ?>
-    <td valign=top><img <?php echo createLDImgSrc($root_path,'x-blank.gif','0') ?> id="headpic"><br>
+    <td valign=top><img <?php echo 'src="'.$root_path.'gui/img/common/profile_placeholder.gif" border=0 width=150 height=150'; ?> id="headpic"><br>
   </td>
 <?php endif ?>
     <td class="submenu" colspan=2><FONT color="#0000cc" size=3><b><?php echo $LDTitleTag ?>:</b><br>
@@ -102,24 +103,24 @@ echo $calendar->show_calendar($calendar,$date_format,'publishdate');
  ?>
 </td>
 <?php if($artopt==2) : ?>
-    <td valign=top><img <?php echo createLDImgSrc($root_path,'x-blank.gif','0') ?> id="headpic" ><br>
+    <td valign=top><img <?php echo 'src="'.$root_path.'gui/img/common/profile_placeholder.gif" border=0 width=150 height=150'; ?> id="headpic" ><br>
   </td>
 <?php endif ?>
   </tr>
   <tr>
 <?php if($artopt!=2) : ?>
     <td align=right >
-	<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+	<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
   </td>
 <?php endif ?>
     <td >
 <?php if($artopt==2) : ?>
-	<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+	<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 <?php endif ?>
-<input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>
   </td>
     <td>
-	<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+	<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
   </td>
 <?php if($artopt==2) : ?>
     <td align=right >&nbsp;

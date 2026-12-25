@@ -11,14 +11,7 @@
 
     <tr>
       <td>
-			<table cellspacing="0" cellpadding="0" width=800>
-			<tbody>
-				<tr valign="top">
-					<td>{{include file="registration_admission/admit_form.tpl"}}</td>
-					<td>{{$sAdmitOptions}}</td>
-				</tr>
-			</tbody>
-			</table>
+<div class="care2x-admit-layout"><div class="care2x-admit-patient">{{include file="registration_admission/admit_form.tpl"}}</div><div class="care2x-admit-options-cell"><div class="care2x-notes-card"><div class="care2x-notes-menu">{{$sAdmitOptions}}</div><div class="care2x-notes-result-card"></div></div></div></div>
 	  </td>
     </tr>
 

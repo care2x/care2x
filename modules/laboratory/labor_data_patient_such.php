@@ -1,11 +1,13 @@
 <?php
-$keyword=$keyword??'';
-$search=$search??'';
-$editmode=$editmode??'';
-$linecount=$linecount??0;
-$datafound=$datafound??0;
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+# Defaults AFTER the environment include: preset before it, EXTR_SKIP
+# extract discards the posted keyword/search/editmode (Display 2 bug).
+if(!isset($keyword)||!is_scalar($keyword)) $keyword='';
+if(!isset($search)||!is_scalar($search)) $search='';
+if(!isset($editmode)||!is_scalar($editmode)) $editmode='';
+if(!isset($linecount)||!is_numeric($linecount)) $linecount=0;
+if(!isset($datafound)||!is_numeric($datafound)) $datafound=0;
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.2 - 2006-07-10
@@ -42,7 +44,7 @@ $toggle=0;
 
 # Initialize page�s control variables
 if($mode=='paginate'){
-	$keyword=$_SESSION['sess_searchkey'];
+	$keyword=($_SESSION['sess_searchkey'] ?? '');
 }else{
 	# Reset paginator variables
 	$pgx=0;
@@ -55,10 +57,9 @@ if($mode=='paginate'){
 
 	if(is_numeric($keyword)){
 		$keyword=(int) $keyword;
-	}else{
-		# Convert other wildcards
-		$keyword=strtr($keyword,'*&','%_');
 	}
+	# Stage 5: typed %/_/* match literally (LIKE escaped+bound in
+	# class_lab/class_encounter); wildcard conversion dropped.
 }
 
 if($search&&!empty($keyword)){
@@ -72,7 +73,7 @@ if($search&&!empty($keyword)){
 
 	#Load and create paginator object
 	include_once($root_path.'include/care_api_classes/class_paginator.php');
-	$pagen= new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+	$pagen= new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 	$GLOBAL_CONFIG=array();
 	include_once($root_path.'include/care_api_classes/class_globalconfig.php');
@@ -89,8 +90,7 @@ if($search&&!empty($keyword)){
 		$encounter=$lab_obj->searchLimitEncounterLabResults($keyword,$pagen->MaxCount(),$pgx,$oitem,$odir);
 		# Get the number of results found
 	}
-	//echo $lab_obj->getLastQuery()."<p>";
-	# Get the resulting record count
+		# Get the resulting record count
 	if($linecount=$lab_obj->LastRecordCount()){
 
 		if($mode!='paginate') $_SESSION['sess_searchkey']=$keyword;
@@ -142,11 +142,10 @@ function checkForm(v) {
 
 <img
 	<?php echo createComIcon($root_path,'micros.gif','0','absmiddle') ?>>
-<FONT COLOR="<?php echo $cfg['top_txtcolor'] ?>" SIZE=5> <b><?php echo "$LDMedLab - "; if($editmode) echo "$LDNewData"; else echo "$LDSeeData"; ?></b></font>
+<FONT COLOR="<?php echo care2x_h($cfg['top_txtcolor']) ?>" SIZE=5> <b><?php echo "$LDMedLab - "; if($editmode) echo "$LDNewData"; else echo "$LDSeeData"; ?></b></font>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 	<tr>
-		<td colspan=3><img
-			<?php echo createLDImgSrc($root_path,'such-b.gif') ?>></td>
+		<td colspan=3><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('class'=>'care2x-btn-active')); ?></td>
 	</tr>
 	<tr>
 		<td bgcolor=#333399 colspan=3>&nbsp;</td>
@@ -164,15 +163,13 @@ function checkForm(v) {
 			<FORM action="<?php echo $thisfile; ?>" method="post" name="sform"
 				onSubmit="return checkForm(sform.keyword)"><B><?php echo $LDSearchWordPrompt ?></B></font>
 			<p><font size=3> <INPUT type="text" name="keyword" size="20"
-				maxlength="40" value="<?php echo $keyword ?>"></font> <input
+				maxlength="40" value="<?php echo care2x_h($keyword) ?>"></font> <input
 				type=hidden name="search" value=1> <input type=hidden name="sid"
-				value=<?php echo $sid ?>> <input type=hidden name="lang"
-				value=<?php echo $lang ?>> <input type=hidden name="editmode"
-				value=<?php echo $editmode ?>> <INPUT type="image"
-				<?php echo createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle') ?>>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				value=<?php echo care2x_h($sid) ?>> <input type=hidden name="lang"
+				value=<?php echo care2x_h($lang) ?>> <input type=hidden name="editmode"
+				value=<?php echo care2x_h($editmode) ?>> <?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 			<a
-				href="javascript:gethelp('lab.php','search','<?php echo $mode ?>','<?php echo $linecount ?>','<?php echo $datafound ?>')"><img
-				<?php echo createLDImgSrc($root_path,'hilfe-r.gif','0','absmiddle') ?>></a>
+				href="javascript:gethelp('lab.php','search',<?php echo care2x_h(json_encode($mode,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>,<?php echo care2x_h(json_encode($linecount,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>,<?php echo care2x_h(json_encode($datafound,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>)"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a>
 
 			</FORM>
 			<p>
@@ -182,7 +179,7 @@ $prev_nr=0;
 
 # Print the search result message
 if($search||$mode=='paginate'){
-	if ($linecount) echo str_replace('~nr~',$totalcount,$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';
+	if ($linecount) echo str_replace('~nr~',care2x_h($totalcount),$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';
 	else echo str_replace('~nr~','0',$LDSearchFound);
 }
 
@@ -240,7 +237,7 @@ if($linecount){
 			if($toggle) { echo 'wardlistrow2>';} else {echo 'wardlistrow1>';}
 			$toggle=!$toggle;
 			echo '<td>';
-			echo '&nbsp;'.$zeile['encounter_nr'];
+			echo '&nbsp;'.care2x_h($zeile['encounter_nr']);
 			if($zeile['encounter_class_nr']==2) echo ' <img '.createComIcon($root_path,'redflag.gif','0','',TRUE).'> <font size=1 color="red">'.$LDAmbulant.'</font>';
         	echo '</td>';
 
@@ -252,13 +249,13 @@ if($linecount){
 						}
 
 			echo '</td><td>';
-			echo '&nbsp;'.ucfirst($zeile['name_last']);
+			echo '&nbsp;'.care2x_h(ucfirst($zeile['name_last']));
 			echo '</td>
 					<td>';
-			echo '&nbsp;'.ucfirst($zeile['name_first']);
+			echo '&nbsp;'.care2x_h(ucfirst($zeile['name_first']));
 			echo '</td>
 					<td>';
-			echo '&nbsp;'.formatDate2Local($zeile['date_birth'],$date_format);
+			echo '&nbsp;'.care2x_h(formatDate2Local($zeile['date_birth'],$date_format));
 			echo '</td>';
 
 
@@ -269,12 +266,12 @@ if($linecount){
 				<td>&nbsp';
 
 			if($editmode){
-				echo'<a href="labor_data_check_arch.php'.URL_APPEND.'&mode=edit&encounter_nr='.$zeile['encounter_nr'].'&update=1"  title="'.$LDEnterData.'">
-					<button onClick="javascript:window.location.href=\'labor_data_check_arch.php'.URL_REDIRECT_APPEND.'&mode=edit&encounter_nr='.$zeile['encounter_nr'].'&update=1\'"><img '.createComIcon($root_path,'update2.gif','0','absmiddle',FALSE).' alt="'.$LDEnterData.'"><font size=1> '.$LDNewData;
+				echo'<a href="labor_data_check_arch.php'.URL_APPEND.'&mode=edit&encounter_nr='.rawurlencode((string)$zeile['encounter_nr']).'&update=1"  title="'.$LDEnterData.'">
+					<button onClick="javascript:window.location.href=\'labor_data_check_arch.php'.URL_REDIRECT_APPEND.'&mode=edit&encounter_nr='.rawurlencode((string)$zeile['encounter_nr']).'&update=1\'"><img '.createComIcon($root_path,'update2.gif','0','absmiddle',FALSE).' alt="'.$LDEnterData.'"><font size=1> '.$LDNewData;
 			}else{
 				echo'
-					<a href="labor_datalist_noedit.php'.URL_APPEND.'&encounter_nr='.$zeile['encounter_nr'].'&noexpand=1&nostat=1&user_origin=lab"  title="'.$LDClk2See.'">
-					<button onClick="javascript:window.location.href=\'labor_datalist_noedit.php'.URL_REDIRECT_APPEND.'&encounter_nr='.$zeile['encounter_nr'].'&noexpand=1&nostat=1&user_origin=lab\'"><img '.createComIcon($root_path,'update2.gif','0','absmiddle',FALSE).' alt="'.$LDClk2See.'"><font size=1> '.$LDLabReport;
+					<a href="labor_datalist_noedit.php'.URL_APPEND.'&encounter_nr='.rawurlencode((string)$zeile['encounter_nr']).'&noexpand=1&nostat=1&user_origin=lab"  title="'.$LDClk2See.'">
+					<button onClick="javascript:window.location.href=\'labor_datalist_noedit.php'.URL_REDIRECT_APPEND.'&encounter_nr='.rawurlencode((string)$zeile['encounter_nr']).'&noexpand=1&nostat=1&user_origin=lab\'"><img '.createComIcon($root_path,'update2.gif','0','absmiddle',FALSE).' alt="'.$LDClk2See.'"><font size=1> '.$LDLabReport;
 			}
 
 			echo '</font></button></a>&nbsp;
@@ -296,12 +293,12 @@ if($linecount){
 				<p><font color=red><B>'.$LDNewSearch.':</font>
 				<FORM action="'.$thisfile.'" method="post" name="form2" onSubmit="return checkForm(form2.keyword)">
 				'.$LDSearchWordPrompt.'</B><p>
-				<INPUT type="text" name="keyword" size="20" maxlength="40" value="'.$keyword.'">
+				<INPUT type="text" name="keyword" size="20" maxlength="40" value="'.care2x_h($keyword).'">
 				<input type=hidden name="search" value=1>
-				<input type=hidden name="sid" value="'.$sid.'">
-				<input type=hidden name="lang" value="'.$lang.'">
-				<input type=hidden name="editmode" value="'.$editmode.'">
-				<INPUT type="image"  '.createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle').'></FORM>
+				<input type=hidden name="sid" value="'.care2x_h($sid).'">
+				<input type=hidden name="lang" value="'.care2x_h($lang).'">
+				<input type=hidden name="editmode" value="'.care2x_h($editmode).'">
+				'.createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')).'</FORM>
 				<p>';
 	}
 }
@@ -311,8 +308,7 @@ if($linecount){
 				&nbsp;
 
 
-				<p><a href="<?php echo $breakfile ?>"><img
-					<?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+				<p><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 
 
 				<p>

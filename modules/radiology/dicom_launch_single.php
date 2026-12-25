@@ -5,7 +5,7 @@ error_reporting($ErrorLevel);
 
 # Switch to the selected dicom viewer module
 
-switch($_SESSION['sess_dicom_viewer']){
+switch(($_SESSION['sess_dicom_viewer'] ?? '') ?? 'nagoyatech'){
 	case 'raimjava':
 			header("location:raimjava/raimjava_launch_single.php".URL_REDIRECT_APPEND."&pid=$pid&img_nr=$img_nr&fn=$fn");
 			exit;

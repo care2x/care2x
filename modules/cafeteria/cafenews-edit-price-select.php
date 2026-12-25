@@ -72,7 +72,7 @@ function chkForm(d)
 </script>
 <?php endif ?>
 
-<?php if($cfg['dhtml']) include("/include/core/inc_css_a_hilitebu.php"); ?>
+<?php if($cfg['dhtml']) include($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 
 <SCRIPT LANGUAGE="javascript" >
 function chkRadioButton(e){
@@ -148,13 +148,13 @@ function chkRadioButton(e){
   </tr>
   <tr>
     <td>
-	<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+	<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 	</td>
     <td >
-<input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>
   </td>
     <td>
-	<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+	<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
   </td>
   </tr>
 

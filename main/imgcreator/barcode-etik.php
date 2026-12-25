@@ -1,7 +1,9 @@
 <?php
+if(!empty($_GET['debug'])) { error_reporting(E_ALL); ini_set('display_errors','1'); header('Content-type: text/plain'); echo "etik debug start\n"; echo 'gd: '.(extension_loaded('gd')?'yes':'no')."\n"; }
+else { ini_set('display_errors','0'); ob_start(); } // warnings must never corrupt the PNG stream
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
-error_reporting($ErrorLevel);
+if(empty($_GET['debug'])) error_reporting($ErrorLevel);
 /*
  CARE2X Integrated Information System beta 2.0.1 - 2003-10-13 for Hospitals and Health Care Organizations and Services
  Copyright (C) 2002,2003,2004,2005  Elpidio Latorilla & Intellin.org
@@ -12,15 +14,15 @@ error_reporting($ErrorLevel);
 # Define to true if you want to draw a border around the labels
 define('DRAW_BORDER',TRUE);
 
-if(!extension_loaded('gd')) dl('php_gd.dll');
+
 
 define('LANG_FILE','aufnahme.php');
 define('NO_CHAIN',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-header ('Content-type: image/png');
+if(empty($_GET['debug'])) header ('Content-type: image/png');
 
 # Check the encounter number
-if((!isset($en)||!$en) && $_SESSION['sess_en']) $en=$_SESSION['sess_en'];
+$en = isset($_GET['en']) && $_GET['en']!=='' ? (int)$_GET['en'] : (int)($_SESSION['sess_en'] ?? 0);
 
 /*
  if(file_exists("../cache/barcodes/pn_".$pn."_bclabel_".$lang.".png"))
@@ -32,7 +34,8 @@ if((!isset($en)||!$en) && $_SESSION['sess_en']) $en=$_SESSION['sess_en'];
  {
  */
 if(!isset($db) || !$db) include_once($root_path.'include/core/inc_db_makelink.php');
-if($dblink_ok) {
+$result=array(); $location=array();
+if(!empty($dblink_ok)) {
 	// get orig data
 	//$dbtable='care_patient_encounter';
 	$sql="SELECT c1.name_last, c1.name_first, c1.date_birth, c1.sex, c1.civil_status, c1.phone_1_nr,
@@ -67,25 +70,25 @@ if($dblink_ok) {
 	include_once($root_path.'include/care_api_classes/class_ward.php');
 	$obj=new Ward;
 	# Get location data
-	$location=&$obj->EncounterLocationsInfo($en);
+	$location=$obj->EncounterLocationsInfo($en);
 
 
 	//   $result['date_birth']=formatDate2Local($result['date_birth'],$date_format);
 }
-else
-{ print "$LDDbNoLink<br>$sql<br>"; }
+else { $result=array(); }
 
 
 
-switch ($result['encounter_class_nr'])
+switch (($result['encounter_class_nr'] ?? ''))
 {
-	case '1':    $full_en= $en + $GLOBAL_CONFIG['patient_inpatient_nr_adder'];
-	$result['encounter_class']=$LDStationary;
+	case '1':    $full_en= $en + (int)($GLOBAL_CONFIG['patient_inpatient_nr_adder'] ?? 0);
+	$result['encounter_class']=$LDStationary ?? 'Inpatient';
 	break;
-	case '2':   $full_en= $en + $GLOBAL_CONFIG['patient_outpatient_nr_adder'];
-	$result['encounter_class']=$LDAmbulant;
-	default:    $full_en= $en + $GLOBAL_CONFIG['patient_inpatient_nr_adder'];
-	$result['encounter_class']=$LDStationary;
+	case '2':   $full_en= $en + (int)($GLOBAL_CONFIG['patient_outpatient_nr_adder'] ?? 0);
+	$result['encounter_class']=$LDAmbulant ?? 'Outpatient';
+	break;
+	default:    $full_en= $en + (int)($GLOBAL_CONFIG['patient_inpatient_nr_adder'] ?? 0);
+	$result['encounter_class']=$LDStationary ?? 'Inpatient';
 }
 
 include($root_path.'main/imgcreator/inc_etik.php');

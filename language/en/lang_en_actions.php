@@ -30,4 +30,14 @@ $LDRefreshWindow = 'Refresh display';
 
 $LDNext = 'Next';
 $LDPrevious = 'Previous';
+
+# Capsule button labels (CSS buttons replacing button GIFs)
+$LDSave='Save';
+$LDReset='Reset';
+$LDUpdate='Update';
+$LDUpdateData='Update data';
+$LDEnterResult='Enter result';
+$LDYesThisOne='Yes, this one';
+$LDAssignHere='Assign here';
+$LDTransferHere='Transfer here';
 ?>

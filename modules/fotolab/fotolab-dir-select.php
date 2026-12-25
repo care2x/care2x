@@ -58,7 +58,7 @@ ob_start();
 function chkNumber(n)
 {
 	var d;
-	eval("d=document.srcform.nr"+n);
+	d=document.srcform["nr"+n];
 	if((d.value)&&(!(isNaN(d.value)))) return true;
 	else
 	{
@@ -92,7 +92,7 @@ function chkform(d)
 	var flag=false;
 	for(i=0;i<maxpix;i++)
 	{
-		if((eval("d.sdate"+i+".value!=''"))&&(eval("d.picfile"+i+".value!=''")))
+		if((d["sdate"+i].value!='' )&&(d["picfile"+i].value!='' ))
 		{
 			flag=true;
 			break;
@@ -129,9 +129,7 @@ ob_start();
 <tr valign=top >
 <td colspan=2 style="border-bottom: 2px solid gray">
 <?php
-	if($target=="search") $img='such-b.gif'; //echo '<img '.createLDImgSrc($root_path,'such-b.gif','0').' alt="'.$LDSearch.'">';
-		else{ $img='such-gray.gif'; }
-	echo '<a href="upload_search_patient.php'.URL_APPEND.'&target=search"><img '.createLDImgSrc($root_path,$img,'0').' alt="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';
+	echo '<a href="upload_search_patient.php'.URL_APPEND.'&target=search">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''),'class'=>($target=="search"?'care2x-btn-active':''))).'</a>';
 ?><br>
 </td>
 </tr>

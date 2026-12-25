@@ -19,7 +19,7 @@ require_once($root_path.'include/care_api_classes/class_ward.php');
 ## Load all wards info
 $ward_obj=new Ward;
 $items='nr,ward_id,name';
-$ward_info=&$ward_obj->getAllWardsItemsObject($items);
+$ward_info=$ward_obj->getAllWardsItemsObject($items);
 $ward_count=$ward_obj->LastRecordCount();
 
 # Start Smarty templating here
@@ -40,7 +40,9 @@ $ward_count=$ward_obj->LastRecordCount();
  $smarty->assign('pbBack',FALSE);
 
  # href for help button
- $smarty->assign('pbHelp',"javascript:gethelp('inpatient_transfer_select.php','$element','','','$title')");
+ $element = $element ?? '';
+ $title = $title ?? '';
+ $smarty->assign('pbHelp',"javascript:gethelp('inpatient_transfer_select.php',".care2x_h(json_encode($element,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).",'','',".care2x_h(json_encode($title,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  # href for close button
  $smarty->assign('breakfile',"javascript:window.close();");
@@ -66,11 +68,10 @@ var urlholder;
 function TransferWard(wd){
 <?php
 echo '
-urlholder="nursing-station-transfer-save.php?mode=transferward&sid='.$sid.'&lang='.$lang.'&pyear='.$pyear.'&pmonth='.$pmonth.'&pday='.$pday.'&pn='.$pn.'&station='.$station.'&ward_nr='.$ward_nr.'&trwd="+wd;
+urlholder="nursing-station-transfer-save.php?mode=transferward&care2x_csrf_token='.care2x_csrf_token().'&sid='.care2x_h(rawurlencode((string)($sid))).'&lang='.care2x_h(rawurlencode((string)($lang))).'&pyear='.care2x_h(rawurlencode((string)($pyear))).'&pmonth='.care2x_h(rawurlencode((string)($pmonth))).'&pday='.care2x_h(rawurlencode((string)($pday))).'&pn='.care2x_h(rawurlencode((string)($pn))).'&station='.care2x_h(rawurlencode((string)($station))).'&ward_nr='.care2x_h(rawurlencode((string)($ward_nr))).'&trwd="+wd;
 ';
 ?>
-window.opener.location.replace(urlholder);
-window.close();
+if(window.opener&&window.opener.location){window.opener.location.replace(urlholder);window.close();}else{window.location.replace(urlholder);}
 }
 // -->
 </script>
@@ -99,15 +100,15 @@ ob_start();
  <table border=0 cellpadding=4 cellspacing=1 width=100%>
 	<form method="post" name="transbed" action="nursing-station-assignwaiting.php">
 	<tr>
-    <td colspan=2 bgcolor="#f6f6f6"><?php 	echo $LDTransferToBed.' ('.$station.')'; ?></td>
+    <td colspan=2 bgcolor="#f6f6f6"><?php 	echo $LDTransferToBed.' ('.care2x_h($station).')'; ?></td>
     <td bgcolor="#f6f6f6">
-<input type="submit" value="<?php echo $LDShowBeds; ?>">
-<input type="hidden" name="sid" value="<?php echo $sid; ?>">
-<input type="hidden" name="lang" value="<?php echo $lang; ?>">
-<input type="hidden" name="pn" value="<?php echo $pn; ?>">
-<input type="hidden" name="ward_nr" value="<?php echo $ward_nr; ?>">
-<input type="hidden" name="station" value="<?php echo $station; ?>">
-<input type="hidden" name="pat_station" value="<?php echo $station; ?>">
+<?php echo createCssSubmitButton($LDShowBeds); ?>
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn); ?>">
+<input type="hidden" name="ward_nr" value="<?php echo care2x_h($ward_nr); ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station); ?>">
+<input type="hidden" name="pat_station" value="<?php echo care2x_h($station); ?>">
 <input type="hidden" name="transfer" value="1">
 
 	</td>
@@ -122,11 +123,11 @@ ob_start();
 
 <?php
 
-while($ward=$ward_info->FetchRow()){
+while(is_object($ward_info) && ($ward=$ward_info->FetchRow())){
 	if($ward['nr']==$ward_nr) continue;
-	echo '<tr bgcolor="#f6f6f6"><td>'.$ward['ward_id'].'</td>
-	 <td>'.$ward['name'].'</td>
-	 <td><a href="javascript:TransferWard(\''.$ward['nr'].'\')"><img '.createLDImgSrc($root_path,'transfer_sm.gif','0').'></a></td></tr>';
+	echo '<tr bgcolor="#f6f6f6"><td>'.care2x_h($ward['ward_id']).'</td>
+	 <td>'.care2x_h($ward['name']).'</td>
+	 <td><a href="javascript:TransferWard('.care2x_h(json_encode($ward['nr'],JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDTransferHere','Transfer here'),'',array('title'=>($LDClkTransfer ?? ''))).'</a></td></tr>';
 }
 
 ?>

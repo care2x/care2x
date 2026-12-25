@@ -54,4 +54,6 @@ $LDRedList="Rote Liste";
 $LDRedListTxt="Information über Arzneimittel";
 $LDOrderBotActivate="Bestellbot aktivieren";
 $LDOrderBotActivateTxt="Automatischer Empfang von Bestellungen aktivieren";
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDClk2Edit='Laborbefund bearbeiten';
 ?>

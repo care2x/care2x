@@ -31,7 +31,7 @@ if($mode!='paginate'){
 	$pgx=0;
 	$totalcount=0;
 }else{
-	$searchkey=$_SESSION['sess_searchkey']; # dummy search key to get past the search routine
+	$searchkey=($_SESSION['sess_searchkey'] ?? ''); # dummy search key to get past the search routine
 }
 # Set the sort parameters
 if(empty($oitem)) $oitem='name';
@@ -46,7 +46,7 @@ if(empty($GLOBAL_CONFIG['pagin_insurance_search_max_block_rows'])) $GLOBAL_CONFI
 
 #Load and create paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 # Adjust the max nr of rows in a block
 $pagen->setMaxCount($GLOBAL_CONFIG['pagin_insurance_search_max_block_rows']);
 
@@ -131,6 +131,7 @@ ob_start();
    </table>
 <br>
 <?php
+$firms = $firms ?? '';
 if(is_object($firms)){
 
 	if ($linecount) echo str_replace("~nr~",$totalcount,$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';

@@ -8,7 +8,7 @@ if (stristr($_SERVER['SCRIPT_NAME'],'inc_access.php')) die('<meta http-equiv="re
 
 //include('./class/class_xmlrpcaccess.php');
 include($root_path.'include/care_api_classes/class_access.php');
-$access =  Access();
+$access =  new Access();
 //$permitarea='System_Admin';
 //$permitarea='_a_1_techreception';
 

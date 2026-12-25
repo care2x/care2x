@@ -133,7 +133,7 @@ require($root_path.'include/core/inc_passcheck_internchk.php');
 if (isset($pass) && $pass=='check')
 	include($root_path.'include/core/inc_passcheck.php');
 
-$errbuf=$title;
+$errbuf=($title ?? '');
 $minimal=1;
 require_once($root_path.'include/core/inc_config_color.php');
 require($root_path.'include/core/inc_passcheck_head.php');
@@ -146,7 +146,7 @@ require($root_path.'include/core/inc_passcheck_head.php');
 
 <P>
 
-<img <?php echo createComIcon($root_path,$test_pass_logo,'0','absmiddle') ?>><FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  size=5 FACE="verdana"> <b><?php echo $title;  ?></b></font>
+<img <?php echo createComIcon($root_path,$test_pass_logo,'0','absmiddle') ?>><FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']) ?>"  size=5 FACE="verdana"> <b><?php echo care2x_h($title);  ?></b></font>
 <p>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 

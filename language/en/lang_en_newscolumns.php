@@ -63,6 +63,8 @@ $LDWrittenBy='Written by';
 $LDNewsDummy[1]='first';
 $LDNewsDummy[2]='second';
 $LDNewsDummy[3]='third';
+$LDNewsDummy[4]='fourth';
+$LDNewsDummy[5]='fifth';
 
 $LDClk2Compose='Click here to post news';
 $LDClk2Write='Click here to start the editor';

@@ -17,6 +17,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'global_conf/areas_allow.php');
 
 $allowedarea=&$allow_area['admit'];
+$fwd_nr = $fwd_nr ?? '';
 $append=URL_REDIRECT_APPEND.'&from=pass&fwd_nr='.$fwd_nr;
 
 #
@@ -45,7 +46,7 @@ switch($target){
 
 
 $thisfile=basename(__FILE__);
-//$breakfile='startframe.php'.URL_APPEND;
+//$breakfile='../../main/landing.php'.URL_APPEND;
 //$breakfile=$root_path.$_SESSION['sess_path_referer'].URL_APPEND.'&pid='.$pid;
 $breakfile='patient.php'.URL_APPEND.'&pid='.$pid;
 
@@ -64,8 +65,8 @@ $errbuf=$LDAdmission;
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
 
-<BODY  onLoad="document.passwindow.userid.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
-<?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<BODY  onLoad="document.passwindow.userid.focus();" bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?>
+<?php if (!$cfg['dhtml']){ echo ' link='.care2x_h($cfg['idx_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['idx_txtcolor']); } ?>>
 
 <FONT    SIZE=-1  FACE="Arial">
 
@@ -79,7 +80,7 @@ switch($target){
 }
 
 echo '
-<img '.createComIcon($root_path,'persons.gif','0','top').'><FONT  COLOR="'.$cfg['top_txtcolor'].'"  SIZE=6  FACE="verdana"> <b>'.$buf.'</b></font>';
+<img '.createComIcon($root_path,'persons.gif','0','top').'><FONT  COLOR="'.care2x_h($cfg['top_txtcolor']).'"  SIZE=6  FACE="verdana"> <b>'.$buf.'</b></font>';
  ?>
 
 
@@ -93,14 +94,14 @@ echo '
 #
 if(defined('ADMISSION_EXT_TABS') && ADMISSION_EXT_TABS){
 
-	if($target=="entry") echo '<img '.createLDImgSrc($root_path,'admit-blue.gif','0').' alt="'.$LDAdmit.'">';
-		else{ echo'<a href="aufnahme_pass.php?sid='.$sid.'&target=entry&lang='.$lang.'"><img '.createLDImgSrc($root_path,'admit-gray.gif','0').' alt="'.$LDAdmit.'"'; if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
+	if($target=="entry") echo createCssButton($LDAdmit,'',array('class'=>'care2x-btn-active','title'=>$LDAdmit));
+		else{ echo createCssButton($LDAdmit,'aufnahme_pass.php?sid='.$sid.'&target=entry&lang='.$lang,array('title'=>$LDAdmit));}
 }
 
-	if($target=="search") echo '<img '.createLDImgSrc($root_path,'such-b.gif','0').' alt="'.$LDSearch.'">';
-		else{ echo '<a href="aufnahme_pass.php?sid='.$sid.'&target=search&lang='.$lang.'"><img '.createLDImgSrc($root_path,'such-gray.gif','0').' alt="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-	if($target=="archiv") echo '<img '.createLDImgSrc($root_path,'arch-blu.gif','0').'  alt="'.$LDArchive.'">';
-		else{ echo '<a href="aufnahme_pass.php?sid='.$sid.'&target=archiv&lang='.$lang.'"><img '.createLDImgSrc($root_path,'arch-gray.gif','0').' alt="'.$LDArchive.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
+	if($target=="search") echo createCssButton($LDSearch,'',array('class'=>'care2x-btn-active','title'=>$LDSearch));
+		else{ echo createCssButton($LDSearch,'aufnahme_pass.php?sid='.$sid.'&target=search&lang='.$lang,array('title'=>$LDSearch));}
+	if($target=="archiv") echo createCssButton($LDArchive,'',array('class'=>'care2x-btn-active','title'=>$LDArchive));
+		else{ echo createCssButton($LDArchive,'aufnahme_pass.php?sid='.$sid.'&target=archiv&lang='.$lang,array('title'=>$LDArchive));}
 ?>
 	</td>
 </tr>
@@ -126,9 +127,9 @@ endif
 <?php if($target!="archiv") : ?>
 <img <?php echo createComIcon($root_path,'update.gif','0','absmiddle') ?>> <a href="aufnahme_pass.php?sid=<?php echo "$sid&lang=$lang" ?>&target=archiv"><?php echo $LDAdmWantArchive ?></a><br>
 <?php endif ?>
-<img <?php echo createComIcon($root_path,'frage.gif','0','absmiddle') ?>> <a href="javascript:gethelp('admission_how2start.php','<?php echo $target ?>','entry')"><?php echo $LDAdmHow2Enter ?></a><br>
-<img <?php echo createComIcon($root_path,'frage.gif','0','absmiddle') ?>> <a href="javascript:gethelp('admission_how2start.php','<?php echo $target ?>','search')"><?php echo $LDAdmHow2Search ?></a><br>
-<img <?php echo createComIcon($root_path,'frage.gif','0','absmiddle') ?>> <a href="javascript:gethelp('admission_how2start.php','<?php echo $target ?>','archiv')"><?php echo $LDAdmHow2Archive ?></a><br>
+<img <?php echo createComIcon($root_path,'frage.gif','0','absmiddle') ?>> <a href="javascript:gethelp('admission_how2start.php',<?php echo care2x_h(json_encode((string)($target ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)) ?>,'entry')"><?php echo $LDAdmHow2Enter ?></a><br>
+<img <?php echo createComIcon($root_path,'frage.gif','0','absmiddle') ?>> <a href="javascript:gethelp('admission_how2start.php',<?php echo care2x_h(json_encode((string)($target ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)) ?>,'search')"><?php echo $LDAdmHow2Search ?></a><br>
+<img <?php echo createComIcon($root_path,'frage.gif','0','absmiddle') ?>> <a href="javascript:gethelp('admission_how2start.php',<?php echo care2x_h(json_encode((string)($target ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)) ?>,'archiv')"><?php echo $LDAdmHow2Archive ?></a><br>
 <p>
 <?php
 require($root_path.'include/core/inc_load_copyrite.php');

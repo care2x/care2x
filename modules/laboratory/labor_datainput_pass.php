@@ -38,7 +38,7 @@ require($root_path.'include/core/inc_passcheck_internchk.php');
 if ($pass=='check')
 	include($root_path.'include/core/inc_passcheck.php');
 
-$errbuf=$title;
+$errbuf=($title ?? '');
 $minimal=1;
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
@@ -50,11 +50,11 @@ require($root_path.'include/core/inc_passcheck_head.php');
 
 <P>
 
-<img <?php echo createComIcon($root_path,'micros.gif','0','absmiddle') ?>><FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  size=5 FACE="verdana"> <b><?php echo $title;  ?></b></font>
+<img <?php echo createComIcon($root_path,'micros.gif','0','absmiddle') ?>><FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']) ?>"  size=5 FACE="verdana"> <b><?php echo care2x_h($title);  ?></b></font>
 
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
-<td colspan=3><a href="labor_datasearch_pass.php?sid=<?php echo "$sid&lang=$lang" ?>"><img <?php echo createLDImgSrc($root_path,'such-gray.gif','0') ?>></a><img <?php echo createLDImgSrc($root_path,'newdata-b.gif','0') ?>></td>
+<td colspan=3><a href="labor_datasearch_pass.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang))) ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),''); ?></a><img <?php echo createLDImgSrc($root_path,'newdata-b.gif','0') ?>></td>
 </tr>
 
 <?php require($root_path.'include/core/inc_passcheck_mask.php') ?>

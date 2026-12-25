@@ -1321,7 +1321,7 @@ function openFont($font){
   if (file_exists($dir.'php_'.$name.'.afm')){
     $this->addMessage('openFont: php file exists '.$dir.'php_'.$name.'.afm');
     $tmp = file($dir.'php_'.$name.'.afm');
-    $this->fonts[$font]=unserialize($tmp[0]);
+    $this->fonts[$font]=@unserialize($tmp[0],array('allowed_classes'=>false));
     if (!isset($this->fonts[$font]['_version_']) || $this->fonts[$font]['_version_']<1){
       // if the font file is old, then clear it out and prepare for re-creation
       $this->addMessage('openFont: clear out, make way for new version.');
@@ -1510,7 +1510,7 @@ function selectFont($fontName,$encoding='',$set=1){
         // note that pdf supports only binary format type 1 font files, though there is a
         // simple utility to convert them from pfa to pfb.
         $fp = fopen($fbfile,'rb');
-        $tmp = get_magic_quotes_runtime();
+        $tmp = false;
         $data = fread($fp,filesize($fbfile));
         fclose($fp);
 
@@ -2635,7 +2635,7 @@ function PRVT_getBytes(&$data,$pos,$num){
 function addPngFromFile($file,$x,$y,$w=0,$h=0){
   // read in a png file, interpret it, then add to the system
   $error=0;
-  $tmp = get_magic_quotes_runtime();
+  $tmp = false;
   $fp = @fopen($file,'rb');
   if ($fp){
     $data='';
@@ -2848,7 +2848,7 @@ function addJpegFromFile($img,$x,$y,$w=0,$h=0){
 
   $fp=fopen($img,'rb');
 
-  $tmp = get_magic_quotes_runtime();
+  $tmp = false;
   $data = fread($fp,filesize($img));
 
   fclose($fp);
@@ -2897,7 +2897,7 @@ function addImage(&$img,$x,$y,$w=0,$h=0,$quality=75){
   imagejpeg($img,$tmpName,$quality);
   $fp=fopen($tmpName,'rb');
 
-  $tmp = get_magic_quotes_runtime();
+  $tmp = false;
   $fp = @fopen($tmpName,'rb');
   if ($fp){
     $data='';

@@ -19,6 +19,7 @@ $returnfile='cafenews-edit-price-select.php'.URL_APPEND;
 
 $dbtable='care_cafe_prices';
 
+$groupname = $groupname ?? '';
 if(($groupname)&&($mode=='save'))
 {
 	$sql="INSERT INTO $dbtable (lang,article,description) VALUES ('$lang','$groupname','group')";
@@ -73,13 +74,13 @@ function chkForm(d)
   </tr>
   <tr>
    <td>
-	<a href="<?php echo $returnfile ?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>></a>
+	<a href="<?php echo $returnfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
    </td>
      <td >
-<input type="image" <?php echo createLDImgSrc($root_path,'continue.gif','0') ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDContinue','Continue')); ?>
   </td>
     <td align=right >
-	<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+	<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
   </td>
   </tr>
 </table>

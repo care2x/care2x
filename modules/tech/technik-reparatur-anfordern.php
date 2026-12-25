@@ -16,7 +16,7 @@ define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $breakfile='technik.php'.URL_APPEND;
-$returnfile=$_SESSION['sess_file_return'].URL_APPEND;
+$returnfile=($_SESSION['sess_file_return'] ?? '').URL_APPEND;
 $_SESSION['sess_file_return']=basename(__FILE__);
 
 //$db->debug=1;
@@ -58,8 +58,8 @@ if(isset($job)&&!empty($job)) {
 							'0',
 							'".date('Ymd')."',
 							'pending',
-							'Create ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n',
-							'".$_SESSION['sess_user_name']."',
+							'Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n',
+							'".($_SESSION['sess_user_name'] ?? '')."',
 							'".date('YmdHis')."'
 							)";
 
@@ -148,9 +148,11 @@ $smarty->assign('sFormTag','<form  action="technik-reparatur-anfordern.php" meth
 $smarty->assign('LDReRepairTxt',$LDReRepairTxt);
 
 $smarty->assign('LDRepairArea',$LDRepairArea);
-$smarty->assign('sArea',strtoupper($ward_id)." - ".$cfg['thispc_room_nr']." - ".$dept_name);
+$dept_name = $dept_name ?? '';
+$ward_id = $ward_id ?? '';
+$smarty->assign('sArea',implode(' - ',array_filter([strtoupper($ward_id ?? ''),$cfg['thispc_room_nr'] ?? '',$dept_name ?? ''],function($v){return trim($v)!=='';})));
 $smarty->assign('LDReporter',$LDReporter);
-$smarty->assign('sUserName',$_SESSION['sess_user_name']);
+$smarty->assign('sUserName',($_SESSION['sess_user_name'] ?? ''));
 $smarty->assign('LDPersonnelNr',$LDPersonnelNr);
 $smarty->assign('LDPhoneNr',$LDPhoneNr);
 $smarty->assign('sThisPhoneNr',$cfg['thispc_phone']);
@@ -162,8 +164,8 @@ $smarty->assign('sHiddenInputs','<input type="hidden" name="tdate" value="'.date
 <input type="hidden" name="lang" value= "'.$lang.'">');
 
 
-$smarty->assign('pbSubmit','<input type="image"  '.createLDImgSrc($root_path,'abschic.gif','0','middle').'>');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'cancel.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbSubmit',createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSend','Send')));
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
 
 $smarty->assign('sReportLink','<a href="technik-reparatur-melden.php'.URL_APPEND.'">'.$LDRepairReportTxt.'</a>');
 $smarty->assign('sQuestionLink','<a href="technik-questions.php'.URL_APPEND.'">'.$LDQuestionsTxt.'</a>');

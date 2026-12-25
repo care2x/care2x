@@ -6,9 +6,7 @@ if(!isset($notabs)||!$notabs){
 <tr>
 <td colspan=3>
 <?php 
-	if($target=="search") $img='such-b.gif'; //echo '<img '.createLDImgSrc($root_path,'such-b.gif','0').' alt="'.$LDSearch.'">';
-		else{ $img='such-gray.gif'; }
-	echo '<a href="upload_person_search.php'.URL_APPEND.'&target=search"><img '.createLDImgSrc($root_path,$img,'0').' alt="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';
+	echo '<a href="upload_person_search.php'.URL_APPEND.'&target=search">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''),'class'=>($target=="search"?'care2x-btn-active':''))).'</a>';
 ?>
 </td>
 </tr>

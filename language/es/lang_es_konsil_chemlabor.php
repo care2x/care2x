@@ -475,4 +475,27 @@ $LD_Elements = array('tx_1'=>'Química clínica',
 								 'tx_28'=>'',
 								 'tx_29'=>'Información clínica',
 								  );
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDShortMonth[0]='';
+$LDShortMonth[1]='Ene';
+$LDShortMonth[2]='Feb';
+$LDShortMonth[3]='Mar';
+$LDShortMonth[4]='Abr';
+$LDShortMonth[5]='Mayo';
+$LDShortMonth[6]='Jun';
+$LDShortMonth[7]='Jul';
+$LDShortMonth[8]='Ago';
+$LDShortMonth[9]='Sep';
+$LDShortMonth[10]='Oct';
+$LDShortMonth[11]='Nov';
+$LDShortMonth[12]='Dic';
+$LDShortDay[0]='Do';
+$LDShortDay[1]='Lu';
+$LDShortDay[2]='Ma';
+$LDShortDay[3]='Mi';
+$LDShortDay[4]='Ju';
+$LDShortDay[5]='Vi';
+$LDShortDay[6]='Sá';
+$LDShortDay[7]='Do';
 ?>

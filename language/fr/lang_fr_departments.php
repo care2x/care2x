@@ -47,4 +47,20 @@ $LDSelectDept='Choisissez un département';
 /*2003-06-15 EL*/
 $LDPlsSelectDept='Veuillez sélectionner un département';
 $LD_AllMedicalDept='____Tous les départements médicaux_____';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDAnesthesiology='Anesthésiologie';
+$LDClinic='Clinique';
+$LDARVClinic='Clinique ARV';
+$LDGeneralOutpatientClinic='Clinique ambulatoire générale';
+$LDPlsNameFormal='Veuillez écrire le nom officiel';
+$LDPlsDeptID='Veuillez écrire l\'identifiant du département';
+$LDPlsSelectType='Veuillez sélectionner le type';
+$LDIsPharmacy='Est-ce une pharmacie ?';
+$LDClose='Fermer';
+$LDBack='Retour';
+$LDHelp='Aide';
+$LDPharmacy='Pharmacie';
+$LDSelectPharma='Sélectionner une pharmacie';
+$LDPlsSelectFarma='Veuillez sélectionner une pharmacie';
 ?>

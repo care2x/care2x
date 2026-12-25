@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 error_reporting($ErrorLevel);
 include_once($root_path.'include/core/inc_date_format_functions.php');
 global $db;
@@ -27,11 +28,14 @@ $isDischarged = $enc_obj->Is_Discharged($pn);
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+# Stage 5 nursing: state-changing mode(s) are POST-only
+# (legitimate forms are method="post" + Stage 4 CSRF token).
+care2x_require_post_for_modes($mode ?? '',array('save'));
 include_once($root_path.'include/core/inc_visual_signalling_fx.php');
 $thisfile=basename(__FILE__);
 
 ///$db->debug=true;
-if(!isset($prescriber)||empty($prescriber)) $prescriber=$_COOKIE[$local_user.$sid];
+if(!isset($prescriber)||empty($prescriber)) $prescriber=($_COOKIE[$local_user.$sid] ?? '');
 
 $title="$LDMedication/$LDDosage";
 /* Create charts object */
@@ -39,6 +43,7 @@ require_once($root_path.'include/care_api_classes/class_charts.php');
 
 $charts_obj= new Charts;
 	if($mode=='repeat' && $pn!=''){
+		care2x_require_csrf_token(); # Stage 5: GET repeat-prescription requires token
 		$repeated = false;
 		//prescription
 		$prescription = array(
@@ -137,7 +142,7 @@ $charts_obj= new Charts;
 						//'is_stopped' => $prescription->fields['is_stopped'],
 						//'stop_date' => $prescription->fields['stop_date'],
 						'status' => 'saved',
-						'companion' => ${$cdx} == '' ? serialize('0') : serialize(${$cdx})
+						'companion' => ${$cdx} == '' ? care2x_serial_encode('0') : care2x_serial_encode(${$cdx})
 					);
 					$actualRoseBars .= ${$tdx} . "-";
 					$objPrescription->insertDataFromArray($prescription_sub);
@@ -172,7 +177,7 @@ $charts_obj= new Charts;
 <?php html_rtl($lang); ?>
 <HEAD>
 <?php echo setCharSet(); ?>
-<TITLE><?php echo "$title &LDInputWin" ?></TITLE>
+<TITLE><?php echo care2x_h($title)." &LDInputWin" ?></TITLE>
 <?php
 require($root_path.'include/core/inc_js_gethelp.php');
 require($root_path.'include/core/inc_css_a_hilitebu.php');
@@ -195,13 +200,13 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 	}
 
 	function parentrefresh(){
-		window.opener.location.href="nursing-station-patientdaten-kurve.php?sid=<?php echo "$sid&lang=$lang&edit=$edit&station=$station&pn=$pn&tag=$dystart&monat=$mo&dept_nr=$dept_nr&jahr=$yr&tagname=$dyname" ?>&nofocus=1";
+		window.opener.location.href="nursing-station-patientdaten-kurve.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit)))."&station=".care2x_h(rawurlencode((string)($station)))."&pn=".care2x_h(rawurlencode((string)($pn)))."&tag=".care2x_h(rawurlencode((string)($dystart)))."&monat=".care2x_h(rawurlencode((string)($mo)))."&dept_nr=".care2x_h(rawurlencode((string)($dept_nr)))."&jahr=".care2x_h(rawurlencode((string)($yr)))."&tagname=".care2x_h(rawurlencode((string)($dyname))) ?>&nofocus=1";
 	}
 
 	function repeatPrescription(prescriptionId){
 		var answer = "<?php echo $LDWantToRepeat; ?>";
 		if( confirm(answer) ) {
-			window.location = "<?php echo $thisfile ?>?sid=<?php echo "$sid&lang=$lang&edit=$edit&station=$station&pn=$pn&tag=$dystart&monat=$mo&jahr=$yr&tagname=$dyname&mode=repeat&dept_nr=$dept_nr&prescriptionId=" ?>" + prescriptionId;
+			window.location = "<?php echo $thisfile ?>?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)($lang)))."&edit=".care2x_h(rawurlencode((string)($edit)))."&station=".care2x_h(rawurlencode((string)($station)))."&pn=".care2x_h(rawurlencode((string)($pn)))."&tag=".care2x_h(rawurlencode((string)($dystart)))."&monat=".care2x_h(rawurlencode((string)($mo)))."&jahr=".care2x_h(rawurlencode((string)($yr)))."&tagname=".care2x_h(rawurlencode((string)($dyname)))."&mode=repeat&care2x_csrf_token=".care2x_csrf_token()."&dept_nr=".care2x_h(rawurlencode((string)($dept_nr)))."&prescriptionId=" ?>" + prescriptionId;
 		} else {
 			return false;
 		}
@@ -312,7 +317,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
       	new Ajax.Request("include/inc_check_quantity.php", {
       		asynchronous : false,
       		method: 'post',
-        	parameters: { bestellnum : elembName, dose : elemdName,times : numTimes.length },
+        	parameters: { bestellnum : elembName, dose : elemdName,times : numTimes.length, care2x_csrf_token : '<?php echo care2x_csrf_token(); ?>' },
         	onComplete: function (req) {
         		if(req.responseText == "0") {
         			alert( elemmName + "<?php echo $LDMedNotFound; ?>");
@@ -501,12 +506,12 @@ li.selected {
   <tr>
     <td><b><font face="verdana,arial" size="5" color="maroon">
 <?php
-	echo $title.'<br><font size=4>';
+	echo care2x_h($title).'<br><font size=4>';
 ?>
 	</font></b>
 	</td>
-    <td align="right" valign="top"><a href="javascript:gethelp('nursing_feverchart_xp.php','<?php echo $winid ?>','','','<?php echo $title ?>')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?> </a>
-    <a href="<?php echo "nursing-station-patientdaten.php".URL_APPEND."&station=$station&pn=$pn&edit=$edit" ?>" ><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> </a></nobr>
+    <td align="right" valign="top"><a href="javascript:gethelp('nursing_feverchart_xp.php',<?php echo care2x_h(json_encode($winid,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>,'','',<?php echo care2x_h(json_encode($title,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>)"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?>
+    <a href="<?php echo "nursing-station-patientdaten.php".URL_APPEND."&station=".care2x_h(rawurlencode((string)($station)))."&pn=".care2x_h(rawurlencode((string)($pn)))."&edit=".care2x_h(rawurlencode((string)($edit))) ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></nobr>
 </td>
   </tr>
 </table>
@@ -542,16 +547,19 @@ if($count){
 	$medis->Move($i);
 	$row=$medis->fields;
 	do {
-			$companionBestellnum =  explode(",",unserialize($row['companion']));
-			echo "<span style=\"cursor:pointer;font-weight:bold;float: left;\" onclick=\"new Effect.toggle('_". $row['prescription_nr']  ."_', 'blind' );\" /><font face=verdana,arial size=2 color=maroon>Receta Nr : " . $row['prescription_nr']. " / Dt: " .$row['prescribe_date'] ."</font></span>";
+			# companion: JSON (Stage 6) or legacy serialized scalar; plain stored value passes through
+			$companion_raw=is_array($row) ? ($row['companion'] ?? '') : '';
+			$companion_decoded=care2x_serial_decode($companion_raw,null);
+			$companionBestellnum =  explode(",",is_scalar($companion_decoded) ? (string)$companion_decoded : (is_string($companion_raw) ? $companion_raw : '0'));
+			echo "<span style=\"cursor:pointer;font-weight:bold;float: left;\" onclick=\"new Effect.toggle('_". care2x_h($row['prescription_nr'])  ."_', 'blind' );\" /><font face=verdana,arial size=2 color=maroon>Receta Nr : " . care2x_h($row['prescription_nr']). " / Dt: " .care2x_h($row['prescribe_date']) ."</font></span>";
 			if(!$isDischarged) {
-				echo '<span style="float:right;cursor:pointer;"><img onClick="repeatPrescription(' .  $row['id'] . ');"' . createLDImgSrc($root_path,'redo.png','0') . ' alt=' .  $LDSave . '>&nbsp;';
+				echo '<span style="float:right;cursor:pointer;"><img onClick="repeatPrescription(' .  care2x_h($row['id']) . ');"' . createLDImgSrc($root_path,'redo.png','0') . ' alt=' .  $LDSave . '>&nbsp;';
 			} else {
 				echo '<span style="float:right;cursor:pointer;">';
 			}
-			if($row['status'] != 'printed') echo '<img onclick="printPrescription(' . $row['encounter_nr']  .','. $row['id'] .');"' . createLDImgSrc($root_path,'printer.png','0') . ' alt=' .  $LDPrint . '>';
+			if($row['status'] != 'printed') echo '<img onclick="printPrescription(' . care2x_h($row['encounter_nr'])  .','. care2x_h($row['id']) .');"' . createLDImgSrc($root_path,'printer.png','0') . ' alt=' .  $LDPrint . '>';
 			echo '</span><br /><br />';
-			echo '<div id="_' . $row['prescription_nr'] .'_" style="display:none;">';
+			echo '<div id="_' . care2x_h($row['prescription_nr']) .'_" style="display:none;">';
 			echo '<table border=0 cellpadding=4 cellspacing=1 width=100% class="frame">';
 			echo '<tr><td><strong>Medikamenti / Form-Doza</strong></td><td><strong>Sasia</strong></td><td><strong>Ora</strong></td><td><strong>Shpejtesia</strong></td><td><strong>Menyra</strong></td><td><strong>Shenime</strong></td></tr>';
 			do {
@@ -564,7 +572,7 @@ if($count){
 /*						if($row['encounter_class_nr']==1) $full_en=$row['encounter_nr']+$GLOBAL_CONFIG['patient_inpatient_nr_adder']; // inpatient admission
 							else $full_en=$row['encounter_nr']+$GLOBAL_CONFIG['patient_outpatient_nr_adder']; // outpatient admission*/
 					?>
-					  <tr bgcolor="<?php echo $bgc; ?>" valign="top">
+					  <tr bgcolor="<?php echo care2x_h($bgc); ?>" valign="top">
 					    <td
 					    <?php //used to show which medicaments are together...
 					    	if( in_array($row['bestellnum'],$companionBestellnum) ) {
@@ -572,25 +580,25 @@ if($count){
 					    	}
 					    	?>
 					    >
-					    <FONT SIZE=-1  FACE="Arial"><?php echo $row['article']; ?>
+					    <FONT SIZE=-1  FACE="Arial"><?php echo care2x_h($row['article']); ?>
 
 					    </font></td>
-					    <td><FONT SIZE=-1  FACE="Arial"><?php echo $row['dosage']; ?></font></td>
-					    <td><FONT SIZE=-1  FACE="Arial"><?php echo $row['admin_time'];?></font></td>
-					    <td><FONT SIZE=-1  FACE="Arial"><?php echo $row['sub_speed'];?> ml / h</font></td>
+					    <td><FONT SIZE=-1  FACE="Arial"><?php echo care2x_h($row['dosage']); ?></font></td>
+					    <td><FONT SIZE=-1  FACE="Arial"><?php echo care2x_h($row['admin_time']);?></font></td>
+					    <td><FONT SIZE=-1  FACE="Arial"><?php echo care2x_h($row['sub_speed']);?> ml / h</font></td>
 					    <td><FONT SIZE=-1  FACE="Arial">
 					    <?php
 			    			reset($app_types);
-			    			foreach( as =>){
+			    			foreach($app_types as $x=>$v){
 								if( $row['application_type_nr'] == $v['nr'] ) {
 									if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
-										else echo $v['name'];
+										else echo care2x_h($v['name']);
 										break;
 								}
 							}
 					    ?>
 					    </font></td>
-					    <td><FONT SIZE=-1  FACE="Arial"><?php echo $row['notes_sub'];?></font></td>
+					    <td><FONT SIZE=-1  FACE="Arial"><?php echo care2x_h($row['notes_sub']);?></font></td>
 					  </tr>
 					<?php
 					$medis->Move($i);
@@ -600,7 +608,7 @@ if($count){
 			$medis->Move($i-1) ;
 			$row=$medis->fields;
 			echo'<tr>';
-			echo '	<td colspan="4"> ' .$LDNotes. ' : ' . hilite($row['notes']);
+			echo '	<td colspan="4"> ' .$LDNotes. ' : ' . hilite(care2x_h($row['notes']));
 			echo '	</td>
 			    </tr>';
 			echo '</table></div>';
@@ -676,10 +684,10 @@ if($count){
         <option value=""></option>
         <?php
 			reset($app_types);
-			foreach( as =>){
-				echo '<option value="'.$v['nr'].'">';
+			foreach($app_types as $x=>$v){
+				echo '<option value="'.care2x_h($v['nr']).'">';
 				if(isset(${$v['LD_var']})&&!empty(${$v['LD_var']})) echo ${$v['LD_var']};
-					else echo $v['name'];
+					else echo care2x_h($v['name']);
 				echo '</option>';
 			}
 		?>
@@ -745,20 +753,20 @@ src="../../gui/img/common/default/qbar_0_rose.gif" border=0 width="10" height="4
 </div>
 </div>
 
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="winid" value="<?php echo $winid ?>">
-<input type="hidden" name="station" value="<?php echo $station ?>">
-<input type="hidden" name="yr" value="<?php echo $yr ?>">
-<input type="hidden" name="mo" value="<?php echo $mo ?>">
-<input type="hidden" name="dy" value="<?php echo $dy ?>">
-<input type="hidden" name="dyidx" value="<?php echo $dyidx ?>">
-<input type="hidden" name="dystart" value="<?php echo $dystart ?>">
-<input type="hidden" name="dyname" value="<?php echo $dyname ?>">
-<input type="hidden" name="pn" value="<?php echo $pn ?>">
-<input type="hidden" name="edit" value="<?php echo $edit ?>">
-<input type="hidden" name="maxelement" value="<?php echo $maxelement ?>">
-<input type="hidden" name="enc" value="<?php echo strtr($enc," ","+") ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
+<input type="hidden" name="winid" value="<?php echo care2x_h($winid) ?>">
+<input type="hidden" name="station" value="<?php echo care2x_h($station) ?>">
+<input type="hidden" name="yr" value="<?php echo care2x_h($yr) ?>">
+<input type="hidden" name="mo" value="<?php echo care2x_h($mo) ?>">
+<input type="hidden" name="dy" value="<?php echo care2x_h($dy) ?>">
+<input type="hidden" name="dyidx" value="<?php echo care2x_h($dyidx) ?>">
+<input type="hidden" name="dystart" value="<?php echo care2x_h($dystart) ?>">
+<input type="hidden" name="dyname" value="<?php echo care2x_h($dyname) ?>">
+<input type="hidden" name="pn" value="<?php echo care2x_h($pn) ?>">
+<input type="hidden" name="edit" value="<?php echo care2x_h($edit) ?>">
+<input type="hidden" name="maxelement" value="<?php echo care2x_h($maxelement) ?>">
+<input type="hidden" name="enc" value="<?php echo care2x_h(strtr($enc," ","+")) ?>">
 <input type="hidden" name="mode" value="save">
 <input type="hidden" name="maxelements" id="maxelements" value="">
 <!-- no comment...please -->
@@ -787,18 +795,17 @@ src="../../gui/img/common/default/qbar_0_rose.gif" border=0 width="10" height="4
 <input type="hidden" id="rose_23" name="rose_23" value="0">
 <input type="hidden" id="rose_24" name="rose_24" value="0">
 
-<input type="hidden" name="dept_nr" value="<?php echo $dept_nr; ?>">
+<input type="hidden" name="dept_nr" value="<?php echo care2x_h($dept_nr); ?>">
 
 <p>
-<a href="javascript:submitMainForm();"><img <?php echo createLDImgSrc($root_path,'savedisc.gif','0') ?> alt="<?php echo $LDSave ?>"></a>
+<a href="javascript:submitMainForm();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'',array('title'=>($LDSave ?? ''))); ?></a>
 &nbsp;&nbsp;
-<!-- <a href="javascript:resetinput()"><img <?php echo createLDImgSrc($root_path,'reset.gif','0') ?> alt="<?php echo $LDReset ?>"></a>
- -->&nbsp;&nbsp;
+&nbsp;&nbsp;
 <?php if($saved || $repeated)  : ?>
-<a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDClose ?>"></a>
+<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php else : ?>
 
-<p><a href="javascript:window.close()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDClose ?>"></a>
+<p><a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?></a>
   <?php endif ; ?>
 <script type="text/javascript">
 <!--

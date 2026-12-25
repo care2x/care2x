@@ -72,7 +72,7 @@ if($mode=='search'&&!empty($searchkey)){
 
 $pop_only=false;
 
-switch($_SESSION['sess_dicom_viewer']){
+switch(($_SESSION['sess_dicom_viewer'] ?? '') ?? 'nagoyatech'){
 	case 'raimjava':
 			$pop_only=true;
 			break;
@@ -109,7 +109,7 @@ switch($_SESSION['sess_dicom_viewer']){
  # Create select viewer button
 
  $smarty->assign('pbAux1',"javascript:popSelectDicomViewer('$sid','$lang')");
- $smarty->assign('gifAux1',createLDImgSrc($root_path,'select_viewer.gif','0'));
+ $smarty->assign('sAux1Button',createCssButton(($LDSelectViewer ?? care2xLangLabel($root_path,$lang,'radio','LDSelectViewer','Select viewer')),"javascript:popSelectDicomViewer('$sid','$lang')",array('class'=>'care2x-btn-titlebar','title'=>($LDSelectViewerTxt ?? ''))));
 
 # Body onLoad javascript code
 
@@ -200,9 +200,10 @@ ob_start();
 <input type="hidden" name="mode" value="search">
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0','absmiddle') ?> alt="<?php echo $LDSearchPat ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'','',array('title'=>$LDSearchPat)); ?>
 </form>
 
+<?php $img_pix=createComIcon($root_path,'pixel.gif','0'); ?>
 <p>
 <table border=0 cellpadding=0 cellspacing=0 width="100%">
   <tr>

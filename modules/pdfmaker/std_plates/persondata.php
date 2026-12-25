@@ -1,5 +1,7 @@
 <?php
-$pataddress=$encounter['addr_str']." ".$encounter['addr_str_nr']."\n".$encounter['addr_zip']." ".$person_obj->CityTownName($encounter['addr_citytown_nr']);
+$person_obj = $person_obj ?? '';
+$encounter = $encounter ?? array();
+$pataddress=($encounter['addr_str'] ?? '')." ".($encounter['addr_str_nr'] ?? '')."\n".($encounter['addr_zip'] ?? '')." ".$person_obj->CityTownName(($encounter['addr_citytown_nr'] ?? ''));
 //$pdf->Line(20,750,550,750);
 $pdf->ezText("\n",6);
 $data[]=array("$LDLastName:\n$LDFirstName:\n$LDBday:\n\nPID:",$encounter['name_last']."\n".$encounter['name_first']."\n".formatDate2Local($encounter['date_birth'],$date_format)."\n\n".$encounter['pid'],'    ',"$LDAddress:",$pataddress);

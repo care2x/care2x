@@ -33,7 +33,7 @@ $dbtable='care_mail_private_users';
 $linecount=0;
 $modetypes=array('sendmail','listmail');
 
-				$sql="SELECT addr_book, lastcheck FROM $dbtable WHERE  email='".$_COOKIE[$local_user.$sid]."'";
+				$sql="SELECT addr_book, lastcheck FROM $dbtable WHERE  email='".($_COOKIE[$local_user.$sid] ?? '')."'";
 				if($ergebnis=$db->Execute($sql))
 				{
 					if($rows=$ergebnis->RecordCount())
@@ -48,9 +48,9 @@ $modetypes=array('sendmail','listmail');
 								$buf="n=$name&a=$alias&e=$addr@$dept\r\n";
 						//		$content[addr_book]=trim($content[addr_book]);
 								if($content['addr_book']=="") $content['addr_book']=$buf;
-									else  $content[addr_book].="_".$buf;
+									else  $content['addr_book'].="_".$buf;
 								$sql="UPDATE $dbtable SET addr_book='".$content['addr_book']."' , lastcheck='".$content['lastcheck']."'
-																	WHERE email='".$_COOKIE[$local_user.$sid]."'";
+																	WHERE email='".($_COOKIE[$local_user.$sid] ?? '')."'";
 								$db->BeginTrans();
 								$ok=$db->Execute($sql);
 								if($ok&&$db->CommitTrans())
@@ -66,7 +66,7 @@ $modetypes=array('sendmail','listmail');
 							// if mode is delete entry
 							case 'delete':
 							{		//$content[addr_book]=strtolower($content[addr_book]);
-									$inb=explode("_",trim($content[addr_book]));
+									$inb=explode("_",trim($content['addr_book']));
 									for($i=0;$i<sizeof($inb);$i++)
 									{
 										for($n=0;$n<$maxrow;$n++)
@@ -87,7 +87,7 @@ $modetypes=array('sendmail','listmail');
 									}
 									$content['addr_book']=implode('_',$inb);
 									$sql="UPDATE $dbtable SET addr_book='".trim($content['addr_book'])."', lastcheck='".$content['lastcheck']."'
-																		WHERE email='".$_COOKIE[$local_user.$sid]."'";
+																		WHERE email='".($_COOKIE[$local_user.$sid] ?? '')."'";
 								    $db->BeginTrans();
 								    $ok=$db->Execute($sql);
 								    if($ok&&$db->CommitTrans()) {
@@ -159,10 +159,10 @@ function chkAddress(d)
 function chkDelete(d,m)
 {
  	for (i=0;i<m;i++){
-							if(eval("d.del"+i+".checked"))
+							if(d["del"+i].checked)
 								if(confirm("<?php echo $LDConfirmDeleteAddr ?>")) return true;
 								else {
-											for (i=0;i<m;i++) if(eval("d.del"+i+".checked")) eval("d.del"+i+".checked=false");
+											for (i=0;i<m;i++) if(d["del"+i].checked) d["del"+i].checked=false;
 											d.sel_all.checked=false;
 											break;
 										}
@@ -174,7 +174,7 @@ function selectAll(s,m)
 {
 	if(s.checked) v="true"; else v="false";
 	d=document.addrlist;
-	for(i=0;i<m;i++) eval("d.del"+i+".checked="+v);
+	for(i=0;i<m;i++) d["del"+i].checked=(v=="true");
 }
 
 // -->
@@ -197,7 +197,7 @@ ob_start();
    <a href="javascript:gethelp(\'intramail.php\',\'address\',\''.$mode.'\',\''.$folder.'\')">'.$LDHelp.'</a>|
 	<a href="intra-email-pass.php'.URL_APPEND.'">'.$LDLogout.'</a></b>
   <hr color=#000080>
-   &nbsp; <FONT  color="#800000">'.$_COOKIE[$local_user.$sid].'</font>';
+   &nbsp; <FONT  color="#800000">'.($_COOKIE[$local_user.$sid] ?? '').'</font>';
 ?>
 
 <?php if($task=="newadd") : ?>
@@ -253,7 +253,7 @@ ob_start();
  <?php
 // ******************************** show address book***************************************
 
- 	$arrlist=explode("_",strtolower($content[addr_book]));
+ 	$arrlist=explode("_",strtolower($content['addr_book']));
 	if($l2h) rsort($arrlist); else sort($arrlist);
 	reset($arrlist);
 	$maxrow=sizeof($arrlist);
@@ -289,9 +289,9 @@ ob_start();
        		<td>&nbsp;</td>
 			<td>	<input type="checkbox" name="del'.$i.'" value="'.strtr($delbuf," ","+").'"><br>
            	</td>
-       		<td>&nbsp; &nbsp; &nbsp; <a href="#" title="'.$LDMoreInfo.'">'.ucwords($minfo[n]).'</a></td>
-       		<td>&nbsp;&nbsp;'.$minfo[a].'</td>
-       		<td>&nbsp;&nbsp;'.$minfo[e].'</td>
+       		<td>&nbsp; &nbsp; &nbsp; <a href="#" title="'.$LDMoreInfo.'">'.ucwords($minfo['n']).'</a></td>
+       		<td>&nbsp;&nbsp;'.$minfo['a'].'</td>
+       		<td>&nbsp;&nbsp;'.$minfo['e'].'</td>
 	    	</tr>
 			<tr ><td bgcolor="#66aace" colspan=6 height=1><img src="'.$root_path.'gui/img/common/default/pixel.gif" border=0 height=1 width=1></td></tr>';
 		}

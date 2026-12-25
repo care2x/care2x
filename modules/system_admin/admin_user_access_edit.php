@@ -1,5 +1,7 @@
 <?php
 require ('./roots.php') ;
+require_once ($root_path . 'include/core/inc_auth_hardening.php') ;
+require_once ($root_path . 'include/core/inc_serial_json.php') ; # Stage 6: JSON instead of serialize()
 require ($root_path . 'include/helpers/inc_environment_global.php') ;
 error_reporting($ErrorLevel);
 /**
@@ -12,7 +14,7 @@ error_reporting($ErrorLevel);
  */
 $lang_tables [] = 'access.php' ;
 define ( 'LANG_FILE', 'edp.php' ) ;
-$local_user = 'ck_admin_user' ;
+$local_user = 'ck_edv_user' ;
 require_once ($root_path . 'include/helpers/inc_front_chain_lang.php') ;
 ///$db->debug=true;
 /**
@@ -21,18 +23,19 @@ require_once ($root_path . 'include/helpers/inc_front_chain_lang.php') ;
  */
 require ($root_path . 'include/helpers/inc_accessplan_areas_functions.php') ;
 
+$remark = $remark ?? '';
 $breakfile = 'admin_system-admi-welcome.php' . URL_APPEND ;
 $returnfile = $_SESSION [ 'sess_file_return' ] . URL_APPEND ;
 $_SESSION [ 'sess_file_return' ] = basename ( __FILE__ ) ;
 
 //gjergji : load the department list
-require_once ($root_path . 'modules/dept_admin/model/class_department.php') ;
+require_once ($root_path . 'include/care_api_classes/class_department.php') ;
 $dept_obj = new Department ( ) ;
 $deptarray = $dept_obj->getAllActiveSort ( 'name_formal' ) ;
 
 //gjergji : load the access roles
-require_once($root_path.'include/core/class_access.php');
-$role_obj =  Access();
+require_once($root_path.'include/care_api_classes/class_access.php');
+$role_obj =  new Access();
 $roles = $role_obj->loadAllRoles();
 
 $edit = 0 ;
@@ -84,7 +87,7 @@ if ($mode != '') {
 
 /*		$p_areas = '' ;
 
-		foreach( as =>) {
+		foreach($_POST as $x=>$v) {
 			if (! ereg ( '_a_', $x ))
 				continue ;
 
@@ -94,6 +97,13 @@ if ($mode != '') {
 		/* If permission area is available, save it */
 		if ($selected_role != '') {
 			///$db->debug=true;
+			/* Departments: always store an int array, JSON-encoded (Stage 6;
+			   mirrors edv_user_access_edit). The old serialize($dept_nr) could
+			   store the scalar '0', which dept_nr readers cannot use. Int-cast
+			   also keeps the interpolated SQL below free of quote characters. */
+			$dept_list = array();
+			if (is_array($dept_nr)) { foreach ($dept_nr as $d) $dept_list[] = (int)$d; }
+			$dept_nr_encoded = care2x_serial_encode($dept_list);
 			if ($mode == 'save') {
 				$sql = "INSERT INTO care_users (
 						   name,
@@ -112,12 +122,12 @@ if ($mode != '') {
 						 ) VALUES (
 						   '" . addslashes ( $username ) . "',
 						   '" . addslashes ( $userid ) . "',
-						   '" . md5 ( $pass ) . "',
+						   '" . care2x_password_hash ( $pass ) . "',
 						   '" . $permission . "',
 						   '" . (( int ) $staff_nr) . "',
 						   '" . date ( 'Y-m-d' ) . "',
 						   '" . date ( 'H:i:s' ) . "',
-						   '" .  serialize($dept_nr)  . "',
+						   '" .  $dept_nr_encoded  . "',
 						   '" . $selected_role . "',
 						   'normal',
 						   '',
@@ -126,7 +136,7 @@ if ($mode != '') {
 						 )" ;
 
 			} else {
-				$sql = "UPDATE care_users SET permission='$permission', dept_nr='" . serialize($dept_nr) ."', user_role ='$selected_role' ,modify_id='" . $_COOKIE [ $local_user . $sid ] . "'  WHERE login_id='$userid'" ;
+				$sql = "UPDATE care_users SET permission='$permission', dept_nr='" . $dept_nr_encoded ."', user_role ='$selected_role' ,modify_id='" . $_COOKIE [ $local_user . $sid ] . "'  WHERE login_id='$userid'" ;
 			}
 
 			/* Do the query */
@@ -248,7 +258,7 @@ if (($mode == "") and ($remark != 'fromlist')) {
 
 
 	<form method="post" action="admin_user_access_edit.php" name="user">
-		<input type="image" <?php echo createLDImgSrc ( $root_path, 'savedisc.gif', '0', 'absmiddle' ) ?>>
+		<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 <?php
 if ($mode == 'data_saved' || $edit) {
@@ -346,7 +356,7 @@ if ($edit)
 <td valign="top"><b> <?php echo $LDRole ?> : </b>
    	<select name="permission">
 		<?php
-		foreach( as =>) {
+		foreach($roles as $x=>$v) {
 			?>
 		   	<option value="<?php echo $v['permission'] ?>" onclick="document.getElementById('selected_role').value = <?php echo $v['id'] ?>;"<?php
 		   		if ($v['id'] ==  $user['user_role'] ) echo ' selected' ?>>
@@ -361,8 +371,9 @@ if ($edit)
 </td>
 <td colspan="2"><b> <?php echo $LDDept ?> : </b><br>
 <?php
-foreach( as =>){
-	$actualDept = unserialize($user['dept_nr']);
+foreach($deptarray as $x=>$dept){
+	$actualDept = care2x_serial_decode(is_array($user) ? ($user['dept_nr'] ?? '') : '',array());
+	if(!is_array($actualDept)) $actualDept = array();
 	$subDepts = $dept_obj->getAllSubDepts($dept['nr']);
 ?>
 	<label>
@@ -371,7 +382,7 @@ foreach( as =>){
 		if(isset(${$dept['LD_var']})&&!empty(${$dept['LD_var']})) echo ${$dept['LD_var']} . '</label><br>';
 				else echo $dept['name_formal'] . '</label><br>';
 		if($subDepts) {
-			foreach( as =>) {
+			foreach($subDepts as $y=>$sDept) {
 			?>
 			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<sup>L</sup>&nbsp;
 				<label>
@@ -397,7 +408,7 @@ foreach( as =>){
 	reset($roles);
 	echo '<input type="hidden" name="selected_role" id="selected_role"';
     $found = false;
-	foreach( as =>) {
+	foreach($roles as $x=>$v) {
     	if ($v['id'] ==  $user['user_role'] ) {
     		echo ' value="'.$v['id'].'">';
     		$found = true;
@@ -411,8 +422,7 @@ if ($edit || $mode == 'data_saved' || $mode == 'edit')
 	echo 'update' ; else
 	echo 'save' ;
 ?>">
-<input type="image"  <?php
-echo createLDImgSrc ( $root_path, 'savedisc.gif', '0', 'absmiddle' ) ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
  <input type="reset"  value="<?php
 echo $LDReset ?>">
 </td>
@@ -426,7 +436,7 @@ echo $LDReset ?>">
 </form>
 
 <p>
-<a href="<?php echo $breakfile ?>" ><img <?php echo createLDImgSrc ( $root_path, 'cancel.gif', '0' ) ?> alt="<?php echo $LDCancel ?>" align="middle"></a>
+<a href="<?php echo $breakfile ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 </ul>
 

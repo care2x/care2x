@@ -2,11 +2,12 @@
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
+require('./include/inc_hxp_guard.php'); // Stage 6: disabled by default, see that file
 //define('LANG_FILE','stdpass.php');
 //define('NO_CHAIN',1);
 //require_once($root_path.'include/core/inc_front_chain_lang.php');
 include($root_path.'include/care_api_classes/class_person.php');
-$person =  Person();
+$person =  new Person();
 
 require('./include/inc_access.php');
 
@@ -275,7 +276,8 @@ function PersonUpdate($args){
 function _setRecordStatus($args,$stat=''){
 	global $enc,$error;
 	if(checkAccess($args[0])){
-		$person->setWhereCondition('encounter_nr='.$args[1]);
+		$person = $person ?? '';
+		$person->setWhereCondition('encounter_nr=?',array($args[1]));
 		$data['status']=$stat;
 		$data['modify_time']=date('YmdHis');
 		$date['modify_id']=$args[0]['usr'];
@@ -387,7 +389,7 @@ function PersonAppt($args){
 function PersonApptList($args){
 	global $error,$root_path;
 	include($root_path.'include/care_api_classes/class_appointment.php');
-	$appt= Appointment();
+	$appt= new Appointment();
 	if(checkAccess($args[0])){
 		$buf=$appt->getPersonsAppointmentsObj($args[1]);
 		if($buf){

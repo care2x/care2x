@@ -1,4 +1,7 @@
 <?php
+# Stage 3: include fragment - deny direct web access.
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { http_response_code(403); exit; }
+
 
 /**
 *  signalNewDiagnosticsReportEvent will set an event instance in the
@@ -36,9 +39,10 @@ function signalNewDiagnosticsReportEvent($report_date='', $script_name='labor_te
 
     # Check first if a copy is already existing. If yes = update entry, no = insert new entry
 
-    $sql="SELECT item_nr FROM $entry_table WHERE report_nr=$batch_nr";
+    $sql="SELECT item_nr FROM $entry_table WHERE report_nr=?";
+    $sql_params=array($batch_nr);
 
-    if($ergebnis=$db->Execute($sql))
+    if($ergebnis=$db->Execute($sql,$sql_params))
     {
 
         if($ergebnis->RecordCount())
@@ -47,49 +51,31 @@ function signalNewDiagnosticsReportEvent($report_date='', $script_name='labor_te
 			 $report=$ergebnis->FetchRow();
 
 			$sql="UPDATE $entry_table SET
-						report_date='".$report_date."',
-						report_time='".date('H:i:s')."',
+						report_date=?,
+						report_time=?,
 						status='pending',
-						history=".$core->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n").",
-						modify_id='".$_SESSION['sess_user_name']."',
-						modify_time='".date('YmdHis')."'
-						WHERE item_nr='".$report['item_nr']."'";
+						history=CONCAT(history,?),
+						modify_id=?,
+						modify_time=?
+						WHERE item_nr=?";
+			$sql_params=array($report_date,date('H:i:s'),
+				"Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n",
+				($_SESSION['sess_user_name'] ?? ''),date('YmdHis'),$report['item_nr']);
 		}
 		else
 		{
 			$sql="INSERT INTO  $entry_table
-					(
-						report_nr,
-						report_date,
-						report_time,
-						reporting_dept,
-						reporting_dept_nr,
-						encounter_nr,
-						script_call,
-						status,
-						history,
-						create_id,
-						create_time
-					)
-					VALUES
-					(
-						'$batch_nr',
-						'".$report_date."',
-						'".date('H:i:s')."',
-						'$formtitle',
-						'$dept_nr',
-						'$pn',
-						'".$script_name."?entry_date=".$entry_date."&target=".$target."&subtarget=".$subtarget."&dept_nr=".$dept_nr."&batch_nr=".$batch_nr."&pn=".$pn."',
-						'pending',
-						'Initial report: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n\r',
-						'".$_SESSION['sess_user_name']."',
-						'".date('YmdHis')."'
-					)";
-
+					(report_nr,report_date,report_time,reporting_dept,reporting_dept_nr,
+					 encounter_nr,script_call,status,history,create_id,create_time)
+					VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+			$sql_params=array($batch_nr,$report_date,date('H:i:s'),$formtitle,$dept_nr,$pn,
+				$script_name."?entry_date=".rawurlencode((string)$entry_date)."&target=".rawurlencode((string)$target)."&subtarget=".rawurlencode((string)$subtarget)."&dept_nr=".rawurlencode((string)$dept_nr)."&batch_nr=".rawurlencode((string)$batch_nr)."&pn=".rawurlencode((string)$pn),
+				'pending',
+				"Initial report: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n\r",
+				($_SESSION['sess_user_name'] ?? ''),date('YmdHis'));
 		}
-		 //echo $sql;
-
-		if($ergebnis=$core->Transact($sql))
+		 
+		if($ergebnis=$core->Transact($sql,$sql_params))
 		{
 		    /* If the findings are succesfully saved, make an entry into the care_encounter_diagnostics_report table
 		    *  for signalling purposes
@@ -101,12 +87,12 @@ function signalNewDiagnosticsReportEvent($report_date='', $script_name='labor_te
 		 }
 		 else
 		 {
-		    echo "$sql $LDDbNoSave"; // for debugging. comment out for normal runs
+		    echo $LDDbNoSave;
 			return false;
 	     }
 
  }else{
-	echo "$sql $LDDbNoRead"; // for debugging. comment out for normal runs
+	echo $LDDbNoRead;
 	return false;
 	}
 

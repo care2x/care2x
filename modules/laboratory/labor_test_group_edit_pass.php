@@ -21,6 +21,7 @@ $allowedarea=&$allow_area['lab_all'];
 $fileforward="labor_test_group_admin.php?sid=$sid&lang=$lang";
 $thisfile=basename(__FILE__);
 
+ $pdatencookie = $pdatencookie ?? '';
  if ($pdatencookie=="ja")
  	$breakfile="javascript:window.history.go(-(window.history.length))";
 	else
@@ -39,7 +40,7 @@ require($root_path.'include/core/inc_passcheck_internchk.php');
 if ($pass=='check')
 	include($root_path.'include/core/inc_passcheck.php');
 
-$errbuf=$title;
+$errbuf=($title ?? '');
 $minimal=1;
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
@@ -51,7 +52,7 @@ require($root_path.'include/core/inc_passcheck_head.php');
 
 <P>
 
-<img <?php echo createComIcon($root_path,'micros.gif','0','absmiddle') ?>><FONT  COLOR="<?php echo $cfg[top_txtcolor] ?>"  size=5 FACE="verdana"> <b><?php echo $title;  ?></b></font>
+<img <?php echo createComIcon($root_path,'micros.gif','0','absmiddle') ?>><FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']) ?>"  size=5 FACE="verdana"> <b><?php echo care2x_h($title);  ?></b></font>
 
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 

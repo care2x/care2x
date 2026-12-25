@@ -1,4 +1,5 @@
 <?php
+ini_set('display_errors','0'); ob_start(); // warnings must never corrupt the PNG stream
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
@@ -23,15 +24,16 @@ GNU GPL. For details read file "copy_notice.txt".
 	$yoffset=115;
 
 
-if(!extension_loaded('gd')) dl('php_gd.dll');
 
 define('LANG_FILE','aufnahme.php');
 define('NO_CHAIN',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 header ('Content-type: image/png');
+$en = $en ?? ($_SESSION['sess_en'] ?? '');
+$result = array();
 
     if(!isset($db) || !$db) include_once($root_path.'include/core/inc_db_makelink.php');
-    if($dblink_ok) {
+    if(!empty($dblink_ok)) {
 	    // get orig data
 	    $dbtable='care_person';
 	    //$sql="SELECT * FROM $dbtable WHERE patient_nr='$pn' ";
@@ -49,7 +51,7 @@ header ('Content-type: image/png');
 					$result=$ergebnis->FetchRow();
 				}
 		}
-		else {print "<p>$sql$LDDbNoRead"; exit;}
+		else { $result=array(); }
 
 	   /* Load the date formatter */
 	   include_once($root_path.'include/core/inc_date_format_functions.php');
@@ -60,9 +62,10 @@ header ('Content-type: image/png');
         $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
         $glob_obj->getConfig('patient_%');
 
-	   $result['date_birth']=@formatDate2Local($result['date_birth'],$date_format);
+	   $result = (isset($result) && is_array($result)) ? $result : array();
+	   $result['date_birth']=@formatDate2Local(($result['date_birth'] ?? ''),($date_format ?? 'yyyy-mm-dd'));
 	}
-	else { print "$LDDbNoLink<br>$sql<br>"; exit;}
+	else { $result=array(); }
 
 	/* Create full admission number */
 /*	switch ($result['encounter_class_nr'])
@@ -73,7 +76,7 @@ header ('Content-type: image/png');
 	default:       $full_en = $en + $GLOBAL_CONFIG['patient_inpatient_nr_adder'];
     }
 */
-	$full_en=$en;
+	$full_en = !empty($full_en) ? $full_en : $en;
 
 	# Load the image generator according to the language version
     include($root_path.'main/imgcreator/inc_wristband.php');

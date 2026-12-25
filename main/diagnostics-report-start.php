@@ -7,6 +7,7 @@ define('LANG_FILE','konsil.php');
 /* Globalize the variables */
 
 
+$header = $header ?? '';
 $rel_url="?sid=$sid&lang=$lang&edit=$edit&station=$station&pn=$pn&header=$header&user_origin=$user_origin";
 
 /* We need to differentiate from where the user is coming:

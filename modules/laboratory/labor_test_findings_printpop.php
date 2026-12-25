@@ -66,6 +66,9 @@ $edit = 0; /* Set to no edit */
 //$konsil="patho";
 
 
+# Identifier allowlist (Stage 5 laboratory): $subtarget is used in
+# table names and an include filename below.
+if(!in_array(($subtarget ?? ''),array('patho','radio','baclabor'),true)) $subtarget='patho';
 $db_request_table = $subtarget;
 $db_request_table_sub = $subtarget . "_sub";
 
@@ -108,9 +111,9 @@ switch ($mode) {
 
 		if ($subtarget == 'baclabor') {
 
-			$sql = "SELECT * FROM care_test_request_" . $db_request_table . " WHERE batch_nr='" . $batch_nr . "'";
+			$sql = "SELECT * FROM care_test_request_" . $db_request_table . " WHERE batch_nr=?";
 
-			if ($ergebnis = $db->Execute ( $sql )) {
+			if ($ergebnis = $db->Execute ( $sql, array($batch_nr) )) {
 				if ($editable_rows = $ergebnis->RecordCount ()) {
 
 					$stored_request = $ergebnis->FetchRow ();
@@ -126,15 +129,15 @@ switch ($mode) {
 		}
 
 
-		if($subtarget == 'patho') {
-			$sql="SELECT * FROM care_test_findings_".$db_request_table." WHERE batch_nr='".$batch_nr."'";
+		if($subtarget != 'baclabor') {
+			$sql="SELECT * FROM care_test_findings_".$db_request_table." WHERE batch_nr=?";
 		} else {
 			$sql = "SELECT * FROM care_test_findings_" . $db_request_table . " ";
 			$sql .= "INNER JOIN care_test_findings_" . $db_request_table_sub . " ON ";
 			$sql .= "( care_test_findings_" . $db_request_table . ".batch_nr = care_test_findings_" . $db_request_table_sub . ".batch_nr) ";
-			$sql .= "WHERE care_test_findings_" . $db_request_table . ".batch_nr='" . $batch_nr . "' ";
+			$sql .= "WHERE care_test_findings_" . $db_request_table . ".batch_nr=? ";
 		}
-		if ($ergebnis = $db->Execute ( $sql )) {
+		if ($ergebnis = $db->Execute ( $sql, array($batch_nr) )) {
 			if ($editable_rows = $ergebnis->RecordCount ()) {
 				if ($subtarget == 'baclabor') {
 				    while ( !$ergebnis->EOF ) {
@@ -152,6 +155,8 @@ switch ($mode) {
 					}
 				}
 
+				foreach(array('material','macro','micro','findings','diagnosis','doctor_id','notes') as $fld)
+					if(isset($stored_findings[$fld])) $stored_findings[$fld]=htmlspecialchars_decode((string)$stored_findings[$fld],ENT_QUOTES); # legacy encode-on-save
 				if ($stored_findings ['status'] == "done")
 					$edit_findings = 0; /* Inhibit editing of the findings */
 
@@ -181,7 +186,7 @@ html_rtl ( $lang );
 echo setCharSet ();
 ?>
  <TITLE><?php
-	echo "$LDTestFindings #$batch_nr"?></TITLE>
+	echo "$LDTestFindings #".care2x_h($batch_nr)?></TITLE>
 <?php
 require ($root_path . 'include/core/inc_js_gethelp.php');
 require ($root_path . 'include/core/inc_css_a_hilitebu.php');
@@ -255,7 +260,7 @@ div.fa2_ml3 {
 </HEAD>
 
 <BODY bgcolor=<?php
-echo $cfg ['body_bgcolor'];
+echo care2x_h($cfg ['body_bgcolor']);
 ?>
 	onLoad="if (window.focus) window.focus();window.print();">
 
@@ -266,13 +271,13 @@ echo $cfg ['body_bgcolor'];
 require_once ('includes/inc_test_request_printout_fx.php');
 
 if ($show_print_button)
-	echo '<a href="javascript:window.print()"><img ' . createLDImgSrc ( $root_path, 'printout.gif', '0' ) . '></a><p>';
+	echo '<a href="javascript:window.print()">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'').'</a><p>';
 
 /**
  *  Load the form
  */
 if ($subtarget == 'baclabor') {
-	echo '<img src="' . $root_path . 'main/imgcreator/barcode_label_single_large.php?sid=' . $sid . '&lang=' . $lang . '&fen=' . $full_en . '&en=' . $pn . '&batch_nr=' . $batch_nr . '&child_img=1&subtarget=' . $subtarget . '" >';
+	echo '<img src="' . $root_path . 'main/imgcreator/barcode_label_single_large.php?sid=' . care2x_h(rawurlencode((string)($sid))) . '&lang=' . care2x_h(rawurlencode((string)($lang))) . '&fen=' . care2x_h(rawurlencode((string)($full_en))) . '&en=' . care2x_h(rawurlencode((string)($pn))) . '&batch_nr=' . care2x_h(rawurlencode((string)($batch_nr))) . '&child_img=1&subtarget=' . care2x_h(rawurlencode((string)($subtarget))) . '" >';
 }
 else
 {

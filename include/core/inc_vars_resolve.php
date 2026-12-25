@@ -41,6 +41,40 @@ function importGlobalVariable($variable)
 	}
 }
 
+
+/**
+ * Hardened 2026-12-22: this legacy globalizer must not undo the
+ * Stage 2 denylist in inc_environment_global.php. Only two callers
+ * remain (nursing occupancy pie chart, barcode image); both need
+ * plain display parameters only.
+ */
+function care2x_vars_resolve_denied($name)
+{
+	if(function_exists('care2x_request_var_denied')) {
+		return care2x_request_var_denied($name);
+	}
+	static $exact=null;
+	if($exact===null) {
+		$exact=array_flip(array(
+			'allowedarea','screenall','local_user','root_path','top_dir',
+			'fileforward','dbtype','dblink_ok','GLOBAL_CONFIG','cfg',
+			'lang_tables','TP_obj','template_theme','template_path',
+			'permissions','passtag','thisfile','append','GLOBALCONFIG',
+			'USERCONFIG','config_exists','main_domain','httprotocol',
+			'timezone','ErrorLevel','TIME_OUT_INACTIVE','TIME_OUT_TIME',
+			'checkintern','sid','lang','date_format',
+			'_GET','_POST','_COOKIE','_SERVER','_ENV','_FILES','_SESSION',
+			'_REQUEST','GLOBALS'
+		));
+	}
+	if(isset($exact[$name])) return true;
+	if($name==='keyword'||$name==='keytype'||$name==='keywords') return false;
+	foreach(array('db','key','sess_','care2x_','LD','ck_') as $prefix) {
+		if(strpos($name,$prefix)===0) return true;
+	}
+	return false;
+}
+
 /**
  * This routine will check whether the register_globals of php is on or off.
  * If it is off, all GET,POST, and COOKIE variables will be explicitely 'globalized' here
@@ -56,7 +90,7 @@ if(empty($reg_glob_ini)||(!$reg_glob_ini)) {
 	if(sizeof($global_vars=importGlobalVariable('get'))) {
 		//foreach( as =>)
 		foreach($global_vars as $x=>$v) {
-			${$x}=$v;
+			if(!care2x_vars_resolve_denied($x)) ${$x}=$v;
 		}
 		reset($global_vars);
 	}
@@ -67,7 +101,7 @@ if(empty($reg_glob_ini)||(!$reg_glob_ini)) {
 	if(sizeof($global_vars=importGlobalVariable('post'))) {
 		//foreach( as =>)
 		foreach($global_vars as $x=>$v) {
-			${$x}=$v;
+			if(!care2x_vars_resolve_denied($x)) ${$x}=$v;
 		}
 		//reset($_POST);
 		reset($global_vars);
@@ -79,7 +113,7 @@ if(empty($reg_glob_ini)||(!$reg_glob_ini)) {
 	if(sizeof($global_vars=importGlobalVariable('cookie'))) {
 		//foreach( as =>)
 		foreach($global_vars as $x=>$v) {
-			${$x}=$v;
+			if(!care2x_vars_resolve_denied($x)) ${$x}=$v;
 		}
 		//reset($_COOKIE);
 		reset($global_vars);
@@ -88,17 +122,7 @@ if(empty($reg_glob_ini)||(!$reg_glob_ini)) {
 	/* Get cookie vars equivalent */
 	$_COOKIE=importGlobalVariable('cookie');
 
-	/* Process SERVER vars */
-
-	//if(sizeof($_SERVER))
-	if(sizeof($global_vars=importGlobalVariable('server'))) {
-		//foreach( as =>)
-		foreach($global_vars as $x=>$v) {
-			${$x}=$v;
-		}
-		//reset($_SERVER);
-		reset($global_vars);
-	}
+	/* SERVER vars are no longer extracted into globals (Stage 2). */
 
 	/* Get server vars equivalent */
 	$CARE_SERVER_VARS=importGlobalVariable('server');
@@ -107,7 +131,7 @@ if(empty($reg_glob_ini)||(!$reg_glob_ini)) {
 	/*  if(sizeof($global_vars=&importGlobalVariable('session')))
 	 {
 	 //foreach( as =>)
-	 foreach( as =>)
+	 foreach($global_vars as $x=>$v)
 	 {
 		${$x}=$v;
 		}

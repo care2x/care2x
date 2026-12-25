@@ -17,7 +17,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $thisfile=basename(__FILE__);
 $breakfile='technik.php'.URL_APPEND;
-$returnfile=$_SESSION['sess_file_return'].URL_APPEND;
+$returnfile=($_SESSION['sess_file_return'] ?? '').URL_APPEND;
 $_SESSION['sess_file_return']=basename(__FILE__);
 
 if(!isset($mode)) $mode='';
@@ -28,11 +28,11 @@ if(!isset($inquirer)||empty($inquirer))
 {
 	if(isset($_GET['inquirer'])&&!empty($_GET['inquirer']))
 	{
-	    $inquirer=$_GET['inquirer'];
+	    $inquirer=($_GET['inquirer'] ?? '');
     }
 	elseif(isset($_POST['inquirer'])&&!empty($_POST['inquirer']))
 	{
-	    $inquirer=$_POST['inquirer'];
+	    $inquirer=($_POST['inquirer'] ?? '');
     }
 /*	else
 	{
@@ -64,16 +64,16 @@ $dbtable='care_tech_questions';
 						VALUES
 						(
 							'$dept',
-							'".htmlspecialchars($_POST['query'])."',
+							'".htmlspecialchars(($_POST['query'] ?? ''))."',
 							'$inquirer',
-							'".$_POST['tphone']."',
-							'".$_POST['tdate']."',
-							'".$_POST['ttime']."',
+							'".($_POST['tphone'] ?? '')."',
+							'".($_POST['tdate'] ?? '')."',
+							'".($_POST['ttime'] ?? '')."',
 							'".date('YmdHis')."',
 							'0',
 							'pending',
-							'Create ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n',
-							'".$_SESSION['sess_user_name']."',
+							'Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n',
+							'".($_SESSION['sess_user_name'] ?? '')."',
 							'".date('YmdHis')."'
 							)";
         $db->BeginTrans();
@@ -96,12 +96,13 @@ $dbtable='care_tech_questions';
 									AND tid='".$_GET['tid']."'
 									LIMIT 0,10";
 */        $sql="SELECT tdate,ttime,inquirer,query,answered,reply,ansby,astamp FROM $dbtable
-							 WHERE batch_nr='".$_GET['batch_nr']."'";
+							 WHERE batch_nr='".($_GET['batch_nr'] ?? '')."'";
         if($result=$db->SelectLimit($sql,10)) {
             $inhalt=$result->FetchRow();
         } else {echo "<p>$sql $LDDbNoSave<br>"; };
     }
 
+    $inquirer = $inquirer ?? '';
     $sql="SELECT batch_nr,dept,tdate,ttime,inquirer,tid,query,answered FROM $dbtable WHERE inquirer='$inquirer'  ORDER BY tid DESC";
     if($ergebnis=$db->SelectLimit($sql,6)) {
         $rows = $ergebnis->RecordCount();
@@ -201,7 +202,7 @@ $sTemp = '';
 if($rows){
 	while ($content=$ergebnis->FetchRow()){
 		//echo "&nbsp;<b>".formatDate2Local($content['tdate'],$date_format).":</b> <a href=\"$thisfile".URL_APPEND."&mode=read&dept=".$content['dept']."&tdate=".$content['tdate']."&ttime=".$content['ttime']."&inquirer=".$content['inquirer']."&tid=".$content['tid']."\">".substr($content[query],0,40)."...";
-		$sTemp = $sTemp."&nbsp;<b>".@formatDate2Local($content['tdate'],$date_format).":</b> <a href=\"$thisfile".URL_APPEND."&mode=read&batch_nr=".$content['batch_nr']."&dept_nr=".$dept_nr."&inquirer=".strtr($inquirer,' ','+')."\">".substr($content[query],0,40)."...";
+		$sTemp = $sTemp."&nbsp;<b>".@formatDate2Local($content['tdate'],$date_format).":</b> <a href=\"$thisfile".URL_APPEND."&mode=read&batch_nr=".$content['batch_nr']."&dept_nr=".$dept_nr."&inquirer=".strtr($inquirer,' ','+')."\">".substr($content['query'],0,40)."...";
 		if(isset($content['answered'])&&!empty($content['answered'])) $sTemp = $sTemp.'<img '.createComIcon($root_path,'warn.gif','0').'>';
 		$sTemp = $sTemp.'</a><p>';
 	}
@@ -230,8 +231,9 @@ $smarty->assign('LDName',$LDName);
 $smarty->assign('LDDept',$LDDept);
 
 if($inquirer) $smarty->assign('sInquirer',$inquirer);
-	elseif(isset($_SESSION['sess_user_name'])) $smarty->assign('sInquirer',$_SESSION['sess_user_name']);
+	elseif(isset($_SESSION['sess_user_name'])) $smarty->assign('sInquirer',($_SESSION['sess_user_name'] ?? ''));
 
+$dept_name = $dept_name ?? '';
 $smarty->assign('dept_name',$dept_name);
 
 $smarty->assign('sHiddenInputs','<input type="hidden" name="tdate" value="'.date('Y-m-d').'" >
@@ -240,8 +242,8 @@ $smarty->assign('sHiddenInputs','<input type="hidden" name="tdate" value="'.date
 		<input type="hidden" name="lang" value= "'.$lang.'">
 		<input type="hidden" name="mode" value="save">');
 
-$smarty->assign('pbSubmit','<input type="image"  '.createLDImgSrc($root_path,'abschic.gif','0','middle').'>');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'cancel.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbSubmit',createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSend','Send')));
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
 
 $smarty->assign('sReportLink','<a href="technik-reparatur-melden.php'.URL_APPEND.'">'.$LDRepairReportTxt.'</a>');
 $smarty->assign('sRepairLink','<a href="technik-reparatur-anfordern.php'.URL_APPEND.'">'.$LDReRepairTxt.'</a>');

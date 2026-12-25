@@ -17,12 +17,13 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $returnfile='headline-edit-select-art.php'.URL_APPEND;
 //$breakfile=$root_path.$_SESSION['sess_file_break'].URL_APPEND;
-if(isset($_SESSION['sess_file_break'])) $breakfile=$root_path.$_SESSION['sess_file_break'].URL_APPEND;
+if(isset($_SESSION['sess_file_break'])) $breakfile=$root_path.($_SESSION['sess_file_break'] ?? '').URL_APPEND;
 //$_SESSION['sess_file_return']='start_page.php';
 
 # Get the news article
 require_once($root_path.'include/care_api_classes/class_news.php');
 $newsobj=new News;
+$nr = $nr ?? '';
 $news=$newsobj->getNews($nr);
 
 # Get the news global configurations
@@ -45,7 +46,7 @@ $smarty->assign('sMainFrameBlockData',"");
  $smarty->assign('bHideTitleBar',TRUE);
 
  # Window title
- $smarty->assign('title',$news['title']);
+ $smarty->assign('title',($news['title'] ?? ''));
 
  $smarty->assign('news_normal_display_width',$news_normal_display_width);
 
@@ -68,7 +69,7 @@ require('includes/inc_news_display_one.php');
 if(!isset($picalign) || empty($picalign)) {
 	$smarty->assign('sNewsBodyTemplate','news/headline_newslist_item.tpl');
 }else{
-	if(!($news['art_num']%2)) $smarty->assign('sNewsBodyTemplate','news/headline_newslist_item2.tpl');
+	if(!(($news['art_num'] ?? 0)%2)) $smarty->assign('sNewsBodyTemplate','news/headline_newslist_item2.tpl');
 		else $smarty->assign('sNewsBodyTemplate','news/headline_newslist_item.tpl');
 }
 

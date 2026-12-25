@@ -85,7 +85,7 @@ div.box { border: double; border-width: thin; width: 100%; border-color: black; 
 </HEAD>
 <BODY   bgcolor="#cde1ec" TEXT="#000000" LINK="#0000FF" VLINK="#800080" topmargin=2 marginheight=2
 onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.focus(); window.focus();document.infoform.inputdata.focus();" >
-<a href="javascript:gethelp()"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?> alt="<?php echo $LDHelp ?>" align="right"></a>
+<a href="javascript:gethelp()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar','title'=>($LDHelp ?? ''))); ?></a>
 
 <form name="infoform" action="op-pflege-log-getpersonell.php" method="post" onSubmit="return pruf(this)">
 <img <?php echo createComIcon($root_path,'magnify.gif','0','absmiddle'); ?>><font face=verdana,arial size=5 color=maroon>
@@ -132,13 +132,13 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 			echo '
 	  		<tr bgcolor="#ffffff">
     			<td class="v13" >
-				&nbsp;<a href="javascript:savedata(\''.$result[name_last].'\',\''.$result[name_first].'\',document.infoform.f'.$counter.',\''.$result[job_function_title].'\')" title="'.str_replace("~tagword~",$title,$LDUseData).'">'.$result[name_last].'</a>
+				&nbsp;<a href="javascript:savedata(\''.$result['name_last'].'\',\''.$result['name_first'].'\',document.infoform.f'.$counter.',\''.$result['job_function_title'].'\')" title="'.str_replace("~tagword~",$title,$LDUseData).'">'.$result['name_last'].'</a>
 				</td>
     			<td   class="v13" >
-				&nbsp;<a href="javascript:savedata(\''.$result[name_last].'\',\''.$result[name_first].'\',document.infoform.f'.$counter.',\''.$result[job_function_title].'\')" title="'.str_replace("~tagword~",$title,$LDUseData).'">'.$result[name_first].'</a>
+				&nbsp;<a href="javascript:savedata(\''.$result['name_last'].'\',\''.$result['name_first'].'\',document.infoform.f'.$counter.',\''.$result['job_function_title'].'\')" title="'.str_replace("~tagword~",$title,$LDUseData).'">'.$result['name_first'].'</a>
 				</td>
     			<td class="v13" >
-				&nbsp;'.$result[job_function_title].'
+				&nbsp;'.$result['job_function_title'].'
 				</td>
     			<td   class="v13" >
 				<select name="f'.$counter.'">';
@@ -154,7 +154,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 
 				</td>
     			<td   class="v13" >
-				&nbsp;<a href="javascript:savedata(\''.$result[name_last].'\',\''.$result[name_first].'\',document.infoform.f'.$counter.',\''.$result[job_function_title].'\')"><img '.createComIcon($root_path,'uparrowgrnlrg.gif','0').' align=absmiddle>
+				&nbsp;<a href="javascript:savedata(\''.$result['name_last'].'\',\''.$result['name_first'].'\',document.infoform.f'.$counter.',\''.$result['job_function_title'].'\')"><img '.createComIcon($root_path,'uparrowgrnlrg.gif','0').' align=absmiddle>
 				'.str_replace("~tagword~",$title,$LDUseData).'..</a>
 				</td>
 
@@ -202,7 +202,7 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
   </tr>
 </table>
 
-<input type="hidden" name="encoder" value="<?php echo $ck_op_pflegelogbuch_user; ?>">
+<input type="hidden" name="encoder" value="<?php echo ($ck_op_pflegelogbuch_user ?? ''); ?>">
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="winid" value="<?php echo $winid ?>">
@@ -223,9 +223,9 @@ onLoad="<?php if($saved) echo "parentrefresh();"; ?>if (window.focus) window.foc
 
 </form>
 <p>
-<a href="<?php echo "op-pflege-log-getinfo.php?sid=$sid&lang=$lang&dept_nr=$dept_nr&saal=$saal&op_nr=$op_nr&enc_nr=$enc_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&winid=$winid";?>"><img <?php echo createLDImgSrc($root_path,'back2.gif','0','left'); ?>>
+<a href="<?php echo "op-pflege-log-getinfo.php?sid=$sid&lang=$lang&dept_nr=$dept_nr&saal=$saal&op_nr=$op_nr&enc_nr=$enc_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&winid=$winid";?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?>
 </a><a href="javascript:window.close()">
-<img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0" alt="<?php echo $LDClose ?>" align="right">
+<?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDClose ?? ''))); ?>
 </a>
 
 </BODY>

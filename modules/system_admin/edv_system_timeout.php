@@ -31,16 +31,17 @@ require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 
 # Save data if save mode
+care2x_require_post_for_modes($mode ?? '',array('save')); // Stage 5: POST-only save (form is method=post; CSRF enforced centrally)
 if(isset($mode) && $mode=='save'){
 
 	# Validate time values
-	if(!is_numeric($_POST['thours'])||$_POST['thours']>24) $_POST['thours']=0;
-	if(!is_numeric($_POST['tmins'])||$_POST['tmins']>59||$_POST['tmins']<1) $_POST['tmins']=$def_max_mins;
-	if(!is_numeric($_POST['tsecs'])||$_POST['tsecs']>59) $_POST['tsecs']=$def_max_tsecs;
+	if(!is_numeric(($_POST['thours'] ?? ''))||($_POST['thours'] ?? '')>24) $_POST['thours']=0;
+	if(!is_numeric(($_POST['tmins'] ?? ''))||($_POST['tmins'] ?? '')>59||($_POST['tmins'] ?? '')<1) $_POST['tmins']=$def_max_mins;
+	if(!is_numeric(($_POST['tsecs'] ?? ''))||($_POST['tsecs'] ?? '')>59) $_POST['tsecs']=$def_max_secs;
 
 	# combine the values to final format HoursMinsSecs
 	//$_POST['timeout_time']=$_POST['thours'].$_POST['tmins'].$_POST['tsecs'];
-	$_POST['timeout_time']=date('His',mktime($_POST['thours'],$_POST['tmins'],$_POST['tsecs'],1,1,1971));
+	$_POST['timeout_time']=date('His',mktime((int)($_POST['thours'] ?? 0),(int)($_POST['tmins'] ?? 0),(int)($_POST['tsecs'] ?? 0),1,1,1971));
 
 	$filter='timeout_'; # The index filter
 
@@ -57,7 +58,7 @@ if(isset($mode) && $mode=='save'){
 }else{
 	$glob_obj->getConfig('timeout_%');
 	# Parse the time value to hours mins and secs
-	$buffer='000000'.$GLOBAL_CONFIG['timeout_time'];
+	$buffer='000000'.($GLOBAL_CONFIG['timeout_time'] ?? '001500');
 	$thours=substr($buffer,-6,2);
 	$tmins=substr($buffer,-4,2);
 	$tsecs=substr($buffer,-2);
@@ -109,31 +110,30 @@ echo $LDEnterInfo;
 <tr valign=top>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><nobr><?php echo $LDTimeOutActive ?></nobr></b> </FONT></td>
 	<td class="wardlistrow1">
-		<input type="radio" name="timeout_inactive" value="0" <?php if(!$GLOBAL_CONFIG['timeout_inactive']) echo 'checked' ?>> <nobr><?php echo $LDYes ?>&nbsp;&nbsp;&nbsp;
-		<input type="radio" name="timeout_inactive" value="1" <?php if($GLOBAL_CONFIG['timeout_inactive']) echo 'checked' ?>> <?php echo $LDNo ?></nobr>
+		<input type="radio" name="timeout_inactive" value="0" <?php if(empty($GLOBAL_CONFIG['timeout_inactive'])) echo 'checked' ?>> <nobr><?php echo $LDYes ?>&nbsp;&nbsp;&nbsp;
+		<input type="radio" name="timeout_inactive" value="1" <?php if(!empty($GLOBAL_CONFIG['timeout_inactive'])) echo 'checked' ?>> <?php echo $LDNo ?></nobr>
 	</td>
 	<td class="wardlistrow2"><?php echo $LDTimeOutTxt ?></td>
 	</tr>
 <tr valign=top>
 	<td  class="wardlisttitlerow"  align="right"><FONT  color="#0000cc"><b><nobr><?php echo $LDTimeOutTime ?></nobr></b> </FONT></td>
 	<td class="wardlistrow1"><nobr>
-	<input type="text" name="thours" size=2 maxlength=2 value=<?php echo $thours ?>> <?php echo $LDHours ?>&nbsp;
- 	<input type="text" name="tmins" size=2 maxlength=2 value=<?php echo $tmins ?>> <?php echo $LDMinutes ?>&nbsp;
-	<input type="text" name="tsecs" size=2 maxlength=2 value=<?php echo $tsecs ?>> <?php echo $LDSeconds ?></nobr>
+	<input type="text" name="thours" size=2 maxlength=2 value="<?php echo care2x_h($thours ?? '') ?>"> <?php echo $LDHours ?>&nbsp;
+ 	<input type="text" name="tmins" size=2 maxlength=2 value="<?php echo care2x_h($tmins ?? '') ?>"> <?php echo $LDMinutes ?>&nbsp;
+	<input type="text" name="tsecs" size=2 maxlength=2 value="<?php echo care2x_h($tsecs ?? '') ?>"> <?php echo $LDSeconds ?></nobr>
 
 	</td>
 	<td class="wardlistrow2"><?php echo $LDTimeOutTimeTxt ?></td>
 	</tr>
 </table>
 <p>
-<?php if($item_no) $save_button='update.gif'; else $save_button='savedisc.gif'; ?>
-<input type="image" <?php echo createLDImgSrc($root_path,$save_button,'0') ?>>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
-<?php if($item_no) : ?>
-<a href="<?php echo $thisfile.''.URL_APPEND.'&from='.$from ?>"><img <?php echo createLDImgSrc($root_path,'newcurrency.gif','0') ?>></a>
+<?php echo createCssSubmitButton(!empty($item_no)?care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update'):care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
+<?php if(!empty($item_no)) : ?>
+<a href="<?php echo $thisfile.''.URL_APPEND.'&from='.care2x_h(rawurlencode((string)($from ?? ''))) ?>"><img <?php echo createLDImgSrc($root_path,'newcurrency.gif','0') ?>></a>
 <?php endif ?>
-<input type="hidden" name="sid" value="<?php echo $sid;?>">
-<input type="hidden" name="lang" value="<?php echo $lang; ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid);?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
 <input type="hidden" name="mode" value="save">
 </form>
 <p>

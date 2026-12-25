@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$i = $i ?? '';
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -29,13 +30,13 @@ if(isset($mode) && $mode=='save'){
 
 	$user=new UserConfig;
 
-	if($user->getConfig($_COOKIE['ck_config'])){
+	if($user->getConfig(($_COOKIE['ck_config'] ?? ''))){
 
-		$config=&$user->getConfigData();
+		$config=$user->getConfigData();
 
 		$config=array_merge($config,$config_new);
 
-		if($user->saveConfig($_COOKIE['ck_config'],$config)){
+		if($user->saveConfig(($_COOKIE['ck_config'] ?? ''),$config)){
 			header('location:'.basename(__FILE__).URL_REDIRECT_APPEND.'&saved=1');
 			exit;
 		}
@@ -122,9 +123,9 @@ ob_start();
 
 <?php
 
-$dirs=&$TP_obj->getTemplateList();
+$dirs=$TP_obj->getTemplateList();
 
-foreach( as =>){
+foreach($dirs as $x=>$v){
 ?>
   <tr class="submenu">
     <td> <input type="radio" name="gui_theme" value="<?php echo $x; ?>" <?php	if($template_theme==$x) echo 'checked';	?>>
@@ -137,7 +138,7 @@ foreach( as =>){
 }
 ?>
   <tr >
-    <td colspan=3><br><input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?> border=0></td>
+    <td colspan=3><br><?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?></td>
   </tr>
   </table>
 <?php
@@ -147,7 +148,7 @@ if($not_trans_id){
 <?php
 }
 ?>
-<input type="hidden" name="max_items" value="<?php echo ($i-1); ?>">
+<input type="hidden" name="max_items" value="<?php echo ((int)($i ?? 0)-1); ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="mode" value="save">
 </form>

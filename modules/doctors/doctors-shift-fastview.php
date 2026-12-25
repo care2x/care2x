@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -25,6 +26,7 @@ $core=new Core;
 
 //$db->debug=1;
 
+$retpath=(string)($retpath ?? '');
 switch($retpath)
 {
 	case "docs": $breakfile='doctors.php'.URL_APPEND; break;
@@ -69,6 +71,15 @@ if(date('H.i')<DOC_CHANGE_TIME){
 	$core->deleteDBCache('DOCS_'.$plan_yesterday);
 }
 //echo "$plan_date $plan_day";
+# Stage 5 audit fix: fetch/link/index the plan for $plan_date's own
+# month/year/day, not today's (wrong person before DOC_CHANGE_TIME,
+# wrong month on the 1st).
+$plan_year=(int)date('Y',strtotime($plan_date));
+$plan_month=(int)date('n',strtotime($plan_date));
+$plan_day=(int)$plan_day;
+$dept_DOC=array();
+$quicklist=array();
+$is_cached=false;
 
 	# Get the cached plan
 
@@ -88,9 +99,11 @@ if($force_no_cache || (!$force_no_cache && !$is_cached)){
 	include_once($root_path.'include/care_api_classes/class_department.php');
 	$dept_obj=new Department;
 	$dept_DOC=$dept_obj->getAllActiveWithDOC();
+	if(!is_array($dept_DOC)) $dept_DOC=array();
 	include_once($root_path.'include/care_api_classes/class_personell.php');
 	$pers_obj=new Personell;
-	$quicklist=$pers_obj->getDOCQuicklist($dept_DOC,$pyear,$pmonth);
+	$quicklist=$dept_DOC ? $pers_obj->getDOCQuicklist($dept_DOC,$plan_year,$plan_month) : array();
+	if(!is_array($quicklist)) $quicklist=array();
 }
 
 # Start Smarty templating here
@@ -132,7 +145,7 @@ if($force_no_cache || (!$force_no_cache && !$is_cached)){
   var urlholder;
 function popinfo(l,d)
 {
-	urlholder="doctors-dienstplan-popinfo.php<?php echo URL_REDIRECT_APPEND ?>&nr="+l+"&dept_nr="+d+"&user=<?php echo $aufnahme_user.'"' ?>;
+	urlholder="doctors-dienstplan-popinfo.php<?php echo URL_REDIRECT_APPEND ?>&nr="+encodeURIComponent(l)+"&dept_nr="+encodeURIComponent(d);
 
 	infowin=window.open(urlholder,"dienstinfo","width=400,height=300,menubar=no,resizable=yes,scrollbars=yes");
 
@@ -157,8 +170,9 @@ function popinfo(l,d)
 	<tr class="wardlisttitlerow" align=center>
 <?php
 
+if(!isset($LDTabElements)||!is_array($LDTabElements)) $LDTabElements=array();
 for($j=0;$j<sizeof($LDTabElements);$j++)
-	echo '<td>&nbsp; '.$LDTabElements[$j].' &nbsp;&nbsp;</td>';
+	echo '<td>&nbsp; '.care2x_h($LDTabElements[$j]).' &nbsp;&nbsp;</td>';
 echo '
 	</tr>';
 
@@ -184,25 +198,38 @@ if(!$force_no_cache&&$is_cached){
 	$temp_out='';
 
 	foreach($dept_DOC as $x => $v){
-	if(in_array($v['nr'],$quicklist)){
-		if($dutyplan=$pers_obj->getDOCDutyplan($v['nr'],$pyear,$pmonth)){
+	$a=array(); $r=array(); $ha=array(); $hr=array(); $DOC_1=array(); $DOC_2=array();
+	if(in_array($v['nr'] ?? '',$quicklist)){
+		if($dutyplan=$pers_obj->getDOCDutyplan((int)($v['nr'] ?? 0),$plan_year,$plan_month)){
 
-			$a=unserialize($dutyplan['duty_1_txt']);
-			$r=unserialize($dutyplan['duty_2_txt']);
-			$ha=unserialize($dutyplan['duty_1_pnr']);
-			$hr=unserialize($dutyplan['duty_2_pnr']);
+			$a=care2x_serial_decode(is_array($dutyplan) ? (string)($dutyplan['duty_1_txt'] ?? '') : '',array());
+				if(!is_array($a)) $a=array();
+			$r=care2x_serial_decode(is_array($dutyplan) ? (string)($dutyplan['duty_2_txt'] ?? '') : '',array());
+				if(!is_array($r)) $r=array();
+			$ha=care2x_serial_decode(is_array($dutyplan) ? (string)($dutyplan['duty_1_pnr'] ?? '') : '',array());
+				if(!is_array($ha)) $ha=array();
+			$hr=care2x_serial_decode(is_array($dutyplan) ? (string)($dutyplan['duty_2_pnr'] ?? '') : '',array());
+				if(!is_array($hr)) $hr=array();
 			if(isset($ha['ha'.($plan_day-1)])) {
 				$DOC_1=$pers_obj->getPersonellInfo($ha['ha'.($plan_day-1)]);
+				if(!is_array($DOC_1)) $DOC_1=array();
 			} else {
 				$DOC_1 = array();
 			}
 			if(isset($hr['hr'.($plan_day-1)])) {
 				$DOC_2=$pers_obj->getPersonellInfo($hr['hr'.($plan_day-1)]);
+				if(!is_array($DOC_2)) $DOC_2=array();
 			} else {
 				$DOC_2=array();
 			}
 		}
 
+		if(!isset($a)||!is_array($a)) $a=array();
+		if(!isset($r)||!is_array($r)) $r=array();
+		if(!isset($ha)||!is_array($ha)) $ha=array();
+		if(!isset($hr)||!is_array($hr)) $hr=array();
+		if(!isset($DOC_1)||!is_array($DOC_1)) $DOC_1=array();
+		if(!isset($DOC_2)||!is_array($DOC_2)) $DOC_2=array();
 	}else{
 		if(isset($a)) unset($a);
 		if(isset($r)) unset($r);
@@ -217,7 +244,7 @@ if(!$force_no_cache&&$is_cached){
 
 	$bold='';
 	$boldx='';
-	if($hilitedept==$v['nr']){
+	if($hilitedept==($v['nr'] ?? '')){
 		$temp_out.='<tr class="hilite">'; $bold="<font color=\"red\" size=2><b>";$boldx="</b></font>";
 	}
 	elseif ($toggler==0) {
@@ -227,41 +254,41 @@ if(!$force_no_cache&&$is_cached){
 	}
 
 	$temp_out.='<td ><font size="1" >&nbsp;'.$bold;
-	$buff= $v['LD_var'];
-	if(isset(${$buff})&&!empty(${$buff})) $temp_out.=${$buff};
-	 	else $temp_out.=$v['name_formal'];
+	$buff= $v['LD_var'] ?? '';
+	if($buff!=='' && isset(${$buff})&&!empty(${$buff})) $temp_out.=${$buff};
+	 	else $temp_out.=care2x_h($v['name_formal'] ?? '');
 	$temp_out.=$boldx.'&nbsp;</td><td >&nbsp;
 	<img '.createComIcon($root_path,'mans-gr.gif','0','',TRUE).'>&nbsp;';
 
 	//if ($aelems[l]!="") echo $aelems[l].', ';
 	//echo $aelems[f].'</b></a></td>';
-	if(in_array($v['nr'],$quicklist) && isset($DOC_1['name_last'])){$temp_out.='<a href="javascript:popinfo(\''.$ha['ha'.(date('d')-1)].'\',\''.$v['nr'].'\')" title="Klik per me shume info."><b>'.$DOC_1['name_last'].', '.$DOC_1['name_first'].'</b></a>'; }
+	if(in_array($v['nr'] ?? '',$quicklist) && isset($DOC_1['name_last']) && !empty($ha['ha'.($plan_day-1)])){$temp_out.='<a href="javascript:popinfo('.(int)$ha['ha'.($plan_day-1)].','.(int)($v['nr'] ?? 0).')" title="'.care2x_h($LDContactInfo ?? '').'"><b>'.care2x_h($DOC_1['name_last']).', '.care2x_h($DOC_1['name_first'] ?? '').'</b></a>'; }
 	$temp_out.='</td>
 	<td>';
-	if (isset($a['a'.(date('d')-1)]))
+	if (isset($a['a'.($plan_day-1)]))
 	{
-		$temp_out.=' <font color=red> '.$DOC_1['funk1'].'</font>';
-		if($DOC_1['inphone1']) $temp_out.=' / '.$DOC_1['inphone1'];
+		$temp_out.=' <font color=red> '.care2x_h($DOC_1['funk1'] ?? '').'</font>';
+		if(!empty($DOC_1['inphone1'])) $temp_out.=' / '.care2x_h($DOC_1['inphone1']);
 	}
 	$temp_out.='&nbsp;</td><td >
 	<img '.createComIcon($root_path,'mans-red.gif','0','',TRUE).'>&nbsp;';
 
-	if(in_array($v['nr'],$quicklist) && isset($DOC_2['name_last'])){$temp_out.='<a href="javascript:popinfo(\''.$hr['hr'.(date('d')-1)].'\',\''.$v['nr'].'\')" title="Klik per me shume info."><b>'.$DOC_2['name_last'].', '.$DOC_2['name_first'].'</b></a>';}
+	if(in_array($v['nr'] ?? '',$quicklist) && isset($DOC_2['name_last']) && !empty($hr['hr'.($plan_day-1)])){$temp_out.='<a href="javascript:popinfo('.(int)$hr['hr'.($plan_day-1)].','.(int)($v['nr'] ?? 0).')" title="'.care2x_h($LDContactInfo ?? '').'"><b>'.care2x_h($DOC_2['name_last']).', '.care2x_h($DOC_2['name_first'] ?? '').'</b></a>';}
 	$temp_out.='</td>
 	<td>';
-	if (isset($r['r'.(date('d')-1)]))
+	if (isset($r['r'.($plan_day-1)]))
 	{
-		$temp_out.=' <font color=red> '.$DOC_2['funk1'].'</font>';
-		if($DOC_2['inphone1']) $temp_out.=' / '.$DOC_2['inphone1'];
+		$temp_out.=' <font color=red> '.care2x_h($DOC_2['funk1'] ?? '').'</font>';
+		if(!empty($DOC_2['inphone1'])) $temp_out.=' / '.care2x_h($DOC_2['inphone1']);
 	}
 
 	$temp_out.='&nbsp;
-	</td><td >&nbsp; <a href="doctors-dienstplan.phpURLAPPEND&dept_nr='.$v['nr'].'&retpath=qview">
-	<button onClick="javascript:window.location.href=\'doctors-dienstplan.phpURLREDIRECTAPPEND&dept_nr='.$v['nr'].'&retpath=qview\'"><img '.createComIcon($root_path,'new_address.gif','0','absmiddle',FALSE).' alt="IMGALT" ><font size=1> SHOWBUTTON </font></button></a> </td></tr>';
+	</td><td >&nbsp; <a href="doctors-dienstplan.phpURLAPPEND&dept_nr='.(int)($v['nr'] ?? 0).'&retpath=qview">
+	<button onClick="javascript:window.location.href=\'doctors-dienstplan.phpURLREDIRECTAPPEND&dept_nr='.(int)($v['nr'] ?? 0).'&retpath=qview\'"><img '.createComIcon($root_path,'new_address.gif','0','absmiddle',FALSE).' alt="IMGALT" ><font size=1> SHOWBUTTON </font></button></a> </td></tr>';
 
 }
 # Save in cache
-if(!$force_no_cache || ($force_no_cache && !$is_cached)) $dept_obj->saveDBCache('DOCS_'.date('Y-m-d'),addslashes($temp_out));
+if(isset($dept_obj) && (!$force_no_cache || ($force_no_cache && !$is_cached))) $dept_obj->saveDBCache('DOCS_'.$plan_date,$temp_out);
 # Display list
 $temp_out=str_replace('URLAPPEND',URL_APPEND,$temp_out);
 $temp_out=str_replace('IMGALT',$LDShowActualPlan,$temp_out);
@@ -271,7 +298,7 @@ echo str_replace('URLREDIRECTAPPEND',URL_REDIRECT_APPEND,$temp_out);
 ?>
 </table>
 <p>
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseAlt ?>">
+<a href="<?php echo care2x_h($breakfile) ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?>
 </a>
 
 <?php

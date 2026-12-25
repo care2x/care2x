@@ -5,25 +5,37 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','stdpass.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if (!isset($logout)||!$logout) {header('Location:'.$root_path.'/language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 
-# Reset all login cookies
+# Logout (Stage 3): destroy the server-side session outright and
+# expire the session and login cookies, then go to the login page.
+# The confirm form posts logout=1; a bare hit without it also lands
+# on the login page instead of the old dead-end warning.
+$care2x_lang=(isset($lang) && preg_match('/^[a-z]{2}$/',$lang)) ? $lang : 'en';
 
-//setcookie('ck_login_pw'.$sid,'',0,'/');
-//setcookie('ck_login_userid'.$sid,'',0,'/');
-//setcookie('ck_login_username'.$sid,'',0,'/');
-setcookie('ck_login_logged'.$sid,'',0,'/');
-setcookie('ck_login_reset'.$sid,FALSE,0,'/');
+if(isset($logout) && $logout){
+	# Expire the per-module second-level user cookies (compat).
+	require($root_path.'include/core/inc_2level_reset.php');
+	foreach(array('ck_login_logged','ck_login_reset','ck_sid',
+		'ck_2level_sid') as $care2x_cookie){
+		care2x_set_cookie($care2x_cookie.$sid,'',time()-3600,'/');
+	}
+	# Destroy the session and expire its cookie.
+	$_SESSION=array();
+	if(session_status()===PHP_SESSION_ACTIVE){
+		$care2x_params=session_get_cookie_params();
+		setcookie(session_name(),'',array(
+			'expires'=>time()-3600,
+			'path'=>isset($care2x_params['path']) ? $care2x_params['path'] : '/',
+			'secure'=>care2x_is_https(),
+			'httponly'=>true,
+			'samesite'=>'Lax',
+		));
+		session_destroy();
+	}
+	header('Location: login.php?lang='.$care2x_lang.'&is_logged_out=1');
+	exit;
+}
 
-# Empty session login values
-$_SESSION['sess_login_userid']='';
-$_SESSION['sess_login_username']='';
-$_SESSION['department_nr']='';
-$_SESSION['sess_login_pw']='';
-$_SESSION['sess_user_name']='';
-#
-# Redirect to login page for eventual new login
-#
-header("location: login.php".URL_REDIRECT_APPEND."&is_logged_out=1");
+header('Location: login.php?lang='.$care2x_lang);
 exit;
 ?>

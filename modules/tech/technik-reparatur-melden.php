@@ -15,7 +15,7 @@ define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $breakfile='technik.php'.URL_APPEND;
-$returnfile=$_SESSION['sess_file_return'].URL_APPEND;
+$returnfile=($_SESSION['sess_file_return'] ?? '').URL_APPEND;
 $_SESSION['sess_file_return']=basename(__FILE__);
 
 //$db->debug=1;
@@ -44,25 +44,25 @@ if(isset($job)&&!empty($job)){
 							 )
 						VALUES
 						(
-							'".htmlspecialchars($_POST['dept'])."',
-							'".htmlspecialchars($_POST['job'])."',
-							'".htmlspecialchars($_POST['job_id'])."',
-							'".htmlspecialchars($_POST['reporter'])."',
-							'".htmlspecialchars($_POST['id'])."',
-							'".$_POST['tdate']."',
-							'".$_POST['ttime']."',
+							'".htmlspecialchars(($_POST['dept'] ?? ''))."',
+							'".htmlspecialchars(($_POST['job'] ?? ''))."',
+							'".htmlspecialchars(($_POST['job_id'] ?? ''))."',
+							'".htmlspecialchars(($_POST['reporter'] ?? ''))."',
+							'".htmlspecialchars(($_POST['id'] ?? ''))."',
+							'".($_POST['tdate'] ?? '')."',
+							'".($_POST['ttime'] ?? '')."',
 							'".date('YmdHis')."',
 							0,
 							'".date('Ymd')."',
 							'pending',
-							'Create ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n',
-							'".$_SESSION['sess_user_name']."',
+							'Create ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n',
+							'".($_SESSION['sess_user_name'] ?? '')."',
 							'".date('YmdHis')."'
 							)";
         $db->BeginTrans();
         $ok=$db->Execute($sql);
         if($ok && $db->CommitTrans()) {
-		    header("Location: technik-reparatur-empfang.php".URL_REDIRECT_APPEND."&dept=".$_POST['dept']."&reporter=".$_POST['reporter']."&tdate=".$_POST['tdate']."&ttime=".$_POST['ttime']);
+		    header("Location: technik-reparatur-empfang.php".URL_REDIRECT_APPEND."&dept=".($_POST['dept'] ?? '')."&reporter=".($_POST['reporter'] ?? '')."&tdate=".($_POST['tdate'] ?? '')."&ttime=".($_POST['ttime'] ?? ''));
 		    exit;
          } else {
 			$db->RollbackTrans();
@@ -160,8 +160,8 @@ $smarty->assign('sHiddenInputs','<input type="hidden" name="tdate" value="'.date
 	<input type="hidden" name="lang" value= "'.$lang.'">');
 
 
-$smarty->assign('pbSubmit','<input type="image"  '.createLDImgSrc($root_path,'abschic.gif','0','middle').'>');
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'cancel.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbSubmit',createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSend','Send')));
+$smarty->assign('pbCancel','<a href="'.$breakfile.'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'</a>');
 
 $smarty->assign('sRepairLink','<a href="technik-reparatur-anfordern.php'.URL_APPEND.'">'.$LDReRepairTxt.'</a>');
 $smarty->assign('sQuestionLink','<a href="technik-questions.php'.URL_APPEND.'">'.$LDQuestionsTxt.'</a>');

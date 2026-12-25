@@ -60,7 +60,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <tr valign=top>
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" height="30"><FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial">
 <STRONG> <?php echo "$LDIntraEmail - $LDOptions" ?></STRONG></FONT></td>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align=right><a href="javascript:history.back();"><img <?php echo createLDImgSrc($root_path,'back2.gif','0','absmiddle') ?> class="fadeOut" ></a><a href="javascript:gethelp()"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0','absmiddle') ?> class="fadeOut" ></a><a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0','absmiddle') ?> class="fadeOut" ></a></td>
+<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align=right><a href="javascript:history.back();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a href="javascript:gethelp()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 </tr>
 <tr valign=top >
 <td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
@@ -75,7 +75,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
   <a href="javascript:gethelp()">'.$LDHelp.'</a>|
   <a href="intra-email-pass.php'.URL_APPEND.'">'.$LDLogout.'</a></b>
   <hr color=#000080>
-   &nbsp; <FONT  color="#800000">'.$_COOKIE[$local_user.$sid].'</font>
+   &nbsp; <FONT  color="#800000">'.($_COOKIE[$local_user.$sid] ?? '').'</font>
    ';
 /* echo '
 <FONT face="Verdana,Helvetica,Arial" size=2>

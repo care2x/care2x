@@ -1,5 +1,5 @@
 <?php
-$returnfile=$_SESSION['sess_file_return'];
+$returnfile=($_SESSION['sess_file_return'] ?? '');
 
 require('./gui_bridge/default/gui_std_tags.php');
 
@@ -65,10 +65,9 @@ $calendar->load_files();
 </td>
 
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align="right">
-<a href="<?php echo $returnfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=show&type_nr='.$type_nr; ?>" ><img
-<?php echo createLDImgSrc($root_path,'back2.gif','0'); ?> <?php if($cfg['dhtml'])echo'class="fadeOut" ';?>><a
-href="javascript:gethelp('admission_how2new.php')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php
- echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWin ?>"   <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
+<a href="<?php echo $returnfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=show&type_nr='.$type_nr; ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?><a
+href="javascript:gethelp('admission_how2new.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php
+ echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </td>
 </tr>
 
@@ -107,7 +106,7 @@ echo $LDAdmitNr;
 </td>
 <td width="30%"  bgcolor="#ffffee"><FONT SIZE=-1  FACE="Arial" color="#800000">
 <?php
- echo ($_SESSION['sess_en']) ;
+ echo (($_SESSION['sess_en'] ?? '')) ;
 ?>
 </td>
 
@@ -214,7 +213,7 @@ if($mode=='show'){
 				</td>
 			    <td><FONT SIZE=-1  FACE="Arial" color="#000033"><?php if(!empty($row['therapy'])) echo substr($row['therapy'],0,$GLOBAL_CONFIG['medocs_text_preview_maxlen']).'<br>'; ?>
 
-				</td>    <td align="center"><a href="<?php echo $thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&encounter_nr='.$_SESSION['sess_en'].'&target='.$target.'&mode=details&type_nr='.$type_nr.'&nr='.$row['nr']; ?>"><img <?php echo createComIcon($root_path,'info3.gif','0'); ?>></a></td>
+				</td>    <td align="center"><a href="<?php echo $thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&encounter_nr='.($_SESSION['sess_en'] ?? '').'&target='.$target.'&mode=details&type_nr='.$type_nr.'&nr='.$row['nr']; ?>"><img <?php echo createComIcon($root_path,'info3.gif','0'); ?>></a></td>
 			    <td><FONT SIZE=-1  FACE="Arial"><?php if($row['personell_name']) echo $row['personell_name']; ?></td>
 			  </tr>
 
@@ -242,7 +241,7 @@ if($mode=='show'){
 
 	$TP_aux_notes=nl2br($row['aux_notes']);
 
-	if(stristr($row['short_notes'],'marre_keshille_mjekesore')) $TP_YesNo=$LDYes;
+	if((stristr($row['short_notes'],'marre_keshille_mjekesore')||stristr($row['short_notes'],'got_medical_advice'))) $TP_YesNo=$LDYes;
 		else $TP_YesNo=$LDNo;
 
 	$TP_diagnosis=nl2br($row['diagnosis']);
@@ -251,7 +250,7 @@ if($mode=='show'){
 	$TP_personell_name=$row['personell_name'];
 	# Load and output the template
 	$TP_form=$TP_obj->load('medocs/tp_medocs_showdata.htm');
-	eval("echo $TP_form;");
+	care2x_echo_template($TP_form,get_defined_vars());
 
 	# Create a new form
 }else {
@@ -267,22 +266,22 @@ if($mode=='show'){
 
 		$TP_img_calendar=createComIcon($root_path,'show-calendar.gif','0','absmiddle');
 
-		$TP_user_name=$_SESSION['sess_user_name'];
+		$TP_user_name=($_SESSION['sess_user_name'] ?? '');
 		# Load and output the template
 		$TP_form=$TP_obj->load('medocs/tp_medocs_newform.htm');
-		eval("echo $TP_form;");
+		care2x_echo_template($TP_form,get_defined_vars());
 	?>
-	<input type="hidden" name="encounter_nr" value="<?php echo $_SESSION['sess_en']; ?>">
-	<input type="hidden" name="pid" value="<?php echo $_SESSION['sess_pid']; ?>">
-	<input type="hidden" name="modify_id" value="<?php echo $_SESSION['sess_user_name']; ?>">
-	<input type="hidden" name="create_id" value="<?php echo $_SESSION['sess_user_name']; ?>">
+	<input type="hidden" name="encounter_nr" value="<?php echo ($_SESSION['sess_en'] ?? ''); ?>">
+	<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">
+	<input type="hidden" name="modify_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">
+	<input type="hidden" name="create_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">
 	<input type="hidden" name="create_time" value="null">
 	<input type="hidden" name="mode" value="create">
 	<input type="hidden" name="target" value="<?php echo $target; ?>">
 	<input type="hidden" name="edit" value="<?php echo $edit; ?>">
 	<input type="hidden" name="is_discharged" value="<?php echo $is_discharged; ?>">
-	<input type="hidden" name="history" value="Created: <?php echo date('Y-m-d H:i:s'); ?> : <?php echo $_SESSION['sess_user_name']."\n"; ?>">
-	<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+	<input type="hidden" name="history" value="Created: <?php echo date('Y-m-d H:i:s'); ?> : <?php echo ($_SESSION['sess_user_name'] ?? '')."\n"; ?>">
+	<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 	</form>
 	<?php
@@ -293,7 +292,7 @@ if(($mode=='show'||$mode=='details')&&!$is_discharged){
 
 <p>
 <img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
-<a href="<?php echo $thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&encounter_nr='.$_SESSION['sess_en'].'&target='.$target.'&mode=new&type_nr='.$type_nr; ?>">
+<a href="<?php echo $thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&encounter_nr='.($_SESSION['sess_en'] ?? '').'&target='.$target.'&mode=new&type_nr='.$type_nr; ?>">
 <?php echo $LDEnterNewRecord; ?>
 </a><br>
 <?php
@@ -301,7 +300,7 @@ if(($mode=='show'||$mode=='details')&&!$is_discharged){
 if(($mode!='show'&&!$nolist) ||($mode=='show'&&$nolist&&$rows>1)){
 ?>
 <img <?php echo createComIcon($root_path,'l-arrowgrnlrg.gif','0','absmiddle'); ?>>
-<a href="<?php echo $thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&encounter_nr='.$_SESSION['sess_en'].'&target='.$target.'&mode=show&type_nr='.$type_nr; ?>">
+<a href="<?php echo $thisfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&encounter_nr='.($_SESSION['sess_en'] ?? '').'&target='.$target.'&mode=show&type_nr='.$type_nr; ?>">
 <?php echo $LDShowDocList; ?>
 </a>
 <?php
@@ -335,7 +334,7 @@ if($parent_admit) {
 </table>
 <ul>
 <p>
-<a href="<?php echo $breakfile?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+<a href="<?php echo $breakfile?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>
 
 <p>
 </ul>

@@ -1,7 +1,7 @@
 <?php
 if($parent_admit) $bgimg='tableHeaderbg3.gif';
 	else $bgimg='tableHeaderbg_gr.gif';
-$tbg= 'background="'.$root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg.'"';
+$tbg= 'background=\"'.care2x_h($root_path.'gui/img/common/'.$theme_com_icon.'/'.$bgimg).'\"';
 ?>
 <table border=0 cellpadding=4 cellspacing=1 width=100%>
   <tr bgcolor="#f6f6f6">
@@ -20,12 +20,12 @@ while($row=$result->FetchRow()){
 ?>
 
 
-  <tr  bgcolor="<?php echo $bgc; ?>"  valign="top">
-    <td><FONT SIZE=-1  FACE="Arial"><?php if(!empty($row['date'])) echo @formatDate2Local($row['date'],$date_format); ?></td>
-    <td><FONT SIZE=-1  FACE="Arial" color="#000033"><?php echo $row['notes']; ?></td>
+  <tr  bgcolor="<?php echo care2x_h($bgc); ?>"  valign="top">
+    <td><FONT SIZE=-1  FACE="Arial"><?php if(!empty($row['date'])) echo care2x_h(@formatDate2Local($row['date'],$date_format)); ?></td>
+    <td><FONT SIZE=-1  FACE="Arial" color="#000033"><?php echo care2x_h($row['notes']); ?></td>
     <td align="center"><a href="#"><img <?php echo createComIcon($root_path,'info3.gif','0'); ?>></a></td>
-    <td><FONT SIZE=-1  FACE="Arial"><?php if($row['staff_nr']) echo $row['staff_nr']; ?></td>
-    <td><FONT SIZE=-1  FACE="Arial"><?php echo $_SESSION['sess_full_en']; ?></td>
+    <td><FONT SIZE=-1  FACE="Arial"><?php if($row['staff_nr']) echo care2x_h($row['staff_nr']); ?></td>
+    <td><FONT SIZE=-1  FACE="Arial"><?php echo (care2x_h($_SESSION['sess_full_en'] ?? '')); ?></td>
   </tr>
 
 <?php
@@ -33,7 +33,4 @@ while($row=$result->FetchRow()){
 ?>
 </table>
 <p>
-<img <?php echo createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle'); ?>>
-<a href="<?php echo $thisfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=new&type_nr='.$type_nr; ?>">
-<?php echo $LDEnterNewRecord; ?>
-</a>
+<?php echo createCssButton($LDEnterNewRecord,$thisfile.URL_APPEND.'&pid='.((int)($_SESSION['sess_pid'] ?? '')).'&target='.rawurlencode((string)($target ?? '')).'&mode=new&type_nr='.(int)($type_nr)); ?>

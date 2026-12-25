@@ -1,6 +1,11 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$n_error = $n_error ?? '';
+$pass = $pass ?? '';
+$title = $title ?? '';
+$mode = $mode ?? '';
+$passtag = $passtag ?? 0;
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -18,6 +23,8 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
 $thisfile=basename(__FILE__);
 
+$n = $n ?? '';
+$n2 = $n2 ?? '';
 if($n==$n2)
 {
 	$screenall=1;
@@ -27,7 +34,7 @@ if($n==$n2)
 }
 else $n_error=1;
 
-if(!isset($userid)) $userid=$_SESSION['sess_user_name'];
+if(!isset($userid)) $userid=($_SESSION['sess_user_name'] ?? '');
 
 # Start Smarty templating here
  /**
@@ -103,7 +110,7 @@ ob_start();
 {
 echo '<FONT  class="warnprompt">';
 
-$errbuf=$title;
+$errbuf=($title ?? '');
 
 switch($passtag)
 {
@@ -169,7 +176,7 @@ echo '</FONT><p>';
 
 <p>
 
-<a href="<?php echo $breakfile; ?>"><img <?php if($mode=='pwchg') echo createLDImgSrc($root_path,'close2.gif','0'); else echo createLDImgSrc($root_path,'cancel.gif','0'); ?>>
+<a href="<?php echo $breakfile; ?>"><?php echo createCssButton($mode=='pwchg'?care2xLangLabel($root_path,$lang,'actions','LDClose','Close'):care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?>
 </a>
 
 </ul>

@@ -103,9 +103,9 @@ class OPRoom extends Core {
 	* @return boolean
 	*/
 	function ORNrExists($rm_nr){
-		return $this->_RecordExists("type_nr=2 AND room_nr=$rm_nr");
+		return $this->_RecordExists("type_nr=2 AND room_nr=?",array($rm_nr));
 		/*
-		if($this->_RecordExists("type_nr=2 AND room_nr=$rm_nr")){
+		if($this->_RecordExists("type_nr=2 AND room_nr=?",array($rm_nr))){
 			return true;
 		}else{return false;}
 		*/
@@ -140,10 +140,9 @@ class OPRoom extends Core {
 						 FROM $this->tb_room AS o
 						 			LEFT JOIN $this->tb_ward AS w ON o.ward_nr=w.nr
 									LEFT JOIN $this->tb_dept AS d ON o.dept_nr=d.nr";
-		if($rec_key) $this->sql.=" WHERE o.nr=$nr AND o.type_nr=$this->OR_typenr";
-			else $this->sql.=" WHERE o.room_nr=$nr AND o.type_nr=$this->OR_typenr";
-		//echo $this->sql;
-	    if ($this->res['oi']=$db->Execute($this->sql)) {
+		$col=$rec_key ? 'o.nr' : 'o.room_nr';
+		$this->sql.=" WHERE $col=? AND o.type_nr=?";
+	    if ($this->res['oi']=$db->Execute($this->sql,array((int)$nr,(int)$this->OR_typenr))) {
 		    if ($this->res['oi']->RecordCount()) {
 		        return $this->res['oi'];
 			}else{return false;}
@@ -176,22 +175,23 @@ class OPRoom extends Core {
 	function AllORInfo($sort='',$cond=''){
 	    global $db;
 
-		if(empty($sort)) $sort=" ORDER BY room_nr";
-			else $sort=" ORDER BY $sort";
-
-		if(empty($cond)) $cond='';
+		$sort_parts=preg_split('/\s+/',trim((string)$sort));
+		if(!in_array($sort_parts[0] ?? '',array('nr','room_nr','ward_nr','dept_nr','name','type_nr'),true)) $sort_parts=array('room_nr');
+		$sort=" ORDER BY ".$sort_parts[0].((strtoupper($sort_parts[1] ?? '')==='DESC')?' DESC':'');
+		# $cond: code-side fragment only, shape-validated.
+		if(!preg_match('/^[a-z0-9_.]+\s*(=|<>|!=|<|>|<=|>=)\s*(\?|-?[0-9]+|\'[a-z0-9_ \-]*\')$/i',trim((string)$cond))) $cond='';
 
 		$this->sql="SELECT o.*, w.ward_id, w.name AS wardname, d.name_formal AS deptname, d.name_short AS deptshort, d.LD_var AS \"LD_var\"
 						 FROM $this->tb_room AS o
 						 			LEFT JOIN $this->tb_ward AS w ON o.ward_nr=w.nr
 									LEFT JOIN $this->tb_dept AS d ON o.dept_nr=d.nr
-						WHERE o.type_nr=$this->OR_typenr";
+						WHERE o.type_nr=?";
 
 		if(!empty($cond)) $this->sql.=" AND $cond";
 
 		$this->sql.=" $sort";
 
-		if ($this->res['aaoi']=$db->Execute($this->sql)) {
+		if ($this->res['aaoi']=$db->Execute($this->sql,array((int)$this->OR_typenr))) {
 		    if ($this->rec_count=$this->res['aaoi']->RecordCount()) {
 		        return $this->res['aaoi'];
 			}else{return false;}
@@ -234,18 +234,18 @@ class OPRoom extends Core {
 	*/
 	function LastORNr(){
 		global $db;
+		$row = $row ?? array();
 		$row;
 		if($this->is_allpreloaded){
 			$row=$this->allpreloaded_OR->FetchRow();
-			# Reset the pointer
 			$this->allpreloaded_OR->MoveFirst();
-			return $row['room_nr'];
+			return is_array($row) ? ($row['room_nr'] ?? false) : false;
 		}else{
-			$this->sql="SELECT MAX(room_nr) AS max_nr FROM $this->tb_room WHERE type_nr=$this->OR_typenr";
-			if ($this->result=$db->Execute($this->sql)) {
+			$this->sql="SELECT MAX(room_nr) AS max_nr FROM $this->tb_room WHERE type_nr=?";
+			if ($this->result=$db->Execute($this->sql,array((int)$this->OR_typenr))) {
 		   		if ($this->rec_count=$this->result->RecordCount()) {
 		        	$row=$this->result->FetchRow();
-					return $row['max_nr'];
+					return is_array($row) ? ($row['max_nr'] ?? false) : false;
 				}else{return false;}
 			}else{return false;}
 		}

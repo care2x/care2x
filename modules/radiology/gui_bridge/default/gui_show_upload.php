@@ -1,5 +1,11 @@
 <?php
-$returnfile=$_SESSION['sess_file_return'];
+$returnfile=($_SESSION['sess_file_return'] ?? '');
+$type_nr=$type_nr ?? '';
+$nr=$nr ?? '';
+$LDBloodGroup=$LDBloodGroup ?? 'Blood group';
+$is_discharged=$is_discharged ?? '';
+$parent_admit=$parent_admit ?? '';
+$current_encounter=$current_encounter ?? '';
 
 # Start Smarty templating here
  /**
@@ -16,7 +22,7 @@ $returnfile=$_SESSION['sess_file_return'];
  $smarty->assign('sToolbarTitle',$page_title);
 
   # hide back button
- $smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=show&type_nr='.$type_nr);
+ $smarty->assign('pbBack',$returnfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=show&type_nr='.$type_nr);
 
  # href for help button
  $smarty->assign('pbHelp',"javascript:gethelp('dicom_upload.php','$rows')");
@@ -30,7 +36,7 @@ $returnfile=$_SESSION['sess_file_return'];
  # Create select viewer button
 
  $smarty->assign('pbAux1',"javascript:popSelectDicomViewer('$sid','$lang')");
- $smarty->assign('gifAux1',createLDImgSrc($root_path,'select_viewer.gif','0'));
+ $smarty->assign('sAux1Button',createCssButton(($LDSelectViewer ?? care2xLangLabel($root_path,$lang,'radio','LDSelectViewer','Select viewer')),"javascript:popSelectDicomViewer('$sid','$lang')",array('class'=>'care2x-btn-titlebar','title'=>($LDSelectViewerTxt ?? ''))));
 
  # Collect extra javascript code
 
@@ -71,7 +77,7 @@ function popRecordHistory(table,pid) {
 function chkform(d) {
 	var r=false;
 	for(i=0; i<<?php echo $maxpic ?>;i++){
-		eval("if(d.f"+i+".value!=''){ r=true;}");
+		if(d["f"+i].value!=''){r=true;}
 	}
 	if(r) return true;
 		else return false;
@@ -289,7 +295,7 @@ if($mode=='show'){
 
 		$i=1;
 
-		foreach( as =>){
+		foreach($files as $x=>$v){
 
 			echo'
 		 		<tr>
@@ -354,20 +360,20 @@ for($i=0;$i<$maxpic;$i++){
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="maxpic" value="<?php echo $maxpic; ?>">
-<input type="hidden" name="pid" value="<?php echo $_SESSION['sess_pid']; ?>">
-<!-- <input type="hidden" name="modify_id" value="<?php echo $_SESSION['sess_user_name']; ?>">
-<input type="hidden" name="create_id" value="<?php echo $_SESSION['sess_user_name']; ?>">
+<input type="hidden" name="pid" value="<?php echo ($_SESSION['sess_pid'] ?? ''); ?>">
+<!-- <input type="hidden" name="modify_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">
+<input type="hidden" name="create_id" value="<?php echo ($_SESSION['sess_user_name'] ?? ''); ?>">
 <input type="hidden" name="create_time" value="null">
  -->
  <input type="hidden" name="mode" value="create">
 <input type="hidden" name="target" value="<?php echo $target; ?>">
 <input type="hidden" name="edit" value="<?php echo $edit; ?>">
 
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 
 
 <!-- <input type="hidden" name="is_discharged" value="<?php echo $is_discharged; ?>">
-<input type="hidden" name="history" value="Created: <?php echo date('Y-m-d H:i:s'); ?> : <?php echo $_SESSION['sess_user_name']."\n"; ?>">
+<input type="hidden" name="history" value="Created: <?php echo date('Y-m-d H:i:s'); ?> : <?php echo ($_SESSION['sess_user_name'] ?? '')."\n"; ?>">
  -->
 <?php
 }
@@ -388,7 +394,7 @@ for($i=0;$i<$maxpic;$i++){
 if($parent_admit) {
 	include('./include/bottom_controls_admission_options.inc.php');
 }else{
-	include('./include/bottom_controls_registration_options.inc.php');
+	include($root_path.'modules/registration_admission/include/bottom_controls_registration_options.inc.php');
 }
 ?>
 

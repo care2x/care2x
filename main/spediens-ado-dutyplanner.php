@@ -24,6 +24,7 @@ $breakfile='spediens-ado.php'.URL_APPEND;
 if(!isset($dept_nr)||!$dept_nr) $dept_nr=5;
 $saal='exclude';
 
+$mondir = $mondir ?? '';
 if(($mondir)&&($month))
 {
 	if($mondir<0)
@@ -47,9 +48,11 @@ if(($mondir)&&($month))
 }
 else
 {
-	if($year=="") $year=date(Y);
-	if(!$month) $month=date(m);
-	//if(!$day) $day=date(d);
+	$year = $year ?? '';
+	if($year=="") $year=date('Y');
+	$month = $month ?? '';
+	if(!$month) $month=date('m');
+	//if(!$day) $day=date('d');
 }
 
 /* Establish db connection */
@@ -87,13 +90,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 			COLOR="<?php echo $cfg['top_txtcolor']; ?>" SIZE=+2 FACE="Arial"> <STRONG>
 		&nbsp;<?php echo $LDDutyPlanOrg ?></STRONG></FONT></td>
 		<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align=right
-			height="35"><a href="javascript:history.back();"><img
-			<?php echo createLDImgSrc($root_path,'back2.gif','0','absmiddle') ?>
-			style="filter: alpha(opacity = 70)" class="fadeOut" /></a><a href="javascript:gethelp()"><img
-			<?php echo createLDImgSrc($root_path,'hilfe-r.gif','0','absmiddle') ?>
-			style="filter: alpha(opacity = 70)" class="fadeOut"/></a><a href="<?php echo $breakfile ?>"><img
-			<?php echo createLDImgSrc($root_path,'close2.gif','0','absmiddle') ?>
-			style="filter: alpha(opacity = 70)" class="fadeOut" /></a></td>
+			height="35"><a href="javascript:history.back();"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a href="javascript:gethelp()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 	</tr>
 	<tr valign=top>
 		<td bgcolor=<?php echo $cfg['body_bgcolor']; ?> valign=top colspan=2>
@@ -155,6 +152,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 				}
 				echo '</tr>';
 
+				$datafound = $datafound ?? '';
 				if($datafound)
 				{
 					while($persons=$pers_row->FetchRow())
@@ -193,6 +191,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 				echo '
 	  <tr>
     <td bgcolor="#f6f6f6" align=right><FONT face="Verdana,Helvetica,Arial" size=2>'.$LDTotal.'</td>';
+				$p = $p ?? '';
 				for ($q=1,$tn=$daytag;$q<$p;$q++,$tn++)
 				{
 					if($tn==7) $tn=0;
@@ -214,9 +213,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 		</table>
 
 		<p><br>
-		<a href="<?php echo $breakfile ?>"><img
-		<?php echo createLDImgSrc($root_path,'cancel.gif','0','middle') ?>
-			alt="<?php echo $LDCancel ?>"></a>
+		<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 		</FONT>
 		<p></td>

@@ -21,7 +21,7 @@ require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $GLOBAL_CONFIG=array();
 
 $thisfile=basename(__FILE__);
-if($_COOKIE['ck_login_logged'.$sid]) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
+if(($_COOKIE['ck_login_logged'.$sid] ?? '')) $breakfile=$root_path.'main/spediens.php'.URL_APPEND;
 	else $breakfile='personell_admin_pass.php'.URL_APPEND.'&target='.$target;
 
 $personell_obj=new Personell();
@@ -40,8 +40,8 @@ $default_photo_path='uploads/photos/registration';
 $photo_filename='nopic';
 
 #Check whether the origin is phone directory and if session personnel nr. is ok
-if($_SESSION['sess_user_origin']=='phonedir'&&$_SESSION['sess_personell_nr']){
-	$personell_nr=$_SESSION['sess_personell_nr'];
+if(($_SESSION['sess_user_origin'] ?? '')=='phonedir'&&($_SESSION['sess_personell_nr'] ?? '')){
+	$personell_nr=($_SESSION['sess_personell_nr'] ?? '');
 }else{
 	$_SESSION['sess_personell_nr']=$personell_nr;
 }
@@ -49,23 +49,23 @@ if($_SESSION['sess_user_origin']=='phonedir'&&$_SESSION['sess_personell_nr']){
 	//if(!empty($GLOBAL_CONFIG['patient_financial_class_single_result'])) $encounter_obj->setSingleResult(true);
 	$personell_obj->loadPersonellData($personell_nr);
 	if($personell_obj->is_loaded) {
-		$row=&$personell_obj->personell_data;
+		$row=$personell_obj->personell_data;
 
 		//load data
-		//foreach( as =>) {${$x}=$v;}
-		extract($row);
+		//foreach($row as $x=>$v) {${$x}=$v;}
+		extract(is_array($row ?? null) ? $row : array());
 
-		//$insurance_class=&$encounter_obj->getInsuranceClassInfo($insurance_class_nr);
-		//$encounter_class=&$encounter_obj->getEncounterClassInfo($encounter_class_nr);
+		//$insurance_class=$encounter_obj->getInsuranceClassInfo($insurance_class_nr);
+		//$encounter_class=$encounter_obj->getEncounterClassInfo($encounter_class_nr);
 
-		//if($data_obj=&$person_obj->getAllInfoObject($pid))
+		//if($data_obj=$person_obj->getAllInfoObject($pid))
 /*		$list='title,name_first,name_last,name_2,name_3,name_middle,name_maiden,name_others,date_birth,
 		         sex,addr_str,addr_str_nr,addr_zip,addr_citytown_nr,photo_filename';
 
 		$person_obj->setPID($pid);
-		if($row=&$person_obj->getValueByList($list))
+		if($row=$person_obj->getValueByList($list))
 		{
-			foreach( as =>)	${$x}=$v;
+			foreach($row as $x=>$v)	${$x}=$v;
 		}
 
 		$addr_citytown_name=$person_obj->CityTownName($addr_citytown_nr);

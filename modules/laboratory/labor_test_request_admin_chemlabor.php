@@ -58,26 +58,22 @@ $enc_obj = new Encounter ( );
 
 if (! isset ( $mode ))
 	$mode = '';
+if($mode==='done') care2x_require_csrf_token();
 
 switch ($mode) {
 	case 'done' :
-		$sql = "UPDATE care_test_request_" . $subtarget . "
-				SET status = 'done',
-						history=" . $enc_obj->ConcatHistory ( "Done: " . date ( 'Y-m-d H:i:s' ) . " = " . $_SESSION ['sess_user_name'] . "\n" ) . ",
-						modify_id = '" . $_SESSION ['sess_user_name'] . "',
-						modify_time = '" . date ( 'YmdHis' ) . "'
-				WHERE batch_nr = '" . $batch_nr . "'";
+		$sql = "UPDATE care_test_request_" . $subtarget . " SET status='done', history=CONCAT(history,?), modify_id=?, modify_time=? WHERE batch_nr=?";
+		$sql_params = array("Done: ".date('Y-m-d H:i:s')." = ".($_SESSION['sess_user_name'] ?? '')."\n",($_SESSION['sess_user_name'] ?? ''),date('YmdHis'),$batch_nr);
 
-		if ($ergebnis = $enc_obj->Transact ( $sql )) {
+		if ($ergebnis = $enc_obj->Transact ( $sql, $sql_params )) {
 			include_once ('includes/inc_diagnostics_report_fx.php');
-			//echo $sql;
-			/* If the findings are saved, signal the availability of report
+						/* If the findings are saved, signal the availability of report
 									*/
 			signalNewDiagnosticsReportEvent ( '', 'labor_test_request_printpop.php' );
 			header ( "location:" . $thisfile . URL_REDIRECT_APPEND . "&edit=$edit&pn=$pn&user_origin=$user_origin&status=$status&target=$target&subtarget=$subtarget&noresize=$noresize" );
 			exit ();
 		} else {
-			echo "<p>$sql<p>$LDDbNoSave";
+			echo "<p>$LDDbNoSave";
 			$mode = "";
 		}
 		break;
@@ -88,7 +84,7 @@ switch ($mode) {
 if (!$mode) {/* Get the pending test requests */
 	$sql = "SELECT batch_nr,encounter_nr,send_date,dept_nr,room_nr FROM care_test_request_" . $subtarget . "
 			WHERE (status='pending' OR status='') ORDER BY  send_date DESC";
-	if ($requests = $db->Execute ( $sql )) {
+	if ($requests = $db->Execute ( $sql, array() )) {
 		/* If request is available, load the date format functions */
 		require_once ($root_path . 'include/core/inc_date_format_functions.php');
 
@@ -100,7 +96,7 @@ if (!$mode) {/* Get the pending test requests */
 			$batch_nr = $test_request ['batch_nr'];
 		}
 	} else {
-		echo "<p>$sql<p>$LDDbNoRead";
+		echo "<p>$LDDbNoRead";
 		exit ();
 	}
 	$mode = "show";
@@ -131,9 +127,9 @@ if ($batchrows && $pn) {
 		$sql = "SELECT * FROM care_test_request_" . $subtarget . " ";
 		$sql .= "INNER JOIN care_test_request_" . $subtarget_sub . " ON ";
 		$sql .= "( care_test_request_" . $subtarget . ".batch_nr = care_test_request_" . $subtarget_sub . ".batch_nr) ";
-		$sql .= "WHERE care_test_request_" . $subtarget . ".batch_nr='" . $batch_nr . "'";
+		$sql .= "WHERE care_test_request_" . $subtarget . ".batch_nr=?";
 
-		if ($ergebnis = $db->Execute ( $sql )) {
+		if ($ergebnis = $db->Execute ( $sql, array($batch_nr) )) {
 			//if ($editable_rows = $ergebnis->RecordCount ()) {
 				while ( !$ergebnis->EOF ) {
 					$stored_param[$ergebnis->fields['paramater_name']] = $ergebnis->fields['parameter_value'];
@@ -144,7 +140,7 @@ if ($batchrows && $pn) {
 				$edit_form = 1;
 			//}
 		} else {
-			echo "<p>$sql<p>$LDDbNoRead";
+			echo "<p>$LDDbNoRead";
 		}
 	}
 }
@@ -221,8 +217,8 @@ function loadM(fn)
 
 function setM(m)
 {
-    eval("marker=document.images."+m);
-	eval("element=document."+form_name+"."+m);
+    marker=document.images[m];
+	element=document[form_name][m];
 
     if(marker.src!=mFilled.src)
 	{
@@ -246,7 +242,7 @@ function setThis(prep,elem,begin,end,step)
      x=prep + i;
      if(elem!=i)
      {
-       eval("marker=document.images."+x);
+       marker=document.images[x];
 	   if(marker.src==mFilled.src)  setM(x);
      }
   }
@@ -267,18 +263,18 @@ function sendLater()
 function printOut()
 {
 	urlholder="labor_test_request_printpop.php?sid=<?php
-	echo $sid?>&lang=<?php
-	echo $lang?>&user_origin=<?php
-	echo $user_origin?>&target=<?php
-	echo $target?>&subtarget=<?php
-	echo $subtarget?>&batch_nr=<?php
-	echo isset($batch_nr)?$batch_nr:''?>&pn=<?php
-	echo isset($stored_request['encounter_nr'])?$stored_request['encounter_nr']:''?>";
+	echo rawurlencode((string)($sid))?>&lang=<?php
+	echo rawurlencode((string)($lang))?>&user_origin=<?php
+	echo rawurlencode((string)($user_origin))?>&target=<?php
+	echo rawurlencode((string)($target))?>&subtarget=<?php
+	echo rawurlencode((string)($subtarget))?>&batch_nr=<?php
+	echo isset($batch_nr)?rawurlencode((string)($batch_nr)):''?>&pn=<?php
+	echo isset($stored_request['encounter_nr'])?rawurlencode((string)($stored_request['encounter_nr'])):''?>";
 	testprintout<?php
-	echo $sid?>=window.open(urlholder,"testprintout<?php
-	echo $sid?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	echo care2x_h($sid)?>=window.open(urlholder,"testprintout<?php
+	echo care2x_h($sid)?>","width=800,height=600,menubar=no,resizable=yes,scrollbars=yes");
     //testprintout<?php
-				echo $sid?>.print();
+				echo care2x_h($sid)?>.print();
 }
 
 <?php
@@ -318,49 +314,25 @@ if ($batchrows) {
 	?>
 		</td>
 		<!-- right block for the form -->
-		<td><!-- Here begins the form  --> <a href="javascript:printOut()"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'printout.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDPrintOut?>"></a> <a
+		<td><!-- Here begins the form  --> <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a> <a
 			href="<?php
-	echo 'labor_datainput.php' . URL_APPEND . '&encounter_nr=' . $pn . '&job_id=' . $batch_nr . '&mode=' . $mode . '&update=0&user_origin=lab_mgmt';
-	?>"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'enterresults.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDEnterResult?>"></a> <a
+	echo 'labor_datainput.php' . URL_APPEND . '&encounter_nr=' . care2x_h(rawurlencode((string)($pn))) . '&job_id=' . care2x_h(rawurlencode((string)($batch_nr))) . '&mode=' . care2x_h(rawurlencode((string)($mode))) . '&update=0&user_origin=lab_mgmt';
+	?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a> <a
 			href="<?php
-	echo $thisfile . URL_APPEND . "&edit=" . $edit . "&mode=done&target=" . $target . "&subtarget=" . $subtarget . "&batch_nr=" . $batch_nr . "&pn=" . $pn . "&formtitle=" . $formtitle . "&user_origin=" . $user_origin . "&noresize=" . $noresize;
-	?>"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'done.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDDone?>"></a>
+	echo $thisfile . URL_APPEND . "&edit=" . care2x_h(rawurlencode((string)($edit))) . "&mode=done&care2x_csrf_token=".care2x_csrf_token()."&target=" . care2x_h(rawurlencode((string)($target))) . "&subtarget=" . care2x_h(rawurlencode((string)($subtarget))) . "&batch_nr=" . care2x_h(rawurlencode((string)($batch_nr))) . "&pn=" . care2x_h(rawurlencode((string)($pn))) . "&formtitle=" . care2x_h(rawurlencode((string)($formtitle))) . "&user_origin=" . care2x_h(rawurlencode((string)($user_origin))) . "&noresize=" . care2x_h(rawurlencode((string)($noresize)));
+	?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))); ?></a>
 
 <?php
 	require_once ('includes/inc_test_request_printout_chemlabor.php');
 	?>
 
-     <a href="javascript:printOut()"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'printout.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDPrintOut?>"></a> <a
+     <a href="javascript:printOut()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDPrint','Print'),'',array('title'=>($LDPrintOut ?? ''))); ?></a> <a
 			href="<?php
-	echo 'labor_datainput.php' . URL_APPEND . '&encounter_nr=' . $pn . '&job_id=' . $batch_nr . '&mode=' . $mode . '&update=1&user_origin=lab_mgmt';
-	?>"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'enterresults.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDEnterResult?>"></a> <a
+	echo 'labor_datainput.php' . URL_APPEND . '&encounter_nr=' . care2x_h(rawurlencode((string)($pn))) . '&job_id=' . care2x_h(rawurlencode((string)($batch_nr))) . '&mode=' . care2x_h(rawurlencode((string)($mode))) . '&update=1&user_origin=lab_mgmt';
+	?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDEnterResult','Enter result'),'',array('title'=>($LDEnterResult ?? ''))); ?></a> <a
 			href="<?php
-	echo $thisfile . URL_APPEND . "&edit=" . $edit . "&mode=done&target=" . $target . "&subtarget=" . $subtarget . "&batch_nr=" . $batch_nr . "&pn=" . $pn . "&formtitle=" . $formtitle . "&user_origin=" . $user_origin . "&noresize=" . $noresize;
-	?>"><img
-			<?php
-	echo createLDImgSrc ( $root_path, 'done.gif', '0', 'absmiddle' )?>
-			alt="<?php
-	echo $LDDone?>"></a></td>
+	echo $thisfile . URL_APPEND . "&edit=" . care2x_h(rawurlencode((string)($edit))) . "&mode=done&care2x_csrf_token=".care2x_csrf_token()."&target=" . care2x_h(rawurlencode((string)($target))) . "&subtarget=" . care2x_h(rawurlencode((string)($subtarget))) . "&batch_nr=" . care2x_h(rawurlencode((string)($batch_nr))) . "&pn=" . care2x_h(rawurlencode((string)($pn))) . "&formtitle=" . care2x_h(rawurlencode((string)($formtitle))) . "&user_origin=" . care2x_h(rawurlencode((string)($user_origin))) . "&noresize=" . care2x_h(rawurlencode((string)($noresize)));
+	?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDdone','Done'),'',array('title'=>($LDDone ?? ''))); ?></a></td>
 	</tr>
 </table>
 
@@ -373,9 +345,7 @@ if ($batchrows) {
 <font size=3 face="verdana,arial" color="#990000"><b><?php
 	echo $LDNoPendingRequest?></b></font>
 <p><a href="<?php
-	echo $breakfile?>"><img
-	<?php
-	echo createLDImgSrc ( $root_path, 'back2.gif', '0' )?>></a>
+	echo $breakfile?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 <?php
 }
 

@@ -23,7 +23,7 @@ if(empty($_COOKIE[$local_user.$sid])){
 /**
 * Set default values if not available from url
 */
-if (!isset($station)||empty($station)) { $station=$_SESSION['sess_nursing_station'];} # Default station must be set here !!
+if (!isset($station)||empty($station)) { $station=($_SESSION['sess_nursing_station'] ?? '');} # Default station must be set here !!
 if(!isset($pday)||empty($pday)) $pday=date('d');
 if(!isset($pmonth)||empty($pmonth)) $pmonth=date('m');
 if(!isset($pyear)||empty($pyear)) $pyear=date('Y');
@@ -39,6 +39,7 @@ require_once($root_path.'include/care_api_classes/class_ward.php');
 $ward_obj= new Ward;
 
 if(isset($mode)&&($mode=='transferbed'||$mode=='transferward')){
+	care2x_require_csrf_token(); # Stage 5: GET transfer requires token
 
 	$date=date('Y-m-d');
 	$time=date('H:i:s');
@@ -98,8 +99,8 @@ td.vn { font-family:verdana,arial; color:#000088; font-size:10}
 </style>
 </HEAD>
 
-<BODY bgcolor=<?php echo $cfg['body_bgcolor']; ?> topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
-<?php if (!$cfg['dhtml']){ echo 'link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<BODY bgcolor=<?php echo care2x_h($cfg['body_bgcolor']); ?> topmargin=0 leftmargin=0 marginwidth=0 marginheight=0
+<?php if (!$cfg['dhtml']){ echo 'link='.care2x_h($cfg['idx_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['idx_txtcolor']); } ?>>
 
 <table border=0>
   <tr>

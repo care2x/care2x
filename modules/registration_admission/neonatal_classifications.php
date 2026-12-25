@@ -26,7 +26,7 @@ function process(d) {
 	clo=false;
 	wd=window.opener.document.report.classification;
 	for(i = 0; i<<?php echo $rows ?>; i++){
-		eval("if(d.c"+i+".checked) {wd.value=wd.value + d.c"+i+".value + \"\\n\"; clo=true;}");
+		if(d["c"+i].checked){wd.value=wd.value+d["c"+i].value+"\n";clo=true;}
 
 	}
 	if(clo) window.close();
@@ -63,7 +63,7 @@ function process(d) {
 	 while($row=$classif->FetchRow()){
 	 	if(isset(${$row['LD_var']})&&!empty(${$row['LD_var']})) $buffer= ${$row['LD_var']};
 			else $buffer= $row['name'];
-	 	echo '<nobr><input type="checkbox" name="c'.$c.'" value="'.$buffer.'">&nbsp;'.$buffer.'</nobr><br>
+	 	echo '<nobr><input type="checkbox" name="c'.$c.'" value="'.care2x_h($buffer).'">&nbsp;'.care2x_h($buffer).'</nobr><br>
 		';
 		$c++;
 	}
@@ -78,8 +78,8 @@ function process(d) {
 	</td>
   </tr>
 </table>
- 	<input type="submit" value="<?php echo $LDOk ?>">
-  <input type="button" value="<?php echo $LDClose ?>" onClick="window.close()">
+ 	<?php echo createCssSubmitButton($LDOk); ?>
+  <?php echo createCssPlainButton($LDClose,array('onclick'=>'window.close()')); ?>
 
 </form>
 

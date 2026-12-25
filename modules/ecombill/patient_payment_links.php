@@ -18,8 +18,9 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 require($root_path.'include/care_api_classes/class_ecombill.php');
 $eComBill = new eComBill;
 
-$breakfile='patientbill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
-$returnfile='patientbill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
+$patientno = $patientno ?? '';
+$breakfile='patientbill.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
+$returnfile='patientbill.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
 
 # Check if final bill is available, if yes hide new  payment menu item
 $chkfinalresult = $eComBill->checkFinalBillExist($full_en);
@@ -74,12 +75,12 @@ ob_end_clean();
 
 $smarty->append('JavaScript',$sTemp);
 
-$smarty->assign('FormTitle',$LDPatientNumber . ' - ' . $full_en);
+$smarty->assign('FormTitle',$LDPatientNumber . ' - ' . care2x_h($full_en ?? ''));
 
 $smarty->assign('LDReceiptNumber',$LDReceiptNumber);
 $smarty->assign('LDReceiptDateTime',$LDReceiptDateTime);
 
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'close2.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbCancel','<a href="'.care2x_h($breakfile).'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 /**
 * show Template
@@ -88,7 +89,7 @@ $sListRows='';
 if($resultreceiptquery=$eComBill->listCurrentPayments($full_en)){
     if($resultreceiptquery->RecordCount()){
     	while ($payment=$resultreceiptquery->FetchRow()){
-    		$smarty->assign('itemNr',"<a href=javascript:showreceipt('".$payment['payment_receipt_no']."')>".$payment['payment_receipt_no']."</a>" );
+    		$smarty->assign('itemNr',"<a href=\"javascript:showreceipt('".care2x_h(rawurlencode((string)$payment['payment_receipt_no']))."')\">".care2x_h($payment['payment_receipt_no'])."</a>" );
     		$smarty->assign('date', formatDate2Local($payment['payment_date'],$date_format));
 
 		    ob_start();
@@ -100,6 +101,7 @@ if($resultreceiptquery=$eComBill->listCurrentPayments($full_en)){
 	}
 }
 
+$chkexists = $chkexists ?? '';
 if(!$chkexists) {
 	$smarty->assign('itemNr', '<a href="javascript:show()">'. $LDMakeaNewPayment .'</a>');
 	$smarty->assign('date', '');
@@ -113,10 +115,11 @@ if(!$chkexists) {
 $smarty->assign('ItemLine',$sListRows);
 
 $smarty->assign('sFormTag','<form name="receiptlinks" method="POST" action="patient_payment.php">');
-$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'. $patientno .'">
-				<input type="hidden" name="lang" value="'. $lang .'">
-				<input type="hidden" name="sid" value="'. $sid .'">
-				<input type="hidden" name="full_en" value="'. $full_en .'">');
+$patientno = $patientno ?? '';
+$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'.care2x_h($patientno).'">
+				<input type="hidden" name="lang" value="'.care2x_h($lang).'">
+				<input type="hidden" name="sid" value="'.care2x_h($sid).'">
+				<input type="hidden" name="full_en" value="'.care2x_h($full_en).'">');
 
 $smarty->assign('sMainBlockIncludeFile','ecombill/bill_payment.tpl');
 

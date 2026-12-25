@@ -30,14 +30,14 @@ require_once ($root_path . 'include/care_api_classes/class_person.php') ;
 require_once ($root_path . 'include/care_api_classes/class_insurance.php') ;
 
 $insurance_obj = new PersonInsurance ( ) ;
-$person_obj =  Person ( $pid ) ;
+$person_obj =  new Person ( $pid ) ;
 // Get the person´s data
 if ($person_obj->preloadPersonInfo ( $pid )) {
 	$person = $person_obj->person ;
 	// copy to encounter variable
 	$encounter = & $person ;
 
-	$p_insurance = &$insurance_obj->getPersonInsuranceObject ( $pid ) ;
+	$p_insurance = $insurance_obj->getPersonInsuranceObject ( $pid ) ;
 
 	if ($p_insurance == false) {
 		$insurance_show = true ;
@@ -57,11 +57,16 @@ if ($person_obj->preloadPersonInfo ( $pid )) {
 	}
 }
 
-$insurance_class = $insurance_obj->getInsuranceClassInfo ( $insurance_class_nr ) ;
+$insurance_class = $insurance_obj->getInsuranceClassInfo ( $insurance_class_nr ?? '' ) ;
 # Resolve the insurance class name
-if (isset ( ${$insurance_class['LD_var']} ) && ! empty ( ${$insurance_class [ 'LD_var' ]} ))
+if (is_array($insurance_class) && !empty($insurance_class['LD_var']) && isset ( ${$insurance_class['LD_var']} ) && ! empty ( ${$insurance_class [ 'LD_var' ]} ))
 	$insclass = ${$insurance_class [ 'LD_var' ]} ; else
-	$insclass = $insurance_class [ 'name' ] ;
+	$insclass = is_array($insurance_class) ? ($insurance_class [ 'name' ] ?? '') : '' ;
+$insurance_nr = $insurance_nr ?? '';
+$insurance_firm_name = $insurance_firm_name ?? '';
+$enc = $enc ?? '';
+$person = $person ?? array();
+$encounter = $encounter ?? array();
 
 # Get the global config for person's registration form*/
 require_once ($root_path . 'include/care_api_classes/class_globalconfig.php') ;
@@ -76,7 +81,7 @@ $classpath = $root_path . 'classes/phppdf/' ;
 $fontpath = $classpath . 'fonts/' ;
 # Load and create pdf object
 include ($classpath . 'class.ezpdf.php') ;
-$pdf =  Cezpdf ( array ( 0 , 0 , 227 , 550 ) ) ;
+$pdf =  new Cezpdf ( array ( 0 , 0 , 227 , 550 ) ) ;
 
 $logo = $root_path . 'gui/img/logos/care_logo_print.png' ;
 $pidbarcode = $root_path . 'cache/barcodes/pn_' . $encounter [ 'pid' ] . '.png' ;
@@ -98,7 +103,7 @@ $pdf->selectFont ( $fontpath . 'Helvetica.afm', array ( 'encoding' => 'WinAnsiEn
 if (! isset ( $GLOBAL_CONFIG ))
 	$GLOBAL_CONFIG = array ( ) ;
 include_once ($root_path . 'include/care_api_classes/class_globalconfig.php') ;
-$glob =  GlobalConfig ( $GLOBAL_CONFIG ) ;
+$glob =  new GlobalConfig ( $GLOBAL_CONFIG ) ;
 # Get all config items starting with "main_"
 $glob->getConfig ( 'main_%' ) ;
 $y = $pdf->ezText ( "\n", 30 ) ;

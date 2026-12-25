@@ -13,6 +13,7 @@ $LDDayTxt='Day';
 */
 
 //TODO : do we need this anymore ?
+$dept=array();
 $dept[0]='General Surgery';
 $dept[1]='Emergency Surgery';
 $dept[2]='Plastic Surgery';
@@ -38,6 +39,7 @@ $dept[18]='Internal Medicine Ambulatory';
 */
 
 //TODO : do we need this anymore ?
+$target=array();
 $target[0]='dept_generalsurgery';
 $target[1]='dept_emergency';
 $target[2]='dept_plasticsurgery';

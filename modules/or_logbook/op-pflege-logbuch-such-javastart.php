@@ -1,8 +1,9 @@
 <?php
-error_reporting($ErrorLevel);
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
-error_reporting($ErrorLevel);
+$op_pflegelogbuch_user = $op_pflegelogbuch_user ?? '';
+$ErrorLevel = $ErrorLevel ?? E_ALL;
+error_reporting($ErrorLevel ?? E_ALL);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
 * GNU General Public License
@@ -14,6 +15,8 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','or.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$retpath = $retpath ?? '';
+$dept_nr = $dept_nr ?? '';
 require_once($root_path.'include/core/inc_config_color.php'); // this is important for determining to expand the window
 /*if(!isset($dept_nr)||!$dept_nr){
 	header('Location:op-nursing-select-dept.php'.URL_REDIRECT_APPEND.'&target=search&retpath='.$retpath);
@@ -30,7 +33,7 @@ require_once($root_path.'include/core/inc_config_color.php'); // this is importa
 
 function makelogbuch()
 {
-<?php if($cfg['dhtml'])
+<?php if(!empty($cfg['dhtml']))
 	echo '
 			w=window.parent.screen.width;
 			h=window.parent.screen.height;';

@@ -42,24 +42,25 @@ require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 
 # Save data if save mode
+care2x_require_post_for_modes($mode ?? '',array('save')); // Stage 5: POST-only save (form is method=post; CSRF enforced centrally)
 if(isset($mode) && $mode=='save'){
 	$filter='news_'; # The index filter
 	$numeric=FALSE; # Values are not strictly numeric
-	$addslash=TRUE; # Slashes should be added to the stored values
+	$addslash=FALSE; # Bound parameters store values verbatim (no addslashes)
 	# Validate input data. Invalid data are just replaced with default values
-	if(!is_numeric($_POST['news_headline_title_font_size'])) $_POST['news_headline_title_font_size']=NEWS_TITLE_SIZE;
+	if(!is_numeric(($_POST['news_headline_title_font_size'] ?? ''))) $_POST['news_headline_title_font_size']=NEWS_TITLE_SIZE;
 	if(empty($_POST['news_headline_title_font_face'])) $_POST['news_headline_title_font_face']=NEWS_TITLE_FONT;
-	if(!is_numeric($_POST['news_headline_preface_font_size'])) $_POST['news_headline_preface_font_size']=NEWS_PREFACE_SIZE;
+	if(!is_numeric(($_POST['news_headline_preface_font_size'] ?? ''))) $_POST['news_headline_preface_font_size']=NEWS_PREFACE_SIZE;
 	if(empty($_POST['news_headline_preface_font_face'])) $_POST['news_headline_preface_font_face']=NEWS_PREFACE_FONT;
-	if(!is_numeric($_POST['news_headline_body_font_size'])) $_POST['news_headline_body_font_size']=NEWS_BODY_SIZE;
+	if(!is_numeric(($_POST['news_headline_body_font_size'] ?? ''))) $_POST['news_headline_body_font_size']=NEWS_BODY_SIZE;
 	if(empty($_POST['news_headline_body_font_face'])) $_POST['news_headline_body_font_face']=NEWS_BODY_FONT;
-	if(stristr($_POST['news_normal_display_width'],'%')){
-		$buffer=substr($_POST['news_normal_display_width'],0,strlen($_POST['news_normal_display_width'])-1);
+	if(stristr(($_POST['news_normal_display_width'] ?? ''),'%')){
+		$buffer=substr(($_POST['news_normal_display_width'] ?? ''),0,strlen(($_POST['news_normal_display_width'] ?? ''))-1);
 		if(!is_numeric($buffer)||$buffer>100) $_POST['news_normal_display_width']=NEWS_DISPLAY_WIDTH;
 	}else{
-		if(!is_numeric($_POST['news_normal_display_width'])) $_POST['news_normal_display_width']=NEWS_DISPLAY_WIDTH;
+		if(!is_numeric(($_POST['news_normal_display_width'] ?? ''))) $_POST['news_normal_display_width']=NEWS_DISPLAY_WIDTH;
 	}
-	if(!is_numeric($_POST['news_normal_preview_maxlen'])) $_POST['news_normal_preview_maxlen']=NEWS_PREVIEW_MAXLEN;
+	if(!is_numeric(($_POST['news_normal_preview_maxlen'] ?? ''))) $_POST['news_normal_preview_maxlen']=NEWS_PREVIEW_MAXLEN;
 
 	# Save the configuration
 	$glob_obj->saveConfigArray($_POST,$filter,$numeric,'',$addslash);
@@ -157,13 +158,13 @@ echo $LDEnterInfo;
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDTitleFontSize ?></b> </FONT></td>
 	<td class="submenu">
 	 <select name="news_headline_title_font_size">
-      	<option value="1" <?php if($GLOBAL_CONFIG['news_headline_title_font_size']==1) echo 'selected'; ?>> 1</option>
-      	<option value="2" <?php if($GLOBAL_CONFIG['news_headline_title_font_size']==2) echo 'selected'; ?>> 2</option>
-      	<option value="3" <?php if($GLOBAL_CONFIG['news_headline_title_font_size']==3) echo 'selected'; ?>> 3</option>
-      	<option value="4" <?php if($GLOBAL_CONFIG['news_headline_title_font_size']==4) echo 'selected'; ?>> 4</option>
-      	<option value="5" <?php if($GLOBAL_CONFIG['news_headline_title_font_size']==5) echo 'selected'; ?>> 5</option>
-      	<option value="6" <?php if($GLOBAL_CONFIG['news_headline_title_font_size']==6) echo 'selected'; ?>> 6</option>
-      	<option value="7" <?php if($GLOBAL_CONFIG['news_headline_title_font_size']==7) echo 'selected'; ?>> 7</option>
+      	<option value="1" <?php if(($GLOBAL_CONFIG['news_headline_title_font_size'] ?? '')==1) echo 'selected'; ?>> 1</option>
+      	<option value="2" <?php if(($GLOBAL_CONFIG['news_headline_title_font_size'] ?? '')==2) echo 'selected'; ?>> 2</option>
+      	<option value="3" <?php if(($GLOBAL_CONFIG['news_headline_title_font_size'] ?? '')==3) echo 'selected'; ?>> 3</option>
+      	<option value="4" <?php if(($GLOBAL_CONFIG['news_headline_title_font_size'] ?? '')==4) echo 'selected'; ?>> 4</option>
+      	<option value="5" <?php if(($GLOBAL_CONFIG['news_headline_title_font_size'] ?? '')==5) echo 'selected'; ?>> 5</option>
+      	<option value="6" <?php if(($GLOBAL_CONFIG['news_headline_title_font_size'] ?? '')==6) echo 'selected'; ?>> 6</option>
+      	<option value="7" <?php if(($GLOBAL_CONFIG['news_headline_title_font_size'] ?? '')==7) echo 'selected'; ?>> 7</option>
       </select>
 
 
@@ -171,53 +172,53 @@ echo $LDEnterInfo;
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDTitleFont ?></b> </FONT></td>
-	<td class="submenu"><input type="text" name="news_headline_title_font_face" size=40 maxlength=100 value="<?php echo $GLOBAL_CONFIG['news_headline_title_font_face'] ?>">
+	<td class="submenu"><input type="text" name="news_headline_title_font_face" size=40 maxlength=100 value="<?php echo care2x_h($GLOBAL_CONFIG['news_headline_title_font_face'] ?? '') ?>">
       </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDTitleFontColor ?></b> </FONT></td>
-	<td class="submenu"><input type="text" name="news_headline_title_font_color" size=40 maxlength=10 value="<?php echo $GLOBAL_CONFIG['news_headline_title_font_color'] ?>">
+	<td class="submenu"><input type="text" name="news_headline_title_font_color" size=40 maxlength=10 value="<?php echo care2x_h($GLOBAL_CONFIG['news_headline_title_font_color'] ?? '') ?>">
      <a href="javascript:TCP.popup(document.forms['newsdisplay'].elements['news_headline_title_font_color'],'','<?php echo $root_path; ?>js/tigra_colorpicker/')"><img width="18" height="18" border="0" alt="<?php echo $LDClkPickColor ?>"  title="<?php echo $LDClkPickColor ?>" <?php echo createComIcon($root_path,'colorcube_s.gif','0'); ?>></a>
 	  </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDTitleFontBold ?></b> </FONT></td>
 	<td class="submenu">
-		<input type="radio" name="news_headline_title_font_bold" value="1" <?php  if($GLOBAL_CONFIG['news_headline_title_font_bold']) echo 'checked'; ?>><?php echo $LDBold ?>
-		<input type="radio" name="news_headline_title_font_bold" value="0" <?php  if(!$GLOBAL_CONFIG['news_headline_title_font_bold']) echo 'checked'; ?>><?php echo $LDNormal ?>
+		<input type="radio" name="news_headline_title_font_bold" value="1" <?php  if(!empty($GLOBAL_CONFIG['news_headline_title_font_bold'])) echo 'checked'; ?>><?php echo $LDBold ?>
+		<input type="radio" name="news_headline_title_font_bold" value="0" <?php  if(empty($GLOBAL_CONFIG['news_headline_title_font_bold'])) echo 'checked'; ?>><?php echo $LDNormal ?>
       </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDPrefaceFontSize ?></b> </FONT></td>
 	<td class="submenu">
 		 <select name="news_headline_preface_font_size">
-      	<option value="1" <?php if($GLOBAL_CONFIG['news_headline_preface_font_size']==1) echo 'selected'; ?>> 1</option>
-      	<option value="2" <?php if($GLOBAL_CONFIG['news_headline_preface_font_size']==2) echo 'selected'; ?>> 2</option>
-      	<option value="3" <?php if($GLOBAL_CONFIG['news_headline_preface_font_size']==3) echo 'selected'; ?>> 3</option>
-      	<option value="4" <?php if($GLOBAL_CONFIG['news_headline_preface_font_size']==4) echo 'selected'; ?>> 4</option>
-      	<option value="5" <?php if($GLOBAL_CONFIG['news_headline_preface_font_size']==5) echo 'selected'; ?>> 5</option>
-      	<option value="6" <?php if($GLOBAL_CONFIG['news_headline_preface_font_size']==6) echo 'selected'; ?>> 6</option>
-      	<option value="7" <?php if($GLOBAL_CONFIG['news_headline_preface_font_size']==7) echo 'selected'; ?>> 7</option>
+      	<option value="1" <?php if(($GLOBAL_CONFIG['news_headline_preface_font_size'] ?? '')==1) echo 'selected'; ?>> 1</option>
+      	<option value="2" <?php if(($GLOBAL_CONFIG['news_headline_preface_font_size'] ?? '')==2) echo 'selected'; ?>> 2</option>
+      	<option value="3" <?php if(($GLOBAL_CONFIG['news_headline_preface_font_size'] ?? '')==3) echo 'selected'; ?>> 3</option>
+      	<option value="4" <?php if(($GLOBAL_CONFIG['news_headline_preface_font_size'] ?? '')==4) echo 'selected'; ?>> 4</option>
+      	<option value="5" <?php if(($GLOBAL_CONFIG['news_headline_preface_font_size'] ?? '')==5) echo 'selected'; ?>> 5</option>
+      	<option value="6" <?php if(($GLOBAL_CONFIG['news_headline_preface_font_size'] ?? '')==6) echo 'selected'; ?>> 6</option>
+      	<option value="7" <?php if(($GLOBAL_CONFIG['news_headline_preface_font_size'] ?? '')==7) echo 'selected'; ?>> 7</option>
       </select>
 
       </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDPrefaceFont ?></b> </FONT></td>
-	<td class="submenu"><input type="text" name="news_headline_preface_font_face" size=40 maxlength=40 value="<?php echo $GLOBAL_CONFIG['news_headline_preface_font_face'] ?>">
+	<td class="submenu"><input type="text" name="news_headline_preface_font_face" size=40 maxlength=40 value="<?php echo care2x_h($GLOBAL_CONFIG['news_headline_preface_font_face'] ?? '') ?>">
       </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDPrefaceFontColor ?></b> </FONT></td>
-	<td class="submenu"><input type="text" name="news_headline_preface_font_color" size=40 maxlength=40 value="<?php echo $GLOBAL_CONFIG['news_headline_preface_font_color'] ?>">
+	<td class="submenu"><input type="text" name="news_headline_preface_font_color" size=40 maxlength=40 value="<?php echo care2x_h($GLOBAL_CONFIG['news_headline_preface_font_color'] ?? '') ?>">
      <a href="javascript:TCP.popup(document.forms['newsdisplay'].elements['news_headline_preface_font_color'],'','<?php echo $root_path; ?>js/tigra_colorpicker/')"><img width="18" height="18" border="0" alt="<?php echo $LDClkPickColor ?>"  title="<?php echo $LDClkPickColor ?>" <?php echo createComIcon($root_path,'colorcube_s.gif','0'); ?>></a>
       </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDPrefaceFontBold ?></b> </FONT></td>
 	<td class="submenu">
-		<input type="radio" name="news_headline_preface_font_bold" value="1" <?php  if($GLOBAL_CONFIG['news_headline_preface_font_bold']) echo 'checked'; ?>><?php echo $LDBold ?>
-		<input type="radio" name="news_headline_preface_font_bold" value="0" <?php  if(!$GLOBAL_CONFIG['news_headline_preface_font_bold']) echo 'checked'; ?>><?php echo $LDNormal ?>
+		<input type="radio" name="news_headline_preface_font_bold" value="1" <?php  if(!empty($GLOBAL_CONFIG['news_headline_preface_font_bold'])) echo 'checked'; ?>><?php echo $LDBold ?>
+		<input type="radio" name="news_headline_preface_font_bold" value="0" <?php  if(empty($GLOBAL_CONFIG['news_headline_preface_font_bold'])) echo 'checked'; ?>><?php echo $LDNormal ?>
       </td>
 	</tr>
 <tr>
@@ -225,35 +226,35 @@ echo $LDEnterInfo;
 	<td class="submenu">
 
 		 <select name="news_headline_body_font_size">
-      	<option value="1" <?php if($GLOBAL_CONFIG['news_headline_body_font_size']==1) echo 'selected'; ?>> 1</option>
-      	<option value="2" <?php if($GLOBAL_CONFIG['news_headline_body_font_size']==2) echo 'selected'; ?>> 2</option>
-      	<option value="3" <?php if($GLOBAL_CONFIG['news_headline_body_font_size']==3) echo 'selected'; ?>> 3</option>
-      	<option value="4" <?php if($GLOBAL_CONFIG['news_headline_body_font_size']==4) echo 'selected'; ?>> 4</option>
-      	<option value="5" <?php if($GLOBAL_CONFIG['news_headline_body_font_size']==5) echo 'selected'; ?>> 5</option>
-      	<option value="6" <?php if($GLOBAL_CONFIG['news_headline_body_font_size']==6) echo 'selected'; ?>> 6</option>
-      	<option value="7" <?php if($GLOBAL_CONFIG['news_headline_body_font_size']==7) echo 'selected'; ?>> 7</option>
+      	<option value="1" <?php if(($GLOBAL_CONFIG['news_headline_body_font_size'] ?? '')==1) echo 'selected'; ?>> 1</option>
+      	<option value="2" <?php if(($GLOBAL_CONFIG['news_headline_body_font_size'] ?? '')==2) echo 'selected'; ?>> 2</option>
+      	<option value="3" <?php if(($GLOBAL_CONFIG['news_headline_body_font_size'] ?? '')==3) echo 'selected'; ?>> 3</option>
+      	<option value="4" <?php if(($GLOBAL_CONFIG['news_headline_body_font_size'] ?? '')==4) echo 'selected'; ?>> 4</option>
+      	<option value="5" <?php if(($GLOBAL_CONFIG['news_headline_body_font_size'] ?? '')==5) echo 'selected'; ?>> 5</option>
+      	<option value="6" <?php if(($GLOBAL_CONFIG['news_headline_body_font_size'] ?? '')==6) echo 'selected'; ?>> 6</option>
+      	<option value="7" <?php if(($GLOBAL_CONFIG['news_headline_body_font_size'] ?? '')==7) echo 'selected'; ?>> 7</option>
       </select>
 	  </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDBodyFont ?></b> </FONT></td>
-	<td class="submenu"><input type="text" name="news_headline_body_font_face" size=40 maxlength=60 value="<?php echo $GLOBAL_CONFIG['news_headline_body_font_face'] ?>">
+	<td class="submenu"><input type="text" name="news_headline_body_font_face" size=40 maxlength=60 value="<?php echo care2x_h($GLOBAL_CONFIG['news_headline_body_font_face'] ?? '') ?>">
       </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDBodyFontColor ?></b> </FONT></td>
-	<td class="submenu"><input type="text" name="news_headline_body_font_color" size=40 maxlength=60 value="<?php echo $GLOBAL_CONFIG['news_headline_body_font_color'] ?>">
+	<td class="submenu"><input type="text" name="news_headline_body_font_color" size=40 maxlength=60 value="<?php echo care2x_h($GLOBAL_CONFIG['news_headline_body_font_color'] ?? '') ?>">
      <a href="javascript:TCP.popup(document.forms['newsdisplay'].elements['news_headline_body_font_color'],'','<?php echo $root_path; ?>js/tigra_colorpicker/')"><img width="18" height="18" border="0" alt="<?php echo $LDClkPickColor ?>"  title="<?php echo $LDClkPickColor ?>" <?php echo createComIcon($root_path,'colorcube_s.gif','0'); ?>></a>
       </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDPreviewMaxlen ?></b> </FONT></td>
-	<td class="submenu"><input type="text" name="news_normal_preview_maxlen" size=40 maxlength=60 value="<?php echo $GLOBAL_CONFIG['news_normal_preview_maxlen'] ?>">
+	<td class="submenu"><input type="text" name="news_normal_preview_maxlen" size=40 maxlength=60 value="<?php echo care2x_h($GLOBAL_CONFIG['news_normal_preview_maxlen'] ?? '') ?>">
       </td>
 	</tr>
 <tr>
 	<td class="wardlisttitlerow" align="right"><FONT  color="#0000cc"><b><?php echo $LDDisplayWidth ?></b> </FONT></td>
-	<td class="submenu"><input type="text" name="news_normal_display_width" size=40 maxlength=60 value="<?php echo $GLOBAL_CONFIG['news_normal_display_width'] ?>">
+	<td class="submenu"><input type="text" name="news_normal_display_width" size=40 maxlength=60 value="<?php echo care2x_h($GLOBAL_CONFIG['news_normal_display_width'] ?? '') ?>">
       </td>
 	</tr>
 <tr>
@@ -263,14 +264,13 @@ echo $LDEnterInfo;
 	</tr>
 </table>
 <p>
-<?php if($item_no) $save_button='update.gif'; else $save_button='savedisc.gif'; ?>
-<input type="image" <?php echo createLDImgSrc($root_path,$save_button,'0') ?>>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
-<?php if($item_no) : ?>
-<a href="<?php echo $thisfile.''.URL_APPEND.'&from='.$from ?>"><img <?php echo createLDImgSrc($root_path,'newcurrency.gif','0') ?>></a>
+<?php echo createCssSubmitButton(!empty($item_no)?care2xLangLabel($root_path,$lang,'actions','LDUpdate','Update'):care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
+<?php if(!empty($item_no)) : ?>
+<a href="<?php echo $thisfile.''.URL_APPEND.'&from='.care2x_h(rawurlencode((string)($from ?? ''))) ?>"><img <?php echo createLDImgSrc($root_path,'newcurrency.gif','0') ?>></a>
 <?php endif ?>
-<input type="hidden" name="sid" value="<?php echo $sid;?>">
-<input type="hidden" name="lang" value="<?php echo $lang; ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid);?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
 <input type="hidden" name="mode" value="save">
 </form>
 <p>

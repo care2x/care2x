@@ -30,6 +30,9 @@ if(!isset($lang)) include($root_path.'chklang.php');
 # This line loads those variables
 require('inc_init_main.php');
 
+# Central runtime defaults (error display, configuration values)
+require_once(__DIR__.'/inc_care2x_bootstrap.php');
+
 # Adjust some  db dependent sql peculiarities
 # Set the "LIKE" comparison operator, postgre needs "ILIKE" for case-insensitive comparison
 # Set the "no-date" value based on the dbtype, Values defined at include/core/inc_environment_global.php

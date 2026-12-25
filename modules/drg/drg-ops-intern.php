@@ -41,15 +41,17 @@ if(isset($mode) && $mode=='delete'&&$item){
 }
 
 $non_grouped=false;
+$encounter=array();
+$drg_rows=false;
 if(!isset($group_nr)) $group_nr=0;
 
 # Get the patient`s basic data
-if($enc=&$enc_obj->getBasic4Data()){
+if($enc=$enc_obj->getBasic4Data()){
 
 	$encounter=$enc->FetchRow();
 
 	# Get the internal drg groups for the encounter
-	$drg_rows=&$enc_obj->InternDRGGroups();
+	$drg_rows=$enc_obj->InternDRGGroups();
 
 	# Check for non grouped entries
 	if($enc_obj->nongroupedDiagnosisExists()){
@@ -60,7 +62,6 @@ if($enc=&$enc_obj->getBasic4Data()){
 }
 
 # Preload the icon images
-$img_delete=createComIcon($root_path,'delete2.gif','0','right',TRUE);
 ?>
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
 <?php html_rtl($lang); ?>
@@ -68,6 +69,7 @@ $img_delete=createComIcon($root_path,'delete2.gif','0','right',TRUE);
 <?php echo setCharSet(); ?>
  <TITLE></TITLE>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-drg-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-drg-modal.js'); ?>"></script>
   <script language="javascript">
 <!--
 function pruf(d)
@@ -77,29 +79,35 @@ function pruf(d)
 function gethelp(x,s,x1,x2,x3)
 {
 	if (!x) x="";
-	urlholder="help-router.php?lang=<?php echo $lang ?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3;
-	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
-	window.helpwin.moveTo(0,0);
+	urlholder="../../main/help-router.php?lang=<?php echo $lang ?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3;
+	if(window.care2xOpenHelpModal){care2xOpenHelpModal(urlholder);}else{var _hs=document.createElement('script');_hs.src=(urlholder.indexOf('main/help-router.php')>=0)?urlholder.replace(/main\/help-router\.php.*/,'js/care2x-help-modal.js'):urlholder.replace(/help-router\.php.*/,'../js/care2x-help-modal.js');_hs.onload=function(){care2xOpenHelpModal(urlholder);};_hs.onerror=function(){window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");};document.head.appendChild(_hs);}
 }
 function openOPSsearch(c)
 {
 	g=document.ops_intern.group_nr.value;
 	urlholder="drg-ops-intern-search.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&edit=$edit&is_discharged=$is_discharged&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&dept_nr=$dept_nr&oprm=$oprm" ?>&group_nr="+g+"&current="+c;
-	drgwin_<?php echo $sid ?>=window.open(urlholder,"drgwin_<?php echo $sid ?>","width=600,height=450,menubar=no,resizable=yes,scrollbars=yes");
-	window.drgwin_<?php echo $sid ?>.moveTo(100,100);
+	if(window.care2xOpenDrgModal){care2xOpenDrgModal(urlholder,'<?php echo $LDSearchCodes ?>');}
+	else{window.open(urlholder,"drgwin","width=900,height=700,menubar=no,resizable=yes,scrollbars=yes");}
 }
 function deleteItem(i,g)
 {
-	if(confirm("<?php echo "$LDItemsDegrouped \\n $LDAlertSureDelete" ?>"))
-	{
-		window.location.href='drg-ops-intern.php?sid=<?php echo "$sid&lang=$lang&mode=delete&pn=$pn&edit=$edit&is_discharged=$is_discharged&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&dept_nr=$dept_nr&oprm=$oprm&display=$display" ?>&item='+i+'&group_nr='+g;
-	}
+	/* Native confirm() is suppressed inside the modal dialog
+	   (X icon read as dead): use the in-page frosted confirm.
+	   The mode=delete URL keeps its place so the CSRF output
+	   injector appends care2x_csrf_token after it. */
+	var msg=<?php echo json_encode($LDItemsDegrouped.' '.$LDAlertSureDelete); ?>;
+	var go=function(){
+		window.location.href='drg-ops-intern.php?sid=<?php echo "$sid&lang=$lang&mode=delete&pn=$pn&edit=$edit&is_discharged=$is_discharged&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&dept_nr=$dept_nr&oprm=$oprm&display=$display" ?>&item='+encodeURIComponent(i)+'&group_nr='+encodeURIComponent(g);
+	};
+	if(window.care2xDrgConfirm){
+		care2xDrgConfirm(msg,<?php echo json_encode($LDDeleteEntry); ?>,<?php echo json_encode(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel')); ?>,go);
+	}else if(confirm(msg)){go();}
 }
 function openQuicklist(t)
 {
 	urlholder="drg-quicklist.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&edit=$edit&is_discharged=$is_discharged&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&dept_nr=$dept_nr&oprm=$oprm" ?>&target="+t;
-	drgwin_<?php echo $sid ?>=window.open(urlholder,"drgwin_<?php echo $sid ?>","width=600,height=450,menubar=no,resizable=yes,scrollbars=yes");
-	//window.drgwin_<?php echo $sid ?>.moveTo(100,100);
+	if(window.care2xOpenDrgModal){care2xOpenDrgModal(urlholder,'<?php echo $LDQuickList ?>');}
+	else{window.open(urlholder,"drgwin","width=900,height=700,menubar=no,resizable=yes,scrollbars=yes");}
 }
 function openRelatedCodes()
 {
@@ -115,8 +123,11 @@ function openRelatedCodes()
 
 	gn=document.ops_intern.group_nr.value;
 	if(gn!=0){
-		relcodewin_<?php echo $sid ?>=window.open("drg-related-codes.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&edit=$edit&is_discharged=$is_discharged&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&dept_nr=$dept_nr&oprm=$oprm" ?>&group_nr="+gn,"relcodewin_<?php echo $sid ?>","menubar=no,resizable=yes,scrollbars=yes, width=" + (w-15) + ", height=" + (h-60));
-		window.relcodewin_<?php echo $sid ?>.moveTo(0,0);
+		var relurl="drg-related-codes.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&edit=$edit&is_discharged=$is_discharged&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&dept_nr=$dept_nr&oprm=$oprm" ?>&group_nr="+gn;
+		if(window.care2xOpenDrgModal){care2xOpenDrgModal(relurl,'<?php echo $LDPossibleCodes ?>','max');}
+		else{window.open(relurl,"relcodewin","menubar=no,resizable=yes,scrollbars=yes,width="+(w-15)+",height="+(h-60));}
+	}else{
+		alert("<?php echo addslashes($LDSelectGroupFirst ?? 'Please select a group first.'); ?>");
 	}
 }
 function showItems(d,g){
@@ -139,14 +150,16 @@ function useThisGroup(g){
 }
 function createNewGroupName()
 {
-	urlholder="drg-intern-create.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&edit=$edit&is_discharged=$is_discharged&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&dept_nr=$dept_nr&oprm=$oprm&non_grouped=$non_grouped" ?>";
-	newgrp_<?php echo $sid ?>=window.open(urlholder,"newgrp_<?php echo $sid ?>","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
-	window.newgrp_<?php echo $sid ?>.moveTo(100,100);
+	urlholder="drg-intern-create.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&edit=$edit&is_discharged=$is_discharged&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&dept_nr=$dept_nr&oprm=$oprm&non_grouped=".($non_grouped?1:0) ?>";
+	if(window.care2xOpenDrgModal){care2xOpenDrgModal(urlholder,'<?php echo $LDCreateInternDRGGroup ?>');}
+	else{window.open(urlholder,"newgrp","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");}
 }
 function checkCreateNew(){
-	if(confirm("<?php echo "$LDSureToCreateNewGr" ?>")){
-		createNewGroupName();
-	}
+	/* No confirm() gate: it was the one step Create new had that
+	   Search/Quicklist did not, and the button read as dead inside
+	   the modal dialog. The create form itself is the confirmation;
+	   nothing is saved until Save there. */
+	createNewGroupName();
 }
 // -->
 </script>
@@ -162,7 +175,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <?php endif; ?>
 </HEAD>
 
-<BODY
+<BODY<?php if($display=="composite") echo ' class="care2x-drg-page"'; ?>
 <?php if($display=="composite") echo 'topmargin=0 marginheight=0 leftmargin=0 marginwidth=0';
 else  echo 'topmargin=2 marginheight=2';
 ?>
@@ -183,23 +196,24 @@ if(isset($is_discharged) && $is_discharged){
 
 //echo "$ln, $fn ".formatDate2Local($bd,$date_format)." - $pn";
 //if($opnr) echo" - OP# $opnr";
-echo $encounter['name_last'].", ".$encounter['name_first']." ".formatDate2Local($encounter['date_birth'],$date_format)." - $pn";
+echo ($encounter['name_last']??'').", ".($encounter['name_first']??'')." ".(!empty($encounter['date_birth'])?formatDate2Local($encounter['date_birth'],$date_format):'')." - $pn";
 if($opnr) echo" - OP# $opnr - $dept_nr OP $oprm";
 ?>
 <?php if($display!="composite") : ?>
-<a href="javascript:window.history.back()" ><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?> width=110 height=24 align="right"></a>
+<a href="javascript:window.history.back()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 
 <b><?php echo $LDOps301 ?></b></font>&nbsp;
- <input type="button" value="<?php echo $LDSearch4OPS301 ?>" onClick="javascript:openOPSsearch()">&nbsp;
- <input type="button" value="<?php echo $LDQuickList ?>" onClick="javascript:openICDsearch()">
+ <?php echo createCssButton($LDSearch4OPS301,"#",array('title'=>$LDSearch4OPS301,'onclick'=>"openOPSsearch('0');return false;")); ?>
+ <?php echo createCssButton($LDQuickList,"#",array('title'=>$LDQuickList,'onclick'=>"openQuicklist('drg_intern');return false;")); ?>
 <p>
 <?php endif; ?>
 
+<div class="care2x-drg-card">
 <table border=0 width=100%>
   <tr>
     <td width=100% valign="top">
 	<table border=0 cellpadding=1 cellspacing=1 width=100%>
-		<tr bgcolor="#990000">
+		<tr class="care2x-drg-header">
  		<td align="center"><font size=2 color=#ffffff><b><?php echo $LDSelect ?></b></td>
  		<td width="15%"><font size=2 color=#ffffff><b><?php echo $LDOpsIntern ?></b></td>
  		<td ><font size=2 color=#ffffff><b><?php echo $LDOperation ?></b></td>
@@ -234,7 +248,7 @@ if(is_object($drg_rows)){
 				</td>
 				<td>';
 		if($edit){
-			echo '<a href="javascript:deleteItem(\''.$drg['nr'].'\',\''.$drg['group_nr'].'\')"><img '.$img_delete.' alt="'.$LDDeleteEntry.'"></a>';
+			echo '<a href="#" class="care2x-drg-x" title="'.$LDDeleteEntry.'" aria-label="'.$LDDeleteEntry.'" onclick="deleteItem(\''.$drg['nr'].'\',\''.$drg['group_nr'].'\');return false;"><span aria-hidden="true">&times;</span></a>';
 		}
 		echo'</td>
 				</tr>';
@@ -266,19 +280,22 @@ if($non_grouped){
 	</table>
 	</td>
 	<?php if($display!='composite') { ?>
-	 <td valign="top" bgcolor="#990000"><font size=2 color=#ffffff>
-	<a href="javascript:window.history.back()" ><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?> width=110 height=24></a>
+	 <td valign="top" class="care2x-drg-header"><font size=2 color=#ffffff>
+	<a href="javascript:window.history.back()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
 	</td>
 	<?php }elseif($edit){ ?>
-	 <td valign="top" bgcolor="#990000"><font size=2 color=#ffffff>
-	<input type="button" value="<?php echo $LDSearch ?>" onClick="javascript:openOPSsearch('0')">&nbsp;
- 	<p><input type="button" value="<?php echo $LDQuickList ?>" onClick="javascript:openQuicklist('drg_intern')">
- 	<p><input type="button" value="<?php echo $LDConvert2IcdOps ?>" onClick="javascript:openRelatedCodes()"><p>
- 	<p><input type="button" value="<?php echo $LDCreateNew ?>" onClick="javascript:checkCreateNew()"><p>
+	 <td valign="top" class="care2x-drg-header"><font size=2 color=#ffffff>
+	<div class="care2x-drg-actions">
+	<?php echo createCssButton($LDSearch,"#",array('title'=>$LDSearch,'onclick'=>"openOPSsearch('0');return false;")); ?>
+	<?php echo createCssButton($LDQuickList,"#",array('title'=>$LDQuickList,'onclick'=>"openQuicklist('drg_intern');return false;")); ?>
+	<?php echo createCssButton($LDConvert2IcdOps,"#",array('title'=>$LDConvert2IcdOps,'onclick'=>"openRelatedCodes();return false;")); ?>
+	<?php echo createCssButton($LDCreateNew,"#",array('title'=>$LDCreateNew,'onclick'=>"checkCreateNew();return false;")); ?>
+	</div>
 	</td>
 	<?php }	 ?>
   </tr>
 </table>
+</div>
 <input type="hidden" name="sid" value="<?php echo $sid ?>">
 <input type="hidden" name="lang" value="<?php echo $lang ?>">
 <input type="hidden" name="opnr" value="<?php echo $opnr ?>">
@@ -290,7 +307,7 @@ if($non_grouped){
 <input type="hidden" name="group_nr" value="<?php echo $group_nr ?>">
 <input type="hidden" name="edit" value="<?php echo $edit ?>">
 <input type="hidden" name="is_discharged" value="<?php echo $is_discharged ?>">
-<input type="hidden" name="main_code" value="<?php echo $main_code ?>">
+<input type="hidden" name="main_code" value="<?php echo $main_code??'' ?>">
 <input type="hidden" name="mode" value="">
 
 </form>

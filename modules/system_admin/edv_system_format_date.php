@@ -18,8 +18,7 @@ $breakfile='edv-system-admi-welcome.php'.URL_APPEND;
 $thisfile=basename(__FILE__);
 
 if(!isset($mode)) $mode='';
-if(!isset($date_format)) $date_format='';
-if(!isset($validator)) $validator='';
+$date_format='';
 
 $dbtable='care_config_global'; // Table name for global configurations
 $GLOBAL_CONFIG=array();
@@ -30,10 +29,17 @@ $new_date_ok=0;
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 
-if(($mode=='save')&&($date_format!='')&&(stristr($date_format,$validator))){
+care2x_require_post_for_modes($mode ?? '',array('save')); // Stage 5: POST-only save (form is method=post; CSRF enforced centrally)
+# 'date_format' is on the Stage 2 extract denylist, so the posted
+# value never reaches a bare $date_format: read $_POST explicitly
+# and validate against the language file's format list server-side
+# (the old hidden 'validator' field was client-supplied).
+if(($mode=='save') && isset($_POST['date_format'])
+		&& in_array($_POST['date_format'],(array)($LDDateFormats ?? array()),true)){
+	  $date_format=$_POST['date_format'];
 	  $new_date_ok=$glob_obj->saveConfigItem('date_format',$date_format);
 }else{
-	if($glob_obj->getConfig('date_format')) $date_format=$GLOBAL_CONFIG['date_format'];
+	if($glob_obj->getConfig('date_format')) $date_format=$GLOBAL_CONFIG['date_format'] ?? '';
 }
 
 # Start Smarty templating here
@@ -73,13 +79,13 @@ echo $LDSelectDateFormat;
 ?>
 </font>
 
-<form action="<?php echo $thisfile ?>" method="get">
+<form action="<?php echo care2x_h($thisfile) ?>" method="post">
 <table border=0 cellspacing=1 cellpadding=5>
 <?php
 for($i=0;$i<sizeof($LDDateFormats);$i++)
 {
   echo '<tr>
-    <td bgcolor="#e9e9e9"><input type="radio" name="date_format" value="'.$LDDateFormats[$i].'"';
+    <td bgcolor="#e9e9e9"><input type="radio" name="date_format" value="'.care2x_h($LDDateFormats[$i]).'"';
   if($date_format==$LDDateFormats[$i]) echo " checked";
   echo '></td>
 	<td bgcolor="#e9e9e9"><FONT  color="#0000cc"><b>';
@@ -92,12 +98,11 @@ for($i=0;$i<sizeof($LDDateFormats);$i++)
 ?>
 </table>
 <p>
-<input type="image" <?php echo createLDImgSrc($root_path,'apply.gif','0') ?>>&nbsp;&nbsp;
-<a href="<?php echo $breakfile ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
-<input type="hidden" name="sid" value="<?php echo $sid;?>">
-<input type="hidden" name="lang" value="<?php echo $lang; ?>">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'specials','LDApply','Apply')); ?>&nbsp;&nbsp;
+<a href="<?php echo $breakfile ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid);?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
 <input type="hidden" name="mode" value="save">
-<input type="hidden" name="validator" value="<?php for($i=0;$i<sizeof($LDDateFormats);$i++) echo $LDDateFormats[$i]."_"; ?>">
 </form>
 
 </ul>

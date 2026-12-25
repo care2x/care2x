@@ -131,4 +131,24 @@ $LDInfoCat=array(
 $LDNoFound="No se encontró nada que corresponda con la palabra clave de la búsqueda.  <br>Inténtelo otra vez e incorpore más información.  ";
 /* 2003-02-11*/
 $LDCancel='Cancelar';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDInfoCat[0]='Solicitar una reparación';
+$LDInfoCat[1]='Informar de un daño';
+$LDInfoCat[2]='Calefacción';
+$LDInfoCat[3]='Eliminación';
+$LDInfoCat[4]='EDP';
+$LDInfoCat[5]='Direcciones IP de ordenadores';
+$LDInfoCat[6]='Impresión';
+$LDInfoCat[7]='Impresora';
+$LDInfoCat[8]='Gestión del entorno';
+$LDInfoCat[9]='Mantenimiento';
+$LDInfoCat[10]='Limpieza';
+$LDInfoCat[11]='Electricidad';
+$LDInfoCat[12]='Sistema telefónico';
+$LDInfoCat[13]='Agua';
+$LDInfoCat[14]='Suministro';
+
+$LDShowReport='Mostrar informe';
+$LDAckecho='Seleccione e imprima';
 ?>

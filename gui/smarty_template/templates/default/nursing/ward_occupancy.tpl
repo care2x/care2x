@@ -2,14 +2,10 @@
 {{* main frame containing ward list and submenu block *}}
 
 {{$sWarningPrompt}}
-<table cellspacing="0" cellpadding="0" width="100%">
-  <tbody>
-    <tr valign="top">
-      <td>{{include file="nursing/ward_occupancy_list.tpl"}}</td>
-      <td align="right">{{$sSubMenuBlock}}</td>
-    </tr>
-  </tbody>
-</table>
+<div class="care2x-ward-layout">
+  <div class="care2x-ward-bed-card">{{include file="nursing/ward_occupancy_list.tpl"}}</div>
+  <div class="care2x-ward-submenu">{{$sSubMenuBlock}}</div>
+</div>
 <p>
 {{$pbClose}}
 <br>

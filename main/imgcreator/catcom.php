@@ -12,17 +12,25 @@ define('LANG_FILE','aufnahme.php');
 define('NO_CHAIN',1);
 require($root_path.'include/core/inc_front_chain_lang.php');
 
-if(!extension_loaded('gd')) dl('php_gd.dll');
+if(empty($theme_com_icon)) $theme_com_icon='default';
+$LDGoodMorning=$LDGoodMorning ?? 'Good morning';
+$LDGoodDay=$LDGoodDay ?? 'Good day';
+$LDGoodAfternoon=$LDGoodAfternoon ?? 'Good afternoon';
+$LDGoodEvening=$LDGoodEvening ?? 'Good evening';
 /**
 * We will check again if gd is loaded, if yes create the image
 */
 if(extension_loaded('gd'))
 {
 header ('Content-type: image/png');
+header ('Cache-Control: no-cache, must-revalidate');
+header ('Expires: 0');
 //header ('Content-type: image/jpeg');
 //header ('Content-type: image/gif');
 //$person=str_replace('+',' ',$person);
-$im = ImageCreateFrompng($root_path.'gui/img/common/'.$theme_com_icon.'/cat-com5.png');
+$catfile=$root_path.'gui/img/common/'.$theme_com_icon.'/cat-com5.png';
+if(!file_exists($catfile)) $catfile=$root_path.'gui/img/common/default/cat-com5.png';
+$im = ImageCreateFrompng($catfile);
 /*
 $im=ImageCreate(200,100);
 $background_color = ImageColorAllocate ($im, 255,102,102);
@@ -56,6 +64,7 @@ imagecolortransparent($im,$blue);
 // ******************************************************************
 /* --------------- Start -----------------------------*/
 ImageString($im,5,9,20,$greet,$black);
+$person = $person ?? '';
 if(strlen($person)>18) $fs=3; else $fs=5;
 ImageString($im,$fs,12,63,$person,$black);
 /* ---------------- End ------------------------------*/

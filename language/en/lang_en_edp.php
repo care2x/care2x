@@ -100,6 +100,7 @@ $LDUserId='User login ';
 $LDArea='Area';
 $LDAllowedArea='Allowed areas are:';
 $LDActualAccess='Actual access permissions';
+$LDActualAccessRoles='Actual access roles';
 $LDAccessDeleted='The access permission was deleted successfully.';
 $LDFfActualAccess='Following are the actual access permissions.';
 $LDEnterAllFields='Please fill up all fields marked with <font color="red"><b>*</b></font>';
@@ -369,4 +370,8 @@ $LDNewRole='New Role';
 $LDClose = 'Close';
 $LDBack = 'Back';
 $LDHelp = 'Help';
+$LDPersonnelList='Personnel list';
+$LDPersonnelListTxt='When the personnel list is displayed in the personnel manager module.';
+$LDPersonnelSearch='Personnel search';
+$LDPersonnelSearchTxt='When the search for personnel returns a list.';
 ?>

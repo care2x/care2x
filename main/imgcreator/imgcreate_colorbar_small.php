@@ -1,4 +1,5 @@
 <?php
+ini_set('display_errors','0'); ob_start(); // warnings must never corrupt the PNG stream
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
@@ -9,11 +10,12 @@ Copyright (C) 2002,2003,2004,2005  Elpidio Latorilla & Intellin.org
 GNU GPL. For details read file "copy_notice.txt".
 */
 
-if(!extension_loaded('gd')) dl('php_gd.dll');
 define('LANG_FILE','konsil.php');
 define('NO_CHAIN',1);
 require($root_path.'include/core/inc_front_chain_lang.php');
 header ('Content-type: image/png');
+$pn = isset($pn) ? (int)$pn : 0;
+$result = array();
 
 	    // get event signals
 	    $dbtable='care_encounter_event_signaller';
@@ -23,7 +25,7 @@ header ('Content-type: image/png');
 							blue, biege, orange
 					FROM $dbtable WHERE encounter_nr='$pn'";
 
-	    if($ergebnis = @$db->Execute($sql))
+	    if(!empty($db) && ($ergebnis = @$db->Execute($sql)))
        	{
 			if($rows = @$ergebnis->RecordCount())
 			{
@@ -31,6 +33,8 @@ header ('Content-type: image/png');
 			}
 		}
 
+		$result = (isset($result) && is_array($result)) ? $result : array();
+		foreach(array('yellow','black','blue_pale','brown','pink','yellow_pale','red','green_pale','violet','blue','biege','orange') as $ck) if(!isset($result[$ck])) $result[$ck]=0;
 		if (!isset($result['yellow'])) 	$result=array('yellow'=>0,'black'=>0,'blue_pale'=>0,'brown'=>0,'pink'=>0,'yellow_pale'=>0,'red'=>0,'green_pale'=>0,'violet'=>0,'blue'=>0,'biege'=>0,'orange'=>0);
 
 
@@ -80,6 +84,7 @@ header ('Content-type: image/png');
 	/* Draw the black horizontal bottom line */
     ImageLine($label,0,$bot,59,$bot,$black);
 
+    while(ob_get_level()>0) ob_end_clean(); 
     Imagepng($label);
 
     ImageDestroy($label);

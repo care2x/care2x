@@ -454,4 +454,26 @@ $LDPendingTestRequest='Anstehende Anforderung';
 /* 2002-10-14 EL */
 $LDDone='Fertig! Ins Archiv verlagern';
 
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDShortMonth[0]='';
+$LDShortMonth[1]='Jan';
+$LDShortMonth[2]='Feb';
+$LDShortMonth[3]='Mrz';
+$LDShortMonth[4]='Apr';
+$LDShortMonth[5]='Mai';
+$LDShortMonth[6]='Jun';
+$LDShortMonth[7]='Jul';
+$LDShortMonth[8]='Aug';
+$LDShortMonth[9]='Sep';
+$LDShortMonth[10]='Okt';
+$LDShortMonth[11]='Nov';
+$LDShortMonth[12]='Dez';
+$LDShortDay[0]='So';
+$LDShortDay[1]='Mo';
+$LDShortDay[2]='Di';
+$LDShortDay[3]='Mi';
+$LDShortDay[4]='Do';
+$LDShortDay[5]='Fr';
+$LDShortDay[6]='Sa';
+$LDShortDay[7]='So';
 ?>

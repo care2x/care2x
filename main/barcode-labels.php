@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+$LDClick2echo = $LDClick2echo ?? '';
 error_reporting($ErrorLevel);
 /*
 CARE2X Integrated Information System  for Hospitals and Health Care Organizations and Services
@@ -12,19 +13,29 @@ GNU GPL. For details read file "copy_notice.txt".
 define('LANG_FILE','aufnahme.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$en = $_GET['en'] ?? ($_SESSION['sess_en'] ?? '');
+$full_en = $_GET['full_en'] ?? ($_SESSION['sess_full_en'] ?? $en);
 
 
 ?>
 <?php html_rtl($lang); ?>
 <head>
 <?php echo setCharSet(); ?>
-<title>Barcode Labels Patient nr. <?php echo $_SESSION['sess_full_en'] ?></title>
+<title>Barcode Labels Patient nr. <?php echo ($_SESSION['sess_full_en'] ?? '') ?></title>
+<style>
+/* Label sheet is a full A4 image (745x1080). At natural size it overflows
+   the printable area and splits over extra pages (first one blank). */
+html,body{margin:0;padding:0;background:#fff}
+a{display:block}
+img{display:block;margin:0 auto;max-width:100%;height:auto}
+@page{size:A4 portrait;margin:5mm}
+@media print{
+  html,body{width:200mm;height:287mm;overflow:hidden}
+  img{width:auto;height:287mm;max-width:200mm}
+}
+</style>
 </head>
 <body onLoad="if(window.focus) window.focus()">
-<?php  if(file_exists($root_path."cache/barcodes/en_".$_SESSION['sess_full_en'].".png")) : ?>
-<a href="javascript:window.print()"><img src="./imgcreator/barcode-etik.php<?php echo URL_REDIRECT_APPEND ?>&en=<?php echo $_SESSION['sess_en'] ?>" border=0 alt="<?php echo $LDClick2echo ?>"></a>
-<?php else : ?>
-<a href="javascript:window.print()"><img src="<?php echo $root_path; ?>classes/barcode/image.php<?php echo URL_REDIRECT_APPEND."&code=".$_SESSION['sess_full_en']."&style=68&type=I25&width=180&height=50&xres=2&font=5&pn=".$_SESSION['sess_full_en']."&label=1&form_file=en"; ?>" border=0 alt="<?php echo $LDClick2echo ?>"></a>
-<?php endif ?>
+<a href="javascript:window.print()"><img src="./imgcreator/barcode-etik.php<?php echo URL_REDIRECT_APPEND ?>&en=<?php echo htmlspecialchars((string)$en) ?>" border=0 alt="<?php echo $LDClick2echo ?>"></a>
 </body>
 </html>

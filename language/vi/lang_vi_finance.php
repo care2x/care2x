@@ -1,0 +1,41 @@
+<?php
+/* 2003-04-27 EL */
+$LDInsuranceCo='Công ty bảo hiểm';
+$LDInsuranceCoName='Tên công ty bảo hiểm';
+$LDInsuranceCoID='Mã công ty bảo hiểm';
+$LDMainPhoneNr='Số điện thoại.'; 
+$LDMainFaxNr='Số fax.';
+$LDAuxPhoneNr='Số điện thoại. (phụ)'; 
+$LDAuxFaxNr='Số fax. (phụ)';
+$LDAddress='Địa chỉ chính';
+$LDEmailAddress='Địa chỉ email';
+$LDMailingAddress='Địa chỉ thư tín';
+$LDBillingAddress='Địa chỉ thanh toán';
+$LDContactPerson='Người liên hệ';
+$LDContactPersonPhoneNr='Số điện thoại người liên hệ.';
+$LDContactPersonFaxNr='Số fax người liên hệ.';
+$LDContactPersonEmailAddr='Địa chỉ email người liên hệ.';
+$LDPlsEnterInfo='Vui lòng nhập thông tin';
+$LDAlertFirmID='Thiếu mã công ty bảo hiểm!';
+$LDAlertFirmName='Thiếu tên công ty bảo hiểm!';
+$LDAlertBillingAddress='Thiếu địa chỉ thanh toán!';
+$LDAlertMailingAddress='Thiếu địa chỉ thư tín!';
+$LDEnterAllFields='Vui lòng điền đầy đủ mọi trường đánh dấu <font color="red"><b>*</b></font>';
+$LDFirmID='Mã công ty';
+$LDNeedEmptyFormPls='Cho tôi một biểu mẫu trống nhé.';
+$LDData='Dữ liệu';
+$LDNewData='Dữ liệu mới';
+$LDUpdateData='Cập nhật dữ liệu';
+$LDListAll='Liệt kê tất cả';
+$LDFirmExists='Mã công ty bảo hiểm đã tồn tại trong cơ sở dữ liệu.';
+$LDDataNoSave='Không thể lưu dữ liệu đã nhập.';
+$LDPlsChangeFirmID='Vui lòng nhập mã công ty khác';
+$LDFirmInfoSaved='Dữ liệu công ty đã được lưu thành công.';
+$LDPlsCheckData='Vui lòng kiểm tra dữ liệu.';
+$LDManager='Quản lý';
+$LDNewDataTxt='Nhập dữ liệu công ty bảo hiểm mới';
+$LDListAllTxt='Liệt kê mọi công ty bảo hiểm hiện có';
+$LDSearch='Tìm kiếm';
+$LDSearchTxt='Tìm công ty bảo hiểm';
+$LDSearchPrompt='Vui lòng nhập tên, mã hoặc địa chỉ email của công ty';
+?>

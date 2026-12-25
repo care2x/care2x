@@ -14,7 +14,7 @@ define('LANG_FILE','tech.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'include/care_api_classes/class_core.php');
-$core =  Core;
+$core = new Core;
 
 //$db->debug=1;
 
@@ -113,7 +113,7 @@ function parentref(n)
 	if($statseen || $deltodo)
 	{
 	?>
-	setTimeout("parentref('')",10000);
+	setTimeout(function(){parentref('');},10000);
     <?php
 	}
 	?>

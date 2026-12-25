@@ -40,7 +40,7 @@ $ward_obj= new Ward;
 # Validate 3 most important inputs
 if(isset($mode)&&!empty($mode) && $mode!='select'){
 	# format date to standard
-	$datebuffer=formatDate2STD($_POST['date_create'],$date_format);
+	$datebuffer=formatDate2STD(($_POST['date_create'] ?? ''),$date_format);
 	if(empty($_POST['room_nr'])||empty($datebuffer)||($mode=='update'&&empty($_POST['nr']))){
 		$inputerror=TRUE; # Set error flag
 		$error_msg=$LDInputError;
@@ -51,13 +51,13 @@ if(isset($mode)&&!empty($mode) && $mode!='select'){
 if(!empty($mode)&&!$inputerror){
 
 	# Compose the data for storing into history field
-	$udata='name='.$_POST['info'].': bed='. $_POST['nr_of_beds'].': ward='.$_POST['ward_nr'].': dept='.$_POST['dept_nr'].': closed='.$_POST['is_temp_closed'];
+	$udata='name='.($_POST['info'] ?? '').': bed='. ($_POST['nr_of_beds'] ?? '').': ward='.($_POST['ward_nr'] ?? '').': dept='.($_POST['dept_nr'] ?? '').': closed='.($_POST['is_temp_closed'] ?? '');
 
 	switch($mode)
 	{
 		case 'create':
 		{
-			if($OR_obj->ORNrExists($_POST['room_nr'])){
+			if($OR_obj->ORNrExists(($_POST['room_nr'] ?? ''))){
 				$error_msg=$LDORNrExists;
 				$inputerror=TRUE;
 			}else{
@@ -67,11 +67,11 @@ if(!empty($mode)&&!$inputerror){
 					else $_POST['date_create']=$datebuffer;
 
 				# Validate number of beds..if invalid use 1
-				if(!$_POST['nr_of_beds']) $_POST['nr_of_beds']=1;
+				if(!($_POST['nr_of_beds'] ?? '')) $_POST['nr_of_beds']=1;
 
 				$_POST['type_nr']=$OR_obj->ORTypeNr(); # 2 = operating room
-				$_POST['history']="Create: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." ".$udata."\n";
-				$_POST['create_id']=$_SESSION['sess_user_name'];
+				$_POST['history']="Create: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." ".$udata."\n";
+				$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 				//$_POST['modify_id']=$_SESSION['sess_user_name'];
 				$_POST['create_time']=date('YmdHis');
 				$_POST['modify_time']=date('YmdHis');
@@ -96,15 +96,15 @@ if(!empty($mode)&&!$inputerror){
 		case 'update':
 		{
 
-			$_POST['history']=$OR_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." $udata\n");
-			$_POST['modify_id']=$_SESSION['sess_user_name'];
+			$_POST['history']=$OR_obj->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." $udata\n");
+			$_POST['modify_id']=($_SESSION['sess_user_name'] ?? '');
 			$_POST['modify_time']=date('YmdHis');
 
 			$OR_obj->setDataArray($_POST);
-			$OR_obj->where='nr='.$_POST['nr'];
+			$OR_obj->setWhereCondition('nr=?',array(($_POST['nr'] ?? '')));
 
 			if($OR_obj->updateDataFromInternalArray($nr)){
-				header("location:or_info.php".URL_REDIRECT_APPEND."&edit=1&mode=newdata&nr=".$_POST['nr']."&OR_nr=".$_POST['room_nr']);
+				header("location:or_info.php".URL_REDIRECT_APPEND."&edit=1&mode=newdata&nr=".($_POST['nr'] ?? '')."&OR_nr=".($_POST['room_nr'] ?? ''));
 				exit;
 			}else{
 				echo $OR_obj->getLastQuery."<br>$LDDbNoSave";
@@ -371,7 +371,7 @@ echo $LDEnterInfo;
 ?>
 <input type="hidden" name="mode" value="update">
 <input type="hidden" name="nr" value="<?php echo $nr ?>">
-<input type="image" <?php echo createLDImgSrc($root_path,'savedisc.gif','0'); ?>>
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save')); ?>
 <?php
 }else{
 ?>
@@ -383,7 +383,7 @@ echo $LDEnterInfo;
 </form>
 <p>
 
-<a href="javascript:history.back()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a>
+<a href="javascript:history.back()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 
 </ul>
 

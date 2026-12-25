@@ -1,5 +1,5 @@
 <?php
-$returnfile=$_SESSION['sess_file_return'];
+$returnfile=($_SESSION['sess_file_return'] ?? '');
 
 require('./gui_bridge/default/gui_std_tags.php');
 
@@ -59,16 +59,15 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp;<?php echo $page_title ?></STRONG> 
 <font size=+2>(
 <?php 
-if($parent_admit) echo ($_SESSION['sess_full_en']);
-else echo ($_SESSION['sess_full_pid']);
+if($parent_admit) echo (($_SESSION['sess_full_en'] ?? ''));
+else echo (($_SESSION['sess_full_pid'] ?? ''));
 ?>)</font></FONT>
 </td>
 
 <td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align="right">
-<a href="<?php echo $returnfile.URL_APPEND.'&pid='.$_SESSION['sess_pid'].'&target='.$target.'&mode=show&type_nr='.$type_nr; ?>" ><img 
-<?php echo createLDImgSrc($root_path,'back2.gif','0'); ?> <?php if($cfg['dhtml'])echo'class="fadeOut" ';?>><a href="javascript:gethelp('admission_how2new.php')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php 
-if($_COOKIE["ck_login_logged".$sid]) echo "startframe.php?sid=".$sid."&lang=".$lang;
-	else echo $breakfile."?sid=$sid&target=entry&lang=$lang"; ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWin ?>"   <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
+<a href="<?php echo $returnfile.URL_APPEND.'&pid='.($_SESSION['sess_pid'] ?? '').'&target='.$target.'&mode=show&type_nr='.$type_nr; ?>" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?><a href="javascript:gethelp('admission_how2new.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php 
+if(($_COOKIE["ck_login_logged".$sid] ?? '')) echo "../../main/landing.php?sid=".$sid."&lang=".$lang;
+	else echo $breakfile."?sid=$sid&target=entry&lang=$lang"; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </td>
 </tr>
 
@@ -104,8 +103,8 @@ else echo $LDRegistrationNr;
 </td>
 <td width="30%"  bgcolor="#ffffee"><FONT SIZE=-1  FACE="Arial" color="#800000">
 <?php 
-if($parent_admit) echo ($_SESSION['sess_full_en']) ;
-else echo ($_SESSION['sess_full_pid'])
+if($parent_admit) echo (($_SESSION['sess_full_en'] ?? '')) ;
+else echo (($_SESSION['sess_full_pid'] ?? ''))
 ?>
 </td>
 
@@ -240,10 +239,10 @@ if($mode=='show'){
 
 <p>
 <a href="
-<?php if($_COOKIE['ck_login_logged'.$sid]) echo 'startframe.php'.URL_APPEND;
+<?php if(($_COOKIE['ck_login_logged'.$sid] ?? '')) echo '../../main/landing.php'.URL_APPEND;
 else echo $breakfile.URL_APPEND;
 ?>
-"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>
 </ul>
 
 <?php

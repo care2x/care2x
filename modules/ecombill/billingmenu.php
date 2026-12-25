@@ -38,10 +38,10 @@ $returnfile=$root_path.'main/spediens.php'.URL_APPEND;
 
 # Added for the common header top block
 
- $smarty->assign('sToolbarTitle',$LDBilling);
+ $smarty->assign('sToolbarTitle',$LDBilling.' <a href="#" title="About eComBill" onclick="window.open(\'credits.php'.URL_APPEND.'\',\'ecombillcredits\',\'width=460,height=380,menubar=no,resizable=yes,scrollbars=yes\');return false;"><span style="display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:bold;vertical-align:middle;">?</span></a>');
 
  # Added for the common header top block
- $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php','$LDBilling')");
+ $smarty->assign('pbHelp',"javascript:gethelp('submenu1.php',".care2x_h(json_encode($LDBilling,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).")");
 
  $smarty->assign('breakfile',$breakfile);
 
@@ -66,6 +66,13 @@ $aSubMenuIcon=array(createComIcon($root_path,'settings_tree.gif','0'),
 					createComIcon($root_path,'findnew.gif','0'),
 				);
 
+# Language strings missing from billing.php - provide defaults
+$LDCreateHospitalServiceItemTxt = $LDCreateHospitalServiceItemTxt ?? 'Create a new hospital service item';
+$LDCreateLabTestItemTxt = $LDCreateLabTestItemTxt ?? 'Create a new laboratory test item';
+$LDEditHospitalServiceItemsTxt = $LDEditHospitalServiceItemsTxt ?? 'Edit existing hospital service items';
+$LDEditLabTestItemsTxt = $LDEditLabTestItemsTxt ?? 'Edit existing laboratory test items';
+$LDSearchPatientTxt = $LDSearchPatientTxt ?? 'Search for a patient to bill';
+
 # Prepare the submenu item descriptions
 
 $aSubMenuText=array($LDCreateHospitalServiceItemTxt,
@@ -88,7 +95,7 @@ $aSubMenuItem=array('LDPharmaOrder' => "<a href=\"enter_hospital_services.php".U
 
 $iRunner = 0;
 
-foreach( as =>){
+foreach($aSubMenuItem as $x=>$v){
 	$sTemp='';
 	ob_start();
 		if($cfg['icons'] != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');

@@ -92,4 +92,8 @@ $LDSupplemental='Supplementare';
 $LDSupp_s='S';
 $LDCreateNew='Inserire nuovo';
 $LDSureToCreateNewGr='Vuoi creare un nuovo DRG?'
+;
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDDescription='Descrizione';
+$LDRemarks='Note';
 ?>

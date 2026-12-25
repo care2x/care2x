@@ -15,8 +15,12 @@ define ( 'LANG_FILE', 'products.php' );
 $local_user = 'ck_prod_order_user';
 require_once ($root_path . 'include/core/inc_front_chain_lang.php');
 include($root_path.'include/core/inc_passcheck.php');
+$cat = ($_REQUEST['cat'] ?? '') ?? '';
+$userck = ($_REQUEST['userck'] ?? '') ?? '';
+$order_nr = ($_REQUEST['order_nr'] ?? '') ?? '';
+$itwassent = ($_REQUEST['itwassent'] ?? '') ?? '';
 if (isset ( $_SESSION ['department_nr'] ) && $_SESSION ['department_nr'] != '') {
-	$dept_nr = $_SESSION ['department_nr'] [0];
+	$dept_nr = is_array($_SESSION ['department_nr']) ? ($_SESSION ['department_nr'][0] ?? '') : $_SESSION ['department_nr'];
 
 }else{
     echo '<FONT SIZE="+4" color="navy">' . $LDNoDepartmentAssociation . '</font>';

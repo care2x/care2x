@@ -14,8 +14,10 @@ $lang_tables=array('departments.php');
 define('LANG_FILE','or.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
+$dif = $dif ?? ''; $lastlog = $lastlog ?? ''; $nofocus = $nofocus ?? 0; $r = $r ?? ''; $nofile = $nofile ?? 0; $child = $child ?? '';
 
-if (!$internok&&!$_COOKIE['ck_op_pflegelogbuch_user'.$sid]) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
+$internok = $internok ?? '';
+if (!$internok&&!($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? '')) {header("Location:".$root_path."language/".$lang."/lang_".$lang."_invalid-access-warning.php"); exit;};
 
 //$db->debug=1;
 
@@ -46,7 +48,7 @@ $tomorow = $tshifter->shift_dates($thisday, '-1', 'd');
 # Todays date
 $today=date('Y-m-d');
 
-$opabt=get_meta_tags($root_path.'global_conf/'.$lang.'/op_tag_dept.pid');
+$opabt=file_exists($root_path.'global_conf/'.$lang.'/op_tag_dept.pid') ? get_meta_tags($root_path.'global_conf/'.$lang.'/op_tag_dept.pid') : array();
 //setcookie(op_pflegelogbuch_user,$user);
 $thisfile=basename(__FILE__);
 $breakfile='javascript:window.close()';
@@ -62,9 +64,9 @@ require_once($root_path.'include/care_api_classes/class_department.php');
 $dept_obj=new Department;
 $dept_obj->preloadDept($dept_nr);
 /* Load all operative departments */
-$surgery_arr=&$dept_obj->getAllActiveWithSurgery();
+$surgery_arr=$dept_obj->getAllActiveWithSurgery();
 /* Get list of all active OR numbers */
-$ORNrs=&$dept_obj->getAllActiveORNrs();
+$ORNrs=$dept_obj->getAllActiveORNrs();
 
 
 function yesterday(&$fd,&$fm,&$fy,$minyr)
@@ -146,7 +148,7 @@ $md=$pday;
 if (strlen($md)==1) $md="0".$md;
 
 
-setcookie(firstentry,'1');
+setcookie('firstentry','1');
 
 $dbtable='care_encounter_op';
 
@@ -232,6 +234,7 @@ ob_start();
 
 ?>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script  language="javascript">
 <!--
 function pruf(d)
@@ -254,8 +257,8 @@ function openeditwin(filename,y,m,d)
 }
 
 function getinfo(pid,pdata){
-	urlholder="<?php echo $root_path; ?>modules/nursing/nursing-station-patientdaten.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pid+"&patient=" + pdata + "&station=<?php echo "$dept_nr&dept_nr=$dept_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&op_shortcut=".$_COOKIE['ck_op_pflegelogbuch_user'.$sid]; ?>";
-	patientwin=window.open(urlholder,pid,"width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");
+	urlholder="<?php echo $root_path; ?>modules/nursing/nursing-station-patientdaten.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pid+"&patient=" + pdata + "&station=<?php echo "$dept_nr&dept_nr=$dept_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&op_shortcut=".($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? ''); ?>";
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Charts and records');}else{patientwin=window.open(urlholder,pid,"width=700,height=450,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 
 <?php } ?>
@@ -309,7 +312,7 @@ if($thisday!=$today) echo '
 					<nobr>'.$LDNextDay.' &gt;&gt;</a></td></tr>';
 echo '
 		<tr bgcolor="#f9f9f9" >';
-	foreach( as =>)
+	foreach($LDOpMainElements as $x=>$v)
 	{
 		echo '
 		<td class="wardlisttitlerow">'.$v.'</td>';
@@ -342,7 +345,7 @@ if($datafound)
 			</td>';
 	echo '
 			<td valign=top><nobr><font size="1" color=blue>
-			<a href="javascript:getinfo(\''.$pdata[encounter_nr].'\',\''.$pdata[dept_nr].'\')">
+			<a href="javascript:getinfo(\''.$pdata['encounter_nr'].'\',\''.$pdata['dept_nr'].'\')">
 			<img '.createComIcon($root_path,'info2.gif','0').' alt="'.str_replace("~tagword~",$pdata['name_last'],$LDOpenPatientFolder).'"></a>&nbsp; ';
 
 	echo ($pdata['encounter_class_nr']==1)?($pdata['encounter_nr']+$GLOBAL_CONFIG['patient_inpatient_nr_adder']) : ($pdata['encounter_nr']+$GLOBAL_CONFIG['patient_outpatient_nr_adder']);
@@ -369,8 +372,8 @@ if($datafound)
 		for($i=0;$i<sizeof($dbuf);$i++)
 		{
 			parse_str(trim($dbuf[$i]),$elems);
-			if($elems[n]=="") continue;
-			else echo '&nbsp;'.$elems[n]." ".$tbuf[$n].$elems[x]."<br>";
+			if($elems['n']=="") continue;
+			else echo '&nbsp;'.$elems['n']." ".$tbuf[$n].$elems['x']."<br>";
 		}
 	}
 
@@ -379,15 +382,15 @@ if($datafound)
 	echo '
 	</td>
 	<td valign=top><font size="1" >'.$LDAnaTypes[$pdata['anesthesia']].'<p>';
-	if($pdata[an_doctor])
+	if($pdata['an_doctor'])
 		{
 			echo '<font color="#cc0000">'.$LDAnaDoc.'</font><br><font color="#000000">';
-			$dbuf=explode("~",$pdata[an_doctor]);
+			$dbuf=explode("~",$pdata['an_doctor']);
 			for($i=0;$i<sizeof($dbuf);$i++)
 			{
 				parse_str(trim($dbuf[$i]),$elems);
-				if($elems[n]=="") continue;
-				else echo '&nbsp;'.$elems[n].' '.$LDAnaPrefix.$elems[x].'<br>';
+				if($elems['n']=="") continue;
+				else echo '&nbsp;'.$elems['n'].' '.$LDAnaPrefix.$elems['x'].'<br>';
 			}
 			echo '</font>';
 		}
@@ -425,10 +428,10 @@ if($datafound)
 	<font size="1" color="#cc0000">'.$LDOpClose.':</font><br>'.convertTimeToLocal($ccbuf[e]).'</td>';
 */
 	echo '
-	<td valign=top><font size="1" color="#cc0000">'.$LDOpMainElements[therapy].':<font color=black><br>'.nl2br($pdata['op_therapy']).'</td>';
+	<td valign=top><font size="1" color="#cc0000">'.$LDOpMainElements['therapy'].':<font color=black><br>'.nl2br($pdata['op_therapy']).'</td>';
 
 	echo '
-	<td valign=top><nobr><font size="1" color="#cc0000">'.$LDOpMainElements[result].':<br>';
+	<td valign=top><nobr><font size="1" color="#cc0000">'.$LDOpMainElements['result'].':<br>';
 
 	echo '<font color=black>'.nl2br($pdata['result_info']).'</td>';
 
@@ -473,9 +476,9 @@ if($datafound)
 				<table border=0 bgcolor="#ffffee" >
      				<tr>
        				<td><font size=2>
-						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(\'hsm()\',500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowPrevLog.'</a>&nbsp;<br>
-						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(\'hsm()\',500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowNextLog.'</a>&nbsp;<br>
-						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(\'hsm()\',500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowGuideCal.'</a>&nbsp;<br></font>
+						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(hsm,500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowPrevLog.'</a>&nbsp;<br>
+						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(hsm,500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowNextLog.'</a>&nbsp;<br>
+						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(hsm,500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowGuideCal.'</a>&nbsp;<br></font>
 	   				</td>
      				</tr>
   		 </table>
@@ -487,13 +490,13 @@ if($datafound)
 		}
 		else
 			{
-				$buffy=str_replace(" ","+",$_COOKIE['ck_op_pflegelogbuch_user'.$sid]);
-				echo '<img src="'.$root_path.'main/imgcreator/catcom.php?person='.$buffy.'&rnd='.$r.'">';
+				$buffy=str_replace(" ","+",($_COOKIE['ck_op_pflegelogbuch_user'.$sid] ?? ''));
+				echo '<img src="'.$root_path.'main/imgcreator/catcom.php?person='.$buffy.'&rnd='.time().'">';
 				if($nofile) echo '<p><b><font color="#800000" size=4>'.$LDPatNoExist.'</b>';
 			}
 		//echo '
 			//<br><p>
-			//<b>Heute ist der '.date(d).'.'.date(m).'.'.date(Y).'</b></center>';
+			//<b>Heute ist der '.date('d').'.'.date('m').'.'.date('Y').'</b></center>';
 		echo '</center>';
 		echo '
 		</td></tr>';}
@@ -514,7 +517,7 @@ echo '
 
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
-<input type="hidden" name="user" value="<?php echo $user; ?>">
+<input type="hidden" name="user" value="<?php echo $user ?? ''; ?>">
 <input type="hidden" name="child" value="<?php echo $child; ?>">
 
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>>
@@ -522,7 +525,7 @@ echo '
 <?php echo $LDChangeDept ?><br>
 				<select name="dept_nr" size=1>
 				<?php
-                   foreach( as =>)
+                   foreach($surgery_arr as $x=>$v)
 					{
 						if($x==42) continue;
 						echo'
@@ -562,7 +565,7 @@ echo '
 <b><?php echo $LDOtherFunctions ?>:</b><br>
 
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-pflege-logbuch-xtsuch-start.php?sid=<?php echo "$sid&lang=$lang&mode=fresh&dept_nr=$dept_nr&saal=$saal&child=$child" ?>"><?php echo "$LDSearchPatient [$LDOrLogBook]" ?></a><br>
-<img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="op-pflege-logbuch-start.php?sid=<?php echo "$sid&lang=$lang&mode=fresh&dept_nr=$dept_nr&saal=$saal" ?>" <?php if ($child) echo "target=\"_parent\""; ?>><?php echo "$LDStartNewDocu [$opabt[$dept_nr] $LDRoom $saal]" ?></a><br>
+<?php echo createCssButton($LDStartNewDocu." [".($opabt[$dept_nr] ?? $dept_obj->FormalName())." $LDRoom $saal]","op-pflege-logbuch-start.php?sid=$sid&lang=$lang&mode=fresh&dept_nr=$dept_nr&saal=$saal",($child?array('target'=>'_parent'):array())); ?><br>
 <img <?php echo createComIcon($root_path,'varrow.gif','0') ?>> <a href="javascript:gethelp('oplog.php','arch','<?php echo $dif ?>','<?php echo $lastlog ?>','<?php echo $datafound ?>')"><?php echo "$LDHelp" ?></a><br>
 <!--
 <p>

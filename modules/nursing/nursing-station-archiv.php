@@ -15,17 +15,18 @@ define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 if(!isset($dept))
-	if(isset($_COOKIE['ck_thispc_dept'])) $dept=$_COOKIE['ck_thispc_dept'];
+	if(isset($_COOKIE['ck_thispc_dept'])) $dept=($_COOKIE['ck_thispc_dept'] ?? '');
 		else $dept='plop'; // set to default plop = plastic surgery op
 
 $breakfile="nursing.php".URL_APPEND;
 
-$datum=strftime("%d.%m.%Y");
-$zeit=strftime("%H.%M");
+$datum=date('d.m.Y');
+$zeit=date('H.i');
 $toggler=0;
-$pmonth=(int)$pmonth;
-if($pmonth=="") $pmonth=date("n");
-if($pyear=="") $pyear=date("Y");
+$pmonth=(int)($pmonth ?? 0);
+if($pmonth<1||$pmonth>12) $pmonth=(int)date("n");
+$pyear=(int)($pyear ?? 0);
+if($pyear<1) $pyear=(int)date("Y");
 
 $maxdays=date("t",mktime(0,0,0,$pmonth,1,$pyear));
 
@@ -144,14 +145,14 @@ ob_start();
 echo '<table cellspacing=0 cellpadding=0 border=0>
 		<tr><td align=left>';
 echo '<a href="nursing-station-archiv.php'.URL_APPEND.'&pmonth=';
-if($pmonth<2) echo '12&pyear='.($pyear-1).'" title="'.$LDLastMonth.'">&lt;'.$monat[11];
-else echo ($pmonth-1).'&pyear='.$pyear.'" title="'.$LDLastMonth.'">&lt;'.$monat[$pmonth-2];
+if($pmonth<2) echo '12&pyear='.($pyear-1).'" title="'.$LDLastMonth.'">&lt;'.care2x_h($monat[11]);
+else echo ($pmonth-1).'&pyear='.care2x_h(rawurlencode((string)($pyear))).'" title="'.$LDLastMonth.'">&lt;'.care2x_h($monat[$pmonth-2]);
 echo '</a></td><td  align=center>';
-echo '<FONT color=navy><b>'.$monat[$pmonth-1].' '.$pyear.'</b></font>';
+echo '<FONT color=navy><b>'.care2x_h($monat[$pmonth-1]).' '.care2x_h($pyear).'</b></font>';
 echo '</td><td align=right>';
 echo '<a href="nursing-station-archiv.php'.URL_APPEND.'&pmonth=';
-if($pmonth>11) echo '1&pyear='.($pyear+1).'" title="'.$LDNextMonth.'">'.$monat[0];
-else echo ($pmonth+1).'&pyear='.$pyear.'" title="'.$LDNextMonth.'">'.$monat[$pmonth];
+if($pmonth>11) echo '1&pyear='.($pyear+1).'" title="'.$LDNextMonth.'">'.care2x_h($monat[0]);
+else echo ($pmonth+1).'&pyear='.care2x_h(rawurlencode((string)($pyear))).'" title="'.$LDNextMonth.'">'.care2x_h($monat[$pmonth]);
 echo '&gt;</a></td></tr><tr><td bgcolor=black colspan=3>';
 
 echo '<table border="0" cellspacing=1 cellpadding=5>';
@@ -159,9 +160,9 @@ echo '<table border="0" cellspacing=1 cellpadding=5>';
 echo '<tr>';
 for($n=0;$n<6;$n++)
 	{
-		echo '<td bgcolor=white><FONT SIZE=4 ><b>'.$tage[$n].'</b></td>';
+		echo '<td bgcolor=white><FONT SIZE=4 ><b>'.care2x_h($tage[$n]).'</b></td>';
 	}
-echo '<td bgcolor="#ffffcc"><FONT SIZE=4 color=red ><b>'.$tage[6].'</b></td>';
+echo '<td bgcolor="#ffffcc"><FONT SIZE=4 color=red ><b>'.care2x_h($tage[6]).'</b></td>';
 echo '</tr>';
 
 $j=0;
@@ -181,8 +182,8 @@ for($x=0;$x<6;$x++)
 			if($pyear.$mn.$dn>date('Ymd'))  echo 'color="#dfdfdf"'; else echo 'color="#000088"';
 			echo '><b>&nbsp;';
 			if($pyear.$mn.$dn<=date('Ymd'))  echo '
-			  <a href="nursing-fastview.php'.URL_APPEND.'&from=arch&dept='.$dept.'&edit=0&pday='.$dn.'&pmonth='.$mn.'&pyear='.$pyear.'">';
-			echo $daynumber[$j];
+			  <a href="nursing-fastview.php'.URL_APPEND.'&from=arch&dept='.care2x_h(rawurlencode((string)($dept))).'&edit=0&pday='.care2x_h(rawurlencode((string)($dn))).'&pmonth='.care2x_h(rawurlencode((string)($mn))).'&pyear='.care2x_h(rawurlencode((string)($pyear))).'">';
+			echo care2x_h($daynumber[$j]);
 			if($pyear.$mn.$dn<=date('Ymd'))  echo '</a>';
 			echo '</b></td>'; $j++;
 			}
@@ -194,12 +195,12 @@ for($x=0;$x<6;$x++)
 	  <FONT  face="times new roman"   SIZE=5 ';
 	if($pyear.$mn.$dn>date('Ymd'))  echo 'color="#dfdfdf"'; else echo 'color="#ff0000"';
 	echo '><b>&nbsp;';
-	if($pyear.$mn.$dn<=date('Ymd'))  echo '<a href="nursing-fastview.php'.URL_APPEND.'&from=arch&dept='.$dept.'&edit=0&pday='.$dn.'&pmonth='.$mn.'&pyear='.$pyear.'">';
-	echo $daynumber[$j];
+	if($pyear.$mn.$dn<=date('Ymd'))  echo '<a href="nursing-fastview.php'.URL_APPEND.'&from=arch&dept='.care2x_h(rawurlencode((string)($dept))).'&edit=0&pday='.care2x_h(rawurlencode((string)($dn))).'&pmonth='.care2x_h(rawurlencode((string)($mn))).'&pyear='.care2x_h(rawurlencode((string)($pyear))).'">';
+	echo care2x_h($daynumber[$j]);
 	if($pyear.$mn.$dn<=date('Ymd'))  echo '</a>';
 	echo '</b></td>'; 	$j++;
 	echo '</tr>';
-	if($daynumber[$j]=="") break;
+	if(empty($daynumber[$j])) break;
 
 }
 echo '</table>';
@@ -219,21 +220,17 @@ echo '</td></tr></table>';
 }
 ?>
 </select>
-<?php echo $LDYear ?><input type="text" name="jahr" size=4 value="<?php echo $pyear; ?>" >
-<?php if($cfg['dhtml'])
-echo '
-<a href="#" onclick=cxjahr(\'1\')><img '.createComIcon($root_path,'varrow-u.gif','0').' alt="'.$LDPlusYear.'"></a>
-<a href="#" onClick=cxjahr(\'0\')><img '.createComIcon($root_path,'varrow-d.gif','0').' alt="'.$LDMinusYear.'"></a>';
-else echo'<input  type="button" value="+1" onClick=cxjahr(\'1\')> <input  type="button" value="-1" onClick=cxjahr(\'0\')>';
-?>
-&nbsp;&nbsp;&nbsp;<input  type="submit" value="<?php echo $LDGo ?>">
+<?php echo $LDYear ?><input type="text" name="jahr" size=4 value="<?php echo care2x_h($pyear); ?>" >
+<?php echo createCssPlainButton('+1',array('title'=>($LDPlusYear ?? ''),'onclick'=>"cxjahr('1')")); ?>
+<?php echo createCssPlainButton('-1',array('title'=>($LDMinusYear ?? ''),'onclick'=>"cxjahr('0')")); ?>
+&nbsp;&nbsp;&nbsp;<?php echo createCssSubmitButton($LDGo); ?>
 <p>
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid) ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang) ?>">
 
 </form>
 <p>
-<a href="nursing.php<?php echo URL_APPEND; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancel ?>"></a>
+<a href="nursing.php<?php echo URL_APPEND; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))); ?></a>
 
 </ul>
 

@@ -69,4 +69,7 @@ $LDHelp = 'Help';
 $LDPharmacy='Pharmacy'; // dept_admin/dept_info.php line 290 & dept_new.php line 445 direct assignment
 $LDChemicalLaboratory='Chemical Laboratory'; // labor_test_request_admin_chemlabor.php line 47 direct assignment
 
+$LDSelectPharma='Select a Pharmacy';
+$LDPlsSelectFarma='Please select a pharmacy';
+$LDPlsSelectDept='Please select a department';
 ?>

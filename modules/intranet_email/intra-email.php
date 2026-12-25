@@ -71,7 +71,9 @@ if(in_array($mode,$modetypes))
 		{
 			case 'sendmail';
 			{
-						$uid=uniqid('');
+						# Mail uid (care_mail_private.uid, varchar(255)):
+						# CSPRNG hex instead of time-based uniqid.
+						$uid=bin2hex(random_bytes(16));
 						$sdate=date('YmdHis');
 						$sql="INSERT INTO $dbtable
 						(	recipient,
@@ -97,7 +99,7 @@ if(in_array($mode,$modetypes))
 							 )
 						VALUES (
 							'$recipient',
-							'".$_COOKIE[$local_user.$sid]."',
+							'".($_COOKIE[$local_user.$sid] ?? '')."',
 							'$REMOTE_ADDR',
 							'$cc',
 							'$bcc',
@@ -105,7 +107,7 @@ if(in_array($mode,$modetypes))
 							'".htmlspecialchars($body_txt)."',
 							'',
 							'$ack',
-							'".$_COOKIE[$local_user.$sid]."',
+							'".($_COOKIE[$local_user.$sid] ?? '')."',
 							'',
 							'',
 							'0',
@@ -128,7 +130,7 @@ if(in_array($mode,$modetypes))
 						//	if($folder=="inbox") $folder="sent";
 							//echo "q ok ".$sql;
 							$dbtable='care_mail_private_users';
-							$sql="SELECT $folder, lastcheck FROM $dbtable WHERE email='".$_COOKIE[$local_user.$sid]. "'";
+							$sql="SELECT $folder, lastcheck FROM $dbtable WHERE email='".($_COOKIE[$local_user.$sid] ?? ''). "'";
 							if($ergebnis=$db->Execute($sql))
 							{
 								$content=$ergebnis->FetchRow();
@@ -139,7 +141,7 @@ if(in_array($mode,$modetypes))
 									else  $content[$folder].='_'.$buf;
 								if(empty($content['lastcheck'])) $content['lastcheck']='0001-01-01 00:00:00';
 								$sql="UPDATE $dbtable SET $folder='".$content[$folder]."' , lastcheck='".$content['lastcheck']."'
-																WHERE email='".$_COOKIE[$local_user.$sid]. "'";
+																WHERE email='".($_COOKIE[$local_user.$sid] ?? ''). "'";
 							    $db->BeginTrans();
 						        $ok=$db->Execute($sql);
 						        if($ok&&$db->CommitTrans()) {
@@ -163,7 +165,7 @@ if(in_array($mode,$modetypes))
 				// set dbtable to users
 				$dbtable='care_mail_private_users';
 				// get the last check timestamp
-				$sql="SELECT $folder, lastcheck FROM $dbtable WHERE email='".$_COOKIE[$local_user.$sid]."'";
+				$sql="SELECT $folder, lastcheck FROM $dbtable WHERE email='".($_COOKIE[$local_user.$sid] ?? '')."'";
 
 				if($ergebnis=$db->Execute($sql))
 				{
@@ -176,9 +178,9 @@ if(in_array($mode,$modetypes))
 						// if last check time stamp found check for  new mails
 						$dbtable='care_mail_private';
 						if(empty($content['lastcheck'])) $content['lastcheck']=DBF_NODATETIME;
-						$sql="SELECT * FROM $dbtable WHERE ( recipient $sql_LIKE '%".$_COOKIE[$local_user.$sid]."%'
-																	OR cc $sql_LIKE '%".$_COOKIE[$local_user.$sid]."%'
-																	OR bcc $sql_LIKE '%".$_COOKIE[$local_user.$sid]."%')
+						$sql="SELECT * FROM $dbtable WHERE ( recipient $sql_LIKE '%".($_COOKIE[$local_user.$sid] ?? '')."%'
+																	OR cc $sql_LIKE '%".($_COOKIE[$local_user.$sid] ?? '')."%'
+																	OR bcc $sql_LIKE '%".($_COOKIE[$local_user.$sid] ?? '')."%')
 																	AND send_stamp > '".$content['lastcheck']."'";
 						//echo $sql;
 						if($ergebnis=$db->Execute($sql))
@@ -193,12 +195,12 @@ if(in_array($mode,$modetypes))
 										 	else $sub=$mails['subject'];
 										$buf="t=".$mails['send_stamp']."&r=0&f=".$mails['sender']."&s=$sub&d=".$mails['send_dt']."&z=".strlen($mails['body'])."\r\n";
 										if($content['inbox']=='') $content['inbox']=$buf;
-											else  $content[inbox].="_".$buf;
+											else  $content['inbox'].="_".$buf;
 									}
 
 									$dbtable='care_mail_private_users';
 
-									$sql="UPDATE $dbtable SET inbox='".$content['inbox']."', lastcheck ='".date('Y-m-d H:i:s')."' WHERE email='".$_COOKIE[$local_user.$sid]. "'";
+									$sql="UPDATE $dbtable SET inbox='".$content['inbox']."', lastcheck ='".date('Y-m-d H:i:s')."' WHERE email='".($_COOKIE[$local_user.$sid] ?? ''). "'";
 							        $db->BeginTrans();
 						            $ok=$db->Execute($sql);
 						            if($ok) {
@@ -223,24 +225,24 @@ if(in_array($mode,$modetypes))
 
 				if($folder!='inbox')
 				 {
-                   $inbnum=getMailNum('inbox',$_COOKIE[$local_user.$sid]);
+                   $inbnum=getMailNum('inbox',($_COOKIE[$local_user.$sid] ?? ''));
                 }
 				else
 				{
-				   $newmails=0; $newmails=substr_count($content[inbox],'r=0');
+				   $newmails=0; $newmails=substr_count($content['inbox'],'r=0');
 				 }
 
 				if($folder!='sent')
 				 {
-	                   $sentnum=getMailNum('sent',$_COOKIE[$local_user.$sid]);
+	                   $sentnum=getMailNum('sent',($_COOKIE[$local_user.$sid] ?? ''));
 			     }
 				if($folder!='drafts')
 				 {
-	                   $drafnum=getMailNum('drafts',$_COOKIE[$local_user.$sid]);
+	                   $drafnum=getMailNum('drafts',($_COOKIE[$local_user.$sid] ?? ''));
 				}
 				if($folder!='trash')
 				 {
-	                   $trasnum=getMailNum('trash',$_COOKIE[$local_user.$sid]);
+	                   $trasnum=getMailNum('trash',($_COOKIE[$local_user.$sid] ?? ''));
 				}
 				break;
 			}// end of case listmail
@@ -252,7 +254,7 @@ if(in_array($mode,$modetypes))
 				// set dbtable to users
 				$dbtable='care_mail_private_users';
 
-				$sql="SELECT addr_quick FROM $dbtable WHERE  email='".$_COOKIE[$local_user.$sid]. "'";
+				$sql="SELECT addr_quick FROM $dbtable WHERE  email='".($_COOKIE[$local_user.$sid] ?? ''). "'";
 
 					if($ergebnis=$db->Execute($sql))
 					{
@@ -301,9 +303,9 @@ $body_txt="Forward>>
 Original Nachricht:
 An: $content[recipient]
 Von: $content[sender]";
-if($content[cc]) $body_txt.="
+if($content['cc']) $body_txt.="
 CC: $content[cc]";
-if($content[bcc]) $body_txt.="
+if($content['bcc']) $body_txt.="
 BCC: $content[bcc]";
 
 $body_txt.="
@@ -376,10 +378,10 @@ echo '
 function chkDelete(d,m)
 {
  	for (i=0;i<m;i++){
-							if(eval("d.del"+i+".checked"))
+							if(d["del"+i].checked)
 								if(confirm("'.$LDConfirmDelete.'")) return true;
 								else {
-											for (i=0;i<m;i++) if(eval("d.del"+i+".checked")) eval("d.del"+i+".checked=false");
+											for (i=0;i<m;i++) if(d["del"+i].checked) d["del"+i].checked=false;
 											d.sel_all.checked=false;
 											break;
 										}
@@ -391,7 +393,7 @@ function selectAll(s,m)
 {
 	if(s.checked) v="true"; else v="false";
 	d=document.listform;
-	for(i=0;i<m;i++) eval("d.del"+i+".checked="+v);
+	for(i=0;i<m;i++) d["del"+i].checked=(v=="true");
 }
 ';
 ?>
@@ -433,21 +435,22 @@ function chkCompose(d)
 		{	document.mailform.subject.focus();
 			return;
 		}
-		if(eval("document.mailform."+feld+".value==''")) eval("document.mailform."+feld+".value=a");
-			else eval("document.mailform."+feld+".value=document.mailform."+feld+".value + '; '+a");
-		eval("document.mailform."+feld+".focus()");
+		if(document.mailform[feld].value=='' ) document.mailform[feld].value=a;
+			else document.mailform[feld].value=document.mailform[feld].value+'; '+a;
+		document.mailform[feld].focus();
 	}
 
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-search-modal.js'); ?>"></script><script language="javascript"><!--
 function showAll()
 {
 	url="intra-email-showaddr.php?sid=<?php echo "$sid&lang=$lang&mode=$mode&folder=$folder&l2h=$l2h" ?>";
 	//window.location.href=url;
-	addrwin=window.open(url,"addrwin","width=600,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	care2xOpenSearchModal(url,640);
 }
 function chgQuickAddr()
 {
-	url="intra-email-chgQaddr.php?sid=<?php echo "$sid&lang=$lang&eadd=".$_COOKIE[$local_user.$sid] ?>";
-	addrwin=window.open(url,"addrwin","width=600,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	url="intra-email-chgQaddr.php?sid=<?php echo "$sid&lang=$lang&eadd=".($_COOKIE[$local_user.$sid] ?? '') ?>";
+	care2xOpenSearchModal(url,640);
 }
 <?php endif; ?>
 // -->
@@ -477,7 +480,7 @@ ob_start();
 	<a href="javascript:gethelp(\'intramail.php\',\'mail\',\''.$mode.'\',\''.$folder.'\',\''.$sendok.'\')">'.$LDHelp.'</a>|
 	<a href="intra-email-pass.php'.URL_APPEND.'">'.$LDLogout.'</a></b>
   <hr color=#000080>
-   &nbsp; <FONT  color="#800000">'.$_COOKIE[$local_user.$sid].'<br>
+   &nbsp; <FONT  color="#800000">'.($_COOKIE[$local_user.$sid] ?? '').'<br>
 ';
 /*	echo '<a href="intra-email-addrbook.php'.URL_APPEND.'&mode='.$mode.'&folder='.$folder.'">'.$LDAddrBook.'</a> |
 	<a href="intra-email-options.php'.URL_APPEND.'">'.$LDOptions.'</a> |
@@ -701,10 +704,10 @@ if($maxrow)
 	for($i=0;$i<sizeof($arrlist);$i++)
 	   {
 	    parse_str(trim($arrlist[$i]),$minfo);
-		$buf="intra-email-read.php?sid=$sid&lang=$lang&ua=$ck_intra_email_user&s_stamp=$minfo[t]&read=$minfo[r]&from=$minfo[f]&subj=".strtr($minfo[s]," ","+")."&date=".strtr($minfo[d]," ","+")."&size=$minfo[z]&l2h=$l2h&folder=$folder";
-     	if($minfo[r]) {echo '<tr bgcolor="#ffffff">';} else {echo ' <tr bgcolor="#ffeeee">';}
+		$buf="intra-email-read.php?sid=$sid&lang=$lang&ua=$ck_intra_email_user&s_stamp=$minfo[t]&read=$minfo[r]&from=$minfo[f]&subj=".strtr($minfo['s']," ","+")."&date=".strtr($minfo['d']," ","+")."&size=$minfo[z]&l2h=$l2h&folder=$folder";
+     	if($minfo['r']) {echo '<tr bgcolor="#ffffff">';} else {echo ' <tr bgcolor="#ffeeee">';}
 		echo '<td>&nbsp;';
-		if($minfo[r]) echo '<a href="'.$buf.'"><img '.$img_openmail.' alt="'.$LDReadEmail.'"><br></a>';
+		if($minfo['r']) echo '<a href="'.$buf.'"><img '.$img_openmail.' alt="'.$LDReadEmail.'"><br></a>';
        		else echo '<img '.$img_closemail.' alt="'.$LDReadEmail.'"><br>';
 		$delbuf="t=$minfo[t]&r=$minfo[r]&f=$minfo[f]&s=$minfo[s]&d=$minfo[d]&z=$minfo[z]";
      	echo '

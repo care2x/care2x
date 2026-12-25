@@ -13,16 +13,17 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','nursing.php');
 $local_user='ck_pflege_user';
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-if($edit&&!$_COOKIE[$local_user.$sid]) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
+if($edit&&!($_COOKIE[$local_user.$sid] ?? '')) {header('Location:'.$root_path.'language/'.$lang.'/lang_'.$lang.'_invalid-access-warning.php'); exit;};
 require_once($root_path.'include/core/inc_config_color.php'); // load color preferences
 $target='';
 
 # The mapping of department id´s with the forms´ id´s must be done here
 # The department id is forwarded to this script in   the format  "nr~string" or e.g "12~pediatrics"
 
+$dept_id = $dept_id ?? '';
 $nrbuf=explode('~',$dept_id);
 
-switch($nrbuf[1])
+switch(($nrbuf[1] ?? ''))
 {
 	case 'pathology': $target='patho';
 				break;
@@ -66,6 +67,7 @@ switch($dept_nr)
 }
 */
 
+$type = $type ?? '';
 header('Location:'.$root_path.'modules/nursing/nursing-station-patientdaten-doconsil-'.$target.'.php'.URL_REDIRECT_APPEND."&edit=$edit&station=$station&pn=$pn&konsil=$type&dept_nr=$dept_nr&target=$target");
 exit;
 ?>

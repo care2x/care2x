@@ -44,6 +44,10 @@ $quicklistmaxnr = 10; // The maximum number of quicklist popular items
 
 
 $sql = '';
+$sql_params = array();
+# Stage 5 LIKE policy: searchkey bound; typed %/_ remain live
+# wildcards as before, backslash escaped to match literally.
+$like_esc=function($v){ return str_replace('\\','\\\\',(string)($v ?? '')); };
 
 if (! isset ( $mode ))
 	$mode = '';
@@ -57,6 +61,12 @@ $limitselect = FALSE;
 
 
 $formname = 'aufnahmeform';
+# In-page modal mode (2026-12-23): loaded in a <dialog> iframe by
+# popSearchWin; setValue() then writes to window.parent and closes
+# the dialog instead of a popup window. Keep modal=1 through the
+# search form POST by pointing its action back here with the flag.
+$care2x_modal = !empty($_REQUEST['modal']);
+if($care2x_modal) $search_script = $thisfile.'?modal=1';
 
 if (isset ( $target )) {
 	switch ($target) {
@@ -64,13 +74,18 @@ if (isset ( $target )) {
 			if($GLOBAL_CONFIG['kwamoja_database']=='') {
 				$sql = "SELECT name AS \"insurance_firm_name.value\", firm_id AS \"insurance_firm_id.value\", use_frequency FROM care_insurance_firm";
 				if ($mode == 'search') {
-					$sql .= " WHERE name $sql_LIKE '$searchkey%' OR firm_id $sql_LIKE '$searchkey%'";
+					$sql .= " WHERE name $sql_LIKE ? OR firm_id $sql_LIKE ?";
+					$sql_params=array($like_esc($searchkey).'%',$like_esc($searchkey).'%');
 				} else {
 					$sql .= " ORDER BY use_frequency DESC";
 					$limitselect = TRUE;
 				}
 			} else {
-				$sql = "SELECT name AS \"insurance_firm_name.value\", id AS \"insurance_firm_id.value\", \"\" AS use_frequency FROM " . $GLOBAL_CONFIG['kwamoja_database'] . ".insuranceco LIMIT 10";
+				# Schema name is an identifier: validate + backquote, never bind.
+				$kwamoja_db=$GLOBAL_CONFIG['kwamoja_database'];
+				$sql = preg_match('/^[A-Za-z0-9_]+$/',(string)$kwamoja_db)
+					? "SELECT name AS \"insurance_firm_name.value\", id AS \"insurance_firm_id.value\", \"\" AS use_frequency FROM `".$kwamoja_db."`.insuranceco LIMIT 10"
+					: '';
 			}
 			$title = $LDSearch . ' :: ' . $LDInsuranceCo;
 			$itemname = $LDInsuranceCo;
@@ -79,7 +94,8 @@ if (isset ( $target )) {
 		case 'citytown' :
 			$sql = "SELECT name AS \"addr_citytown_name.value\", nr AS \"addr_citytown_nr.value\", zip_code AS \"addr_zip.value\", use_frequency FROM care_address_citytown ";
 			if ($mode == 'search') {
-				$sql .= " WHERE name $sql_LIKE '$searchkey%' OR unece_locode $sql_LIKE '$searchkey%'";
+				$sql .= " WHERE name $sql_LIKE ? OR unece_locode $sql_LIKE ?";
+					$sql_params=array($like_esc($searchkey).'%',$like_esc($searchkey).'%');
 			} else {
 				$sql .= " ORDER BY use_frequency DESC";
 				$limitselect = TRUE;
@@ -91,7 +107,8 @@ if (isset ( $target )) {
 		case 'immunization' :
 			$sql = "SELECT name AS \"type.value\", medicine AS \"medicine.value\", dosage AS \"dosage.value\", titer AS \"titer.value\", application AS \"application_type_nr.selectedIndex\", period as \"refresh_date.value\", 0 AS use_frequency FROM care_type_immunization ";
 			if ($mode == 'search') {
-				$sql .= "WHERE  name $sql_LIKE '" . $searchkey . "%'";
+				$sql .= "WHERE  name $sql_LIKE ?";
+					$sql_params=array($like_esc($searchkey).'%');
 			} else {
 				$sql .= " ORDER BY name DESC ";
 				$limitselect = TRUE;
@@ -104,7 +121,8 @@ if (isset ( $target )) {
 		case 'ethnic_orig' :
 			$sql = "SELECT name AS \"ethnic_orig_txt.value\" ,nr AS \"ethnic_orig.value\", 0 AS use_frequency FROM care_type_ethnic_orig ";
 			if ($mode == 'search') {
-				$sql .= "name $sql_LIKE '$searchkey%'";
+				$sql .= " WHERE name $sql_LIKE ?";
+					$sql_params=array($like_esc($searchkey).'%');
 			} else {
 				$sql .= " ORDER BY name DESC";
 				$limitselect = TRUE;
@@ -119,14 +137,15 @@ if (isset ( $target )) {
 
 
 	if ($limitselect) {
-		if ($result = $db->SelectLimit ( $sql, $quicklistmaxnr )) {
+		if ($sql!=='' && $result = $db->SelectLimit ( $sql, $quicklistmaxnr, -1, $sql_params )) {
 			$linecount = $result->RecordCount ();
 		}
 	} else {
-		if ($result = $db->Execute ( $sql )) {
+		if ($sql!=='' && $result = $db->Execute ( $sql, $sql_params )) {
 			$linecount = $result->RecordCount ();
 		}
 	}
+	$linecount = $linecount ?? '';
 	if ($linecount)
 		$sql_value = $result->GetArray ();
 
@@ -146,24 +165,33 @@ html_rtl ( $lang );
 echo setCharSet ();
 ?>
 <title><?php
-echo $title?></title>
+$title = $title ?? '';
+echo care2x_h($title)?></title>
+<?php include($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 
 
 <script language="javascript">
 <!-- Script Begin
 function setValue(val) {
-	mywin=parent.window.opener;
+	mywin=window.opener||window.parent;
 	var array_val= val.split("|");
 	<?php
-	$var_parent_document = array_keys ( $sql_value [0] );
+	$sql_value = $sql_value ?? array();
+	$var_parent_document = array_keys ( is_array($sql_value[0] ?? null) ? $sql_value[0] : array() );
 	$indice = 0;
-	for($i3 = 1; $i3 < sizeof ( $var_parent_document ) - 1; $i3 = $i3 + 2) {
-		echo 'mywin.document.' . $formname . '.' . $var_parent_document [$i3] . '=array_val[' . $indice . ']; ';
+	foreach ( $var_parent_document as $vpd ) {
+		if (is_integer ( $vpd ) || $vpd === 'use_frequency')
+			continue;
+		# $vpd is a fixed SQL column alias (field.value / .selectedIndex);
+		# validate before emitting it as a JS identifier path.
+		if(!preg_match('/^[A-Za-z_][A-Za-z0-9_]*\.(value|selectedIndex)$/',(string)$vpd)) continue;
+		echo 'mywin.document.' . $formname . '.' . $vpd . '=array_val[' . $indice . ']; ';
 		$indice ++;
 	}
 	;
 	?>
-	this.window.close();
+	if(window.opener){ this.window.close(); }
+	else if(window.parent.care2xCloseSearchModal){ window.parent.care2xCloseSearchModal(); }
 	mywin.focus();
 }
 
@@ -171,13 +199,11 @@ function setValue(val) {
 //  Script End -->
 </script>
 </head>
-<body>
+<body class="care2x-popup-search<?php echo $care2x_modal ? ' care2x-modal-search' : ''; ?>">
 <font face=arial> <font size=3><b><?php
-echo $title?></b></font>
+echo care2x_h($title)?></b></font>
 
-<table border=0 cellpadding=10
-	bgcolor="<?php
-	echo $entry_border_bgcolor?>">
+<table border=0 cellpadding=10 class="care2x-popup-search-card">
 	<tr>
 		<td>
 <?php
@@ -192,20 +218,18 @@ include ($root_path . 'include/core/inc_patient_searchmask.php');
 if ($mode == 'search') {
 	if (! $linecount)
 		$linecount = 0;
-	echo '<hr width=80% align=left>' . str_replace ( "~nr~", $linecount, $LDSearchFoundData ) . '<p>';
-} else {
-	echo '<hr width=80% align=left><font size=4 color="#990000">' . $LDTop . ' ' . $quicklistmaxnr . ' ' . $LDQuickList . '</font>';
+	echo str_replace ( "~nr~", $linecount, $LDSearchFoundData ) . '<p>';
 }
 
 //echo $mode;
 if ($linecount) {
 	$count = 0;
 	echo '
-						<table border=0 cellpadding=2 cellspacing=1>
-						<tr bgcolor="#66ee66" background="' . $root_path . 'gui/img/common/default/tableHeaderbg.gif">';
+						<table border=0 cellpadding=2 cellspacing=1 class="care2x-popup-results">
+						<tr class="care2x-popup-results-head">';
 
 	echo '
-						<td><font face=arial size=2 color="#336633"><b>' . $itemname . '</b></td>';
+						<td><font face=arial size=2 color="#336633"><b>' . care2x_h($itemname) . '</b></td>';
 
 	echo '
 						<td><font face=arial size=2 color="#336633">&nbsp;</td>';
@@ -230,7 +254,7 @@ if ($linecount) {
 		}
 		;
 		echo "<td><font face=arial size=2>";
-		echo "&nbsp;" . ucfirst ( $sql_value [$i] [0] );
+		echo "&nbsp;" . care2x_h(ucfirst ( (string)($sql_value_without_key [$i] [0] ?? (is_array($sql_value_without_key[$i] ?? null) ? reset($sql_value_without_key[$i]) : '')) ));
 
 		# This formats the refresh date to local data if available
 		# Uses the dateTimeManager object
@@ -251,7 +275,7 @@ if ($linecount) {
 
 
 		$sql_java_string = '';
-		foreach( as =>) {
+		foreach($sql_value_without_key [$i] as $x=>$v) {
 			if (is_integer ( $x ))
 				continue;
 			else
@@ -260,8 +284,8 @@ if ($linecount) {
 
 		echo "</td>";
 		echo "<td><font face=arial size=2>";
-		echo '<a href="javascript:setValue(\'' . addslashes($sql_java_string) . '\')">';
-		echo '<img ' . createLDImgSrc ( $root_path, 'ok_small.gif', '0' ) . ' alt="' . $LDTestThisPatient . '"></a>&nbsp;';
+		echo '<a href="javascript:setValue(' . care2x_h(json_encode($sql_java_string,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)) . ')">';
+		echo ''.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDTestThisPatient ?? ''))).'</a>&nbsp;';
 		echo '</td></tr>';
 	}
 	echo "
@@ -271,9 +295,7 @@ if ($linecount) {
          <p>
 
 
-<table border=0 cellpadding=10
-	bgcolor="<?php
-		echo $entry_border_bgcolor?>">
+<table border=0 cellpadding=10 class="care2x-popup-search-card">
 	<tr>
 		<td>
 	   <?php

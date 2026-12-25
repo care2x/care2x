@@ -158,4 +158,10 @@ $LDNotes = 'Hinweise';
 $LDDoctor = 'Doktor';
 $LDTechnician = 'LTA';
 
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDTestType["'chemlabor'"]='Laboruntersuchung';
+$LDTestType["'patho'"]='Pathologie';
+$LDTestType["'baclabor'"]='bakteriologische Untersuchung';
+$LDTestType["'radio'"]='radiologische Untersuchung';
+$LDTestType["'blood'"]='Blutkonserven';
 ?>

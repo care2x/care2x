@@ -61,4 +61,9 @@ $LDCredits='Credits';
 $LDPublicItems='Allgemein zugänglich';
 # 2003-08-28 EL
 $LDHeadline='Nachrichten';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDNewsDummy[1]='erster';
+$LDNewsDummy[2]='zweiter';
+$LDNewsDummy[3]='dritter';
+$LDNewsDummy[4]='vierter';
 ?>

@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'edp'); // Stage 3 guard
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 $glob_obj->getConfig();
@@ -9,37 +10,24 @@ global $db;
 $debug=false;
 ($debug) ? $db->debug=true : $db->debug=FALSE;
 
-if(isset($_REQUEST['change']) and isset($GLOBAL_CONFIG['kwamoja_database']))
-{
-	$sql = "UPDATE care_config_global SET `value` = '" . $_REQUEST['kwamoja_database'] . "',
-										  `modify_time` = NOW()
-										 WHERE CONVERT(`care_config_global`.`type` USING utf8) = 'kwamoja_database' LIMIT 1";
-	$db->Execute($sql);
-	$glob_obj->getConfig();
-} elseif(isset($_REQUEST['change'])) {
-	$sql = "INSERT INTO care_config_global (`type`,
-											`value`,
-											`notes`,
-											`status`,
-											`history`,
-											`modify_id`,
-											`modify_time`,
-											`create_id`,
-											`create_time`
-										) VALUES (
-											'kwamoja_database',
-											'" . $_REQUEST['kwamoja_database'] . "',
-											NULL,
-											'',
-											'',
-											'',
-											NOW(),
-											'',
-											'0000-00-00 00:00:00'
-										)";
-	$db->Execute($sql);
+# Stage 5: POST-only save; per-key upsert via saveConfigItem
+# (bound parameters, NOW() timestamps). The old all-or-nothing
+# UPDATE-all/INSERT-all lost values on partial row sets and
+# interpolated $_REQUEST straight into SQL (audit #5/#9).
+if(isset($_REQUEST['change'])) care2x_require_post_for_modes('save',array('save'));
+if(isset($_POST['change'])){
+	foreach(array(
+		'kwamoja_database'
+	) as $cfg_key){
+		$glob_obj->saveConfigItem($cfg_key,(string)($_POST[$cfg_key] ?? ''));
+	}
 	$glob_obj->getConfig();
 }
+# The KwaMoja database name is used below as a SQL identifier,
+# which cannot be a bound parameter: accept only a plain identifier.
+$kwamoja_db=(string)($GLOBAL_CONFIG['kwamoja_database'] ?? '');
+if(!preg_match('/^[A-Za-z0-9_]+$/',$kwamoja_db)) $kwamoja_db='';
+$GLOBAL_CONFIG['kwamoja_database']=$kwamoja_db;
 
 ?>
 
@@ -56,14 +44,13 @@ if(isset($_REQUEST['change']) and isset($GLOBAL_CONFIG['kwamoja_database']))
 function gethelp(x,s,x1,x2,x3,x4)
 {
 	if (!x) x="";
-	urlholder="../../main/help-router.php?sid=<?php echo $sid."&lang=".$lang;?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
-	helpwin=window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");
-	window.helpwin.moveTo(0,0);
+	urlholder="../../main/help-router.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang));?>&helpidx="+x+"&src="+s+"&x1="+x1+"&x2="+x2+"&x3="+x3+"&x4="+x4;
+	if(window.care2xOpenHelpModal){care2xOpenHelpModal(urlholder);}else{var _hs=document.createElement('script');_hs.src=(urlholder.indexOf('main/help-router.php')>=0)?urlholder.replace(/main\/help-router\.php.*/,'js/care2x-help-modal.js'):urlholder.replace(/help-router\.php.*/,'../js/care2x-help-modal.js');_hs.onload=function(){care2xOpenHelpModal(urlholder);};_hs.onerror=function(){window.open(urlholder,"helpwin","width=790,height=540,menubar=no,resizable=yes,scrollbars=yes");};document.head.appendChild(_hs);}
 }
 // -->
 
 </script>
-<link rel="stylesheet" href="../../css/themes/default/default.css" type="text/css">
+<?php require($root_path.'include/core/inc_css_a_hilitebu.php'); ?>
 <script language="javascript" src="../../js/hilitebu.js"></script>
 
 <STYLE TYPE="text/css">
@@ -78,7 +65,7 @@ A:visited:hover {color: #cc0033;}
 <!--
 function popPic(pid,nm){
 
- if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo $sid."&lang=".$lang;?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
+ if(pid!="") regpicwindow = window.open("../../main/pop_reg_pic.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang));?>&pid="+pid+"&nm="+nm,"regpicwin","toolbar=no,scrollbars,width=180,height=250");
 
 }
 // -->
@@ -98,9 +85,9 @@ function popPic(pid,nm){
     &nbsp;&nbsp;<font color="#330066">KwaMoja ERP Interface Configuration</font>
        </td>
   <td bgcolor="#99ccff" align=right><a
-   href="edv_generally_management.php?sid=<?php echo $sid."&lang=".$lang;?>73&ntid=false"><img src="../../gui/img/control/blue_aqua/en/en_back2.gif" border=0 width="76" height="21" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)" ></a><a
-   href="javascript:gethelp('edp.php','access','')"><img src="../../gui/img/control/blue_aqua/en/en_hilfe-r.gif" border=0 width="76" height="21" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a><a
-   href="edv-system-admi-welcome.php?sid=<?php echo $sid."&lang=".$lang;?>&ntid=false" ><img src="../../gui/img/control/blue_aqua/en/en_close2.gif" border=0 width="76" height="21" alt="" style="filter:alpha(opacity=70)" onMouseover="hilite(this,1)" onMouseOut="hilite(this,0)"></a>     </td>
+   href="edv_generally_management.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang));?>73&ntid=false"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a><a
+   href="javascript:gethelp('edp.php','access','')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a
+   href="edv-system-admi-welcome.php?sid=<?php echo care2x_h($sid)."&lang=".care2x_h(rawurlencode((string)$lang));?>&ntid=false" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>     </td>
  </tr>
 
  </table>
@@ -109,11 +96,23 @@ function popPic(pid,nm){
  <?php
  $sql = "SHOW DATABASES";
  $Result=$db->Execute($sql);
- while ($Database=$Result->FetchRow()) {
-	$sql = "SHOW TABLES IN " . $Database[0] . " LIKE '%insurance%'";
+ $AllDatabases=array();
+ while ($Result && $Database=$Result->FetchRow()) {
+	$Database=array_values($Database);
+	if(!preg_match('/^[A-Za-z0-9_]+$/',(string)($Database[0] ?? ''))) continue;
+	# KwaMoja-medical databases carry insuranceco; upstream webERP
+	# (the sidecar) does not, but has stockmaster. Accept either,
+	# otherwise the dropdown is empty and the other KwaMoja pages
+	# can never be configured.
+	$sql = "SHOW TABLES IN `" . $Database[0] . "` LIKE 'insuranceco'";
 	$TableResult = $db->Execute($sql);
-	$Tables=$TableResult->FetchRow();
-	if ($Tables[0] == 'insuranceco')
+	$Tables=$TableResult ? $TableResult->FetchRow() : false;
+	if(!$Tables){
+		$sql = "SHOW TABLES IN `" . $Database[0] . "` LIKE 'stockmaster'";
+		$TableResult = $db->Execute($sql);
+		$Tables=$TableResult ? $TableResult->FetchRow() : false;
+	}
+	if ($Tables)
 		$AllDatabases[] = $Database[0];
  }
 
@@ -128,14 +127,15 @@ function popPic(pid,nm){
 	<?php
 	echo '<option name=""></option>';
 	foreach ($AllDatabases as $db_name) {
-		if($GLOBAL_CONFIG['kwamoja_database']==$db_name) {
-			echo '<option selected="selected" name="' . $db_name . '">' . $db_name . '</option>';
+		if(($GLOBAL_CONFIG['kwamoja_database'] ?? '')==$db_name) {
+			echo '<option selected="selected" value="' . care2x_h($db_name) . '">' . care2x_h($db_name) . '</option>';
 		} else {
-			echo '<option name="' . $db_name . '">' . $db_name . '</option>';
+			echo '<option value="' . care2x_h($db_name) . '">' . care2x_h($db_name) . '</option>';
 		}
 	}
 	?>
 	</select>
+	<?php if(!$AllDatabases) echo '<br><font color="#FF0000"><b>No KwaMoja/webERP database found on this MySQL server. Install webERP first, then select its database here.</b></font>'; ?>
 	</td>
 	</tr>
 		<td colspan="2" align="middle">

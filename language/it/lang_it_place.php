@@ -45,4 +45,7 @@ $LDWrongUneceLocCode = 'Il codice UNECE deve essere un numero compreso tra 0 e 9
 $LDEnterZero = 'Se il valore non è noto, inserire 0';
 $LDEnterISOCountryCode = 'Inserire il codice ISO del Paese.';
 $LDEnterQMark ='Se il codice non è noto, inserire un punto di domanda (?)';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDNext='Successivo';
+$LDPrevious='Precedente';
 ?>

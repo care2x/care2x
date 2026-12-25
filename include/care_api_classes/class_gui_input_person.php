@@ -95,7 +95,7 @@ class GuiInputPerson {
 			$this->smarty->assign('sColSpan1',"colspan=1");
 			$this->smarty->assign('sColSpan2',"colspan=$colspan");
 			$this->smarty->assign('sFormWidth','width="auto"');
-			$this->smarty->assign('sInput','<input name="'.$input_name.'" type="text" size="'.$input_size.'" value="'.$input_val.'" >');
+			$this->smarty->assign('sInput','<input name="'.care2x_h($input_name).'" type="text" size="'.(int)$input_size.'" value="'.care2x_h($input_val).'" >');
 			$this->smarty->display('registration_admission/reg_row.tpl');
 			$this->smarty->assign('sBarcodeImg','');
 			$sBuffer = ob_get_contents();
@@ -110,9 +110,22 @@ class GuiInputPerson {
 	*/
 	function display(){
 		global $db, $sid, $lang, $root_path, $pid, $insurance_show, $user_id, $mode, $dbtype, $breakfile, $cfg,
-				$update, $photo_filename, $_POST,  $_FILES, $_SESSION, $dbf_nodate;
+				$update, $photo_filename, $_POST,  $_FILES, $_SESSION, $dbf_nodate, $date_format;
 
-		extract($_POST);
+		# Person form fields arrive as bare variables in this scope.
+		# Import them through the same denylist as the bootstrap
+		# extract (security Stage 2) so POST cannot overwrite the
+		# globals above ($db, $root_path, $cfg, ...) or other
+		# application-internal names.
+		foreach($_POST as $care2x_post_k=>$care2x_post_v){
+			if(!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/',$care2x_post_k)) continue;
+			if(function_exists('care2x_request_var_denied')
+				&& care2x_request_var_denied($care2x_post_k,'post')) continue;
+			$$care2x_post_k=$care2x_post_v;
+		}
+		unset($care2x_post_k,$care2x_post_v);
+		foreach(array('civil_status','addr_citytown_nr','addr_citytown_name','addr_zip','ethnic_orig','ethnic_orig_txt') as $v) if(!isset($$v)) $$v='';
+		if(isset($photo_filename) && is_array($photo_filename)) $photo_filename=$photo_filename['name'] ?? 'nopic';
 		require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 		$glob_obj=new GlobalConfig($GLOBAL_CONFIG);
 		$glob_obj->getConfig();
@@ -188,11 +201,12 @@ class GuiInputPerson {
 		$photo_path = (is_dir($root_path.$GLOBAL_CONFIG['person_photo_path'])) ? $GLOBAL_CONFIG['person_photo_path'] : $this->default_photo_path;
 
 		if (($mode=='save') || ($mode=='forcesave')) {
+			care2x_require_post_for_modes($mode,array('save','forcesave'));
 
 			# If saving is not forced, validate important elements
 			if($mode!='forcesave') {
 				# clean and check input data variables
-				if (!isset($encoder) || trim($encoder)=='') { $encoder = isset($aufnahme_user) ? $aufnahme_user : ($_SESSION['sess_user_name'] ?? 'system'); }
+				if (!isset($encoder) || trim($encoder)=='') { $encoder = isset($aufnahme_user) ? $aufnahme_user : (($_SESSION['sess_user_name'] ?? '') ?? 'system'); }
 				if (trim($name_last)=='') { $errornamelast=1; $error++;}
 				if (trim($name_first)=='') { $errornamefirst=1; $error++; }
 				if (trim($date_birth)=='') { $errordatebirth=1; $error++;}
@@ -225,35 +239,48 @@ class GuiInputPerson {
 				if(($update)) {
 
 					//echo formatDate2STD($geburtsdatum,$date_format);
+					# Stage 5: all values bound. Param order: the 28 SET
+					# fields, then photo_filename only when a valid image
+					# was uploaded, then history suffix, modify_id, pid.
 					$sql="UPDATE $dbtable SET
-							 title='$title',
-							 name_last='$name_last',
-							 name_first='$name_first',
-							 name_2='$name_2',
-							 name_3='$name_3',
-							 name_middle='$name_middle',
-							 name_maiden='$name_maiden',
-							 name_others='$name_others',
-							 date_birth='".formatDate2STD($date_birth,$date_format ?? 'yyyy-mm-dd')."',
-							 blood_group='".trim($blood_group)."',
-							 sex='$sex',
-							 addr_str='$addr_str',
-							 addr_str_nr='$addr_str_nr',
-							 addr_zip='$addr_zip',
-							 addr_citytown_nr='$addr_citytown_nr',
-							 phone_1_nr='$phone_1_nr',
-							 phone_2_nr='$phone_2_nr',
-							 cellphone_1_nr='$cellphone_1_nr',
-							 cellphone_2_nr='$cellphone_2_nr',
-							 fax='$fax',
-							 email='$email',
-							 citizenship='$citizenship',
-							 civil_status='$civil_status',
-							 sss_nr='$sss_nr',
-							 nat_id_nr='$nat_id_nr',
-							 religion='$religion',
-							 ethnic_orig='$ethnic_orig',
-							 date_update='".date('Y-m-d H:i:s')."',";
+							 title=?,
+							 name_last=?,
+							 name_first=?,
+							 name_2=?,
+							 name_3=?,
+							 name_middle=?,
+							 name_maiden=?,
+							 name_others=?,
+							 date_birth=?,
+							 blood_group=?,
+							 sex=?,
+							 addr_str=?,
+							 addr_str_nr=?,
+							 addr_zip=?,
+							 addr_citytown_nr=?,
+							 phone_1_nr=?,
+							 phone_2_nr=?,
+							 cellphone_1_nr=?,
+							 cellphone_2_nr=?,
+							 fax=?,
+							 email=?,
+							 citizenship=?,
+							 civil_status=?,
+							 sss_nr=?,
+							 nat_id_nr=?,
+							 religion=?,
+							 ethnic_orig=?,
+							 date_update=?,";
+					$sql_params=array(
+						$title ?? '',$name_last ?? '',$name_first ?? '',$name_2 ?? '',
+						$name_3 ?? '',$name_middle ?? '',$name_maiden ?? '',$name_others ?? '',
+						formatDate2STD($date_birth ?? '',$date_format ?? 'yyyy-mm-dd'),
+						trim((string)($blood_group ?? '')),$sex ?? '',$addr_str ?? '',
+						$addr_str_nr ?? '',$addr_zip ?? '',$addr_citytown_nr ?? '',
+						$phone_1_nr ?? '',$phone_2_nr ?? '',$cellphone_1_nr ?? '',
+						$cellphone_2_nr ?? '',$fax ?? '',$email ?? '',$citizenship ?? '',
+						$civil_status ?? '',$sss_nr ?? '',$nat_id_nr ?? '',$religion ?? '',
+						$ethnic_orig ?? '',date('Y-m-d H:i:s'));
 
 					if ($valid_image){
 						# Compose the new filename
@@ -261,15 +288,19 @@ class GuiInputPerson {
 						# Save the file
 						$img_obj->saveUploadedImage($_FILES['photo_filename'],$root_path.$photo_path.'/',$photo_filename);
 				   		# add to the sql query
-						$sql.=" photo_filename='$photo_filename',";
+						$sql.=" photo_filename=?,";
+						$sql_params[]=$photo_filename;
 					}
 
-					# complete the sql query
-					$sql.=" history=".$person_obj->ConcatHistory("Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." \n").", modify_id='".$_SESSION['sess_user_name']."' WHERE pid=$pid";
+					# complete the sql query (history suffix bound, as
+					# ConcatHistory's builder form does)
+					$sql.=" history=CONCAT(history,?), modify_id=? WHERE pid=?";
+					$sql_params[]="Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." \n";
+					$sql_params[]=($_SESSION['sess_user_name'] ?? '');
+					$sql_params[]=$pid;
 
-					//$db->debug=true;
 					$db->BeginTrans();
-					$ok=$db->Execute($sql);
+					$ok=$db->Execute($sql,$sql_params);
 					if($ok) {
 						$db->CommitTrans();
 						# Update the insurance data
@@ -281,8 +312,8 @@ class GuiInputPerson {
 									$insure_data=array('insurance_nr'=>$insurance_nr,
 											'firm_id'=>$insurance_firm_id,
 											'class_nr'=>$insurance_class_nr,
-											'history'=>"Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." \n",
-											'modify_id'=>$_SESSION['sess_user_name'],
+											'history'=>"Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." \n",
+											'modify_id'=>($_SESSION['sess_user_name'] ?? ''),
 											'modify_time'=>date('YmdHis')
 											);
 
@@ -293,170 +324,143 @@ class GuiInputPerson {
 											'firm_id'=>$insurance_firm_id,
 											'pid'=>$pid,
 											'class_nr'=>$insurance_class_nr,
-											'history'=>"Update ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']." \n",
-											'create_id'=>$_SESSION['sess_user_name'],
+											'history'=>"Update ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')." \n",
+											'create_id'=>($_SESSION['sess_user_name'] ?? ''),
 											'create_time'=>date('YmdHis')
 										);
 								$pinsure_obj->insertDataFromArray($insure_data);
 							}
-							if($GLOBAL_CONFIG['kwamoja_database'] != '') {
-								/* First off check if the patient exists in ERP */
-								$KwaMojaCheckSQL = "SELECT COUNT(debtorno) AS existing
-														FROM " . $GLOBAL_CONFIG['kwamoja_database'] . ".debtorsmaster
-														WHERE debtorno='" . $pid . "'";
-								$KwaMojaCheckResult = $db->Execute($KwaMojaCheckSQL);
-								$KwaMojaCheckRow = $KwaMojaCheckResult->FetchRow();
-								/* Get the city/town name */
-								$CitySQL = "SELECT name FROM care_address_citytown WHERE nr='" . $addr_citytown_nr . "'";
-								$CityResult = $db->Execute($CitySQL);
-								$CityRow = $CityResult->FetchRow();
+						# KwaMoja schema name is an identifier: validate +
+						# backquote, never bind; all values bound. An
+						# invalid schema name skips the ERP sync (the
+						# legacy interpolated query would just error).
+						$kwamoja_db=$GLOBAL_CONFIG['kwamoja_database'] ?? '';
+						if($kwamoja_db != '' && preg_match('/^[A-Za-z0-9_]+$/',(string)$kwamoja_db)) {
+							$kwamoja_db='`'.$kwamoja_db.'`';
+							/* First off check if the patient exists in ERP */
+							$KwaMojaCheckResult = $db->Execute(
+								"SELECT COUNT(debtorno) AS existing FROM $kwamoja_db.debtorsmaster WHERE debtorno=?",
+								array($pid));
+							$KwaMojaCheckRow = $KwaMojaCheckResult ? $KwaMojaCheckResult->FetchRow() : array();
+							/* Get the city/town name */
+							$CityResult = $db->Execute(
+								"SELECT name FROM care_address_citytown WHERE nr=?",
+								array($addr_citytown_nr ?? ''));
+							$CityRow = $CityResult ? $CityResult->FetchRow() : array();
+							/* Get the default currency code */
+							$DefaultCurrencyResult = $db->Execute(
+								"SELECT currencydefault FROM $kwamoja_db.companies");
+							$DefaultCurrencyRow = $DefaultCurrencyResult ? $DefaultCurrencyResult->FetchRow() : array();
+							/* Get the default price list */
+							$DefaultPriceListResult = $db->Execute(
+								"SELECT confvalue FROM $kwamoja_db.config WHERE confname='DefaultPriceList'");
+							$DefaultPriceListRow = $DefaultPriceListResult ? $DefaultPriceListResult->FetchRow() : array();
 
-								/* Get the default currency code */
-								$DefaultCurrencySQL = "SELECT currencydefault FROM " . $GLOBAL_CONFIG['kwamoja_database'] . ".companies";
-								$DefaultCurrencyResult = $db->Execute($DefaultCurrencySQL);
-								$DefaultCurrencyRow = $DefaultCurrencyResult->FetchRow();
+							$PhoneNumber='';
+							if (($phone_1_nr ?? '') != '') $PhoneNumber = $phone_1_nr;
+							elseif (($phone_2_nr ?? '') != '') $PhoneNumber = $phone_2_nr;
+							elseif (($cellphone_1_nr ?? '') != '') $PhoneNumber = $cellphone_1_nr;
+							elseif (($cellphone_2_nr ?? '') != '') $PhoneNumber = $cellphone_2_nr;
 
-								/* Get the default price list */
-								$DefaultPriceListSQL = "SELECT confvalue
-														FROM " . $GLOBAL_CONFIG['kwamoja_database'] . ".config
-														WHERE confname='DefaultPriceList'";
-								$DefaultPriceListResult = $db->Execute($DefaultPriceListSQL);
-								$DefaultPriceListRow = $DefaultPriceListResult->FetchRow();
-
-								 if ($phone_1_nr != '') {
-									 $PhoneNumber = $phone_1_nr;
-								 } else if ($phone_2_nr != '') {
-									 $PhoneNumber = $phone_2_nr;
-								 } else if ($cellphone_1_nr != '') {
-									 $PhoneNumber = $cellphone_1_nr;
-								 } else if ($cellphone_2_nr != '') {
-									 $PhoneNumber = $cellphone_2_nr;
-								 }
-
-								if($KwaMojaCheckRow['existing'] > 0) {
-									/* Update the KwaMoja database */
-									$KwaMojaUpdatePatientSQL = "UPDATE " . $GLOBAL_CONFIG['kwamoja_database'] . ".debtorsmaster
-																	SET name='" . $name_first . ' ' . $name_last . "',
-																		address1='" . $addr_str_nr . ' ' . $addr_str . "',
-																		address2='" . $CityRow['name'] . "',
-																		address3='" . $addr_zip . "',
-																		currcode='" . $DefaultCurrencyRow['currencydefault'] . "',
-																		salestype='" . $DefaultPriceListRow['confvalue'] . "',
-																		paymentterms='" . $GLOBAL_CONFIG['kwamoja_default_terms'] . "',
-																		holdreason='" . $GLOBAL_CONFIG['kwamoja_default_reason'] . "',
-																		typeid='" . $GLOBAL_CONFIG['kwamoja_default_debtor_type'] . "',
-																		gender='" . $sex . "'
-																	WHERE debtorno='" . $pid . "'";
-									$Result = $db->Execute($KwaMojaUpdatePatientSQL);
-									if ($Result) {
-										/* This is a returning patient so they may have
-										 * multiple branches, so we need to loop through
-										 * each one updating the information
-										 */
-										$KwaMojaBranchesSQL = "SELECT branchcode
-																	FROM " . $GLOBAL_CONFIG['kwamoja_database'] . ".custbranch
-																WHERE debtorno='" . $pid . "'";
-										$KwaMojaBranchesResult = $db->Execute($KwaMojaBranchesSQL);
-										while ($BranchCodes = $KwaMojaBranchesResult->FetchRow()) {
-											$KwaMojaUpdateBranchSQL = "UPDATE " . $GLOBAL_CONFIG['kwamoja_database'] . ".custbranch
-																		SET brname='" . $BranchCodes['branchcode'] . " - " . $name_first . ' ' . $name_last . "',
-																			area='" . $GLOBAL_CONFIG['kwamoja_default_area'] . "',
-																			salesman='" . $GLOBAL_CONFIG['kwamoja_default_salesman'] . "',
-																			defaultlocation='" . $GLOBAL_CONFIG['kwamoja_default_location'] . "',
-																			defaultshipvia='" . $GLOBAL_CONFIG['kwamoja_default_shipper'] . "',
-																			taxgroupid='" . $GLOBAL_CONFIG['kwamoja_default_tax_group'] . "',
-																			phoneno='" . $PhoneNumber . "'
-																		WHERE branchcode='" . $BranchCodes['branchcode'] . "'
-																			AND debtorno='" . $pid . "'";
-											$Result = $db->Execute($KwaMojaUpdateBranchSQL);
-										}
+							if(($KwaMojaCheckRow['existing'] ?? 0) > 0) {
+								/* Update the KwaMoja database */
+								$Result = $db->Execute(
+									"UPDATE $kwamoja_db.debtorsmaster
+										SET name=?, address1=?, address2=?, address3=?,
+											currcode=?, salestype=?, paymentterms=?,
+											holdreason=?, typeid=?, gender=?
+										WHERE debtorno=?",
+									array(($name_first ?? '').' '.($name_last ?? ''),
+										($addr_str_nr ?? '').' '.($addr_str ?? ''),
+										$CityRow['name'] ?? '', $addr_zip ?? '',
+										$DefaultCurrencyRow['currencydefault'] ?? '',
+										$DefaultPriceListRow['confvalue'] ?? '',
+										$GLOBAL_CONFIG['kwamoja_default_terms'] ?? '',
+										$GLOBAL_CONFIG['kwamoja_default_reason'] ?? '',
+										$GLOBAL_CONFIG['kwamoja_default_debtor_type'] ?? '',
+										$sex ?? '', $pid));
+								if ($Result) {
+									/* Returning patient: update every branch. */
+									$KwaMojaBranchesResult = $db->Execute(
+										"SELECT branchcode FROM $kwamoja_db.custbranch WHERE debtorno=?",
+										array($pid));
+									while ($KwaMojaBranchesResult && $BranchCodes = $KwaMojaBranchesResult->FetchRow()) {
+										$Result = $db->Execute(
+											"UPDATE $kwamoja_db.custbranch
+												SET brname=?, area=?, salesman=?,
+													defaultlocation=?, defaultshipvia=?,
+													taxgroupid=?, phoneno=?
+												WHERE branchcode=? AND debtorno=?",
+											array($BranchCodes['branchcode']." - ".($name_first ?? '').' '.($name_last ?? ''),
+												$GLOBAL_CONFIG['kwamoja_default_area'] ?? '',
+												$GLOBAL_CONFIG['kwamoja_default_salesman'] ?? '',
+												$GLOBAL_CONFIG['kwamoja_default_location'] ?? '',
+												$GLOBAL_CONFIG['kwamoja_default_shipper'] ?? '',
+												$GLOBAL_CONFIG['kwamoja_default_tax_group'] ?? '',
+												$PhoneNumber, $BranchCodes['branchcode'], $pid));
 									}
-								} else {
-									/* Insert into the KwaMoja database */
-									$KwaMojaInsertPatientSQL = "INSERT INTO " . $GLOBAL_CONFIG['kwamoja_database'] . ".debtorsmaster (
-																	debtorno,
-																	name,
-																	address1,
-																	address2,
-																	address3,
-																	currcode,
-																	salestype,
-																	clientsince,
-																	paymentterms,
-																	holdreason,
-																	typeid,
-																	gender
-																) VALUES (
-																	'" . $pid . "',
-																	'" . $name_first . ' ' . $name_last . "',
-																	'" . $addr_str_nr . ' ' . $addr_str . "',
-																	'" . $CityRow['name'] . "',
-																	'" . $addr_zip . "',
-																	'" . $DefaultCurrencyRow['currencydefault'] . "',
-																	'" . $DefaultPriceListRow['confvalue'] . "',
-																	CURRENT_DATE,
-																	'" . $GLOBAL_CONFIG['kwamoja_default_terms'] . "',
-																	'" . $GLOBAL_CONFIG['kwamoja_default_reason'] . "',
-																	'" . $GLOBAL_CONFIG['kwamoja_default_debtor_type'] . "',
-																	'" . $sex . "'
-																)";
-									$Result = $db->Execute($KwaMojaInsertPatientSQL);
-									if ($Result) {
-										/* As this is a new customer being created we need
-										 * to create a default branch for it. This is always
-										 * called CASH
-										 */
-										 $KwaMojaInsertBranchSQL = "INSERT INTO " . $GLOBAL_CONFIG['kwamoja_database'] . ".custbranch (
-																		branchcode,
-																		debtorno,
-																		brname,
-																		area,
-																		salesman,
-																		defaultlocation,
-																		defaultshipvia,
-																		taxgroupid,
-																		phoneno
-																	) VALUES (
-																		'CASH',
-																		'" . $pid . "',
-																		'CASH - " . $name_first . ' ' . $name_last . "',
-																		'" . $GLOBAL_CONFIG['kwamoja_default_area'] . "',
-																		'" . $GLOBAL_CONFIG['kwamoja_default_salesman'] . "',
-																		'" . $GLOBAL_CONFIG['kwamoja_default_location'] . "',
-																		'" . $GLOBAL_CONFIG['kwamoja_default_shipper'] . "',
-																		'" . $GLOBAL_CONFIG['kwamoja_default_tax_group'] . "',
-																		'" . $PhoneNumber . "'
-																	)";
-										$Result = $db->Execute($KwaMojaInsertBranchSQL);
-									}
+								}
+							} else {
+								/* Insert into the KwaMoja database */
+								$Result = $db->Execute(
+									"INSERT INTO $kwamoja_db.debtorsmaster (
+										debtorno, name, address1, address2, address3,
+										currcode, salestype, clientsince, paymentterms,
+										holdreason, typeid, gender
+									) VALUES (?,?,?,?,?,?,?,CURRENT_DATE,?,?,?,?)",
+									array($pid, ($name_first ?? '').' '.($name_last ?? ''),
+										($addr_str_nr ?? '').' '.($addr_str ?? ''),
+										$CityRow['name'] ?? '', $addr_zip ?? '',
+										$DefaultCurrencyRow['currencydefault'] ?? '',
+										$DefaultPriceListRow['confvalue'] ?? '',
+										$GLOBAL_CONFIG['kwamoja_default_terms'] ?? '',
+										$GLOBAL_CONFIG['kwamoja_default_reason'] ?? '',
+										$GLOBAL_CONFIG['kwamoja_default_debtor_type'] ?? '',
+										$sex ?? ''));
+								if ($Result) {
+									/* Default branch, always called CASH. */
+									$Result = $db->Execute(
+										"INSERT INTO $kwamoja_db.custbranch (
+											branchcode, debtorno, brname, area, salesman,
+											defaultlocation, defaultshipvia, taxgroupid, phoneno
+										) VALUES ('CASH',?,?,?,?,?,?,?,?)",
+										array($pid, 'CASH - '.($name_first ?? '').' '.($name_last ?? ''),
+											$GLOBAL_CONFIG['kwamoja_default_area'] ?? '',
+											$GLOBAL_CONFIG['kwamoja_default_salesman'] ?? '',
+											$GLOBAL_CONFIG['kwamoja_default_location'] ?? '',
+											$GLOBAL_CONFIG['kwamoja_default_shipper'] ?? '',
+											$GLOBAL_CONFIG['kwamoja_default_tax_group'] ?? '',
+											$PhoneNumber));
 								}
 							}
 						}
+					}
 						$newdata=1;
 						//$db->debug=1;
 						// KB: save other_his_no
 						if( isset($_POST['other_his_org']) && !empty($_POST['other_his_org'])){
-							$person_obj->OtherHospNrSet($_POST['other_his_org'], $_POST['other_his_no'], $_SESSION['sess_user_name'] );
+							$person_obj->OtherHospNrSet(($_POST['other_his_org'] ?? ''), ($_POST['other_his_no'] ?? ''), ($_SESSION['sess_user_name'] ?? '') );
 						}
 
 						if(file_exists($this->displayfile)){
-							header("Location: $this->displayfile".URL_REDIRECT_APPEND."&pid=$pid&from=$from&newdata=1&target=entry");
+							header("Location: ".care2x_safe_redirect($this->displayfile.URL_REDIRECT_APPEND."&pid=".rawurlencode((string)$pid)."&from=".rawurlencode((string)$from)."&newdata=1&target=entry",$this->thisfile.URL_REDIRECT_APPEND));
 							exit;
 						}else{
 							echo "Error! Target display file not defined!!";
 						}
 					} else {
 						$db->RollbackTrans();
+						echo '<p><font color=red>person update failed: '.htmlspecialchars($db->ErrorMsg()).'</font></p>';
 					}
   				} else {
 					$from='entry';
 					$_POST['date_birth']=@formatDate2STD($date_birth,$date_format);
 					$_POST['date_reg']=date('Y-m-d H:i:s');
-					$_POST['blood_group']=trim($_POST['blood_group']);
+					$_POST['blood_group']=trim(($_POST['blood_group'] ?? ''));
 					$_POST['status']='normal';
-					$_POST['history']="Init.reg. ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+					$_POST['history']="Init.reg. ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 					//$_POST['modify_id']=$_SESSION['sess_user_name'];
-					$_POST['create_id']=$_SESSION['sess_user_name'];
+					$_POST['create_id']=($_SESSION['sess_user_name'] ?? '');
 					$_POST['create_time']=date('YmdHis');
 
 					# Prepare internal data to be stored together with the user input data
@@ -478,25 +482,17 @@ class GuiInputPerson {
 					}
 					//echo $person_obj->getLastQuery();
 
-					if(!$error_person_exists||$mode=='forcesave'){
+					if(empty($error_person_exists)||$mode=='forcesave'){
 						if($person_obj->insertDataFromInternalArray()){
 
 							if (isset($GLOBAL_CONFIG['kwamoja_database']) and $GLOBAL_CONFIG['kwamoja_database']!='') {
 								if (isset($GLOBAL_CONFIG['kwamoja_fileopen_item']) and $GLOBAL_CONFIG['kwamoja_fileopen_item']!='') {
-									$BillingItemSQL = "INSERT INTO care_billing_bill_item (
-																	pid,
-																	bill_item_code,
-																	bill_item_units,
-																	bill_item_date,
-																	bill_item_status
-																) VALUES (
-																	'" . $person_obj->pid . "',
-																	'" . $GLOBAL_CONFIG['kwamoja_fileopen_item'] . "',
-																	1,
-																	CURRENT_DATE,
-																	0
-																)";
-									$BillingItemResult = $db->Execute($BillingItemSQL);
+									$BillingItemResult = $db->Execute(
+									"INSERT INTO care_billing_bill_item (
+										pid, bill_item_code, bill_item_units,
+										bill_item_date, bill_item_status
+									) VALUES (?,?,1,CURRENT_DATE,0)",
+									array($person_obj->pid,$GLOBAL_CONFIG['kwamoja_fileopen_item']));
 								}
 							}
 
@@ -515,7 +511,7 @@ class GuiInputPerson {
 
 							// KB: save other_his_no
 							if( isset($_POST['other_his_org']) && !empty($_POST['other_his_org'])){
-								$person_obj->OtherHospNrSet($_POST['other_his_org'], $_POST['other_his_no'], $_SESSION['sess_user_name'] );
+								$person_obj->OtherHospNrSet(($_POST['other_his_org'] ?? ''), ($_POST['other_his_no'] ?? ''), ($_SESSION['sess_user_name'] ?? '') );
 							}
 
 							# Save the valid uploaded photo
@@ -550,7 +546,7 @@ class GuiInputPerson {
 							}
 							$newdata=1;
 							if(file_exists($this->displayfile)){
-								header("Location: $this->displayfile".URL_REDIRECT_APPEND."&pid=$pid&from=$from&newdata=1&target=entry");
+								header("Location: ".care2x_safe_redirect($this->displayfile.URL_REDIRECT_APPEND."&pid=".rawurlencode((string)$pid)."&from=".rawurlencode((string)$from)."&newdata=1&target=entry",$this->thisfile.URL_REDIRECT_APPEND));
 								exit;
 							}else{
 								echo "Error! Target display file not defined!!";
@@ -653,6 +649,7 @@ class GuiInputPerson {
 		$sTemp='';
 		ob_start();
 ?>
+		<script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-search-modal.js'); ?>"></script>
 		<script  language="javascript">
 
 		function forceSave(){
@@ -661,41 +658,40 @@ class GuiInputPerson {
 		}
 
 		function showpic(d){
-			if(d.value) document.images.headpic.src=d.value;
-			if(d.value) document.images.headpic.src=d.value;
+			if(d.files && d.files[0]) document.images.headpic.src=URL.createObjectURL(d.files[0]);
 		}
 
 		function popSearchWin(target,obj_val,obj_name){
-			urlholder="./data_search.php<?php echo URL_REDIRECT_APPEND; ?>&target="+target+"&obj_val="+obj_val+"&obj_name="+obj_name;
-			DSWIN<?php echo $sid ?>=window.open(urlholder,"wblabel<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");
+			urlholder="./data_search.php<?php echo URL_REDIRECT_APPEND; ?>&modal=1&target="+target+"&obj_val="+obj_val+"&obj_name="+obj_name;
+			care2xOpenSearchModal(urlholder);
 		}
 
 		function chkform(d) {
 			if(d.name_last.value==""){
-				alert("<?php echo $LDPlsEnterLastName; ?>");
+				alert(<?php echo json_encode($LDPlsEnterLastName ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 				d.name_last.focus();
 				return false;
 			}else if(d.name_first.value==""){
-				alert("<?php echo $LDPlsEnterFirstName; ?>");
+				alert(<?php echo json_encode($LDPlsEnterFirstName ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 				d.name_first.focus();
 				return false;
 			}else if(d.date_birth.value==""){
-				alert("<?php echo $LDPlsEnterDateBirth; ?>");
+				alert(<?php echo json_encode($LDPlsEnterDateBirth ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 				d.date_birth.focus();
 				return false;
 			}else if(d.sex[0]&&d.sex[1]&&!d.sex[0].checked&&!d.sex[1].checked){
-				alert("<?php echo $LDPlsSelectSex; ?>");
+				alert(<?php echo json_encode($LDPlsSelectSex ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 				return false;
 			}else if(d.addr_str.value==""){
-				alert("<?php echo $LDPlsEnterStreetName; ?>");
+				alert(<?php echo json_encode($LDPlsEnterStreetName ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 				d.addr_str.focus();
 				return false;
 			}else if(d.addr_zip.value==""){
-				alert("<?php echo $LDPlsEnterZip; ?>");
+				alert(<?php echo json_encode($LDPlsEnterZip ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 				d.addr_zip.focus();
 				return false;
 			}else if(d.user_id.value==""){
-				alert("<?php echo $LDPlsEnterFullName; ?>");
+				alert(<?php echo json_encode($LDPlsEnterFullName ?? '',JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?>);
 				d.user_id.focus();
 				return false;
 			}else{
@@ -763,10 +759,10 @@ class GuiInputPerson {
 				$toggler = !$toggler;
 				$sTemp= $sTemp."\n".'
 					<tr class="'.$sRowClass.'">
-					<td>'.$dup['pid'].'</td>
-					<td>'.$dup['name_last'].'</td>
-					<td>'.$dup['name_first'].'</td>
-					<td>'.formatDate2Local($dup['date_birth'],$date_format).'</td>
+					<td>'.(int)$dup['pid'].'</td>
+					<td>'.care2x_h($dup['name_last']).'</td>
+					<td>'.care2x_h($dup['name_first']).'</td>
+					<td>'.care2x_h(formatDate2Local($dup['date_birth'],$date_format)).'</td>
 					<td>';
 				switch($dup['sex']){
 					case 'f': $sTemp = $sTemp.'<img '.$img_female.'>'; break;
@@ -775,8 +771,8 @@ class GuiInputPerson {
 				}
 				$sTemp = $sTemp.'
 					</td>
-					<td>:: <a href="person_reg_showdetail.php'.URL_APPEND.'&pid='.$dup['pid'].'&from=$from&newdata=1&target=entry" target="_blank">'.$LDShowDetails.'</a> ::
-					<a href="patient_register.php'.URL_APPEND.'&pid='.$dup['pid'].'&update=1">'.$LDUpdate.'</a>
+					<td>:: <a href="person_reg_showdetail.php'.URL_APPEND.'&pid='.(int)$dup['pid'].'&from='.care2x_h(rawurlencode((string)($from ?? ''))).'&newdata=1&target=entry" target="_blank">'.$LDShowDetails.'</a> ::
+					<a href="patient_register.php'.URL_APPEND.'&pid='.(int)$dup['pid'].'&update=1">'.$LDUpdate.'</a>
 					</td>
 					</tr>';
 			}
@@ -791,15 +787,15 @@ class GuiInputPerson {
 		$this->smarty->assign('pid',$pid);
 		$this->smarty->assign('img_source',$img_source);
 		$this->smarty->assign('LDPhoto',$LDPhoto);
-		if(isset($photo_filename)) $pfile= $photo_filename;
+		if(isset($photo_filename) && is_string($photo_filename)) $pfile= $photo_filename;
 			else $pfile='';
-		$this->smarty->assign('sFileBrowserInput','<input name="photo_filename" type="file" size="15"   onChange="showpic(this)" value="'.$pfile.'">');
+		$this->smarty->assign('sFileBrowserInput','<input name="photo_filename" type="file" size="15"   onChange="showpic(this)" value="'.care2x_h($pfile).'">');
 
 		# iRowSpanCount counts the rows on the left of the photo image. Begin with 5 because there are 5 static rows.
 		$iRowSpanCount = 5;
 
 		$this->smarty->assign('LDRegDate',$LDRegDate);
-		$this->smarty->assign('sRegDate',formatDate2Local($date_reg,$date_format).'<input name="date_reg" type="hidden" value="'.$date_reg.'">');
+		$this->smarty->assign('sRegDate',formatDate2Local($date_reg,$date_format).'<input name="date_reg" type="hidden" value="'.care2x_h($date_reg).'">');
 
 		//$iRowSpanCount++;
 		$this->smarty->assign('LDRegTime',$LDRegTime);
@@ -941,12 +937,12 @@ class GuiInputPerson {
 		if ($errorstreet) $this->smarty->assign('LDStreet',"<font color=red><font color=#ff0000>*</font> $LDStreet</font>:");
 			else $this->smarty->assign('LDStreet',"<font color=#ff0000>*</font> $LDStreet:");
 
-		$this->smarty->assign('sStreetInput','<input name="addr_str" type="text" size="35" value="'.$addr_str.'">');
+		$this->smarty->assign('sStreetInput','<input name="addr_str" type="text" size="35" value="'.care2x_h($addr_str).'">');
 
 		if ($errorstreetnr) $this->smarty->assign('LDStreetNr',"<font color=red> $LDStreetNr</font>:");
 				else $this->smarty->assign('LDStreetNr'," $LDStreetNr:");
 
-		$this->smarty->assign('sStreetNrInput','<input name="addr_str_nr" type="text" size="10" value="'.$addr_str_nr.'">');
+		$this->smarty->assign('sStreetNrInput','<input name="addr_str_nr" type="text" size="10" value="'.care2x_h($addr_str_nr).'">');
 
 		if ($errortown) $this->smarty->assign('LDStreet',"<font color=red>$LDTownCity</font>:");
 		else $this->smarty->assign('LDTownCity',"$LDTownCity:");
@@ -959,7 +955,7 @@ class GuiInputPerson {
 			if($address->RecordCount()) {
 				while($addr=$address->FetchRow()){
 					if($addr_citytown_nr == $addr['nr'] ) $selected = ' selected '; else $selected = ' ';
-				    $sAddress .= '<option onClick="updateAddress(\'' . $addr['zip_code'].'\',' . $addr['nr']. ')" value="' . $addr['nr'] . '"' . $selected . ' >' . $addr['name'] . '</option>';
+				    $sAddress .= '<option onClick="updateAddress(' . care2x_h(json_encode((string)($addr['zip_code'] ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)) . ',' . (int)$addr['nr']. ')" value="' . (int)$addr['nr'] . '"' . $selected . ' >' . care2x_h($addr['name']) . '</option>';
 				}
 				$sAddress .= '</select>';
 				$this->smarty->assign('sTownCityInput',$sAddress);
@@ -972,7 +968,7 @@ class GuiInputPerson {
 
 		 if ($errorzip) $this->smarty->assign('LDZipCode',"<font color=red> $LDZipCode</font> :");
 		 else  $this->smarty->assign('LDZipCode'," $LDZipCode :");
-		 $this->smarty->assign('sZipCodeInput','<input id="addr_zip" name="addr_zip" type="text" size="10" value="'.$addr_zip.'">');
+		 $this->smarty->assign('sZipCodeInput','<input id="addr_zip" name="addr_zip" type="text" size="10" value="'.care2x_h($addr_zip).'">');
 
 		$this->smarty->assign('bShowInsurance',False);
 		$this->smarty->assign('LDSeveralInsurances','');
@@ -991,12 +987,12 @@ class GuiInputPerson {
 						$sInsClassBuffer='';
 						while($result=$insurance_classes->FetchRow()) {
 
-							$sInsClassBuffer.='<input class="reg_input_must" name="insurance_class_nr" type="radio"  value="'.$result['class_nr'].'" ';
+							$sInsClassBuffer.='<input class="reg_input_must" name="insurance_class_nr" type="radio"  value="'.(int)$result['class_nr'].'" ';
 							if($insurance_class_nr==$result['class_nr']) $sInsClassBuffer.='checked';
 							$sInsClassBuffer.='>';
 
 							$LD=$result['LD_var'];
-							if(isset(${$LD})&&!empty(${$LD})) $sInsClassBuffer.=${$LD}; else $sInsClassBuffer.=$result['name'];
+							if(isset(${$LD})&&!empty(${$LD})) $sInsClassBuffer.=${$LD}; else $sInsClassBuffer.=care2x_h($result['name']);
 							$sInsClassBuffer.='&nbsp;';
 						}
 
@@ -1009,8 +1005,8 @@ class GuiInputPerson {
 					if ($errorinsurancecoid) $this->smarty->assign('LDInsuranceCo',"<font color=red>$LDInsuranceCo</font> :");
 					else  $this->smarty->assign('LDInsuranceCo',"$LDInsuranceCo :");
 					//gjergji mod per insurance
-					$insurance_firm_name = $pinsure_obj->getFirmName($GLOBAL_CONFIG['person_insurace_firm_default_id']);
-					$this->smarty->assign('sInsCoNameInput','<input name="insurance_firm_name" type="text" size="35" value="'.$insurance_firm_name.'">');
+					$insurance_firm_name = $pinsure_obj->getFirmName($GLOBAL_CONFIG['person_insurance_firm_default_id'] ?? ($GLOBAL_CONFIG['person_insurace_firm_default_id'] ?? ''));
+					$this->smarty->assign('sInsCoNameInput','<input name="insurance_firm_name" type="text" size="35" value="'.care2x_h($insurance_firm_name).'">');
 					$this->smarty->assign('sInsCoMiniCalendar',"<a href=\"javascript:popSearchWin('insurance','aufnahmeform.insurance_firm_id','aufnahmeform.insurance_firm_name')\"><img ".createComIcon($root_path,'b-write_addr.gif','0')."></a>");
 				}
 			} else {
@@ -1074,7 +1070,7 @@ class GuiInputPerson {
 
 			/** Add by Jean-Philippe LIOT 13/05/2004 **/
 			$this->smarty->assign('LDEthnicOrig',$LDEthnicOrigin);
-			$this->smarty->assign('sEthnicOrigInput','<input name="ethnic_orig_txt" type="text" size="35" value="'.$ethnic_orig_txt.'" >');
+			$this->smarty->assign('sEthnicOrigInput','<input name="ethnic_orig_txt" type="text" size="35" value="'.care2x_h($ethnic_orig_txt).'" >');
 			$this->smarty->assign('sEthnicOrigMiniCalendar',"<a href=\"javascript:popSearchWin('ethnic_orig')\"><img ".createComIcon($root_path,'b-write_addr.gif','0')."></a>");
 		}
 		// KB: add a field for other HIS nr
@@ -1087,7 +1083,7 @@ class GuiInputPerson {
 			$sOtherNrBuffer='';
 			if ($other_hosp_list) {
 				foreach( $other_hosp_list as $k=>$v ){
-					$sOtherNrBuffer.="<b>".$kb_other_his_array[$k].":</b> ".$v."<br />\n";
+					$sOtherNrBuffer.="<b>".care2x_h($kb_other_his_array[$k] ?? '').":</b> ".care2x_h($v)."<br />\n";
 				}
 			}
 
@@ -1097,7 +1093,7 @@ class GuiInputPerson {
 			$sOtherNrBuffer.="<SELECT name=\"other_his_org\">".
 						"<OPTION value=\"\">--</OPTION>";
 			foreach( $kb_other_his_array as $k=>$v ){
-				$sOtherNrBuffer.="<OPTION value=\"$k\" >$v</OPTION>";
+				$sOtherNrBuffer.="<OPTION value=\"".care2x_h($k)."\" >".care2x_h($v)."</OPTION>";
 			}
 			$sOtherNrBuffer.="</SELECT>\n".
 					"&nbsp;&nbsp;".
@@ -1111,26 +1107,26 @@ class GuiInputPerson {
 		}
 
 		$this->smarty->assign('LDRegBy',$LDRegBy);
-		if(isset($user_id) && $user_id) $buffer=$user_id; else  $buffer = $_SESSION['sess_user_name'];
-		$this->smarty->assign('sRegByInput','<input  name="user_id" type="text" value="'.$buffer.'"  size="35" readonly>');
+		if(isset($user_id) && $user_id) $buffer=$user_id; else  $buffer = ($_SESSION['sess_user_name'] ?? '');
+		$this->smarty->assign('sRegByInput','<input  name="user_id" type="text" value="'.care2x_h($buffer).'"  size="35" readonly>');
 
 		# Collect the hidden inputs
 
 		ob_start();
 ?>
 			<INPUT TYPE="hidden" name="MAX_FILE_SIZE" value="1000000">
-			<input type="hidden" name="itemname" value="<?php echo $itemname; ?>">
-			<input type="hidden" name="sid" value="<?php echo $sid; ?>">
-			<input type="hidden" name="lang" value="<?php echo $lang; ?>">
-			<input type="hidden" name="linecount" value="<?php echo $linecount; ?>">
+			<input type="hidden" name="itemname" value="<?php echo care2x_h($itemname ?? ''); ?>">
+			<input type="hidden" name="sid" value="<?php echo care2x_h($sid); ?>">
+			<input type="hidden" name="lang" value="<?php echo care2x_h($lang); ?>">
+			<input type="hidden" name="linecount" value="<?php echo care2x_h($linecount ?? ''); ?>">
 			<input type="hidden" name="mode" value="save">
-			<input type="hidden" name="insurance_item_nr" value="<?php echo $insurance_item_nr; ?>">
-			<input type="hidden" name="insurance_firm_id" value="<?php echo $GLOBAL_CONFIG['person_insurace_firm_default_id']; ?>">
-			<input type="hidden" name="insurance_show" value="<?php echo $insurance_show; ?>">
-			<input type="hidden" name="ethnic_orig" value="<?php echo $ethnic_orig; ?>">
+			<input type="hidden" name="insurance_item_nr" value="<?php echo care2x_h($insurance_item_nr ?? ''); ?>">
+			<input type="hidden" name="insurance_firm_id" value="<?php echo care2x_h($GLOBAL_CONFIG['person_insurance_firm_default_id'] ?? ($GLOBAL_CONFIG['person_insurace_firm_default_id'] ?? '')); ?>">
+			<input type="hidden" name="insurance_show" value="<?php echo care2x_h($insurance_show ?? ''); ?>">
+			<input type="hidden" name="ethnic_orig" value="<?php echo care2x_h($ethnic_orig ?? ''); ?>">
 <?php
 		if($update){
-			$this->smarty->assign('sUpdateHiddenInputs','<input type="hidden" name="update" value=1><input type="hidden" name="pid" value="'.$pid.'">');
+			$this->smarty->assign('sUpdateHiddenInputs','<input type="hidden" name="update" value=1><input type="hidden" name="pid" value="'.(int)$pid.'">');
 		} else {
 			$this->smarty->assign('sUpdateHiddenInputs','');
 		}
@@ -1139,11 +1135,11 @@ class GuiInputPerson {
 		ob_end_clean();
 		$this->smarty->assign('sHiddenInputs',$sTemp);
 
-		$this->smarty->assign('pbSubmit','<input  type="image" '.createLDImgSrc($root_path,'savedisc.gif','0').'  alt="'.$LDSaveData.'" align="absmiddle">');
-		$this->smarty->assign('pbReset','<a href="javascript:document.aufnahmeform.reset()"><img '.createLDImgSrc($root_path,'reset.gif','0').' alt="'.$LDResetData.'"   align="absmiddle"></a>');
+		$this->smarty->assign('pbSubmit',createCssSubmitButton($LDSave,'','',array('title'=>$LDSaveData)));
+		$this->smarty->assign('pbReset',createCssButton($LDResetData,'javascript:document.aufnahmeform.reset()',array('title'=>$LDResetData)));
 
 		if(isset($error_person_exists) and ($error||$error_person_exists)) {
-			$this->smarty->assign('pbForceSave','<input  type="button" value="'.$LDForceSave.'" onClick="forceSave()">');
+			$this->smarty->assign('pbForceSave',createCssPlainButton($LDForceSave,array('onclick'=>'forceSave()')));
 		} else {
 			$this->smarty->assign('pbForceSave','');
 		}
@@ -1151,12 +1147,12 @@ class GuiInputPerson {
 		if (!$newdata){
 			ob_start();
 ?>
-			<form action=<?php echo $thisfile; ?> method=post>
-				<input type=hidden name=sid value=<?php echo $sid; ?>>
+			<form action="<?php echo care2x_h($thisfile); ?>" method=post>
+				<input type=hidden name=sid value="<?php echo care2x_h($sid); ?>">
 				<input type=hidden name=patnum value="">
-				<input type=hidden name="lang" value="<?php echo $lang; ?>">
-				<input type=hidden name="date_format" value="<?php echo $date_format; ?>">
-				<input type=submit value="<?php echo $LDNewForm ?>" >
+				<input type=hidden name="lang" value="<?php echo care2x_h($lang); ?>">
+				<input type=hidden name="date_format" value="<?php echo care2x_h($date_format); ?>">
+				<?php echo createCssSubmitButton($LDNewForm); ?>
 			</form>
 <?php
 			$sTemp= ob_get_contents();

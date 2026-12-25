@@ -15,38 +15,39 @@ if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_baclabor.php
 	<table   cellpadding=0 cellspacing=0 border=0 width=745 class="lab">
 		
     <tr >
-      <td colspan=4 bgcolor="#ffe3e3"  align="center"><font size=3 color="#ee6666" face="verdana,arial"><b> <?php echo $LDCentralLab." - ".$formtitle ?></b></td>
+      <td colspan=4 bgcolor="#ffe3e3"  align="center"><font size=3 color="#ee6666" face="verdana,arial"><b> <?php echo $LDCentralLab." - ".care2x_h($formtitle) ?></b></td>
     </tr>
 
   <tr>
-    <td bgcolor="#ee6666"><font size=1 color="#ffffff" face="verdana,arial"><b><?php echo strtoupper($LDMaterial); ?></b></td>
-    <td bgcolor="#ee6666"><font size=1 color="#ffffff" face="verdana,arial"><b><?php echo strtoupper($LDRequestedTest); ?></b></td>
-    <td bgcolor="#ee6666" align="center"><font size=1 color="#ffffff" face="verdana,arial"><b><?php echo strtoupper($LDLabel); ?></b></td>
-    <td bgcolor="<?php echo $bgc1 ?>"></td>
+    <td bgcolor="#ee6666"><font size=1 color="#ffffff" face="verdana,arial"><b><?php echo care2x_h(strtoupper($LDMaterial)); ?></b></td>
+    <td bgcolor="#ee6666"><font size=1 color="#ffffff" face="verdana,arial"><b><?php echo care2x_h(strtoupper($LDRequestedTest)); ?></b></td>
+    <td bgcolor="#ee6666" align="center"><font size=1 color="#ffffff" face="verdana,arial"><b><?php echo care2x_h(strtoupper($LDLabel)); ?></b></td>
+    <td bgcolor="<?php echo care2x_h($bgc1) ?>"></td>
   </tr>
 
 		<tr  valign="top">
 
-      <td bgcolor="<?php echo $bgc1 ?>"><font size=1 color="#990000" face="arial">
+      <td bgcolor="<?php echo care2x_h($bgc1) ?>"><font size=1 color="#990000" face="arial">
 	  <table border=0 cellpadding=0 cellspacing=0 class="lab">
   
 <?php
-  foreach( as =>)
+  foreach($LDBacLabMaterialType as $x=>$v)
 	{
-	   list($x2,$v2)=each($LDBacLabMaterialType); 
+	   $x2=key($LDBacLabMaterialType) ?? ''; $v2=current($LDBacLabMaterialType); if($v2===false) $v2=''; next($LDBacLabMaterialType); 
 	   echo '
 	   <tr>
 	   <td>'.$v.'&nbsp;&nbsp;&nbsp;</td>
-	   <td>'.$v2.'&nbsp;&nbsp;&nbsp;</td>
+	   <td>'.care2x_h($v2).'&nbsp;&nbsp;&nbsp;</td>
 	   </tr>
 	   <tr>
 	   <td>';
-	   if($edit) echo '<a href="javascript:setM(\''.$x.'\')">';
+	   if($edit) echo '<a href="javascript:setM('.care2x_h(json_encode($x,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 	   
 	   $inp_v='0';
 	   if($edit_form || $read_form )
 	   {
-	      if($stored_material[$x])
+	      $stored_material = $stored_material ?? array();
+	      if(($stored_material[$x] ?? ''))
 		  {
 		     echo '<img src="f.gif" ';
 			 $inp_v='1';
@@ -61,16 +62,16 @@ if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_baclabor.php
 	     echo '<img src="b.gif" ';
 	   }
 	   
-	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.$x.'">';
-	   if($edit) echo '</a><input type="hidden" name="'.$x.'" value="'.$inp_v.'">';
+	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.care2x_h($x).'">';
+	   if($edit) echo '</a><input type="hidden" name="'.$x.'" value="'.care2x_h($inp_v).'">';
 	   echo '</td>
 	   <td>';
-	   if($edit) echo '<a href="javascript:setM(\''.$x2.'\')">';
+	   if($edit) echo '<a href="javascript:setM('.care2x_h(json_encode($x2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 	   	   
 	   $inp_v='0';
 	   if($edit_form || $read_form )
 	   {
-	      if($stored_material[$x2])
+	      if(($stored_material[$x2] ?? ''))
 		  {
 		     echo '<img src="f.gif" ';
 			 $inp_v='1';
@@ -85,9 +86,9 @@ if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_baclabor.php
 	     echo '<img src="b.gif" ';
 	   }
 	   
-	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.$x2.'">';
+	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.care2x_h($x2).'">';
 
-	   if($edit) echo '</a><input type="hidden" name="'.$x2.'" value="'.$inp_v.'">';
+	   if($edit) echo '</a><input type="hidden" name="'.care2x_h($x2).'" value="'.care2x_h($inp_v).'">';
 	   echo '</td>
 	   </tr>';
 	 }
@@ -96,26 +97,27 @@ if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_baclabor.php
    </table>
 
 </td>
-      <td bgcolor="<?php echo $bgc1 ?>"><font size=1 color="#990000" face="arial">
+      <td bgcolor="<?php echo care2x_h($bgc1) ?>"><font size=1 color="#990000" face="arial">
 	  <table border=0 cellpadding=0 cellspacing=0 class="lab">
   
 <?php
-  foreach( as =>)
+  foreach($LDBacLabTestType as $x3=>$v3)
 	{
-	   list($x4,$v4)=each($LDBacLabTestType);
+	   $x4=key($LDBacLabTestType) ?? ''; $v4=current($LDBacLabTestType); if($v4===false) $v4=''; next($LDBacLabTestType);
 	   echo '
 	   <tr>
-	   <td>'.$v3.'&nbsp;&nbsp;&nbsp;</td>
-	   <td>'.$v4.'&nbsp;&nbsp;&nbsp;</td>
+	   <td>'.care2x_h($v3).'&nbsp;&nbsp;&nbsp;</td>
+	   <td>'.care2x_h($v4).'&nbsp;&nbsp;&nbsp;</td>
 	   </tr>
 	   <tr>
 	   <td>';
-	   if($edit) echo '<a href="javascript:setM(\''.$x3.'\')">';
+	   if($edit) echo '<a href="javascript:setM('.care2x_h(json_encode($x3,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 	   
 	   $inp_v='0';
 	   if($edit_form || $read_form )
 	   {
-	      if($stored_test_type[$x3])
+	      $stored_test_type = $stored_test_type ?? array();
+	      if(($stored_test_type[$x3] ?? ''))
 		  {
 		     echo '<img src="f.gif" ';
 			 $inp_v='1';
@@ -130,17 +132,17 @@ if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_baclabor.php
 	     echo '<img src="b.gif" ';
 	   }
 	   
-	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.$x3.'">';
+	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.care2x_h($x3).'">';
 	   
-	   if($edit) echo '</a><input type="hidden" name="'.$x3.'" value="'.$inp_v.'">';
+	   if($edit) echo '</a><input type="hidden" name="'.care2x_h($x3).'" value="'.care2x_h($inp_v).'">';
 	   echo '</td>
 	   <td>';
-	   if($edit) echo '<a href="javascript:setM(\''.$x4.'\')">';
+	   if($edit) echo '<a href="javascript:setM('.care2x_h(json_encode($x4,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 	   
 	   $inp_v='0';
 	   if($edit_form || $read_form )
 	   {
-	      if($stored_test_type[$x4])
+	      if(($stored_test_type[$x4] ?? ''))
 		  {
 		     echo '<img src="f.gif" ';
 			 $inp_v='1';
@@ -154,8 +156,8 @@ if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_baclabor.php
 	   {
 	     echo '<img src="b.gif" ';
 	   }
-	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.$x4.'">';
-	   if($edit) echo '</a><input type="hidden" name="'.$x4.'" value="'.$inp_v.'">';
+	   echo 'border=0 width=18 height=6 align="absmiddle" id="'.care2x_h($x4).'">';
+	   if($edit) echo '</a><input type="hidden" name="'.care2x_h($x4).'" value="'.care2x_h($inp_v).'">';
 	   echo '</td>
 	   </tr>';
 	 }
@@ -166,7 +168,7 @@ if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_baclabor.php
 </td>
 
 
-         <td  bgcolor="<?php echo $bgc1 ?>"  align="right">
+         <td  bgcolor="<?php echo care2x_h($bgc1) ?>"  align="right">
 		 <table border=0 cellpadding=10 bgcolor="#ee6666">
      <tr>
        <td>
@@ -175,7 +177,7 @@ if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_baclabor.php
           /* The patient label */
  if($edit || $edit_findings || $read_form || $edit_form)
         {
-		   echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php'.URL_REDIRECT_APPEND.'&fen='.$full_en.'&en='.$pn.'" width=282 height=178>';
+		   echo '<img src="'.$root_path.'main/imgcreator/barcode_label_single_large.php'.URL_REDIRECT_APPEND.'&fen='.care2x_h(rawurlencode((string)($full_en))).'&en='.care2x_h(rawurlencode((string)($pn))).'" width=282 height=178>';
 		}
 
 ?>
@@ -184,7 +186,7 @@ if(file_exists($root_path.'language/'.$lang.'/lang_'.$lang.'_konsil_baclabor.php
    </table>
 
     </td>
-	<td align="right" bgcolor="<?php echo $bgc1 ?>">
+	<td align="right" bgcolor="<?php echo care2x_h($bgc1) ?>">
 	
 	<!--  Table for the case nr  -->
 	   <table border=0 cellspacing=0 cellpadding=0>
@@ -226,15 +228,15 @@ for($n=0;$n<8;$n++)
 	
 	if(!file_exists('../cache/barcodes/form_'.$batch_nr.'.png'))
 	{
-          echo "<img src='".$root_path."classes/barcode/image.php?code=".$batch_nr."&style=68&type=I25&width=145&height=40&xres=2&font=5&label=1&form_file=1' border=0 width=0 height=0>";
+          echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($batch_nr)))."&style=68&type=I25&width=145&height=40&xres=2&font=5&label=1&form_file=1' border=0 width=0 height=0>";
 	      if(!file_exists('../cache/barcodes/form_'.$batch_nr.'.png'))
 	     {
-             echo "<img src='".$root_path."classes/barcode/image.php?code=".$batch_nr."&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>";
+             echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($batch_nr)))."&style=68&type=I25&width=145&height=40&xres=2&font=5' border=0>";
 			 $in_cache=0;
 		 }
 	}
 
-    if($in_cache)   echo '<img src="../cache/barcodes/form_'.$batch_nr.'.png"  border=0>';
+    if($in_cache)   echo '<img src="../cache/barcodes/form_'.care2x_h($batch_nr).'.png"  border=0>';
 	
 ?>
 	
@@ -260,7 +262,7 @@ for($n=0;$n<8;$n++)
    if($edit_form || $read_form )
    {
       /* Process the sampling date, isolate the elements from the DATE format */
-      list($yearval,$monval,$dayval) = explode("-",$stored_request['sample_date']);
+      list($yearval,$monval,$dayval) = explode("-",($stored_request['sample_date'] ?? ''));
    }
    else
    {
@@ -358,9 +360,9 @@ for($n=0;$n<8;$n++)
 	
 <table border=0 width=745 class="lab" cellspacing=0 cellpadding=0>
 <!--  The red row for batch number -->
-	<tr bgcolor="<?php echo $bgc1 ?>">	    
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>">	    
 	<td bgcolor="#ee6666" colspan=5><font size=1 color="#ffffff" face="verdana,arial">
-	<b><?php echo $LDBatchNumber." ".$batch_nr ?>  </b>
+	<b><?php echo $LDBatchNumber." ".care2x_h($batch_nr) ?>  </b>
     </td>
 	</tr>	
 	
@@ -368,13 +370,14 @@ for($n=0;$n<8;$n++)
 	
 	  <tr bgcolor="#fff3f3"  valign="top">
     <td align="right"><font size=3 color="#ee6666" face="verdana,arial"><b><?php echo $LDMaterial ?></b></td>
-    <td colspan=2><font size=2 color="black" face="verdana,arial">&nbsp;<?php if($edit_form || $read_form || $edit_findings) echo stripslashes($stored_request['material_note']); ?></font></td>
+    <td colspan=2><font size=2 color="black" face="verdana,arial">&nbsp;<?php if($edit_form || $read_form || $edit_findings) echo care2x_h(stripslashes(($stored_request['material_note'] ?? ''))); ?></font></td>
 	</td>
     <td  rowspan=8>	 
 		<?php
 	       if($edit_findings) echo '
 		   <a href="javascript:setM(\'findings_init\')">';
-		      if($stored_findings['findings_init'])
+		      $stored_findings = $stored_findings ?? array();
+		      if(($stored_findings['findings_init'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -387,14 +390,14 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="findings_init"></a><input type="hidden" name="findings_init" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="findings_init"></a><input type="hidden" name="findings_init" value="'.care2x_h($inp_v).'">';
              else echo '>';
 		  
 		  echo $LDInitFindings.'&nbsp;';
 		  
 	       if($edit_findings) echo '
 		   <a href="javascript:setM(\'findings_current\')">';
-		      if($stored_findings['findings_current'])
+		      if(($stored_findings['findings_current'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -407,14 +410,14 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="findings_current"></a><input type="hidden" name="findings_current" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="findings_current"></a><input type="hidden" name="findings_current" value="'.care2x_h($inp_v).'">';
              else echo '>';	 
 			 
 		  echo $LDCurrentFindings.'&nbsp;';
 		  
 	       if($edit_findings) echo '
 		   <a href="javascript:setM(\'findings_final\')">';
-		      if($stored_findings['findings_final'])
+		      if(($stored_findings['findings_final'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -427,7 +430,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="findings_final"></a><input type="hidden" name="findings_final" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="findings_final"></a><input type="hidden" name="findings_final" value="'.care2x_h($inp_v).'">';
              else echo '>';
 			 
 		echo $LDFinalFindings.'&nbsp;';
@@ -440,10 +443,10 @@ for($n=0;$n<8;$n++)
 		 {
 		    echo '
                       <textarea name="notes" cols=25 rows=12 wrap="physical" >';
-			if($stored_findings['notes']) echo stripslashes($stored_findings['notes']);
+			if(($stored_findings['notes'] ?? '')) echo care2x_h(stripslashes(($stored_findings['notes'] ?? '')));
 			echo '</textarea>';
 		 }
-		 elseif($stored_findings['notes']) echo '<font face="verdana,arial" color="#000000" size=2>'.nl2br(chunk_split(stripslashes($stored_findings['notes']),35));
+		 elseif($stored_findings['notes']) echo '<font face="verdana,arial" color="#000000" size=2>'.nl2br(chunk_split(care2x_h(stripslashes($stored_findings['notes'])),35));
             
 	   ?>
 
@@ -455,18 +458,18 @@ for($n=0;$n<8;$n++)
    <tr>
      <td>
 	 
-	 	  <table border=0 class="lab" cellpadding=0 cellspacing=0 bgcolor="<?php echo $bgc1 ?>"> 	
+	 	  <table border=0 class="lab" cellpadding=0 cellspacing=0 bgcolor="<?php echo care2x_h($bgc1) ?>"> 	
 <?php
    /* The first column group of resistance test ANaerobes*/
     
    
-   	foreach( as =>)
+   	foreach($lab_ResistANaerobAcro as $x=>$v)
 	{
 	  echo '
 	         <tr>';
 	   echo '
                <td>';
-	   echo $v;
+	   echo care2x_h($v);
 	   echo '   
 			   </td>';	   
 	   echo '
@@ -475,10 +478,11 @@ for($n=0;$n<8;$n++)
        for($n=0;$n<2;$n++)
 	   {			
 
-	       list($x2,$v2)=each($lab_ResistANaerob_1);
+	       $x2=key($lab_ResistANaerob_1) ?? ''; $v2=current($lab_ResistANaerob_1); if($v2===false) $v2=''; next($lab_ResistANaerob_1);
 	       if($edit_findings) echo '
-		   <a href="javascript:setM(\''.$v2.'\')">';
-	       if($parsed_resist_anaerob[$v2])
+		   <a href="javascript:setM('.care2x_h(json_encode($v2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	       $parsed_resist_anaerob = $parsed_resist_anaerob ?? array();
+	       if(($parsed_resist_anaerob[$v2] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -491,7 +495,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$v2.'"></a><input type="hidden" name="'.$v2.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.care2x_h($v2).'"></a><input type="hidden" name="'.care2x_h($v2).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 	
 	   }
@@ -509,10 +513,10 @@ for($n=0;$n<8;$n++)
 	 
      <td>
 	 
-	 	  <table border=0 class="lab" cellpadding=0 cellspacing=0 bgcolor="<?php echo $bgc1 ?>"> 	
+	 	  <table border=0 class="lab" cellpadding=0 cellspacing=0 bgcolor="<?php echo care2x_h($bgc1) ?>"> 	
 <?php
    /* The 2nd column group of resistance test Anaerobes*/
-   	foreach( as =>)
+   	foreach($lab_ResistANaerobAcro as $x=>$v)
 	{
 	  echo '
 	         <tr>';
@@ -522,10 +526,10 @@ for($n=0;$n<8;$n++)
        for($n=0;$n<2;$n++)
 	   {			
 
-	       list($x2,$v2)=each($lab_ResistANaerob_2);
+	       $x2=key($lab_ResistANaerob_2) ?? ''; $v2=current($lab_ResistANaerob_2); if($v2===false) $v2=''; next($lab_ResistANaerob_2);
 	       if($edit_findings) echo '
-		   <a href="javascript:setM(\''.$v2.'\')">';
-	       if($parsed_resist_anaerob[$v2])
+		   <a href="javascript:setM('.care2x_h(json_encode($v2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	       if(($parsed_resist_anaerob[$v2] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -538,7 +542,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$v2.'"></a><input type="hidden" name="'.$v2.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.care2x_h($v2).'"></a><input type="hidden" name="'.care2x_h($v2).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 	
 	   }
@@ -556,10 +560,10 @@ for($n=0;$n<8;$n++)
 	 
      <td>
 	 
-	 	  <table border=0 class="lab" cellpadding=0 cellspacing=0 bgcolor="<?php echo $bgc1 ?>"> 	
+	 	  <table border=0 class="lab" cellpadding=0 cellspacing=0 bgcolor="<?php echo care2x_h($bgc1) ?>"> 	
 <?php
    /* The 3rd column group of resistance test Anaerobes*/
-   	foreach( as =>)
+   	foreach($lab_ResistANaerobAcro as $x=>$v)
 	{
 	  echo '
 	         <tr>';
@@ -569,10 +573,10 @@ for($n=0;$n<8;$n++)
        for($n=0;$n<2;$n++)
 	   {			
 
-	       list($x2,$v2)=each($lab_ResistANaerob_3);
+	       $x2=key($lab_ResistANaerob_3) ?? ''; $v2=current($lab_ResistANaerob_3); if($v2===false) $v2=''; next($lab_ResistANaerob_3);
 	       if($edit_findings) echo '
-		   <a href="javascript:setM(\''.$v2.'\')">';
-	       if($parsed_resist_anaerob[$v2])
+		   <a href="javascript:setM('.care2x_h(json_encode($v2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	       if(($parsed_resist_anaerob[$v2] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -585,7 +589,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$v2.'"></a><input type="hidden" name="'.$v2.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.care2x_h($v2).'"></a><input type="hidden" name="'.care2x_h($v2).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 	   }
 	   
@@ -612,10 +616,10 @@ for($n=0;$n<8;$n++)
   
 	  <tr bgcolor="#fff3f3" valign="top">
     <td align="right"><font size=3 color="#ee6666" face="verdana,arial"><b><?php echo $LDDiagnosis ?></b></td>
-    <td colspan=2><font size=2 color="black" face="verdana,arial"><?php if($edit_form || $read_form || $edit_findings) echo stripslashes($stored_request['diagnosis_note']); ?></font></td>
+    <td colspan=2><font size=2 color="black" face="verdana,arial"><?php if($edit_form || $read_form || $edit_findings) echo care2x_h(stripslashes(($stored_request['diagnosis_note'] ?? ''))); ?></font></td>
   </tr>
 
-	<tr bgcolor="<?php echo $bgc1 ?>" valign="top">	    
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>" valign="top">	    
 	<td align="right" ><font size=1 color="#cc0000" face="verdana,arial">
 	<?php echo $LDImmuneSupp ?></td>	
 	<td colspan=2><?php printRadioButton('immune_supp',1)  ?> <?php echo $LDYes ?>	<?php printRadioButton('immune_supp',0) ?> <?php echo $LDNo ?><br>
@@ -632,12 +636,12 @@ for($n=0;$n<8;$n++)
 	 if($edit_findings)
 	 {
 	    echo '<input type="text" name="entry_nr" size=10 maxlength=10 ';
-	    if($stored_findings['entry_nr']) echo 'value="'.$stored_findings['entry_nr'].'">';
+	    if(($stored_findings['entry_nr'] ?? '')) echo 'value="'.(care2x_h($stored_findings['entry_nr'] ?? '')).'">';
 		 else echo '>';
 	 }
 	 else
 	 {
-	    if($stored_findings['entry_nr']) echo  $stored_findings['entry_nr'];
+	    if($stored_findings['entry_nr']) echo  care2x_h($stored_findings['entry_nr']);
 	  }
 	 ?></td>
     <td  colspan=2><font size=1 color="#ee6666" face="verdana,arial"><?php 
@@ -645,7 +649,7 @@ for($n=0;$n<8;$n++)
 	echo $LDDate.'&nbsp;';
     if($edit_findings)
 	 { 
-	    if($stored_findings['rec_date'] && $stored_findings['rec_date']!='0000-00-00')  //#147
+	    if(($stored_findings['rec_date'] ?? '') && ($stored_findings['rec_date'] ?? '')!='0000-00-00')  //#147
 	    	$dateRec = $stored_findings['rec_date'];
 		else 
 			$dateRec = date('Y-m-d');
@@ -657,30 +661,31 @@ for($n=0;$n<8;$n++)
 		echo $calendar->show_calendar($calendar,$date_format,'rec_date',$dateRec);
 		//end gjergji
 	 } else { 
-	    if($stored_findings['rec_date']) echo  formatDate2Local($stored_findings['rec_date'],$date_format);
+	    if($stored_findings['rec_date']) echo  care2x_h(formatDate2Local($stored_findings['rec_date'],$date_format));
 	  }
     ?></font></td>
   </tr>
 
 	
-	<tr bgcolor="<?php echo $bgc1 ?>" valign="top">	    
+	<tr bgcolor="<?php echo care2x_h($bgc1) ?>" valign="top">	    
 	<td colspan=3>
 		<table border=0 class="lab" cellpadding=0 cellspacing=0 >
-   <tr valign="top" bgcolor="<?php echo $bgc1 ?>">
+   <tr valign="top" bgcolor="<?php echo care2x_h($bgc1) ?>">
    	<?php
 	
 	   /* The test types for lab intern */
    $tr_tracker=0;
    
-   	foreach( as =>)
+   	foreach($lab_TestType as $x=>$v)
 	{
 	   if(!$tr_tracker) echo '
 	         <td>&nbsp;';
 	   echo '&nbsp;'.$v.'<br>';
 
        if($edit_findings) echo '
-		   <a href="javascript:setM(\''.$x.'\')">';
-	   if($parsed_type[$x])
+		   <a href="javascript:setM('.care2x_h(json_encode($x,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	   $parsed_type = $parsed_type ?? array();
+	   if(($parsed_type[$x] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -693,7 +698,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$x.'"></a><input type="hidden" name="'.$x.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.$x.'"></a><input type="hidden" name="'.$x.'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 			 
 	   echo '<br>
@@ -723,7 +728,7 @@ for($n=0;$n<8;$n++)
 
 
 <!-- The lower form for findings -->
-<table border=0 cellpadding=0 cellspacing=0 align="left" bgcolor="<?php echo $bgc1 ?>" width=745>
+<table border=0 cellpadding=0 cellspacing=0 align="left" bgcolor="<?php echo care2x_h($bgc1) ?>" width=745>
   <tr bgcolor="#ee6666">
     <td><font face="verdana,arial" color="white" size=1><b><?php echo $LDTestFindings ?></b></td>
     <td><font face="verdana,arial" color="white" size=1><b><?php echo $LDResistanceTestAerob ?></b></td>
@@ -739,7 +744,8 @@ for($n=0;$n<8;$n++)
      <td>&nbsp;<br><?php
 	 	 if($edit_findings) echo '
 		   <a href="javascript:setM(\'_tr_blocker_pos\')">';
-		      if($parsed_findings['_tr_blocker_pos'])
+		      $parsed_findings = $parsed_findings ?? array();
+		      if(($parsed_findings['_tr_blocker_pos'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -752,7 +758,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_tr_blocker_pos"></a><input type="hidden" name="_tr_blocker_pos" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_tr_blocker_pos"></a><input type="hidden" name="_tr_blocker_pos" value="'.care2x_h($inp_v).'">';
              else echo '>';
 
 		   echo $LDBlockerPos.'<br>';
@@ -761,7 +767,7 @@ for($n=0;$n<8;$n++)
      <td>&nbsp;<br><?php	  
 	 	 if($edit_findings) echo '
 		   <a href="javascript:setM(\'_tr_blocker_neg\')">';
-		      if($parsed_findings['_tr_blocker_neg'])
+		      if(($parsed_findings['_tr_blocker_neg'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -774,7 +780,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_tr_blocker_neg"></a><input type="hidden" name="_tr_blocker_neg" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_tr_blocker_neg"></a><input type="hidden" name="_tr_blocker_neg" value="'.care2x_h($inp_v).'">';
              else echo '>';
 	 
 	   echo $LDBlockerNeg.'<br>';
@@ -787,7 +793,7 @@ for($n=0;$n<8;$n++)
      <td>&nbsp;<br><?php	  
 	 	 if($edit_findings) echo '
 		   <a href="javascript:setM(\'_tr_mark_streptococcus\')">';
-		      if($parsed_findings['_tr_mark_streptococcus'])
+		      if(($parsed_findings['_tr_mark_streptococcus'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -800,7 +806,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_tr_mark_streptococcus"></a><input type="hidden" name="_tr_mark_streptococcus" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_tr_mark_streptococcus"></a><input type="hidden" name="_tr_mark_streptococcus" value="'.care2x_h($inp_v).'">';
              else echo '>';
  
  	   echo $LDMarkStreptocResistance.'<br>';
@@ -810,7 +816,7 @@ for($n=0;$n<8;$n++)
 	 
 	 	 if($edit_findings) echo '
 		   <a href="javascript:setM(\'_tr_pathogenmore\')">';
-		      if($parsed_findings['_tr_pathogenmore'])
+		      if(($parsed_findings['_tr_pathogenmore'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -823,7 +829,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_tr_pathogenmore"></a><input type="hidden" name="_tr_pathogenmore" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_tr_pathogenmore"></a><input type="hidden" name="_tr_pathogenmore" value="'.care2x_h($inp_v).'">';
              else echo '>';
 
 		   echo $LDBacNr_GT.'<br>';
@@ -833,7 +839,7 @@ for($n=0;$n<8;$n++)
 	 
 	 	 if($edit_findings) echo '
 		   <a href="javascript:setM(\'_tr_pathogenless\')">';
-		      if($parsed_findings['_tr_pathogenless'])
+		      if(($parsed_findings['_tr_pathogenless'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -846,7 +852,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_tr_pathogenless"></a><input type="hidden" name="_tr_pathogenless" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_tr_pathogenless"></a><input type="hidden" name="_tr_pathogenless" value="'.care2x_h($inp_v).'">';
              else echo '>';
 
 		   echo $LDBacNr_LT.'<br>';
@@ -856,7 +862,7 @@ for($n=0;$n<8;$n++)
 	 
 	 	 if($edit_findings) echo '
 		   <a href="javascript:setM(\'_tr_patho_neg\')">';
-		      if($parsed_findings['_tr_patho_neg'])
+		      if(($parsed_findings['_tr_patho_neg'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -869,7 +875,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_tr_patho_neg"></a><input type="hidden" name="_tr_patho_neg" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_tr_patho_neg"></a><input type="hidden" name="_tr_patho_neg" value="'.care2x_h($inp_v).'">';
              else echo '>';
 
 		   echo $LDBacNrNeg.'<br>';
@@ -886,7 +892,7 @@ for($n=0;$n<8;$n++)
 	/* First group for test findings */
 	
 	$tr_tracker=0;
-	foreach( as =>)
+	foreach($lab_TestResultId_1 as $x=>$v)
 	{
 	   if(!$tr_tracker) echo '
 	         <tr>';
@@ -896,9 +902,9 @@ for($n=0;$n<8;$n++)
        for($n=0;$n<3;$n++)
 	   {			
 
-	       list($x2,$v2)=each($lab_TestResult_1);
-	       if($edit_findings) echo '<a href="javascript:setM(\''.$v2.'\')">';
-	       if($parsed_findings[$v2])
+	       $x2=key($lab_TestResult_1) ?? ''; $v2=current($lab_TestResult_1); if($v2===false) $v2=''; next($lab_TestResult_1);
+	       if($edit_findings) echo '<a href="javascript:setM('.care2x_h(json_encode($v2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	       if(($parsed_findings[$v2] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -911,12 +917,12 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$v2.'"></a><input type="hidden" name="'.$v2.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.care2x_h($v2).'"></a><input type="hidden" name="'.care2x_h($v2).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 	
 	   }
 
-	   echo $v;
+	   echo care2x_h($v);
 	   
 	   echo '</td>';
 	   if($tr_tracker>1) $tr_tracker=0;
@@ -928,16 +934,16 @@ for($n=0;$n<8;$n++)
    
    /* The second group of test findings*/
    
-   	foreach( as =>)
+   	foreach($lab_TestResultId_2 as $x=>$v)
 	{
 	   if(!$tr_tracker) echo '
 	         <tr>';
 	   echo '
 	   <td><br>';
 
-	       list($x2,$v2)=each($lab_TestResult_2);
-	       if($edit_findings) echo '<a href="javascript:setM(\''.$v2.'\')">';
-	       if($parsed_findings[$v2])
+	       $x2=key($lab_TestResult_2) ?? ''; $v2=current($lab_TestResult_2); if($v2===false) $v2=''; next($lab_TestResult_2);
+	       if($edit_findings) echo '<a href="javascript:setM('.care2x_h(json_encode($v2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	       if(($parsed_findings[$v2] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -950,10 +956,10 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$v2.'"></a><input type="hidden" name="'.$v2.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.care2x_h($v2).'"></a><input type="hidden" name="'.care2x_h($v2).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 
-       echo $v;
+       echo care2x_h($v);
 	   
 	   echo '</td>';
 	   if($tr_tracker>1) $tr_tracker=0;
@@ -983,7 +989,8 @@ for($n=0;$n<8;$n++)
       <td>
 	 <?php
 	       if($edit_findings) echo '<a href="javascript:setM(\'_rx_pathogen_1_\')">';
-	       if($parsed_resist_aerob['_rx_pathogen_1_'])
+	       $parsed_resist_aerob = $parsed_resist_aerob ?? array();
+	       if(($parsed_resist_aerob['_rx_pathogen_1_'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -996,7 +1003,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_rx_pathogen_1_"></a><input type="hidden" name="_rx_pathogen_1_" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_rx_pathogen_1_"></a><input type="hidden" name="_rx_pathogen_1_" value="'.care2x_h($inp_v).'">';
              else echo '>';	 
 			 echo $LDBAC[0];
 			 ?> 
@@ -1006,13 +1013,13 @@ for($n=0;$n<8;$n++)
   
 <?php
    /* The first column group of resistance test aerobes*/
-   	foreach( as =>)
+   	foreach($lab_ResistAerobAcro as $x=>$v)
 	{
 	  echo '
 	         <tr>';
 	   echo '
                <td>';
-	   echo $v;
+	   echo care2x_h($v);
 	   echo '</td>';	   
 	   echo '
                <td>&nbsp;S&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;M&nbsp;&nbsp;&nbsp;&nbsp;R<br>';
@@ -1020,9 +1027,9 @@ for($n=0;$n<8;$n++)
        for($n=0;$n<3;$n++)
 	   {			
 
-	       list($x2,$v2)=each($lab_ResistAerob_1);
-	       if($edit_findings) echo '<a href="javascript:setM(\''.$v2.'\')">';
-	       if($parsed_resist_aerob[$v2])
+	       $x2=key($lab_ResistAerob_1) ?? ''; $v2=current($lab_ResistAerob_1); if($v2===false) $v2=''; next($lab_ResistAerob_1);
+	       if($edit_findings) echo '<a href="javascript:setM('.care2x_h(json_encode($v2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	       if(($parsed_resist_aerob[$v2] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -1035,7 +1042,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$v2.'"></a><input type="hidden" name="'.$v2.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.care2x_h($v2).'"></a><input type="hidden" name="'.care2x_h($v2).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 	
 	   }
@@ -1061,7 +1068,8 @@ for($n=0;$n<8;$n++)
       <td>
 	 <?php
 	       if($edit_findings) echo '<a href="javascript:setM(\'_rx_pathogen_2_\')">';
-	       if($parsed_resist_aerob['_rx_pathogen_2_'])
+	       $parsed_resist_aerob = $parsed_resist_aerob ?? array();
+	       if(($parsed_resist_aerob['_rx_pathogen_2_'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -1074,7 +1082,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_rx_pathogen_2_"></a><input type="hidden" name="_rx_pathogen_2_" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_rx_pathogen_2_"></a><input type="hidden" name="_rx_pathogen_2_" value="'.care2x_h($inp_v).'">';
              else echo '>';	 
 			 echo $LDBAC[1];
 			 ?> 
@@ -1084,7 +1092,7 @@ for($n=0;$n<8;$n++)
 
 <?php
    /* The 2nd column group of resistance test aerobes*/
-   	foreach( as =>)
+   	foreach($lab_ResistAerobAcro as $x=>$v)
 	{
 	  echo '
 	         <tr>';
@@ -1093,9 +1101,9 @@ for($n=0;$n<8;$n++)
        for($n=0;$n<3;$n++)
 	   {			
 
-	       list($x2,$v2)=each($lab_ResistAerob_2);
-	       if($edit_findings) echo '<a href="javascript:setM(\''.$v2.'\')">';
-	       if($parsed_resist_aerob[$v2])
+	       $x2=key($lab_ResistAerob_2) ?? ''; $v2=current($lab_ResistAerob_2); if($v2===false) $v2=''; next($lab_ResistAerob_2);
+	       if($edit_findings) echo '<a href="javascript:setM('.care2x_h(json_encode($v2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	       if(($parsed_resist_aerob[$v2] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -1108,7 +1116,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$v2.'"></a><input type="hidden" name="'.$v2.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.care2x_h($v2).'"></a><input type="hidden" name="'.care2x_h($v2).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 	
 	   }
@@ -1136,7 +1144,7 @@ for($n=0;$n<8;$n++)
       <td>
 	 <?php
 	       if($edit_findings) echo '<a href="javascript:setM(\'_rx_pathogen_3_\')">';
-	       if($parsed_resist_aerob['_rx_pathogen_3_'])
+	       if(($parsed_resist_aerob['_rx_pathogen_3_'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -1149,7 +1157,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_rx_pathogen_3_"></a><input type="hidden" name="_rx_pathogen_3_" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_rx_pathogen_3_"></a><input type="hidden" name="_rx_pathogen_3_" value="'.care2x_h($inp_v).'">';
              else echo '>';	 
 			 echo $LDBAC[2];
 			 ?> 
@@ -1159,7 +1167,7 @@ for($n=0;$n<8;$n++)
 		   
 <?php
    /* The 3rd column group of resistance test aerobes*/
-   	foreach( as =>)
+   	foreach($lab_ResistAerobAcro as $x=>$v)
 	{
 	  echo '
 	         <tr>';
@@ -1168,9 +1176,9 @@ for($n=0;$n<8;$n++)
        for($n=0;$n<3;$n++)
 	   {			
 
-	       list($x2,$v2)=each($lab_ResistAerob_3);
-	       if($edit_findings) echo '<a href="javascript:setM(\''.$v2.'\')">';
-	       if($parsed_resist_aerob[$v2])
+	       $x2=key($lab_ResistAerob_3) ?? ''; $v2=current($lab_ResistAerob_3); if($v2===false) $v2=''; next($lab_ResistAerob_3);
+	       if($edit_findings) echo '<a href="javascript:setM('.care2x_h(json_encode($v2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	       if(($parsed_resist_aerob[$v2] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -1183,7 +1191,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$v2.'"></a><input type="hidden" name="'.$v2.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.care2x_h($v2).'"></a><input type="hidden" name="'.care2x_h($v2).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 	
 	   }
@@ -1211,7 +1219,7 @@ for($n=0;$n<8;$n++)
       <td>
 	 <?php
 	       if($edit_findings) echo '<a href="javascript:setM(\'_rx_fungus_\')">';
-	       if($parsed_resist_aerob['_rx_fungus_'])
+	       if(($parsed_resist_aerob['_rx_fungus_'] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -1224,7 +1232,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_rx_fungus_"></a><input type="hidden" name="_rx_fungus_" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_rx_fungus_"></a><input type="hidden" name="_rx_fungus_" value="'.care2x_h($inp_v).'">';
              else echo '>';	 
 			 echo $LDFungi;
 			 ?> 
@@ -1237,14 +1245,14 @@ for($n=0;$n<8;$n++)
    $tr_tracker=0;
    $rx_tracker=0;
    
-   	foreach( as =>)
+   	foreach($lab_ResistAerobExtra as $x=>$v)
 	{
 	  echo '
 	         <tr>';
 	   echo '
                <td>';
 	   if($tr_tracker>5) echo '&nbsp;';
-	     else  echo $v;
+	     else  echo care2x_h($v);
 	   echo '   
 			   </td>';	   
 	   echo '
@@ -1253,7 +1261,7 @@ for($n=0;$n<8;$n++)
 	   {
 	       echo $LDEye.'<br>';
 		   
-	       if($edit_findings) echo '<a href="javascript:setM(\'_rx_eye_'.$rx_tracker.'\')">';
+	       if($edit_findings) echo '<a href="javascript:setM('.care2x_h(json_encode('_rx_eye_'.$rx_tracker,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 	       if($parsed_resist_aerob['_rx_eye_'.$rx_tracker])
 	       {
 		       echo '<img src="f.gif"';
@@ -1267,7 +1275,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_rx_eye_'.$rx_tracker.'"></a><input type="hidden" name="_rx_eye_'.$rx_tracker.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_rx_eye_'.care2x_h($rx_tracker).'"></a><input type="hidden" name="_rx_eye_'.care2x_h($rx_tracker).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 
 	       $tr_tracker++;
@@ -1276,7 +1284,7 @@ for($n=0;$n<8;$n++)
 	   {
 	       echo $LDBAC[$rx_tracker].'<br>';
 
-	       if($edit_findings) echo '<a href="javascript:setM(\'_rx_bac_'.$rx_tracker.'\')">';
+	       if($edit_findings) echo '<a href="javascript:setM('.care2x_h(json_encode('_rx_bac_'.$rx_tracker,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
 	       if($parsed_resist_aerob['_rx_bac_'.$rx_tracker])
 	       {
 		       echo '<img src="f.gif"';
@@ -1290,7 +1298,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="_rx_bac_'.$rx_tracker.'"></a><input type="hidden" name="_rx_bac_'.$rx_tracker.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="_rx_bac_'.care2x_h($rx_tracker).'"></a><input type="hidden" name="_rx_bac_'.care2x_h($rx_tracker).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 
 	       $tr_tracker=0;
@@ -1303,9 +1311,9 @@ for($n=0;$n<8;$n++)
        for($n=0;$n<3;$n++)
 	   {			
 
-	       list($x2,$v2)=each($lab_ResistAerobExtra_1);
-	       if($edit_findings) echo '<a href="javascript:setM(\''.$v2.'\')">';
-	       if($parsed_resist_aerob[$v2])
+	       $x2=key($lab_ResistAerobExtra_1) ?? ''; $v2=current($lab_ResistAerobExtra_1); if($v2===false) $v2=''; next($lab_ResistAerobExtra_1);
+	       if($edit_findings) echo '<a href="javascript:setM('.care2x_h(json_encode($v2,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)).')">';
+	       if(($parsed_resist_aerob[$v2] ?? ''))
 	       {
 		       echo '<img src="f.gif"';
 		       $inp_v=1;
@@ -1318,7 +1326,7 @@ for($n=0;$n<8;$n++)
 
 	       echo ' width=18 height=6';
 
-	       if($edit_findings) echo ' border=0 id="'.$v2.'"></a><input type="hidden" name="'.$v2.'" value="'.$inp_v.'">';
+	       if($edit_findings) echo ' border=0 id="'.care2x_h($v2).'"></a><input type="hidden" name="'.care2x_h($v2).'" value="'.care2x_h($inp_v).'">';
              else echo '>';
 	
 	   }

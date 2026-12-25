@@ -52,9 +52,9 @@ function popinfo(b){
 }
 
 function add2basket(b,i){
-	if(eval("document.curcatform.p"+i+".value")=="0")	{
-		eval("document.curcatform.p"+i+".value=''");
-		eval("document.curcatform.p"+i+".focus()");
+	if(document.curcatform["p"+i].value=="0")	{
+		document.curcatform["p"+i].value='';
+		document.curcatform["p"+i].focus();
 		return;
 	}
 
@@ -62,17 +62,17 @@ function add2basket(b,i){
 	var nc;
 	var nv;
 	var ns;
-	if(eval("document.curcatform.p"+i+".value")=="") {
+	if(document.curcatform["p"+i].value=="") {
 		n=1;
 	}else{
-		n=eval("document.curcatform.p"+i+".value");
+		n=document.curcatform["p"+i].value;
 	}
 
-	nc=eval("document.curcatform.c"+i+".value");
+	nc=document.curcatform["c"+i].value;
 	if(nc=='') {alert('Nuk eshte dhene vlera e cmimit');exit();};
-	nv=eval("document.curcatform.v"+i+".value");
+	nv=document.curcatform["v"+i].value;
 	if(nv=='') {alert('Nuk eshte dhene vlera ');exit();};
-	ns=eval("document.curcatform.s"+i+".value");
+	ns=document.curcatform["s"+i].value;
 	if(ns=='') {alert('Nuk eshte dhene vlera per daten e skadences');exit();};
 	window.parent.BESTELLKORB.location.href="supply-bestellkorb.php<?php echo URL_REDIRECT_APPEND."&userck=$userck" ?>&supplier_nr=<?php echo $supplier_nr; ?>&idcare_supply=<?php echo $idcare_supply; ?>&mode=add&cat=<?php echo $cat; ?>&maxcount=1&order1=1&bestellnum1="+b+"&p1="+n+"&c1="+nc+"&v1="+nv+"&s1="+ns;
 }
@@ -82,21 +82,21 @@ function add_update(b,i){
 	var nc;
 	var nv;
 	var ns;
-	nc=eval("document.vogel.c"+i+".value");
-	nv=eval("document.vogel.v"+i+".value");
-	ns=eval("document.vogel.s"+i+".value");
+	nc=document.vogel["c"+i].value;
+	nv=document.vogel["v"+i].value;
+	ns=document.vogel["s"+i].value;
 	window.parent.BESTELLKORB.location.href="supply-bestellkorb.php<?php echo URL_REDIRECT_APPEND."&userck=$userck" ?>&supplier_nr=<?php echo $supplier_nr; ?>&idcare_supply=<?php echo $idcare_supply; ?>&mode=add&cat=<?php echo $cat; ?>&maxcount=1&order1=1&bestellnum1="+b+"&p1=1"+"&c1="+nc+"&v1="+nv+"&s1="+ns;
 }
 
 function checkform(d){
 
 	for (i=1;i<=d.maxcount.value;i++) {
-		if (eval("d.order"+i+".checked")) {
-			nc=eval("document.curcatform.c"+i+".value");
+		if (d["order"+i].checked) {
+			nc=document.curcatform["c"+i].value;
 			if(nc=='') {alert('Nuk eshte dhene vlera e cmimit');return false;};
-			nv=eval("document.curcatform.v"+i+".value");
+			nv=document.curcatform["v"+i].value;
 			if(nv=='') {alert('Nuk eshte dhene vlera ');return false;};
-			ns=eval("document.curcatform.s"+i+".value");
+			ns=document.curcatform["s"+i].value;
 			if(ns=='') {alert('Nuk eshte dhene vlera per daten e skadences');return false;};
 			return true;
 		}
@@ -105,8 +105,8 @@ function checkform(d){
 }
 
 function llogaritVleren(i) {
-	var value = eval("document.curcatform.v"+i);
-	value.value = eval("document.curcatform.c"+i+".value") * eval("document.curcatform.p"+i+".value");
+	var value = document.curcatform["v"+i];
+	value.value = document.curcatform["c"+i].value * document.curcatform["p"+i].value;
 }
 
 function resize() {
@@ -169,7 +169,7 @@ if (isset($mode)&&($mode=='search')&&($keyword!='')) {
 						if($toggle) { echo 'wardlistrow2">'; $toggle=0;} else {echo 'wardlistrow1">'; $toggle=1;};
 						echo '
 									<td valign="top"><!--<a href="'.$thisfile.URL_APPEND.'&idcare_supply='.$idcare_supply.'&supplier_nr='.$supplier_nr.'&mode=save&cat='.$cat.'&artikelname='.str_replace("&","%26",strtr($zeile['artikelname']," ","+")).'&bestellnum='.$zeile['bestellnum'].'&minorder='.$zeile['minorder'].'&maxorder='.$zeile['maxorder'].'&proorder='.str_replace(" ","+",$zeile['proorder']).'&hit=0&userck='.$userck.'" onClick="add_update(\''.$zeile['bestellnum'].'\',\''.$searchvar.'\')"><img '.$img_leftarrow.' alt="'.$LDPut2BasketAway.'"></a>--></td>
-									<td valign="top"><a href="'.$thisfile.URL_APPEND.'&idcare_supply='.$idcare_supply.'&supplier_nr='.$supplier_nr.'&mode=save&cat='.$cat.'&artikelname='.str_replace("&","%26",strtr($zeile['artikelname']," ","+")).'&bestellnum='.$zeile['bestellnum'].'&minorder='.$zeile['minorder'].'&maxorder='.$zeile['maxorder'].'&proorder='.str_replace(" ","+",$zeile[proorder]).'&hit=0&userck='.$userck.'"><img '.$img_dwnarrow.' alt="'.$LDPut2Catalog.'"></a></td>
+									<td valign="top"><a href="'.$thisfile.URL_APPEND.'&idcare_supply='.$idcare_supply.'&supplier_nr='.$supplier_nr.'&mode=save&cat='.$cat.'&artikelname='.str_replace("&","%26",strtr($zeile['artikelname']," ","+")).'&bestellnum='.$zeile['bestellnum'].'&minorder='.$zeile['minorder'].'&maxorder='.$zeile['maxorder'].'&proorder='.str_replace(" ","+",$zeile['proorder']).'&hit=0&userck='.$userck.'"><img '.$img_dwnarrow.' alt="'.$LDPut2Catalog.'"></a></td>
 									<td valign="top"><a href="javascript:popinfo(\''.$zeile['bestellnum'].'\')" ><img '.$img_info.' alt="'.$complete_info.$zeile['artikelname'].' - '.$LDClk2See.'"></a></td>
 									<td valign="top"><a href="javascript:popinfo(\''.$zeile['bestellnum'].'\')" ><font color="#800000">'.$zeile['artikelname'].' - '.$zeile['dose']. ' - ' .$zeile['packing'] . '</font></a></td>
 									<td valign="top"><font size=1>'.$zeile['generic'].'</font></td>
@@ -192,7 +192,7 @@ echo '<p>';
 
 # get the actual order catalog
 
-$ergebnis=&$product_obj->ActualOrderCatalogSupply($supplier_nr,$cat);
+$ergebnis=$product_obj->ActualOrderCatalogSupply($supplier_nr,$cat);
 $rows= $product_obj->LastRecordCount();
 # show catalog
 if($rows){

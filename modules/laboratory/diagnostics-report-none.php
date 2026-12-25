@@ -30,7 +30,7 @@ $breakfile=$root_path."modules/nursing/nursing-station-patientdaten.php".URL_APP
   </tr>
 </table>
 <p><br>
-<a href="<?php echo $breakfile ?>" target="_top"><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?>>
+<a href="<?php echo $breakfile ?>" target="_top"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?>
 </a>
 </body>
 </html>

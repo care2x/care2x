@@ -100,4 +100,41 @@ $LDDirData='Verzeichniseintrag nr. <font color=\'red\'>~nr~</font> aktualisieren
 
 $LDTelephone='Telefon';
 $LDBeeper='Funk';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDExtFields[0]='Nr.';
+$LDExtFields[1]='Anrede';
+$LDExtFields[2]='Name';
+$LDExtFields[3]='Name';
+$LDExtFields[4]='Beruf';
+$LDExtFields[5]='Bereich 1';
+$LDExtFields[6]='Bereich 2';
+$LDExtFields[7]='Tel.1';
+$LDExtFields[8]='Tel.2';
+$LDExtFields[9]='Tel.3';
+$LDExtFields[10]='Privat 1';
+$LDExtFields[11]='Privat 2';
+$LDExtFields[12]='Funk 1';
+$LDExtFields[13]='Funk 2';
+$LDExtFields[14]='Zimmer Nr.';
+$LDExtFields[15]='Datum';
+$LDExtFields[16]='Zeit';
+$LDExtFields[17]='Encoder';
+$LDEditFields[0]='Nr.';
+$LDEditFields[1]='Anrede';
+$LDEditFields[2]='Name';
+$LDEditFields[3]='Name';
+$LDEditFields[4]='Beruf';
+$LDEditFields[5]='Tätigkeitsbereich 1';
+$LDEditFields[6]='Tätigkeitsbereich 2';
+$LDEditFields[7]='Telefon (intern) 1';
+$LDEditFields[8]='Telefon (intern) 2';
+$LDEditFields[9]='Telefon (intern) 3';
+$LDEditFields[10]='Privat (extern) 1';
+$LDEditFields[11]='Privat (extern) 2';
+$LDEditFields[12]='Funk 1';
+$LDEditFields[13]='Funk 2';
+$LDEditFields[14]='Zimmer Nr.';
+$LDEditFields[15]='Datum';
+$LDEditFields[16]='Zeit';
+$LDEditFields[17]='Encoder';
 ?>

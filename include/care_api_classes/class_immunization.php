@@ -116,11 +116,11 @@ class Immunization extends Core {
 	* @param string Item for sorting basis
 	* @return mixed 2 dimensional array or boolean
 	*/
-	function _getalldata($cond='1',$sort=''){
+	function _getalldata($cond='1',$sort='',$params=array()){
 	    global $db;
-
-		if(!empty($sort)) $sort=" ORDER BY $sort";
-	    if ($this->result=$db->Execute("SELECT * FROM $this->tb WHERE $cond AND status NOT IN ($this->dead_stat) $sort")) {
+		# $cond is a code-side fragment; sort identifier allowlist.
+		$sort=in_array($sort,$this->tabfields,true) ? " ORDER BY $sort" : '';
+	    if ($this->result=$db->Execute("SELECT * FROM $this->tb WHERE $cond AND status NOT IN ($this->dead_stat) $sort",$params)) {
 		    if ($this->dept_count=$this->result->RecordCount()) {
 		        return $this->result->GetArray();
 			} else {
@@ -141,8 +141,7 @@ class Immunization extends Core {
 	*/
 	function getAllNoCondition($sort=''){
 	    global $db;
-
-		if(!empty($sort)) $sort=" ORDER BY $sort";
+		$sort=in_array($sort,$this->tabfields,true) ? " ORDER BY $sort" : '';
 	    if ($this->result=$db->Execute("SELECT * FROM $this->tb  $sort")) {
 		    if ($this->dept_count=$this->result->RecordCount()) {
 		        return $this->result->GetArray();
@@ -227,7 +226,7 @@ class Immunization extends Core {
 	function getTypeInfo($type_nr){
 	    global $db;
 
-	    if ($this->result=$db->Execute("SELECT type,group_nr,name,LD_var AS \"LD_var\",description FROM $this->tb_types WHERE nr=$type_nr")) {
+	    if ($this->result=$db->Execute("SELECT type,group_nr,name,LD_var AS \"LD_var\",description FROM $this->tb_types WHERE nr=?",array((int)$type_nr))) {
 		    if ($this->result->RecordCount()) {
 		        return $this->result->FetchRow();
 			} else {
@@ -253,9 +252,9 @@ class Immunization extends Core {
 		global $_SESSION;
 		$this->ImmunizationType();;
 		$this->data_array=$data;
-		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n";
+		$this->data_array['history']="Create: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n";
 		//$this->data_array['modify_id']=$_SESSION['sess_user_name'];
-		$this->data_array['create_id']=$_SESSION['sess_user_name'];
+		$this->data_array['create_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['create_time']=date('YmdHis');
 		return $this->insertDataFromInternalArray();
 
@@ -270,7 +269,7 @@ class Immunization extends Core {
 	function ImmuExists($name='') {
 	    global $db;
 	    if($name == '') return false;
-	    if($this->result=$db->Execute("SELECT name FROM $this->tb_type WHERE name='$name'")) {
+	    if($this->result=$db->Execute("SELECT name FROM $this->tb_type WHERE name=?",array((string)$name))) {
 	        if($this->result->RecordCount()) {
 			    return TRUE;
 		    } else { return FALSE; }
@@ -290,8 +289,8 @@ class Immunization extends Core {
    function getImmuTypeInfo($immu_id) {
        global $db;
 	   if($immu_id=='') return FALSE;
-	   $this->sql="SELECT * FROM $this->tb_type WHERE nr='$immu_id'";
-	    if($this->result=$db->Execute($this->sql)) {
+	   $this->sql="SELECT * FROM $this->tb_type WHERE nr=?";
+	    if($this->result=$db->Execute($this->sql,array((int)$immu_id))) {
 	        if($this->result->RecordCount()) {
 		        return $this->result;
 		    } else { return FALSE; }
@@ -317,9 +316,9 @@ class Immunization extends Core {
 		if(isset($this->data_array['nr'])) unset($this->data_array['nr']);
 		if(isset($this->data_array['create_id'])) unset($this->data_array['create_id']);
 		# Set the where condition
-		$this->where="nr='$nr'";
-		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n");
-		$this->data_array['modify_id']=$_SESSION['sess_user_name'];
+		$this->setWhereCondition('nr=?',array($nr));
+		$this->data_array['history']=$this->ConcatHistory("Update: ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n");
+		$this->data_array['modify_id']=($_SESSION['sess_user_name'] ?? '');
 		$this->data_array['modify_time']=date('YmdHis');
 		##### param FALSE disables strict numeric id behaviour of the method
 		return $this->updateDataFromInternalArray($nr,FALSE);
@@ -340,8 +339,10 @@ class Immunization extends Core {
 	*/
 	function getLimitActiveImmuInfo($len=30,$so=0,$sortby='name',$sortdir='ASC'){
 		global $db;
+		if(!in_array($sortby,$this->tabfields_type,true)) $sortby='name';
+		$sortdir=(strtoupper((string)$sortdir)==='DESC')?'DESC':'ASC';
 		$this->sql="SELECT * FROM $this->tb_type WHERE status NOT IN ($this->dead_stat) ORDER BY $sortby $sortdir";
-	    if($this->res['glafi']=$db->SelectLimit($this->sql,$len,$so)) {
+	    if($this->res['glafi']=$db->SelectLimit($this->sql,(int)$len,(int)$so)) {
 	        if($this->rec_count=$this->res['glafi']->RecordCount()) {
 		        return $this->res['glafi'];
 		    } else { return FALSE; }
@@ -373,30 +374,17 @@ class Immunization extends Core {
    	function searchLimitActiveImmu($key,$len=30,$so=0,$oitem='name',$odir='ASC'){
 		global $db, $sql_LIKE;
 		if(empty($key)) return FALSE;
-		$sortby=" ORDER BY $oitem $odir";
-		$select="SELECT nr,name,period,tolerance,medicine,titer,note,dosage  FROM $this->tb_type ";
-		$append=" AND status NOT IN ($this->dead_stat) $sortby";
-		$this->sql="$select WHERE ( nr $sql_LIKE '$key%' OR name $sql_LIKE '$key%' OR medicine $sql_LIKE '$key%' ) $append";
-		if($this->res['saf']=$db->SelectLimit($this->sql,$len,$so)){
-			if($this->rec_count=$this->res['saf']->RecordCount()){
-				return $this->res['saf'];
-		    }else{
-				$this->sql="$select WHERE ( nr $sql_LIKE '%$key' OR name $sql_LIKE '%$key' OR medicine $sql_LIKE '%$key' ) $append";
-				if($this->res['saf']=$db->SelectLimit($this->sql,$len,$so)){
-					if($this->rec_count=$this->res['saf']->RecordCount()){
-						return $this->res['saf'];
-					}else{
-						$this->sql="$select WHERE ( nr $sql_LIKE '%$key%' OR name $sql_LIKE '%$key%' OR medicine $sql_LIKE '%$key%' ) $append";
-						if($this->res['saf']=$db->SelectLimit($this->sql,$len,$so)){
-							if($this->rec_count=$this->res['saf']->RecordCount()){
-								return $this->res['saf'];
-							}else{return FALSE;}
-						}else{return FALSE;}
-					}
-				}else{return FALSE;}
-			}
-	   } else { return FALSE; }
-   	}
+		if(!in_array($oitem,array('nr','name','period','tolerance','medicine','titer','note','dosage'),true)) $oitem='name';
+		$odir=(strtoupper((string)$odir)==='DESC')?'DESC':'ASC';
+		$esc=addcslashes((string)$key,'%_\\');
+		foreach(array($esc.'%','%'.$esc,'%'.$esc.'%') as $like){
+			$this->sql="SELECT nr,name,period,tolerance,medicine,titer,note,dosage FROM $this->tb_type WHERE (nr $sql_LIKE ? OR name $sql_LIKE ? OR medicine $sql_LIKE ?) AND status NOT IN ($this->dead_stat) ORDER BY $oitem $odir";
+			if($this->res['saf']=$db->SelectLimit($this->sql,(int)$len,(int)$so,array($like,$like,$like))){
+				if($this->rec_count=$this->res['saf']->RecordCount()) return $this->res['saf'];
+			}else return FALSE;
+		}
+		return FALSE;
+  	}
 
 	/**
 	* Searches similar to searchActiveImmu() but returns the resulting number of rows.
@@ -408,29 +396,15 @@ class Immunization extends Core {
    	function searchCountActiveImmu($key){
 		global $db, $sql_LIKE;
 		if(empty($key)) return FALSE;
-		$select="SELECT nr FROM $this->tb_type ";
-		$append=" AND status NOT IN ($this->dead_stat)";
-		$this->sql="$select WHERE ( nr $sql_LIKE '$key%' OR name $sql_LIKE '$key%' OR medicine $sql_LIKE '$key%' ) $append";
-		if($this->res['scaf']=$db->Execute($this->sql)){
-			if($this->rec_count=$this->res['scaf']->RecordCount()){
-				return $this->rec_count;
-			}else{
-				$this->sql="$select WHERE ( nr $sql_LIKE '%$key' OR name $sql_LIKE '%$key' OR medicine $sql_LIKE '%$key' ) $append";
-				if($this->res['scaf']=$db->Execute($this->sql)){
-					if($this->rec_count=$this->res['scaf']->RecordCount()){
-						return $this->rec_count;
-					}else{
-						$this->sql="$select WHERE ( nr $sql_LIKE '%$key%' OR name $sql_LIKE '%$key%' OR medicine $sql_LIKE '%$key%' ) $append";
-						if($this->res['scaf']=$db->Execute($this->sql)){
-							if($this->rec_count=$this->res['scaf']->RecordCount()){
-								return $this->rec_count;
-							}else{return 0;}
-						}else{return 0;}
-					}
-				}else{return 0;}
-			}
-		}else{return 0;}
-   	}
+		$esc=addcslashes((string)$key,'%_\\');
+		foreach(array($esc.'%','%'.$esc,'%'.$esc.'%') as $like){
+			$this->sql="SELECT nr FROM $this->tb_type WHERE (nr $sql_LIKE ? OR name $sql_LIKE ? OR medicine $sql_LIKE ?) AND status NOT IN ($this->dead_stat)";
+			if($this->res['scaf']=$db->Execute($this->sql,array($like,$like,$like))){
+				if($this->rec_count=$this->res['scaf']->RecordCount()) return $this->rec_count;
+			}else return 0;
+		}
+		return 0;
+  	}
 
 }
 ?>

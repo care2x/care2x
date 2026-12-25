@@ -22,12 +22,12 @@ require($root_path.'include/core/inc_front_chain_lang.php');
 $error=0;
 $error_person_exists=0;
 $thisfile=basename(__FILE__);
-$default_filebreak=$root_path.'main/startframe.php'.URL_APPEND;
+$default_filebreak=$root_path.'main/landing.php'.URL_APPEND;
 
-if(empty($_SESSION['sess_path_referer']) || !file_exists($root_path.$_SESSION['sess_path_referer'])) {
+if(empty($_SESSION['sess_path_referer']) || !file_exists($root_path.($_SESSION['sess_path_referer'] ?? ''))) {
     $breakfile=$default_filebreak;
 } else {
-    $breakfile=$root_path.$_SESSION['sess_path_referer'].URL_APPEND;
+    $breakfile=$root_path.($_SESSION['sess_path_referer'] ?? '').URL_APPEND;
 }
 
 if(!isset($_SESSION['sess_pid'])) $_SESSION['sess_pid'] = "";
@@ -60,7 +60,7 @@ $target='entry';
 
  $smarty->assign('sOnLoadJs',"if (window.focus) window.focus();");
 
- $smarty->assign('pbHelp',"javascript:gethelp('person_reg_newform.php','".$error."','".$error_person_exists."')");
+ $smarty->assign('pbHelp',"javascript:gethelp('person_reg_newform.php',".care2x_h(json_encode((string)($error ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).",".care2x_h(json_encode((string)($error_person_exists ?? ''),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)).")");
 
  # Hide the return button
  $smarty->assign('pbBack',FALSE);
@@ -86,10 +86,10 @@ $smarty->assign('sRegForm',$sRegForm);
 $smarty->assign('sSearchLink','<img '.createComIcon($root_path,'varrow.gif','0').'> <a href="patient_register_search.php'.URL_APPEND.'">'.$LDPatientSearch.'</a>');
 $smarty->assign('sArchiveLink','<img '.createComIcon($root_path,'varrow.gif','0').'> <a href="patient_register_archive.php'.URL_APPEND.'&newdata=1&from=entry">'.$LDArchive.'</a>');
 
-$sCancel="<a href=";
-if($_COOKIE['ck_login_logged'.$sid]) $sCancel.=$breakfile;
-else $sCancel.='aufnahme_pass.php';
-$sCancel.=URL_APPEND.'><img '.createLDImgSrc($root_path,'cancel.gif','0').' alt="'.$LDCancelClose.'"></a>';
+$sCancelFile="";
+if(($_COOKIE['ck_login_logged'.$sid] ?? '')) $sCancelFile=$breakfile;
+else $sCancelFile='aufnahme_pass.php';
+$sCancel=createCssButton($LDCancel,$sCancelFile.URL_APPEND,array('title'=>$LDCancelClose));
 
 $smarty->assign('pbCancel',$sCancel);
 $smarty->assign('sMainBlockIncludeFile','registration_admission/reg_input.tpl');

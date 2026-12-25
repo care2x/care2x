@@ -20,7 +20,7 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 $breakfile=$root_path.'modules/system_admin/edv-system-admi-welcome.php'.URL_APPEND	;
 
 # Create the OR object
-$OR_obj= OPRoom;
+$OR_obj=new OPRoom();
 
 # Get the OR info
 $OR_info=$OR_obj->ORRecordInfo($nr);
@@ -140,7 +140,7 @@ if(!empty($ORoom['ward_id'])){
 </form>
 <p>
 
-<a href="javascript:history.back()"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> border="0"></a>
+<a href="javascript:history.back()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 </ul>
 <?php
 

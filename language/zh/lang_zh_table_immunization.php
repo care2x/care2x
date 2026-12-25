@@ -1,0 +1,16 @@
+<?php
+$LDPageTitle='免疫接种';
+$LDType='类型';
+$LDName='名称';
+$LDPeriod='周期';
+$LDTiter='滴度';
+$LDNote='备注';
+$LDDosage='剂量';
+$LDMedicine='药品';
+$LDTolerance='耐受性';
+$LDApplication='应用';
+$LDUpdatedbForm='更新记录';
+$LDNewdbForm='添加记录';
+$LDDeletedbForm='删除记录';
+$LDSelectdbForm='选择记录';
+?>

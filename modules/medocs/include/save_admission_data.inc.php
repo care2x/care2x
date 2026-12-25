@@ -1,9 +1,12 @@
 <?php
 /*------begin------ This protection code was suggested by Luki R. luki@karet.org ---- */
-if (stristr($_SERVER['SCRIPT_NAME'],'save_admission_data.inc.php')) 
+if (stristr(($_SERVER['SCRIPT_NAME'] ?? ''),'save_admission_data.inc.php')) 
 	die('<meta http-equiv="refresh" content="0; url=../">');	
 
 	
+# Stage 5: writes only via POST (form carries the central CSRF token).
+care2x_require_post_for_modes(($mode ?? ''),array('create','update'));
+
 $obj->setDataArray($_POST);
 	
 switch($mode)
@@ -11,20 +14,19 @@ switch($mode)
 	case 'create': 
 								if($obj->insertDataFromInternalArray()) {
 									if(isset($redirect) && $redirect){
-										header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&mode=details&encounter_nr=".$_SESSION['sess_en']."&nr=".$_POST['ref_notes_nr']);
+										header("location:".$thisfile.URL_REDIRECT_APPEND."&target=".rawurlencode((string)($target ?? ''))."&mode=details&encounter_nr=".rawurlencode((string)($_SESSION['sess_en'] ?? ''))."&nr=".(int)($_POST['ref_notes_nr'] ?? 0));
 										exit;
 									}
-								} else echo "$obj->sql<br>$LDDbNoSave";
+								} else echo $LDDbNoSave;
 								break;
 	case 'update': 
-								$obj->where=' nr='.$nr;
+								$obj->setWhereCondition('nr=?',array($nr));
 								if($obj->updateDataFromInternalArray($nr)) {
 									if($redirect){
-										header("location:".$thisfile.URL_REDIRECT_APPEND."&target=$target&encounter_nr=".$_SESSION['sess_en']);
-										echo "$obj->sql<br>$LDDbNoUpdate";
+										header("location:".$thisfile.URL_REDIRECT_APPEND."&target=".rawurlencode((string)($target ?? ''))."&encounter_nr=".rawurlencode((string)($_SESSION['sess_en'] ?? '')));
 										exit;
 									}
-								} else echo "$obj->sql<br>$LDDbNoUpdate";
+								} else echo $LDDbNoUpdate;
 								break;
 }// end of switch
 

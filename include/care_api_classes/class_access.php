@@ -6,6 +6,8 @@
 /**
 */
 require_once($root_path.'include/care_api_classes/class_core.php');
+require_once($root_path.'include/core/inc_auth_hardening.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 /**
 * Class for access authentication routines.
 * Extends the class "Core".
@@ -80,7 +82,7 @@ class Access extends Core {
 	* For example:
 	*
 	* <code>
-	* $user =   Access('Smith','Cocapabana');
+	* $user =   new Access('Smith','Cocapabana');
 	* if( $user->isKnown() && $user->hasValidPassword && $user->isNotLocked()){
 	* ...
 	* }
@@ -105,7 +107,7 @@ class Access extends Core {
 	 * @return boolean
 	 */
 	function roleAccess($id){
-		$this->coretable=$tb_role;
+		$this->coretable=$this->tb_role;
 		return $this->loadRole($id);
 	}
 	/**
@@ -144,14 +146,16 @@ class Access extends Core {
 			if(!empty($this->pw)) $pw=$this->pw;
 				else return FALSE;
 		}
-		$this->sql="SELECT name,login_id,password, permission, lockflag FROM $this->tb_user WHERE login_id ='".addslashes($login)."'";
-		$result = $db->Execute($this->sql);
+		$this->sql="SELECT name,login_id,password, permission, lockflag FROM $this->tb_user WHERE login_id =?";
+		$result = $db->Execute($this->sql,array($login));
 		if ($result) {
 		    if ($this->rec_count=$result->RecordCount()) {
 		       $this->user=$result->FetchRow();
 			   $this->usr_status=TRUE; # User is known
-				if($this->user['password']==md5($pw)){
+				if(care2x_password_verify($pw,$this->user['password'] ?? '')){
 					$this->pw_status=TRUE; # Password is valid
+					# Transparently upgrade a legacy stored hash
+					care2x_password_upgrade_if_needed($db,$this->user['login_id'] ?? $login,$pw,$this->user['password'] ?? '');
 				}
 				if((int)$this->user['lockflag']){
 					$this->lock_status=TRUE; # Access is locked
@@ -163,6 +167,44 @@ class Access extends Core {
 			}
 		}else{
 			$usr_status=FALSE;
+			return FALSE;
+		}
+	}
+	/**
+	* Loads the user data for a user who already completed a password
+	* login in this server-side session (see
+	* care2x_session_authenticated()). No password is needed or kept
+	* in the session. Permission/lock data are loaded fresh from the
+	* database, exactly as loadAccess() loads them.
+	*
+	* @param string Login name (must match the session login id)
+	* @access public
+	* @return boolean
+	*/
+	function loadAccessForSession($login=''){
+		global $db;
+		$this->pw_status=FALSE;
+		$this->lock_status=FALSE;
+		if(empty($login)) $login=$_SESSION['sess_login_userid'] ?? '';
+		if(empty($login) || !care2x_session_authenticated($login)) return FALSE;
+		$this->login_id=$login;
+		$this->sql="SELECT name,login_id,password, permission, lockflag FROM $this->tb_user WHERE login_id =?";
+		$result = $db->Execute($this->sql,array($login));
+		if ($result) {
+		    if ($this->rec_count=$result->RecordCount()) {
+		       $this->user=$result->FetchRow();
+			   $this->usr_status=TRUE; # User is known
+			   $this->pw_status=TRUE; # Already authenticated this session
+				if((int)($this->user['lockflag'] ?? 0)){
+					$this->lock_status=TRUE; # Access is locked
+				}
+			   return TRUE;
+			}else{
+				$this->usr_status=FALSE;
+				return FALSE;
+			}
+		}else{
+			$this->usr_status=FALSE;
 			return FALSE;
 		}
 	}
@@ -181,8 +223,8 @@ class Access extends Core {
 		if(empty($id)){
 			return FALSE;
 		}
-		$this->sql="SELECT role_name, id, permission FROM $this->tb_role WHERE id ='".$id."'";
-		if ($result=$db->Execute($this->sql)) {
+		$this->sql="SELECT role_name, id, permission FROM $this->tb_role WHERE id =?";
+		if ($result=$db->Execute($this->sql,array((int)$id))) {
 		    if ($this->rec_count=$result->RecordCount()) {
 		       $this->role=$result->FetchRow();
 			   return TRUE;
@@ -234,7 +276,7 @@ class Access extends Core {
 	* @return string
 	*/
 	function Name(){
-		return $this->user['name'];
+		return $this->user['name'] ?? '';
 	}
 	/**
 	* Returns the user's login name ( login username ).
@@ -243,7 +285,7 @@ class Access extends Core {
 	* @return string
 	*/
 	function LoginName(){
-		return $this->user['login_id'];
+		return $this->user['login_id'] ?? '';
 	}
 	/**
 	* Returns the permission areas of the user. No interpretation is returned.
@@ -252,7 +294,7 @@ class Access extends Core {
 	* @return string
 	*/
 	function PermissionAreas(){
-		return $this->user['permission'];
+		return $this->user['permission'] ?? '';
 	}
 	/**
 	* Returns the permission dept of the user. No interpretation is returned.
@@ -261,7 +303,8 @@ class Access extends Core {
 	* @return string
 	*/
 	function PermittedDepartment(){
-		return unserialize($this->user['dept_nr']);
+		$dept=care2x_serial_decode((string)($this->user['dept_nr'] ?? ''),array());
+		return is_array($dept) ? $dept : array();
 	}
 	/**
 	* Checks if the user is permitted in a given protected area.
@@ -273,7 +316,7 @@ class Access extends Core {
 	*/
 	function isPermitted($area=''){
 		if(empty($area)) return false;
-		return (stristr($this->user['permission'],$area));
+		return (stristr($this->user['permission'] ?? '',$area));
 	}
 	/**
 	* Sets the allowed hierarchical areas.
@@ -306,12 +349,12 @@ class Access extends Core {
 		}else{
 			if(preg_match('/System_Admin/', $user_area)){  // if System_admin return true
 	   			return TRUE;
-			}elseif(in_array('no_allow_type_all', $this->allowedareas)){ // check if the type "all" is blocked, if so return false
+			}elseif(is_array($this->allowedareas) && in_array('no_allow_type_all', $this->allowedareas)){ // check if the type "all" is blocked, if so return false
 	     			return FALSE;
 			}elseif($this->permit_type_all && preg_match('/_a_0_all/', $user_area)){ // if type "all" , return true
 				return TRUE;
 			}else{                                                                  // else scan the permission
-				for($j=0;$j<sizeof($this->allowedareas);$j++){
+				for($j=0;is_array($this->allowedareas) && $j<sizeof($this->allowedareas);$j++){
 					if(preg_match($this->allowedareas[$j],$user_area)) return TRUE;
 				}
 			}
@@ -325,17 +368,17 @@ class Access extends Core {
 	* @param string Username or login id
 	* @return mixed adodb record or boolean FALSE
 	*/
-	function UserExists($login_id){
+	function UserExists($login_id=''){
 		global $db;
 		if(!empty($login_id)) $this->login_id=$login_id;
 			elseif(empty($this->login_id)) return FALSE;
 
-		$this->sql="SELECT * FROM care_users WHERE login_id='".addslashes($this->login_id)."'";
+		$this->sql="SELECT * FROM care_users WHERE login_id=?";
 
-		if ($this->res['_ud']=$db->Execute($this->sql)) {
+		if ($this->res['_ud']=$db->Execute($this->sql,array($this->login_id))) {
 			if ($this->res['_ud']->RecordCount()) {
 				$this->user = $this->res['_ud']->FetchRow();
-				$this->lock_status = $this->user['lockflag'];
+				$this->lock_status = $this->user['lockflag'] ?? 0;
 				return TRUE;
 			} else {
 				$this->usr_status=FALSE;
@@ -357,9 +400,9 @@ class Access extends Core {
 		global $db;
 		if(empty($id)) return FALSE;
 
-		$this->sql="SELECT * FROM care_user_roles WHERE id='".$id."'";
+		$this->sql="SELECT * FROM care_user_roles WHERE id=?";
 
-		if ($this->res['_ud']=$db->Execute($this->sql)) {
+		if ($this->res['_ud']=$db->Execute($this->sql,array((int)$id))) {
 			if ($this->res['_ud']->RecordCount()) {
 				$this->role = $this->res['_ud']->FetchRow();
 				return TRUE;
@@ -381,8 +424,8 @@ class Access extends Core {
 		global $db;
 		if(empty($roleName)) return FALSE;
 
-		$this->sql="SELECT * FROM care_user_roles WHERE role_name='".$roleName."'";
-		if ($this->res['_ud']=$db->Execute($this->sql)) {
+		$this->sql="SELECT * FROM care_user_roles WHERE role_name=?";
+		if ($this->res['_ud']=$db->Execute($this->sql,array($roleName))) {
 			if ($this->res['_ud']->RecordCount()) {
 				$this->role = $this->res['_ud']->FetchRow();
 				return TRUE;
@@ -401,8 +444,8 @@ class Access extends Core {
 	* @return boolean
 	*/
 	function _changelock($newlockflag=0){
-		$this->sql="UPDATE $this->tb_user SET lockflag='$newlockflag' WHERE login_id='$this->login_id'";
-		return $this->Transact($this->sql);
+		$this->sql="UPDATE $this->tb_user SET lockflag=? WHERE login_id=?";
+		return $this->Transact($this->sql,array((int)$newlockflag,$this->login_id));
 	}
 	/**
 	*  Locks access permission of the user
@@ -429,14 +472,14 @@ class Access extends Core {
 	* @param string Username or login id
 	* @return mixed adodb record or boolean FALSE
 	*/
-	function Delete($login_id){
+	function Delete($login_id=''){
 		global $db;
 		if(!empty($login_id)) $this->login_id=$login_id;
 			elseif(empty($this->login_id)) return FALSE;
 
-		$this->sql="DELETE FROM $this->tb_user  WHERE login_id='$this->login_id'";
+		$this->sql="DELETE FROM $this->tb_user  WHERE login_id=?";
 
-		if ($this->Transact($this->sql)) {
+		if ($this->Transact($this->sql,array($this->login_id))) {
 			$this->user = NULL;
 			$this->allowedareas = NULL;
 			$this->usr_status=FALSE;
@@ -458,8 +501,8 @@ class Access extends Core {
 		global $db;
 		if(empty($id)) return FALSE;
 
-		$this->sql="DELETE FROM $this->tb_role  WHERE id=$id";
-		if ($this->Transact($this->sql)) {
+		$this->sql="DELETE FROM $this->tb_role  WHERE id=?";
+		if ($this->Transact($this->sql,array((int)$id))) {
 			return TRUE;
 		} else {
 			return FALSE;

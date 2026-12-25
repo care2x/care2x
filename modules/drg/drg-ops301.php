@@ -56,12 +56,11 @@ if(!isset($group_nr)) $group_nr=0;
 if(!isset($opnr)) $opnr=0;
 
 if($display=='composite'){
-	$drg=&$DRG_obj->ProcedureCodes($group_nr);
+	$drg=$DRG_obj->ProcedureCodes($group_nr);
 }else{
-	$drg=&$DRG_obj->OPProcedureCodes($opnr);
+	$drg=$DRG_obj->OPProcedureCodes($opnr);
 }
 /* Load the icon images */
-$img_delete=createComIcon($root_path,'delete2.gif','0','right',TRUE);
 
 ?>
 <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN" "html.dtd">
@@ -70,6 +69,7 @@ $img_delete=createComIcon($root_path,'delete2.gif','0','right',TRUE);
 <?php echo setCharSet(); ?>
  <TITLE></TITLE>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-drg-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-drg-modal.js'); ?>"></script>
   <script language="javascript">
 <!--
 function pruf(d)
@@ -78,25 +78,29 @@ function pruf(d)
 }
 function openOPSsearch(k,x)
 {
-	urlholder="drg-ops301-search.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&edit=$edit&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm" ?>&keyword="+k+"&showonly="+x;
-	drgwin_<?php echo $uid ?>=window.open(urlholder,"drgwin_<?php echo $uid ?>","width=600,height=450,menubar=no,resizable=yes,scrollbars=yes");
-	window.drgwin_<?php echo $uid ?>.moveTo(100,100);
+	urlholder="drg-ops301-search.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&edit=$edit&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm" ?>&keyword="+encodeURIComponent(k)+"&showonly="+x;
+	if(window.care2xOpenDrgModal){care2xOpenDrgModal(urlholder,'<?php echo $LDSearch4OPS301 ?>');}
+	else{window.open(urlholder,"drgwin","width=900,height=700,menubar=no,resizable=yes,scrollbars=yes");}
 }
 function openQuicklist(t)
 {
 	urlholder="drg-quicklist.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&edit=$edit&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm" ?>&target="+t;
-	drgwin_<?php echo $uid ?>=window.open(urlholder,"drgwin_<?php echo $uid ?>","width=600,height=450,menubar=no,resizable=yes,scrollbars=yes");
-	//window.drgwin_<?php echo $uid ?>.moveTo(100,100);
+	if(window.care2xOpenDrgModal){care2xOpenDrgModal(urlholder,'<?php echo $LDQuickList ?>');}
+	else{window.open(urlholder,"drgwin","width=900,height=700,menubar=no,resizable=yes,scrollbars=yes");}
 }
 function deleteItem(i)
 {
-	if(confirm("<?php echo $LDAlertSureDelete ?>"))
-	{
-		//window.location.href='drg-ops301.php?sid=<?php echo "$sid&lang=$lang&mode=delete&pn=$pn&edit=$edit&ln=$ln&fn=$fn&bd=$bd&opnr=$opnr&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm&display=$display" ?>&item='+i;
+	/* Native confirm() is suppressed inside the modal dialog
+	   (X icon read as dead): use the in-page frosted confirm. */
+	var msg=<?php echo json_encode($LDAlertSureDelete); ?>;
+	var go=function(){
 		document.submitter.itemx.value=i;
 		document.submitter.mode.value="delete";
 		document.submitter.submit();
-	}
+	};
+	if(window.care2xDrgConfirm){
+		care2xDrgConfirm(msg,<?php echo json_encode($LDDeleteEntry); ?>,<?php echo json_encode(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel')); ?>,go);
+	}else if(confirm(msg)){go();}
 }
 function makeChange(v,i,m)
 {
@@ -121,7 +125,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 <?php endif; ?>
 </HEAD>
 
-<BODY
+<BODY<?php if($display=="composite") echo ' class="care2x-drg-page care2x-drg-fill"'; ?>
 <?php if($display=='composite') echo 'topmargin=0 marginheight=0 leftmargin=0 marginwidth=0';
 else  echo 'topmargin=2 marginheight=2';
 ?>
@@ -130,18 +134,19 @@ else  echo 'topmargin=2 marginheight=2';
 <?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
 <form>
 <?php if($display!="composite") : ?>
-<a href="javascript:window.history.back()" ><img <?php echo createLDImgSrc($root_path,'back2.gif','0') ?> width=110 height=24 align="right"></a>
-<FONT    SIZE=3  FACE="verdana,Arial" color="#006600">
+<a href="javascript:window.history.back()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),''); ?></a>
+<FONT    SIZE=3  FACE="verdana,Arial" color="#0d5c63">
 <b><?php echo $LDOps301 ?></b></font>&nbsp;
 <!--  <input type="button" value="<?php echo $LDSearch4OPS301 ?>" onClick="javascript:openOPSsearch('','0')">&nbsp;
  <input type="button" value="<?php echo $LDQuickList ?>" onClick="javascript:openOPSsearch('','0')">
  --><?php endif; ?>
 
+<div class="care2x-drg-card">
 <table border=0 width=100%>
   <tr>
     <td width=100% valign="top">
 	<table border=0 cellpadding=1 cellspacing=1 width=100%>
-		<tr bgcolor="#009900">
+		<tr class="care2x-drg-header">
  		<td><font size=2 color=#ffffff><b><nobr><?php echo $LDOps301 ?></nobr></b></td>
  		<td ><font size=2 color=#ffffff><b><?php echo $LDDescription ?></b></td>
  		<td ><font size=2 color=#ffffff><nobr><b><?php echo $LDCategory ?></b> <a href="javascript:gethelp('drg_proc_cat.php')" ><img <?php echo createComIcon($root_path,'frage.gif','0','absmiddle',TRUE) ?>></a></nobr></td>
@@ -155,10 +160,10 @@ else  echo 'topmargin=2 marginheight=2';
 <?php
 if (is_object($drg)) {
 	# Load the diagnosis categories
-	if($cat_obj=&$DRG_obj->ProcedureCategories()) $cat_ok=true;
+	if($cat_obj=$DRG_obj->ProcedureCategories()) $cat_ok=true;
 		else $cat_ok=false;
 	# Load the localization types
-	if($loc_obj=&$DRG_obj->LocalizationTypes()) $loc_ok=true;
+	if($loc_obj=$DRG_obj->LocalizationTypes()) $loc_ok=true;
 		else $loc_ok=false;
 
 	while($procedure=$drg->FetchRow()){
@@ -168,7 +173,7 @@ if (is_object($drg)) {
 		echo '
 		<td><font size=2><a href="javascript:openOPSsearch(\''.$procedure['code'].'\',\'1\')">'.$procedure['code'].'</a>
 		</td>
-		<td><font size=2 color="'.$fcolor.'">'.$procedure['parent_desc'].' <b>'.$procedure['description'].'</b>
+		<td><font size=2 color="'.$fcolor.'">'.(trim((string)($procedure['parent_desc']??''))!==''?trim((string)$procedure['parent_desc']).': ':'').'<b>'.$procedure['description'].'</b>
 		</td>
 		<td><font size=2  color="'.$fcolor.'">';
 		if($procedure['category_nr']=="1"){
@@ -302,7 +307,7 @@ if (is_object($drg)) {
 			echo '
 					<td>';
 			if($edit){
-				echo '<a href="javascript:deleteItem(\''.$procedure['procedure_nr'].'\')"><img '.$img_delete.' alt="'.$LDDeleteEntry.'"></a>';
+				echo '<a href="#" class="care2x-drg-x" title="'.$LDDeleteEntry.'" aria-label="'.$LDDeleteEntry.'" onclick="deleteItem(\''.$procedure['procedure_nr'].'\');return false;"><span aria-hidden="true">&times;</span></a>';
 			}
 			echo '
 					</td>';
@@ -316,24 +321,27 @@ if (is_object($drg)) {
 
 	</td>
 	<?php if($display=="composite") { ?>
-	<td valign="top" bgcolor="#009900"><font size=2 color=#ffffff>
+	<td valign="top" class="care2x-drg-header"><font size=2 color=#ffffff>
   		<?php
 			if($edit){
 		?>
-	<input type="button" value="<?php echo $LDSearch ?>" onClick="javascript:openOPSsearch('','0')">&nbsp;
- 	<p><input type="button" value="<?php echo $LDQuickList ?>" onClick="javascript:openQuicklist('procedure')"><p><br><p>
+	<div class="care2x-drg-actions">
+	<?php echo createCssButton($LDSearch,"javascript:openOPSsearch('','0')",array('title'=>$LDSearch)); ?>
+	<?php echo createCssButton($LDQuickList,"javascript:openQuicklist('procedure')",array('title'=>$LDQuickList)); ?>
+	</div>
 
 		<?php
 			}
 		?>
-	<a href="javascript:window.parent.close()" ><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?>></a></td>
+	<a class="care2x-modal-hide" href="javascript:window.parent.close()" ><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a></td>
 	<?php } ?>
 	</tr>
 </table>
-
+</div>
 
 </form>
 <form name="submitter">
+<input type="hidden" name="care2x_csrf_token" value="<?php echo htmlspecialchars(care2x_csrf_token(),ENT_QUOTES,'UTF-8'); ?>">
 <input type="hidden" name="val" value="">
 <input type="hidden" name="itemx" value="">
 <input type="hidden" name="mode" value="">

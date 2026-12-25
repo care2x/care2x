@@ -21,6 +21,7 @@ $append=URL_REDIRECT_APPEND.'&from=pass';
 
 if(!isset($_SESSION['sess_user_origin'])) $_SESSION['sess_user_origin'] = "";
 
+$target=$target ?? '';
 switch($target)
 {
 	case 'entry':$fileforward='medocs_start.php'.$append;
@@ -39,8 +40,8 @@ switch($target)
 
 
 $thisfile=basename(__FILE__);
-//$breakfile='startframe.php'.URL_APPEND;
-$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+//$breakfile='../../main/landing.php'.URL_APPEND;
+$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 
 $userck='medocs_user';
 
@@ -52,7 +53,7 @@ setcookie('ck_2level_sid'.$sid,'');
 $_SESSION['sess_user_origin']='';
 
 require($root_path.'include/core/inc_passcheck_internchk.php');
-if ($pass=='check')
+if (($pass ?? '')=='check')
 	include($root_path.'include/core/inc_passcheck.php');
 
 $errbuf=$LDMedocs;
@@ -60,14 +61,14 @@ $errbuf=$LDMedocs;
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
 
-<BODY  onLoad="document.passwindow.userid.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
-<?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<BODY  onLoad="document.passwindow.userid.focus();" bgcolor="<?php echo care2x_h($cfg['body_bgcolor'] ?? ''); ?>"
+<?php if (empty($cfg['dhtml'])){ echo ' link='.care2x_h($cfg['idx_txtcolor'] ?? '').' alink='.care2x_h($cfg['body_alink'] ?? '').' vlink='.care2x_h($cfg['idx_txtcolor'] ?? ''); } ?>>
 
 <FONT    SIZE=-1  FACE="Arial">
 
 <P>
 <?php
-if($cfg['dhtml'])
+if(!empty($cfg['dhtml']))
  {
  switch($target)
 {
@@ -81,7 +82,7 @@ echo '
 <script language=javascript>
 <!--
  if (window.screen.width)
- { if((window.screen.width)>1000) document.write(\'<img '.createComIcon($root_path,'penpaper.gif','0','top').'><FONT  COLOR="'.$cfg['top_txtcolor'].'"  SIZE=6  FACE="verdana"> <b>'.$buf.'</b></font>\');}
+ { if((window.screen.width)>1000) document.currentScript.insertAdjacentHTML(\'afterend\','.json_encode('<img '.createComIcon($root_path,'penpaper.gif','0','top').'><FONT COLOR="'.care2x_h($cfg['top_txtcolor'] ?? '').'" SIZE=6 FACE="verdana"> <b>'.care2x_h($buf).'</b></font>',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP).');}
  //-->
  </script>';
  }
@@ -90,13 +91,11 @@ echo '
 
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 <tr>
-<td colspan=3><?php if($target=="entry") echo '<img '.createLDImgSrc($root_path,'newdata-b.gif','0').' alt="'.$LDAdmit.'">';
-								else{ echo'<a href="medocs_pass.php?sid='.$sid.'&target=entry&lang='.$lang.'"><img '.createLDImgSrc($root_path,'newdata-gray.gif','0').' alt="'.$LDAdmit.'"'; if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-							if($target=="search") echo '<img '.createLDImgSrc($root_path,'such-b.gif','0').' alt="'.$LDSearch.'">';
-								else{ echo '<a href="medocs_pass.php?sid='.$sid.'&target=search&lang='.$lang.'"><img '.createLDImgSrc($root_path,'such-gray.gif','0').' alt="'.$LDSearch.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-/*							if($target=="archiv") echo '<img '.createLDImgSrc($root_path,'arch-blu.gif','0').'  alt="'.$LDArchive.'">';
-								else{ echo '<a href="medocs_pass.php?sid='.$sid.'&target=archiv&lang='.$lang.'"><img '.createLDImgSrc($root_path,'arch-gray.gif','0').' alt="'.$LDArchive.'" ';if($cfg['dhtml'])echo'class="fadeOut" '; echo '></a>';}
-*/						?></td>
+<td colspan=3><?php if($target=="entry") echo createCssButton($LDAdmit,'',array('class'=>'care2x-btn-active','title'=>$LDAdmit));
+								else{ echo createCssButton($LDAdmit,'medocs_pass.php?sid='.rawurlencode((string)($sid ?? '')).'&target=entry&lang='.rawurlencode((string)($lang ?? '')),array('title'=>$LDAdmit));}
+							if($target=="search") echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''),'class'=>'care2x-btn-active'));
+								else{ echo '<a href="'.care2x_h('medocs_pass.php?sid='.rawurlencode((string)($sid ?? '')).'&target=search&lang='.rawurlencode((string)($lang ?? ''))).'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search'),'',array('title'=>($LDSearch ?? ''))).'</a>';}
+						?></td>
 </tr>
 
 <?php require($root_path.'include/core/inc_passcheck_mask.php') ?>

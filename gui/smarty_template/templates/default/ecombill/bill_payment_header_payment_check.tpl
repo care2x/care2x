@@ -5,8 +5,8 @@
 	<tr bgColor="#eeeeee">
 		<td align="left">
 			{{$LDCheck}} 
-			<input type="hidden" name="chkno" value="{{$chkno}}">
-			<input type="hidden" name="amtcheque" value="{{$amtcheque}}">
+			<input type="hidden" name="chkno" value="{{$chkno|h}}">
+			<input type="hidden" name="amtcheque" value="{{$amtcheque|h}}">
 		</td>
 		<td align="right">
 			{{$LDCheckNumber}}
@@ -17,10 +17,10 @@
 	</tr>
 	<tr>
 		<td colspan="2" align="right">
-			{{$LDCheckNumberData}}
+			{{$LDCheckNumberData|h}}
 		</td>
 		<td align="right">
-			{{$checkAmountData}}
+			{{$checkAmountData|h}}
 		</td>
 	</tr>	
 </table>

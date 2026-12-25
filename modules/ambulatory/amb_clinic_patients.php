@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+require_once($root_path.'include/core/inc_serial_json.php'); # Stage 6: JSON instead of serialize()
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System version deployment 1.1 (mysql) 2004-01-11
@@ -26,7 +27,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 /**
 * Set default values if not available from url
 */
-if (!isset($dept_nr)||empty($dept_nr)) { $dept_nr=$_SESSION['sess_dept_nr'];} # Default station must be set here !!
+if (!isset($dept_nr)||empty($dept_nr)) { $dept_nr=($_SESSION['sess_dept_nr'] ?? '');} # Default station must be set here !!
 if(!isset($pday)||empty($pday)) $pday=date('d');
 if(!isset($pmonth)||empty($pmonth)) $pmonth=date('m');
 if(!isset($pyear)||empty($pyear)) $pyear=date('Y');
@@ -96,8 +97,8 @@ if(($mode=='')||($mode=='fresh')){
 		$pers_obj=new Personell;
 
 		if($result=$pers_obj->getDOCDutyplan($dept_nr,$pyear,$pmonth,$elem)){
-			$duty1=unserialize($result['duty_1_pnr']);
-			if(SHOW_DOC_2) $duty2=unserialize($result['duty_2_pnr']);
+			$duty1=care2x_serial_decode(is_array($result) ? ($result['duty_1_pnr'] ?? '') : '',array());
+			if(SHOW_DOC_2) $duty2=care2x_serial_decode(is_array($result) ? ($result['duty_2_pnr'] ?? '') : '',array());
 					//echo $sql."<br>";
 		} else {
 			$duty1 = array();
@@ -152,6 +153,7 @@ if(($mode=='')||($mode=='fresh')){
  ob_start();
 ?>
 
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script language="javascript">
 <!--
   var urlholder;
@@ -164,7 +166,7 @@ function getinfo(pn){
 	echo "&pday=$pday&pmonth=$pmonth&pyear=$pyear&edit=$edit&station=$station";
 	echo '";';
 	echo '
-	patientwin=window.open(urlholder,pn,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,\'Charts and records\');}else{patientwin=window.open(urlholder,pn,"width=700,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 	';
 	}
 	/*else echo '
@@ -173,7 +175,7 @@ function getinfo(pn){
 	}
 function getrem(pn){
 	urlholder="<?php echo $root_path ?>modules/nursing/nursing-station-remarks.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=$dept_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear"; ?>";
-	patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Remarks','compact');}else{patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 function release(nr)
 {
@@ -185,14 +187,14 @@ function release(nr)
 // Codice aggiunto per il foglio di anamnesi
 function yellow(pn){
 	urlholder="amb_yellow_paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=$ward_nr&location_nr=$ward_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&station=$station"; ?>";
-	patientwin=window.open(urlholder,pn,"width=1000,height=600,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDYellowPaper ?? 'Yellow paper',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>);}else{patientwin=window.open(urlholder,pn,"width=1000,height=600,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 //
 
 // Codice aggiunto per il foglio di esame obiettivo
 function target(pn){
 	urlholder="amb_target_paper.php<?php echo URL_REDIRECT_APPEND; ?>&pn="+pn+"<?php echo "&dept_nr=$ward_nr&location_nr=$ward_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear&station=$station"; ?>";
-	patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDTarget ?? 'Target',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>);}else{patientwin=window.open(urlholder,pn,"width=700,height=500,menubar=no,resizable=yes,scrollbars=yes");}
 	}
 //
 
@@ -201,21 +203,19 @@ function popinfo(l,d)
 {
 	urlholder="<?php echo $root_path ?>modules/doctors/doctors-dienstplan-popinfo.php<?php echo URL_REDIRECT_APPEND ?>&nr="+l+"&dept_nr="+d+"&user=<?php echo $aufnahme_user.'"' ?>;
 
-	infowin=window.open(urlholder,"dienstinfo","width=400,height=450,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,'Duty info','compact');}else{infowin=window.open(urlholder,"dienstinfo","width=400,height=450,menubar=no,resizable=yes,scrollbars=yes");}
 
 }
 function assignWaiting(pn,pw)
 {
 	urlholder="amb_clinic_assignwaiting.php<?php echo URL_REDIRECT_APPEND ?>&pn="+pn+"&pdept="+pw+"&dept_nr=<?php echo $dept_nr ?>&station=<?php echo $station ?>";
-	asswin<?php echo $sid ?>=window.open(urlholder,"asswind<?php echo $sid ?>","width=650,height=500,menubar=no,resizable=yes,scrollbars=yes");
+	if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDAssignOcc ?? 'Assign occupant',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>,'compact');}else{asswin<?php echo $sid ?>=window.open(urlholder,"asswind<?php echo $sid ?>","width=650,height=500,menubar=no,resizable=yes,scrollbars=yes");}
 
 }
 function Transfer(pn,pw)
 {
-	if(confirm("<?php echo $LDSureTransferPatient ?>")){
-		urlholder="amb_clinic_transfer_select.php<?php echo URL_REDIRECT_APPEND ?>&pn="+pn+"&pat_station="+pw+"&dept_nr=<?php echo $dept_nr ?>&station=<?php echo $station ?>";
-		transwin<?php echo $sid ?>=window.open(urlholder,"transwin<?php echo $sid ?>","width=550,height=620,menubar=no,resizable=yes,scrollbars=yes");
-	}
+			urlholder="amb_clinic_transfer_select.php<?php echo URL_REDIRECT_APPEND ?>&pn="+encodeURIComponent(pn)+"&pat_station="+encodeURIComponent(pw||<?php echo json_encode($station ?? '',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>)+"&dept_nr=<?php echo $dept_nr ?>&station=<?php echo $station ?>";
+		if(window.care2xOpenChartsModal){care2xOpenChartsModal(urlholder,<?php echo json_encode($LDTransferPatient ?? 'Transfer patient',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>,'compact');}else{transwin<?php echo $sid ?>=window.open(urlholder,"transwin<?php echo $sid ?>","width=550,height=620,menubar=no,resizable=yes,scrollbars=yes");}
 }
 
 function billinfo(patnum)
@@ -273,6 +273,7 @@ if($rows){
 
 	# Initialize list rows container string
 	$sListRows='';
+	$sEncNrBuffer='';
 
 	# Loop trough patients
 
@@ -359,7 +360,7 @@ if($rows){
 			if(isset($sln) && $sln) $sFamNameBuffer = str_ireplace($sln,'<span style="background:yellow">'.ucfirst($sln).'</span>',ucfirst($patient['name_last']));
 				else $sFamNameBuffer = ucfirst($patient['name_last']);
 
-			if($bed['name_last']) $smarty->assign('cComma',',');
+			if(!empty($patient['name_last'])) $smarty->assign('cComma',',');
 				else $smarty->assign('cComma','');
 
 			if(isset($sfn) && $sfn) $sNameBuffer = str_ireplace($sfn,'<span style="background:yellow">'.ucfirst($sln).'</span>',ucfirst($patient['name_first']));
@@ -431,7 +432,7 @@ if($rows){
 }
 
 # Assign href  for  bottom close button
-$smarty->assign('pbClose','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'close2.gif','0','absmiddle').'></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp');
+$smarty->assign('pbClose','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp');
 
 /*
 if($rows){
@@ -584,6 +585,11 @@ $TP_DOC2_BLOCK='';
 $TP_ICON1='';
 $TP_ICON2='';
 $TP_Legend1_BLOCK='';
+$TP_WLIST_BLOCK='';
+$TP_Legend2_BLOCK='';
+$males=$males ?? 0;
+$females=$females ?? 0;
+$w_waitlist=$w_waitlist ?? 0;
 
 //$buf1='<img '.createComIcon($root_path,'powdot.gif','0','absmiddle').'>';
 # Create waiting list block
@@ -636,7 +642,7 @@ $tp=$TP_obj->load('ambulatory/tp_clinic_quickinfo.htm');
 
 	# Buffer orig template output
 	ob_start();
-		eval("echo $tp;");
+		care2x_echo_template($tp,get_defined_vars());
 		$sTemp = ob_get_contents();
 	ob_end_clean();
 	 # Assign to page template object

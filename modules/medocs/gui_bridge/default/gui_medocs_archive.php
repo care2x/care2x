@@ -11,7 +11,7 @@ function createTR($input_name, $ld_text, $input_val, $colspan = 2, $input_size =
 <tr>
 <td background="<?php echo createBgSkin($root_path,'tableHeaderbg3.gif'); ?>"><FONT SIZE=-1  FACE="Arial,verdana,sans serif"><?php echo $ld_text ?>:
 </td>
-<td colspan=<?php echo $colspan; ?> bgcolor="#eeeeee"><input name="<?php echo $input_name; ?>" type="text" size="<?php echo $input_size; ?>" value="<?php if(isset($input_val)) echo $input_val; ?>">
+<td colspan=<?php echo (int)$colspan; ?> bgcolor="#eeeeee"><input name="<?php echo care2x_h($input_name); ?>" type="text" size="<?php echo (int)$input_size; ?>" value="<?php if(isset($input_val)) echo care2x_h($input_val); ?>">
 </td>
 </tr>
 
@@ -27,9 +27,10 @@ echo setCharSet();
 <script  language="javascript">
 <!--
 
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-search-modal.js'); ?>"></script><script language="javascript"><!--
 function popSearchWin(target,obj_val,obj_name) {
-	urlholder="./data_search.php<?php echo URL_REDIRECT_APPEND; ?>&target="+target+"&obj_val="+obj_val+"&obj_name="+obj_name;
-	DSWIN<?php echo $sid ?>=window.open(urlholder,"wblabel<?php echo $sid ?>","menubar=no,width=400,height=550,resizable=yes,scrollbars=yes");
+	urlholder="<?php echo $root_path; ?>modules/registration_admission/data_search.php<?php echo URL_REDIRECT_APPEND; ?>&modal=1&target="+encodeURIComponent(target)+"&obj_val="+encodeURIComponent(obj_val)+"&obj_name="+encodeURIComponent(obj_name);
+	care2xOpenSearchModal(urlholder);
 }
 
 <?php require($root_path.'include/core/inc_checkdate_lang.php'); ?>
@@ -44,21 +45,21 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 </HEAD>
 
 
-<BODY bgcolor="<?php echo $cfg['bot_bgcolor'];?>" topmargin=0 leftmargin=0 marginwidth=0 marginheight=0 onLoad="if (window.focus) window.focus();"
-<?php if (!$cfg['dhtml']){ echo 'link='.$cfg['body_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['body_txtcolor']; } ?>>
+<BODY bgcolor="<?php echo care2x_h($cfg['bot_bgcolor'] ?? '');?>" topmargin=0 leftmargin=0 marginwidth=0 marginheight=0 onLoad="if (window.focus) window.focus();"
+<?php if (empty($cfg['dhtml'])){ echo 'link='.care2x_h($cfg['body_txtcolor'] ?? '').' alink='.care2x_h($cfg['body_alink'] ?? '').' vlink='.care2x_h($cfg['body_txtcolor'] ?? ''); } ?>>
 
 
 <table width=100% border=0 cellspacing="0" cellpadding=0>
 
 <tr>
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>">
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor'] ?? ''); ?>">
 <FONT  COLOR="<?php echo $cfg['top_txtcolor']; ?>"  SIZE=+2  FACE="Arial"><STRONG> &nbsp;<?php echo $LDPatientRegister.' - '.$LDArchive ?></STRONG></FONT>
 </td>
 
-<td bgcolor="<?php echo $cfg['top_bgcolor']; ?>" align="right">
-<a href="javascript:gethelp('admission_how2new.php')"><img <?php echo createLDImgSrc($root_path,'hilfe-r.gif','0') ?>  <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a><a href="<?php
-if($_COOKIE["ck_login_logged".$sid]) echo "startframe.php?sid=".$sid."&lang=".$lang;
-	else echo $breakfile."?sid=$sid&target=entry&lang=$lang"; ?>"><img <?php echo createLDImgSrc($root_path,'close2.gif','0') ?> alt="<?php echo $LDCloseWin ?>"   <?php if($cfg['dhtml'])echo'class="fadeOut" >';?></a>
+<td bgcolor="<?php echo care2x_h($cfg['top_bgcolor'] ?? ''); ?>" align="right">
+<a href="javascript:gethelp('admission_how2new.php')"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDHelp','Help'),'',array('class'=>'care2x-btn-titlebar')); ?></a><a href="<?php
+if(function_exists('care2x_session_authenticated') && care2x_session_authenticated()) echo care2x_h($root_path.'main/landing.php'.URL_APPEND);
+	else echo care2x_h(($breakfile ?? 'medocs_pass.php').URL_APPEND.'&target=entry'); ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 </td>
 </tr>
 
@@ -69,7 +70,7 @@ require('./gui_bridge/default/gui_tabs_medocs.php');
 ?>
 
 <tr>
-<td colspan=3   bgcolor="<?php echo $cfg['body_bgcolor']; ?>">
+<td colspan=3   bgcolor="<?php echo care2x_h($cfg['body_bgcolor'] ?? ''); ?>">
 
 <ul>
 
@@ -79,14 +80,14 @@ require('./gui_bridge/default/gui_tabs_medocs.php');
 
  if(isset($mode) && $mode=='search')
  {
-   echo '<FONT  SIZE=2 FACE="verdana,Arial">'.$LDSearchKeyword.': '.$where;
+   echo '<FONT  SIZE=2 FACE="verdana,Arial">'.$LDSearchKeyword.': '.care2x_h($search_desc ?? '');
 ?>
 
 <table border=0>
   <tr>
     <td><img <?php echo createMascot($root_path,'mascot1_r.gif','0','bottom') ?> align="absmiddle"></td>
     <td><FONT  SIZE=3 FACE="verdana,Arial" color=#800000>
-<b><?php if($rows) echo str_replace("~nr~",$rows,$LDFoundData); else echo str_replace("~nr~",$rows,$LDSearchFoundAdmit); ?></b></font></td>
+<b><?php if(!empty($rows)) echo str_replace("~nr~",(int)$rows,$LDFoundData); else echo str_replace("~nr~",(int)($rows ?? 0),$LDSearchFoundAdmit); ?></b></font></td>
   </tr>
 </table>
 
@@ -118,25 +119,27 @@ require('./gui_bridge/default/gui_tabs_medocs.php');
   </tr>
  <?php
  /* Load common icons*/
- $img_arrow=createComIcon($root_path,'r_arrowgrnsm.gif','0');
+ $img_arrow=createCssButton(care2xLangLabel($root_path,$lang,'actions','LDYesThisOne','Yes, this one'),'',array('title'=>($LDClk2Show ?? '')));
 
  $toggle=0;
- while($result=$ergebnis->FetchRow())
+ $adder=0;
+ while($ergebnis && ($result=$ergebnis->FetchRow()))
  {
  	echo'
   <tr ';
   if($toggle){ echo "bgcolor=#efefef"; $toggle=0;} else {echo "bgcolor=#ffffff"; $toggle=1;}
-  $buf='aufnahme_daten_zeigen.php'.URL_APPEND.'&origin=archive&encounter_nr='.$result['encounter_nr'].'&target=archiv';
+  $buf=$root_path.'modules/registration_admission/aufnahme_daten_zeigen.php'.URL_APPEND.'&origin=archive&encounter_nr='.(int)$result['encounter_nr'].'&target=archiv';
   echo '>
-    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'"><img '.$img_arrow.'></a></td>
-    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; <a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_last'].'</a></td>
-    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.$result['name_first'].'</a></td>
-    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;'.@formatDate2Local($result['date_birth'],$date_format).'</td>';
-	if($result['encounter_class_nr']==1) $adder=$GLOBAL_CONFIG['patient_inpatient_nr_adder'];
-	if($result['encounter_class_nr']==2) $adder=$GLOBAL_CONFIG['patient_outpatient_nr_adder'];
+    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;<a href="'.care2x_h($buf).'" title="'.care2x_h($LDClk2Show ?? '').'">'.$img_arrow.'</a></td>
+    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; <a href="'.care2x_h($buf).'" title="'.care2x_h($LDClk2Show ?? '').'">'.care2x_h($result['name_last']).'</a></td>
+    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;<a href="'.care2x_h($buf).'" title="'.care2x_h($LDClk2Show ?? '').'">'.care2x_h($result['name_first']).'</a></td>
+    <td><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;'.care2x_h(@formatDate2Local($result['date_birth'],$date_format)).'</td>';
+	$adder=0;
+	if($result['encounter_class_nr']==1) $adder=(int)($GLOBAL_CONFIG['patient_inpatient_nr_adder'] ?? 0);
+	if($result['encounter_class_nr']==2) $adder=(int)($GLOBAL_CONFIG['patient_outpatient_nr_adder'] ?? 0);
 	echo '
-    <td align=right><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;'.($result['encounter_nr']+$adder).'</td>
-    <td align=right><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;<a href="'.$buf.'" title="'.$LDClk2Show.'">'.@formatDate2Local($result['encounter_date'],$date_format).'</a></td>
+    <td align=right><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;'.((int)$result['encounter_nr']+$adder).'</td>
+    <td align=right><FONT  SIZE=-1  FACE="Arial">&nbsp; &nbsp;<a href="'.care2x_h($buf).'" title="'.care2x_h($LDClk2Show ?? '').'">'.care2x_h(@formatDate2Local($result['encounter_date'],$date_format)).'</a></td>
   </tr>
   <tr bgcolor=#0000ff>
   <td colspan=8 height=1><img src="'.$root_path.'gui/img/common/default/pixel.gif" border=0 width=1 height=1 align="absmiddle"></td>
@@ -146,11 +149,10 @@ require('./gui_bridge/default/gui_tabs_medocs.php');
 </table>
 <p>
 
-<form method="post"  action="aufnahme_list.php" >
-<input type="hidden" name="sid" value="<?php echo $sid ?>">
-<input type="hidden" name="lang" value="<?php echo $lang ?>">
-<input type="hidden" name="mode" value="?">
-<input type="submit" value="<?php echo $LDNewArchive ?>" >
+<form method="post"  action="<?php echo care2x_h($thisfile); ?>" >
+<input type="hidden" name="sid" value="<?php echo care2x_h($sid ?? ''); ?>">
+<input type="hidden" name="lang" value="<?php echo care2x_h($lang ?? ''); ?>">
+<?php echo createCssSubmitButton($LDNewArchive); ?>
                              </form>
 
 <?php
@@ -159,7 +161,7 @@ else
 {
 ?>
 
-<form method="post" action="<?php echo $thisfile; ?>" name="aufnahmeform">
+<form method="post" action="<?php echo care2x_h($thisfile); ?>" name="aufnahmeform">
 
 <table border=0 cellspacing=1 cellpadding=0>
 
@@ -172,16 +174,16 @@ createTR('encounter_nr', $LDAdmitNr,$encounter_nr);
 <td background="<?php echo createBgSkin($root_path,'tableHeaderbg3.gif'); ?>"><FONT SIZE=-1  FACE="Arial"><?php echo $LDAdmitDate ?>:
 </td>
 <td bgcolor="#eeeeee"><FONT SIZE=-1  FACE="Arial">
-<input name="date_start" type="text" size=10 maxlength=10    onBlur="IsValidDate(this,'<?php echo $date_format ?>')" onKeyUp="setDate(this,'<?php echo $date_format ?>','<?php echo $lang ?>')">
+<input name="date_start" type="text" size=10 maxlength=10    onBlur="IsValidDate(this,'<?php echo care2x_h($date_format) ?>')" onKeyUp="setDate(this,'<?php echo care2x_h($date_format) ?>','<?php echo care2x_h($lang ?? '') ?>')">
 [ <?php
  $dfbuffer="LD_".strtr($date_format,".-/","phs");
-  echo ${$dfbuffer};
+  echo ${$dfbuffer} ?? '';
  ?> ]
 </td>
-<td bgcolor="#eeeeee"><nobr><FONT SIZE=-1  FACE="Arial"><?php echo $LDTo ?>: <input name="date_end" type="text" size=10 maxlength=10   onBlur="IsValidDate(this,'<?php echo $date_format ?>')" onKeyUp="setDate(this,'<?php echo $date_format ?>','<?php echo $lang ?>')">
+<td bgcolor="#eeeeee"><nobr><FONT SIZE=-1  FACE="Arial"><?php echo $LDTo ?>: <input name="date_end" type="text" size=10 maxlength=10   onBlur="IsValidDate(this,'<?php echo care2x_h($date_format) ?>')" onKeyUp="setDate(this,'<?php echo care2x_h($date_format) ?>','<?php echo care2x_h($lang ?? '') ?>')">
 [ <?php
  $dfbuffer="LD_".strtr($date_format,".-/","phs");
-  echo ${$dfbuffer};
+  echo ${$dfbuffer} ?? '';
  ?> ]
 </nobr></td>
 </tr>
@@ -193,21 +195,21 @@ if(!isset($name_first)) $name_first='';
 createTR('name_last', $LDLastName,$name_last);
 createTR( 'name_first', $LDFirstName,$name_first);
 
-if ($GLOBAL_CONFIG['patient_name_2_show'])
+if (!empty($GLOBAL_CONFIG['patient_name_2_show']))
 {
 if(!isset($name_2)) $name_2='';
 createTR('name_2', $LDName2,$name_2);
 }
 
-if ($GLOBAL_CONFIG['patient_name_3_show'])
+if (!empty($GLOBAL_CONFIG['patient_name_3_show']))
 {
 if(!isset($name_3)) $name_3='';
 createTR('name_3', $LDName3,$name_3);
 }
-if ($GLOBAL_CONFIG['patient_name_middle_show'])
+if (!empty($GLOBAL_CONFIG['patient_name_middle_show']))
 {
-if(!isset($name_3)) $name_3='';
-createTR('name_3', $LDName3,$name_3);
+if(!isset($name_middle)) $name_middle='';
+createTR('name_middle', ($LDNameMid ?? 'Middle name'),$name_middle);
 }
 
 
@@ -224,11 +226,11 @@ if(!isset($addr_city_town)) $addr_city_town='';
 <td background="<?php echo createBgSkin($root_path,'tableHeaderbg3.gif'); ?>"><FONT SIZE=-1  FACE="Arial"><?php echo $LDBday ?>:
 </td>
 <td bgcolor="#eeeeee" colspan=2><FONT SIZE=-1  FACE="Arial">
-<input name="date_birth" type="text" size="15" maxlength=10 value="<?php   echo $date_birth;  ?>"
- onFocus="this.select();"  onBlur="IsValidDate(this,'<?php echo $date_format ?>')" onKeyUp="setDate(this,'<?php echo $date_format ?>','<?php echo $lang ?>')">
+<input name="date_birth" type="text" size="15" maxlength=10 value="<?php echo care2x_h($date_birth ?? ''); ?>"
+ onFocus="this.select();"  onBlur="IsValidDate(this,'<?php echo care2x_h($date_format) ?>')" onKeyUp="setDate(this,'<?php echo care2x_h($date_format) ?>','<?php echo care2x_h($lang ?? '') ?>')">
  [ <?php
  $dfbuffer="LD_".strtr($date_format,".-/","phs");
-  echo ${$dfbuffer};
+  echo ${$dfbuffer} ?? '';
  ?> ]
 </td>
 </tr>
@@ -237,8 +239,8 @@ if(!isset($addr_city_town)) $addr_city_town='';
 <td background="<?php echo createBgSkin($root_path,'tableHeaderbg3.gif'); ?>"><FONT SIZE=-1  FACE="Arial"><?php echo $LDSex ?>:
 </td>
 
-<td colspan=2 bgcolor="#eeeeee"><FONT SIZE=-1  FACE="Arial"><?php echo $LDSex ?>: <input name="sex" type="radio" value="m" <?php if ($sex=='m') echo 'checked' ?>><?php echo $LDMale ?>&nbsp;&nbsp;
-<input name="sex" type="radio" value="f" <?php if ($sex=='f') echo 'checked' ?>><?php echo $LDFemale ?>
+<td colspan=2 bgcolor="#eeeeee"><FONT SIZE=-1  FACE="Arial"><?php echo $LDSex ?>: <input name="sex" type="radio" value="m" <?php if (($sex ?? '')=='m') echo 'checked' ?>><?php echo $LDMale ?>&nbsp;&nbsp;
+<input name="sex" type="radio" value="f" <?php if (($sex ?? '')=='f') echo 'checked' ?>><?php echo $LDFemale ?>
 </td>
 </tr>
 
@@ -248,12 +250,12 @@ if(!isset($addr_city_town)) $addr_city_town='';
 <td colspan=2 bgcolor="#eeeeee" ><FONT SIZE=-1  FACE="Arial">
 <?php
 
-while($result=$encounter_classes->FetchRow()) {
+while(!empty($encounter_classes) && ($result=$encounter_classes->FetchRow())) {
 ?>
-<input name="encounter_class_nr" type="radio"  value="<?php echo $result['class_nr']; ?>"  <?php if($encounter_class_nr==$result['class_nr']) echo 'checked'; ?>>
+<input name="encounter_class_nr" type="radio"  value="<?php echo care2x_h($result['class_nr']); ?>"  <?php if(($encounter_class_nr ?? '')==$result['class_nr']) echo 'checked'; ?>>
 <?php
         $LD=$result['LD_var'];
-        if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo $result['name'];
+        if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo care2x_h($result['name']);
         echo '&nbsp;';
 	}
 ?>
@@ -270,9 +272,9 @@ while($result=$encounter_classes->FetchRow()) {
 if(!empty($ward_info) && $ward_info->RecordCount()){
     while($station=$ward_info->FetchRow()){
 	    echo '
-	    <option value="'.$station['nr'].'" ';
+	    <option value="'.care2x_h($station['nr']).'" ';
 	    if(isset($current_ward_nr)&&($current_ward_nr==$station['nr'])) echo 'selected';
-		echo '>'.$station['name'].'</option>';
+		echo '>'.care2x_h($station['name']).'</option>';
     }
 }
 ?>
@@ -282,25 +284,25 @@ if(!empty($ward_info) && $ward_info->RecordCount()){
 </tr>
 
 <?php
-createTR( 'referrer_diagnosis', $LDDiagnosis,$referrer_diagnosis);
-createTR( 'referrer_dr', $LDRecBy,$referrer_dr);
-createTR( 'referrer_recom_therapy', $LDTherapy,$referrer_recom_therapy);
-createTR( 'referrer_notes', $LDSpecials,$referrer_notes);
+createTR( 'referrer_diagnosis', $LDDiagnosis,$referrer_diagnosis ?? '');
+createTR( 'referrer_dr', $LDRecBy,$referrer_dr ?? '');
+createTR( 'referrer_recom_therapy', $LDTherapy,$referrer_recom_therapy ?? '');
+createTR( 'referrer_notes', $LDSpecials,$referrer_notes ?? '');
 ?>
 
 
 <tr bgcolor="white">
-<td background="<?php echo createBgSkin($root_path,'tableHeaderbg3.gif'); ?>"><FONT SIZE=-1  FACE="Arial">&nbsp;<?php if ($errorkassetype) echo "<font color=red>"; ?><?php echo $LDBillType ?>:
+<td background="<?php echo createBgSkin($root_path,'tableHeaderbg3.gif'); ?>"><FONT SIZE=-1  FACE="Arial">&nbsp;<?php if (!empty($errorkassetype)) echo "<font color=red>"; ?><?php echo $LDBillType ?>:
 </td>
 <td colspan=2 bgcolor="#eeeeee"><FONT SIZE=-1  FACE="Arial">
 <?php
 if($insurance_classes){
     while($result=$insurance_classes->FetchRow()) {
 ?>
-<input name="insurance_class_nr" type="radio"  value="<?php echo $result['class_nr']; ?>" >
+<input name="insurance_class_nr" type="radio"  value="<?php echo care2x_h($result['class_nr']); ?>" <?php if(($insurance_class_nr ?? '')==$result['class_nr']) echo 'checked'; ?>>
 <?php
         $LD=$result['LD_var'];
-        if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo $result['name'];
+        if(isset(${$LD})&&!empty(${$LD})) echo ${$LD}; else echo care2x_h($result['name']);
         echo '&nbsp;';
 	}
 }
@@ -309,14 +311,14 @@ if($insurance_classes){
 </tr>
 
 <?php
-createTR( 'insurance_nr', $LDInsuranceNr,$insurance_nr);
-createTR( 'insurance_firm_name', $LDInsuranceCo,$insurance_firm_name);
+createTR( 'insurance_nr', $LDInsuranceNr,$insurance_nr ?? '');
+createTR( 'insurance_firm_name', $LDInsuranceCo,$insurance_firm_name ?? '');
 ?>
 
 <?php
 
 //if (!$GLOBAL_CONFIG['patient_care_service_hide'] && $care_ok)
-if (!$GLOBAL_CONFIG['patient_service_care_hide'])
+if (empty($GLOBAL_CONFIG['patient_service_care_hide']))
 {
 ?>
 <tr>
@@ -327,11 +329,11 @@ if (!$GLOBAL_CONFIG['patient_service_care_hide'])
 <option value=""> </option>
 
 <?php
-while($buffer=$care_service->FetchRow())
+while(!empty($care_service) && ($buffer=$care_service->FetchRow()))
 {
    echo '
-	<option value="'.$buffer['class_nr'].'">';
-	if(empty(${$buffer['LD_var']})) echo $buffer['name']; else echo ${$buffer['LD_var']};
+	<option value="'.care2x_h($buffer['class_nr']).'">';
+	if(empty(${$buffer['LD_var']})) echo care2x_h($buffer['name']); else echo ${$buffer['LD_var']};
 	echo '</option>';
 	}
 ?>
@@ -342,7 +344,7 @@ while($buffer=$care_service->FetchRow())
 }
 
 //if (!$GLOBAL_CONFIG['patient_service_room_hide'] && $room_ok)
-if (!$GLOBAL_CONFIG['patient_service_room_hide'])
+if (empty($GLOBAL_CONFIG['patient_service_room_hide']))
 {
 ?>
 <tr>
@@ -352,11 +354,11 @@ if (!$GLOBAL_CONFIG['patient_service_room_hide'])
 <select name="sc_room_class_nr" onFocus="hidecat()">
 <option value="" > </option>
 <?php
-while($buffer=$room_service->FetchRow())
+while(!empty($room_service) && ($buffer=$room_service->FetchRow()))
 {
    echo '
-	<option value="'.$buffer['class_nr'].'">';
-	if(empty(${$buffer['LD_var']})) echo $buffer['name']; else echo ${$buffer['LD_var']};
+	<option value="'.care2x_h($buffer['class_nr']).'">';
+	if(empty(${$buffer['LD_var']})) echo care2x_h($buffer['name']); else echo ${$buffer['LD_var']};
 	echo '</option>';
 	}
 ?>
@@ -367,7 +369,7 @@ while($buffer=$room_service->FetchRow())
 }
 
 //if (!$GLOBAL_CONFIG['patient_service_att_dr_hide'] && $att_dr_ok)
-if (!$GLOBAL_CONFIG['patient_service_att_dr_hide'])
+if (empty($GLOBAL_CONFIG['patient_service_att_dr_hide']))
 {
 ?>
 <tr>
@@ -378,11 +380,11 @@ if (!$GLOBAL_CONFIG['patient_service_att_dr_hide'])
 <option value="" > </option>
 
 <?php
-while($buffer=$att_dr_service->FetchRow())
+while(!empty($att_dr_service) && ($buffer=$att_dr_service->FetchRow()))
 {
    echo '
-	<option value="'.$buffer['class_nr'].'">';
-	if(empty(${$buffer['LD_var']})) echo $buffer['name']; else echo ${$buffer['LD_var']};
+	<option value="'.care2x_h($buffer['class_nr']).'">';
+	if(empty(${$buffer['LD_var']})) echo care2x_h($buffer['name']); else echo ${$buffer['LD_var']};
 	echo '</option>';
 
 }
@@ -398,12 +400,12 @@ while($buffer=$att_dr_service->FetchRow())
 
 </table>
 <p>
-<input type=hidden name="sid" value=<?php echo $sid; ?>>
-<input type=hidden name="lang" value="<?php echo $lang; ?>">
+<input type=hidden name="sid" value="<?php echo care2x_h($sid ?? ''); ?>">
+<input type=hidden name="lang" value="<?php echo care2x_h($lang ?? ''); ?>">
 <input type="hidden" name="mode" value="search">
 <input type="hidden" name="addr_citytown_nr">
 
-<input  type="image" <?php echo createLDImgSrc($root_path,'searchlamp.gif','0') ?> alt="<?php echo $LDSaveData ?>" align="absmiddle">
+<?php echo createCssSubmitButton(care2xLangLabel($root_path,$lang,'actions','LDSearch','Search')); ?>
 
 </form>
 
@@ -432,11 +434,10 @@ while($buffer=$att_dr_service->FetchRow())
 
  --><p>
 <a href="
-<?php if($_COOKIE['ck_login_logged'.$sid]) echo 'startframe.php';
-	else echo 'patient.php';
-	echo URL_APPEND;
+<?php if(function_exists('care2x_session_authenticated') && care2x_session_authenticated()) echo care2x_h($root_path.'main/landing.php'.URL_APPEND);
+	else echo care2x_h('medocs_pass.php'.URL_APPEND);
 ?>
-"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?> alt="<?php echo $LDCancelClose ?>"></a>
+"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancelClose ?? ''))); ?></a>
 </ul>
 <p>
 <hr>

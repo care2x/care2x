@@ -238,8 +238,8 @@ Ba�ka b�l�m ve/veya ameliyathaneye nas�l de�i�tirilir?</b>
  	<b>Ad�m 1: </b>Se�im kutusundan b�l�m� se�iniz 
 				<select name="dept" size=1>
 				<?php
-$Or2Dept=get_meta_tags("../global_conf/resolve_or2ordept.pid");
-					$opabt=get_meta_tags("../global_conf/$lang/op_tag_dept.pid");
+$Or2Dept=file_exists("../global_conf/resolve_or2ordept.pid") ? get_meta_tags("../global_conf/resolve_or2ordept.pid") : array();
+					$opabt=file_exists("../global_conf/$lang/op_tag_dept.pid") ? get_meta_tags("../global_conf/$lang/op_tag_dept.pid") : array();
 
 					foreach($opabt as $x=>$v)
 					{

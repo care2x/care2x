@@ -22,20 +22,27 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 # reset all 2nd level lock cookies
 require($root_path.'include/core/inc_2level_reset.php');
 
-$subtitle=$LDSubTitle[$target];
+$subtitle=$LDSubTitle[$target] ?? '';
 
 # Set default values
 $default_editor_script='modules/news/editor-4plus1-select-art.php';
-$default_start_page='main/startframe.php';
+$default_start_page='main/landing.php';
 $thisfile=basename(__FILE__);
 
 $_SESSION['sess_file_break']=$top_dir.$thisfile;
 
 if(isset($dept_nr) && $dept_nr) $_SESSION['sess_dept_nr']=$dept_nr;
-    else  $dept_nr=$_SESSION['sess_dept_nr'];
+    else  $dept_nr=($_SESSION['sess_dept_nr'] ?? '') ?? 0;
 
 //if(!isset($user_origin)||empty($user_origin)) $user_origin=$_SESSION['sess_user_origin'];
-if(empty($user_origin)) $user_origin=$_SESSION['sess_user_origin'];
+if(empty($user_origin)) $user_origin=($_SESSION['sess_user_origin'] ?? '') ?? '';
+$row=array();
+$title='';
+$breakfile='';
+$rows=0;
+$news_num_stop=4;
+$news_archive=null;
+$news=null;
 # Set the return paths
 
 if(!isset($db) || !$db) include_once($root_path.'include/core/inc_db_makelink.php');
@@ -68,7 +75,7 @@ if($dblink_ok) {
 
 	/* Check the start script as break destination*/
 	if (!empty($_SESSION['sess_path_referer'])){
-		$breakfile=$_SESSION['sess_path_referer'];
+		$breakfile=($_SESSION['sess_path_referer'] ?? '');
 	} elseif(isset($row['module_start_script']) && !empty($row['module_start_script'])){
 		$breakfile =$row['module_start_script'];
 	} else {
@@ -77,8 +84,8 @@ if($dblink_ok) {
 	}
 	$breakfile=$root_path.$breakfile.URL_APPEND;
 	/* Check the title */
-	if(!isset(${$row['LD_var']})||empty(${$row['LD_var']})) {
-		$title=$row['name_formal'];
+	if(empty($row['LD_var'])||!isset(${$row['LD_var']})||empty(${$row['LD_var']})) {
+		$title=$row['name_formal'] ?? '';
 	}else {
 		$title=${$row['LD_var']};
 	}
@@ -107,18 +114,18 @@ if($dblink_ok) {
     $config_type='news_dept_max_display';
     include($root_path.'include/core/inc_get_global_config.php');
 
-    if(!$news_dept_max_display) $news_num_stop=4; // default is 3
+    if(empty($news_dept_max_display)) $news_num_stop=4; // default is 3
         else $news_num_stop=$news_dept_max_display;  // The maximum number of news article to be displayed
 
 	# Now set the sql query for article # 5 or the achived news
 
 	require_once($root_path.'include/care_api_classes/class_news.php');
     $newsobj=new News;
-    $news=&$newsobj->getHeadlinesPreview($dept_nr,$news_num_stop);
+    $news=$newsobj->getHeadlinesPreview($dept_nr,$news_num_stop);
 
 	/* Now get the archived news articles */
 	//echo $dept_nr;
-	$news_archive=&$newsobj->getArchiveList($dept_nr,$news);
+	$news_archive=$newsobj->getArchiveList($dept_nr,$news);
 	$rows=$newsobj->LastRecordCount();
 }
 $returnfile=$breakfile;
@@ -156,7 +163,7 @@ $_SESSION['sess_file_return']=$top_dir.basename(__FILE__);
 $config_type='news_%';
 include($root_path.'include/core/inc_get_global_config.php');
 
-if(!$news_normal_preview_maxlen) $news_normal_preview_maxlen=300;
+if(empty($news_normal_preview_maxlen)) $news_normal_preview_maxlen=300;
 
 /* Load editor functions */
 require_once($root_path.'modules/news/includes/inc_editor_fx.php');
@@ -189,13 +196,13 @@ if($rows) {
 
 	ob_start();
 
-		while($artikel=$news_archive->FetchRow()){
+		while($news_archive && $artikel=$news_archive->FetchRow()){
 
 			echo '<tr bgcolor="#ffffff">'
-				.'<td><a href="'.$readerpath.'&nr='.$artikel['nr'].'&news_type=headline">'.$artikel['title'].'</a></td>'
-				.'<td><a href="'.$readerpath.'&nr='.$artikel['nr'].'&news_type=headline"><img '.createComIcon($root_path,'info.gif','0','',TRUE).' alt="'.$LDClk2Read.'"></a></td>'
-				.'<td>'.$artikel['author'].'</td>'
-				.'<td><nobr>'.formatDate2Local($artikel['publish_date'],$date_format,1).'</nobr></td>'
+				.'<td><a href="'.$readerpath.'&nr='.($artikel['nr'] ?? '').'&news_type=headline">'.($artikel['title'] ?? '').'</a></td>'
+				.'<td><a href="'.$readerpath.'&nr='.($artikel['nr'] ?? '').'&news_type=headline"><img '.createComIcon($root_path,'info.gif','0','',TRUE).' alt="'.$LDClk2Read.'"></a></td>'
+				.'<td>'.($artikel['author'] ?? '').'</td>'
+				.'<td><nobr>'.formatDate2Local(($artikel['publish_date'] ?? ''),$date_format,1).'</nobr></td>'
 				.'</tr>';
 			echo "\r\n";
 		}

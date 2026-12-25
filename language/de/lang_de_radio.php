@@ -82,4 +82,8 @@ $LDImageNotes='Information';
 
 #2004-08-05 EL
 $LDMissingImageFile = 'Missing image file(s)!';
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDClk2Edit='Laborbefund bearbeiten';
+$LDDownload='Herunterladen';
+$LDFileName='Dateiname';
 ?>

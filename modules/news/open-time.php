@@ -14,7 +14,7 @@ error_reporting($ErrorLevel);
 define('LANG_FILE','abteilung.php');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
-$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 
 # Start Smarty templating here
  /**
@@ -64,7 +64,7 @@ $breakfile=$root_path.'main/startframe.php'.URL_APPEND;
 
 $smarty->assign('sOpenTimesRows',$sTemp);
 
-$smarty->assign('sBreakFile','<a href="'.$breakfile.'"><img '.createLDImgSrc($root_path,'back2.gif','0').'  alt="'.$LDBackTxt.'"></a>');
+$smarty->assign('sBreakFile','<a href="'.$breakfile.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDBack','Back'),'').'</a>');
 
 $smarty->assign('sMainBlockIncludeFile','common/opentimes_table.tpl');
 

@@ -26,6 +26,7 @@ $toggle=0;
 
 $append=URL_APPEND."&target=$target&noresize=1&user_origin=$user_origin";
 
+if(!in_array(($target ?? ''),array('chemlabor','baclabor','patho','blood','radio','generic'),true)) $target='chemlabor';
 switch($target)
 {
   case 'chemlabor': $entry_block_bgcolor="#fff3f3";
@@ -66,7 +67,7 @@ $append='&status='.$status.'&target='.$target.'&user_origin='.$user_origin;
 
 # Initialize page�s control variables
 if($mode=='paginate'){
-	$searchkey=$_SESSION['sess_searchkey'];
+	$searchkey=($_SESSION['sess_searchkey'] ?? '');
 	//$searchkey='USE_SESSION_SEARCHKEY';
 	//$mode='search';
 }else{
@@ -78,7 +79,7 @@ if($mode=='paginate'){
 }
 # Paginator object
 require_once($root_path.'include/care_api_classes/class_paginator.php');
-$pagen=new Paginator($pgx,$thisfile,$_SESSION['sess_searchkey'],$root_path);
+$pagen=new Paginator($pgx,$thisfile,($_SESSION['sess_searchkey'] ?? ''),$root_path);
 
 require_once($root_path.'include/care_api_classes/class_globalconfig.php');
 $glob_obj=new GlobalConfig($GLOBAL_CONFIG);
@@ -90,8 +91,7 @@ if(empty($GLOBAL_CONFIG['pagin_patient_search_max_block_rows'])) $pagen->setMaxC
 
 
 if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
-	# Convert other wildcards
-	$searchkey=strtr($searchkey,'*?','%_');
+	# Stage 5: typed %/_/*/? match literally (LIKE escaped+bound).
 	# Save the search keyword for eventual pagination routines
 	if($mode=='search') $_SESSION['sess_searchkey']=$searchkey;
 
@@ -99,13 +99,14 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
 	include_once($root_path.'include/care_api_classes/class_encounter.php');
 	$enc_obj=new Encounter;
 
-	$encounter=& $enc_obj->searchLimitEncounterBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
-	//echo $enc_obj->getLastQuery();
-	# Get the resulting record count
+	$encounter=$enc_obj->searchLimitEncounterBasicInfo($searchkey,$pagen->MaxCount(),$pgx,$oitem,$odir);
+		# Get the resulting record count
 	$linecount=$enc_obj->LastRecordCount();
 	if($linecount==1&&$mode=='search'){
 		$row=$encounter->FetchRow();
-		header("location:".$root_path."modules/nursing/nursing-station-patientdaten-doconsil-".$target.".php".URL_REDIRECT_APPEND."&pn=".$row['encounter_nr']."&edit=1&status=".$status."&target=".$target."&user_origin=".$user_origin."&noresize=1&mode=");
+		# Stage 6: $target is request data in the redirect path segment; allowlist the doconsil forms.
+		$care2x_doconsil=in_array($target,array('baclabor','chemlabor','generic','patho','radio','blood'),true) ? $target : 'generic';
+		header("location:".care2x_safe_redirect($root_path."modules/nursing/nursing-station-patientdaten-doconsil-".$care2x_doconsil.".php".URL_REDIRECT_APPEND."&pn=".rawurlencode((string)$row['encounter_nr'])."&edit=1&status=".rawurlencode((string)$status)."&target=".rawurlencode((string)$care2x_doconsil)."&user_origin=".rawurlencode((string)$user_origin)."&noresize=1&mode=",$thisfile.URL_REDIRECT_APPEND));
 		exit;
 	}
 	//$linecount=$address_obj->LastRecordCount();
@@ -144,7 +145,7 @@ if(($mode=='search'||$mode=='paginate')&&!empty($searchkey)){
  $smarty->assign('pbHelp',"javascript:gethelp('request_search.php')");
 
  # href for close button
- if($_COOKIE["ck_login_logged".$sid]) $smarty->assign('breakfile',$root_path.'main/startframe.php'.URL_APPEND);
+ if(($_COOKIE["ck_login_logged".$sid] ?? '')) $smarty->assign('breakfile',$root_path.'main/landing.php'.URL_APPEND);
 	else  $smarty->assign('breakfile',$breakfile);
 
  # Window bar title
@@ -159,13 +160,13 @@ $smarty->assign('sOnLoadJs','onLoad="document.searchform.searchkey.select()"');
 ?>
 
 <ul>
-<FONT  class="prompt"><?php echo $LDTestRequestFor.$LDTestType[$target] ?></font>
+<FONT  class="prompt"><?php echo $LDTestRequestFor.($LDTestType[$target] ?? '') ?></font>
 <table width=90% border=0 cellpadding="0" cellspacing="0">
-<tr bgcolor="<?php echo $entry_block_bgcolor ?>" >
+<tr bgcolor="<?php echo care2x_h($entry_block_bgcolor) ?>" >
 <td ><p><br>
 <ul>
 
-		 <table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+		 <table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
      <tr>
        <td>
 	   <?php
@@ -179,14 +180,16 @@ $smarty->assign('sOnLoadJs','onLoad="document.searchform.searchkey.select()"');
    </table>
 
 <p>
-<a href="<?php	echo $breakfile; ?>"><img <?php echo createLDImgSrc($root_path,'cancel.gif','0') ?>></a>
+<a href="<?php	echo $breakfile; ?>"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
 <p>
 
 <?php
 //echo $mode;
-if ($linecount) echo '<hr width=80% align=left>'.str_replace("~nr~",$totalcount,$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';
+$linecount = $linecount ?? '';
+if ($linecount) echo '<hr width=80% align=left>'.str_replace("~nr~",care2x_h($totalcount),$LDSearchFound).' '.$LDShowing.' '.$pagen->BlockStartNr().' '.$LDTo.' '.$pagen->BlockEndNr().'.';
 		else echo str_replace('~nr~','0',$LDSearchFound);
-if ($enc_obj->record_count) {
+$enc_obj = $enc_obj ?? '';
+if (is_object($enc_obj) && $enc_obj->record_count) {
 	# Preload  common icon images
 	$img_male=createComIcon($root_path,'spm.gif','0','',TRUE);
 	$img_female=createComIcon($root_path,'spf.gif','0','',TRUE);
@@ -221,7 +224,7 @@ if ($enc_obj->record_count) {
 							<tr class=";
 						if($toggle) { echo '"wardlistrow1">'; $toggle=0;} else {echo '"wardlistrow2">'; $toggle=1;};
 						echo"<td>";
-						echo "&nbsp;".$full_en;
+						echo "&nbsp;".care2x_h($full_en);
                         echo '&nbsp;</td><td>';
 
 						switch($row['sex']){
@@ -231,28 +234,28 @@ if ($enc_obj->record_count) {
 						}
 
 						echo'</td><td>';
-						echo "&nbsp;".ucfirst($row['name_last']);
+						echo "&nbsp;".care2x_h(ucfirst($row['name_last']));
                         echo "</td>";
 						echo"<td>";
-						echo "&nbsp;".ucfirst($row['name_first']);
+						echo "&nbsp;".care2x_h(ucfirst($row['name_first']));
                         echo "</td>";
 						echo"<td>";
-						echo "&nbsp;".formatDate2Local($row['date_birth'],$date_format);
+						echo "&nbsp;".care2x_h(formatDate2Local($row['date_birth'],$date_format));
                         echo "</td>";
 						echo"<td>";
-						echo "&nbsp;".$row['addr_zip'];
+						echo "&nbsp;".care2x_h($row['addr_zip']);
                         echo "</td>";
 
-					    if($_COOKIE[$local_user.$sid]) echo '
+					    if(($_COOKIE[$local_user.$sid] ?? '')) echo '
 						<td>&nbsp;';
 						echo "
-							<a href=\"".$root_path."modules/nursing/nursing-station-patientdaten-doconsil-".$target.".php".URL_APPEND."&pn=".$row['encounter_nr']."&edit=1&status=".$status."&target=".$target."&user_origin=".$user_origin."&noresize=1&mode=\">";
+							<a href=\"".$root_path."modules/nursing/nursing-station-patientdaten-doconsil-".care2x_h($target).".php".URL_APPEND."&pn=".care2x_h(rawurlencode((string)($row['encounter_nr'])))."&edit=1&status=".care2x_h(rawurlencode((string)($status)))."&target=".care2x_h(rawurlencode((string)($target)))."&user_origin=".care2x_h(rawurlencode((string)($user_origin)))."&noresize=1&mode=\">";
 						echo '
-							<img '.createLDImgSrc($root_path,'ok_small.gif','0').' alt="'.$LDTestThisPatient.'"></a>&nbsp;';
+							'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDOk','OK'),'',array('title'=>($LDTestThisPatient ?? ''))).'</a>&nbsp;';
 
                        if(!file_exists($root_path."cache/barcodes/en_".$full_en.".png"))
 	      		       {
-			               echo "<img src='".$root_path."classes/barcode/image.php?code=".$full_en."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
+			               echo "<img src='".$root_path."classes/barcode/image.php?code=".care2x_h(rawurlencode((string)($full_en)))."&style=68&type=I25&width=180&height=50&xres=2&font=5&label=2&form_file=en' border=0 width=0 height=0>";
 		               }
 						echo '</td></tr>';
 
@@ -266,7 +269,7 @@ if ($enc_obj->record_count) {
 					if($linecount>$pagen->MaxCount())
 					{
 ?>
-		 <table border=0 cellpadding=10 bgcolor="<?php echo $entry_border_bgcolor ?>">
+		 <table border=0 cellpadding=10 bgcolor="<?php echo care2x_h($entry_border_bgcolor) ?>">
      <tr>
        <td>
 	   <?php

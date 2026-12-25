@@ -47,7 +47,7 @@ require($root_path.'include/core/inc_passcheck_internchk.php');
 if ($pass=='check')
 	include($root_path.'include/core/inc_passcheck.php');
 
-$errbuf=$title;
+$errbuf=($title ?? '');
 
 $minimal=1;
 require($root_path.'include/core/inc_passcheck_head.php');
@@ -60,13 +60,13 @@ require($root_path.'include/core/inc_passcheck_head.php');
 <p>
 <FONT    SIZE=-1  FACE="Arial">
 <img src="../../gui/img/common/default/tools.gif" border=0 width=48 height=48>
-<FONT  COLOR="<?php echo $cfg[top_txtcolor] ?>"  SIZE=5  FACE="verdana"> <b> <?php echo $title; ?></b></font>
+<FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=5  FACE="verdana"> <b> <?php echo $title; ?></b></font>
 <p>
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 
 <?php require($root_path.'include/core/inc_passcheck_mask.php') ?>
 <!--
-<FONT  COLOR="<?php echo $cfg[body_txtcolor] ?>"  SIZE=2  FACE="arial,verdana">
+<FONT  COLOR="<?php echo $cfg['body_txtcolor'] ?>"  SIZE=2  FACE="arial,verdana">
 <p>
 <img <?php echo createComIcon($root_path,'small_help.gif','0') ?>> <a href="<?php echo $root_path ?>main/ucons.php<?php echo "?lang=$lang" ?>"><?php echo "$LDIntro2 $title"; ?></a><br>
 <img <?php echo createComIcon($root_path,'small_help.gif','0') ?>> <a href="<?php echo $root_path ?>main/ucons.php<?php echo "?lang=$lang" ?>"><?php echo "$LDWhat2Do $title"; ?>?</a><br>

@@ -118,7 +118,7 @@ if(isset($origin) && $origin=='pass')
 {
 ?>
 <form action="patient_register.php" method=post>
-<input type=submit value="<?php echo $LDNewForm ?>">
+<?php echo createCssSubmitButton($LDNewForm); ?>
 <input type=hidden name="sid" value="<?php echo $sid; ?>">
 <input type=hidden name="lang" value="<?php echo $lang; ?>">
 </form>

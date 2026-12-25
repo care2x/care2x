@@ -24,7 +24,7 @@ if($mode=="preview4saved") $sReturn = $returnfile; else $sReturn = $breakfile;
 /* Set the return file to this file*/
 //$_SESSION['sess_file_return']=basename(__FILE__);
 /* get the title = name of department */
-$title=$_SESSION['sess_title'];
+$title=($_SESSION['sess_title'] ?? '');
 
 /* Get the news article */
 require('includes/inc_news_get_one.php');

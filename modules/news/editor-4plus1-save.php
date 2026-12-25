@@ -16,7 +16,7 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 $fileforward='editor-4plus1-read.php';
 
-$dept_nr=$_SESSION['sess_dept_nr'];
+$dept_nr=($_SESSION['sess_dept_nr'] ?? '');
 
 if(($artnum)&&($mode=='save'))
 {

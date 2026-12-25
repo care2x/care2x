@@ -1,0 +1,42 @@
+<?php
+$LDPlsFindPersonFirst='Encontre a pessoa primeiro';
+$LDSearchPersonell='Buscar um funcionário';
+$LDPersonRegister='Cadastro de pessoa';
+$LDShortID='ID curto';
+$LDJobNr='Nº do cargo';
+$LDJobFunction='Função do cargo';
+$LDDateJoin='Data de admissão';
+$LDDateExit='Data de saída';
+$LDContractClass='Tipo de contrato';
+$LDContractStart='Início do contrato';
+$LDContractEnd='Fim do contrato';
+$LDPayClass='Categoria salarial';
+$LDPaySubClass='Subcategoria salarial';
+$LDLocalPremiumID='Categoria de bônus local';
+$LDTaxAccountNr='Nº da conta fiscal';
+$LDInternalRevenueCode='Código interno da receita';
+$LDNrWorkDay='Nº de dias úteis';
+$LDNrWeekHour='Nº de horas semanais';
+$LDNrVacationDay='Nº de dias de férias';
+$LDMultipleEmployer='Empregos múltiplos?';
+$LDPersonellNr='Nº do funcionário';
+$LDPersonCurrentlyEmployed='A pessoa está atualmente empregada';
+$LDRecordedBy='Registrado por';
+$LDNrDependent='Nº de dependentes';
+$LDPersonellData='Dados do funcionário';
+$LDEnterNewEmployment='Inserir dados de novo funcionário';
+$LDRegNewPerson='Cadastrar dados básicos de nova pessoa';
+$LDFindPersonell='Encontrar um funcionário';
+$LDPersonalID='ID pessoal';
+$LDAssignDoctorDept='Atribuir como MÉDICO a um departamento';
+$LDAssignNurseDept='Atribuir como ENFERMEIRO a um departamento';
+$LDAddPhoneInfo='Adicionar informações de telefone/bip';
+$LDOptions4Employee='Opções para este funcionário';
+$LDPayrollOptions='Opções de folha de pagamento';
+$LDLegalDocuments='Documentos legais';
+$LDShowPersonalData='Mostrar dados pessoais';
+/* 2003-05-17 EL */
+$LDEnterEmployeeSearchKey='Digite a palavra-chave de busca: por exemplo, nº do funcionário, nome ou sobrenome.';
+$LDPersonnelManagement='Gestão de pessoal';
+$LDNewEmployee='Novo funcionário';
+?>

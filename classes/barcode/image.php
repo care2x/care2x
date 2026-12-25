@@ -145,6 +145,7 @@ if ($obj) {
 				$prepend = 'pn_' ;
 		}
 		
+		if(!is_dir('../../cache/barcodes')) @mkdir('../../cache/barcodes',0777,true);
 		$obj->FlushObject2File ( $prepend ) ;
 		
 		/* Copy the temporary file to the correct patient number */

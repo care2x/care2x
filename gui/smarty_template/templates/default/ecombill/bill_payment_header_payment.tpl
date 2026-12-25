@@ -18,8 +18,8 @@
 				<input type="checkbox" name="C7" id="C7" value="ON" />
 			</td>				
 			<td align="left">
-				 <label for="cdno">{{$LDCardNumber}}</label>
-				<input type="text" name="cdno" id="cdno" size="12" />
+				 <label for="card_last4">{{$LDCardNumber}}</label>
+				<input type="text" name="card_last4" id="card_last4" size="4" maxlength="4" inputmode="numeric" autocomplete="off" />
 			</td>				
 			<td align="left">
 				<label for="amtcc">{{$LDAmount}}</label>
@@ -32,13 +32,13 @@
 			</td>
 			<td align="left">
 				<label for="V5">Mastercard</label>
-				<input type="radio" checked="checked" name="R1" value="V5" id="V5"/>
+				<input type="radio" checked="checked" name="R1" value="Mastercard" id="V5"/>
 				<label for="V6">Visa</label>
-				<input type="radio" name="R1" value="V6" id="V6"/>							
+				<input type="radio" name="R1" value="Visa" id="V6"/>							
 			</td>
 			<td align="left">
 				<label for="V7">American Express</label>
-				<input type="radio" name="R1" value="V7" id="V7"/>				
+				<input type="radio" name="R1" value="American Express" id="V7"/>				
 			</td>
 		</tr>
 		<tr bgcolor="#eeeeee">		

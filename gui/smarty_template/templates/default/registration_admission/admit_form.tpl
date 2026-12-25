@@ -4,14 +4,14 @@
 {{* - /modules/registration_admission/aufnahme_daten_zeigen.php *}}
 
 	{{if $bSetAsForm}}
-	<form method="post" action="{{$thisfile}}" name="aufnahmeform" onSubmit="return chkform(this)"  ENCTYPE="multipart/form-data">
+	<form method="post" action="{{$thisfile|h}}" name="aufnahmeform" onSubmit="return chkform(this)"  ENCTYPE="multipart/form-data">
 	{{/if}}
 
 		<table border="0" cellspacing=1 cellpadding=0 width="100%">
 
 		{{if $error}}
 				<tr>
-					<td colspan=4 class="warnprompt">
+					<td colspan=2 class="warnprompt">
 						<center>
 						{{$sMascotImg}}
 						{{$LDError}}
@@ -22,7 +22,7 @@
 
 		{{if $is_discharged}}
 				<tr>
-					<td bgcolor="red" colspan="3">
+					<td bgcolor="red" colspan="2">
 						&nbsp;
 						{{$sWarnIcon}}
 						<font color="#ffffff">
@@ -35,20 +35,18 @@
 		{{/if}}
 
 				<tr>
+					<td colspan="2" align="center" class="photo_id care2x-photo-above">
+						{{$img_source}}
+						{{if $sFileBrowserInput}}<br>{{$sFileBrowserInput}}{{/if}}
+					</td>
+				</tr>
+
+				<tr>
 					<td  class="adm_item">
 						{{$LDCaseNr}}
 					</td>
 					<td class="adm_input">
 						{{$encounter_nr}}
-						<br>
-						{{$sEncBarcode}} {{$sHiddenBarcode}}
-					</td>
-					<td {{$sRowSpan}} align="center" class="photo_id">
-						{{$img_source}}
-						<!--  gjergji -->
-						<br>
-						{{$sFileBrowserInput}}
-						<!--  end : gjergji -->
 					</td>
 				</tr>
 
@@ -75,7 +73,7 @@
 						{{$LDTitle}}:
 					</td>
 					<td class="adm_input">
-						{{$title}}
+						{{$title|h}}
 					</td>
 				</tr>
 
@@ -84,7 +82,7 @@
 						{{$LDLastName}}:
 					</td>
 					<td bgcolor="#ffffee" class="vi_data"><b>
-						{{$name_last}}</b>
+						{{$name_last|h}}</b>
 					</td>
 				</tr>
 
@@ -93,7 +91,7 @@
 						{{$LDFirstName}}:
 					</td>
 					<td bgcolor="#ffffee" class="vi_data">
-						{{$name_first}} &nbsp; {{$sCrossImg}}
+						{{$name_first|h}} &nbsp; {{$sCrossImg}}
 					</td>
 				</tr>
 
@@ -103,7 +101,7 @@
 						{{$LDName2}}:
 					</td>
 					<td bgcolor="#ffffee">
-						{{$name_2}}
+						{{$name_2|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -114,7 +112,7 @@
 						{{$LDName3}}:
 					</td>
 					<td bgcolor="#ffffee">
-						{{$name_3}}
+						{{$name_3|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -125,7 +123,7 @@
 						{{$LDNameMid}}:
 					</td>
 					<td bgcolor="#ffffee">
-						{{$name_middle}}
+						{{$name_middle|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -137,8 +135,14 @@
 					<td bgcolor="#ffffee" class="vi_data">
 						{{$sBdayDate}} &nbsp; {{$sCrossImg}} &nbsp; <font color="black">{{$sDeathDate}}</font>
 					</td>
-					<td bgcolor="#ffffee">
-						{{$LDSex}}: {{$sSexType}}
+				</tr>
+
+				<tr>
+					<td class="adm_item">
+						{{$LDSex}}:
+					</td>
+					<td class="adm_input">
+						{{$sSexType}}
 					</td>
 				</tr>
 
@@ -147,8 +151,8 @@
 					<td class="adm_item">
 						{{$LDBloodGroup}}:
 					</td>
-					<td class="adm_input" colspan=2>&nbsp;
-						{{$blood_group}}
+					<td class="adm_input">&nbsp;
+						{{$blood_group|h}}
 					</td>
 				</tr>
 			{{/if}}
@@ -157,10 +161,10 @@
 					<td class="adm_item">
 						{{$LDAddress}}:
 					</td>
-					<td colspan=2 class="adm_input">
-						{{$addr_str}}  {{$addr_str_nr}}
+					<td class="adm_input">
+						{{$addr_str|h}}  {{$addr_str_nr|h}}
 						<br>
-						{{$addr_zip}} {{$addr_citytown_name}}
+						{{$addr_zip|h}} {{$addr_citytown_name|h}}
 					</td>
 				</tr>
 
@@ -171,6 +175,9 @@
 					<td class="adm_input">
 						{{$sAdmitShowTypeInput}}
 					</td>
+				</tr>
+				<tr>
+					<td class="adm_item"></td>
 					<td class="adm_input">
 					{{if $LDShowTriageData}}
 						<span class="triageWhite">{{$sAdmitTriageWhite}}</span>
@@ -179,10 +186,10 @@
 						<span class="triageRed">{{$sAdmitTriageRed}}</span>
 						{{$sAdmitTriage}}
 					{{else}}
-						<label class="triageWhite"><input type = 'radio' name ='triage' value='white'>{{$sAdmitTriageWhite}}</label>
-						<label class="triageGreen"><input type = 'radio' name ='triage' value='green'>{{$sAdmitTriageGreen}}</label>
-						<label class="triageYellow"><input type = 'radio' name ='triage' value='yellow'>{{$sAdmitTriageYellow}}</label>
-						<label class="triageRed"><input type = 'radio' name ='triage' value='red'>{{$sAdmitTriageRed}}</label>
+						<label class="triageWhite"><input type = 'radio' name ='triage' value='white'{{if $sAdmitTriageChecked=='white'}} checked{{/if}}>{{$sAdmitTriageWhite}}</label>
+						<label class="triageGreen"><input type = 'radio' name ='triage' value='green'{{if $sAdmitTriageChecked=='green'}} checked{{/if}}>{{$sAdmitTriageGreen}}</label>
+						<label class="triageYellow"><input type = 'radio' name ='triage' value='yellow'{{if $sAdmitTriageChecked=='yellow'}} checked{{/if}}>{{$sAdmitTriageYellow}}</label>
+						<label class="triageRed"><input type = 'radio' name ='triage' value='red'{{if $sAdmitTriageChecked=='red'}} checked{{/if}}>{{$sAdmitTriageRed}}</label>
 					{{/if}}
 					</td>
 				</tr>
@@ -190,7 +197,7 @@
 					<td class="adm_item">
 						<font color="red">{{$LDAdmitClass}}</font>:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$sAdmitClassInput}}
 					</td>
 				</tr>
@@ -199,7 +206,7 @@
 					<td class="adm_item">
 						<font color="red">{{$LDWard}}</font>:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$sWardInput}}
 					</td>
 				</tr>
@@ -210,7 +217,7 @@
 					<td class="adm_item">
 						<font color="red">{{$LDDepartment}}</font>:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$sDeptInput}}
 					</td>
 				</tr>
@@ -220,7 +227,7 @@
 					<td class="adm_item">
 						{{$LDDiagnosis}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$referrer_diagnosis}}
 					</td>
 				</tr>
@@ -228,7 +235,7 @@
 					<td class="adm_item">
 						{{$LDRecBy}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$referrer_dr}}
 					</td>
 				</tr>
@@ -236,7 +243,7 @@
 					<td class="adm_item">
 						{{$LDTherapy}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$referrer_recom_therapy}}
 					</td>
 				</tr>
@@ -244,7 +251,7 @@
 					<td class="adm_item">
 						{{$LDSpecials}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$referrer_notes}}
 					</td>
 				</tr>
@@ -255,7 +262,7 @@
 					<td class="adm_item">
 						{{$LDBillType}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$sBillTypeInput}}
 					</td>
 				</tr>
@@ -265,7 +272,7 @@
 					<td class="adm_item">
 						{{$LDInsuranceNr}}
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$insurance_nr}}
 					</td>
 				</tr>
@@ -273,7 +280,7 @@
 					<td class="adm_item">
 						{{$LDInsuranceCo}}
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$insurance_firm_name}}
 					</td>
 				</tr>
@@ -283,7 +290,7 @@
 					<td class="adm_item">
 						{{$LDCareServiceClass}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$sCareServiceInput}} {{$LDFrom}} {{$sCSFromInput}} {{$LDTo}} {{$sCSToInput}} {{$sCSHidden}}
 					</td>
 				</tr>
@@ -294,7 +301,7 @@
 					<td class="adm_item">
 						{{$LDRoomServiceClass}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$sCareRoomInput}} {{$LDFrom}} {{$sRSFromInput}} {{$LDTo}} {{$sRSToInput}} {{$sRSHidden}}
 					</td>
 				</tr>
@@ -305,7 +312,7 @@
 					<td class="adm_item">
 						{{$LDAttDrServiceClass}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$sCareDrInput}} {{$LDFrom}} {{$sDSFromInput}} {{$LDTo}} {{$sDSToInput}} {{$sDSHidden}}
 					</td>
 				</tr>
@@ -316,7 +323,7 @@
 					<td class="adm_item">
 						{{$LDAdmitBillItem}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$sAdmitBillItem}} {{$sBIFromInput}} {{$sBIHidden}}
 					</td>
 				</tr>
@@ -327,7 +334,7 @@
 					<td class="adm_item">
 						{{$LDAdmitDoctorRefered}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$sAdmitDoctorRefered}} {{$sRefDrFromInput}} {{$sRefDrHidden}}
 					</td>
 				</tr>
@@ -337,7 +344,7 @@
 					<td class="adm_item">
 						{{$LDAdmitBy}}:
 					</td>
-					<td colspan=2 class="adm_input">
+					<td class="adm_input">
 						{{$encoder}}
 					</td>
 				</tr>
@@ -345,7 +352,7 @@
 				{{$sHiddenInputs}}
 
 				<tr>
-					<td colspan="3">
+					<td colspan="2">
 						&nbsp;
 					</td>
 				</tr>
@@ -354,10 +361,7 @@
 						{{$pbSave}}
 					</td>
 					<td align="right">
-						{{$pbRefresh}} {{$pbRegData}}
-					</td>
-					<td align="right">
-						{{$pbCancel}}
+						{{$pbRefresh}} {{$pbRegData}} {{$pbCancel}}
 					</td>
 				</tr>
 

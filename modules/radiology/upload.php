@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'admit'); // Stage 3 guard
 error_reporting($ErrorLevel);
 /**
 * CARE2X Integrated Hospital Information System Deployment 2.1 - 2004-10-02
@@ -15,7 +16,7 @@ define('FILE_DISCRIM','.dcm'); # define here the file discrimator string
 
 $thisfile=basename(__FILE__);
 
-$returnfile=$_SESSION['sess_file_return'];
+$returnfile=($_SESSION['sess_file_return'] ?? '');
 
 ///$db->debug=1;
 
@@ -26,7 +27,7 @@ require_once($root_path.'include/care_api_classes/class_image.php');
 $img=new Image();
 
 
-if(!isset($mode)){
+if(empty($mode)){
 	$mode='new';
 } elseif(($mode=='create'||$mode=='update') && $maxpic) {
 
@@ -46,13 +47,13 @@ if(!isset($mode)){
 				//$data['mime_type']=$picext;
 				# Hard code image type to "dicom"
 				$data=array('pid'=>$pid,
-									'encounter_nr'=>$_POST['encounter_nr'],
-									'doc_ref_ids'=>$_POST['doc_ref_ids'],
+									'encounter_nr'=>($_POST['encounter_nr'] ?? ''),
+									'doc_ref_ids'=>($_POST['doc_ref_ids'] ?? ''),
 									'img_type'=>'dicom',
-									'notes'=>$_POST['notes'],
+									'notes'=>($_POST['notes'] ?? ''),
 									'upload_date'=>date('Y-m-d'),
-									'history'=>"Upload ".date('Y-m-d H:i:s')." ".$_SESSION['sess_user_name']."\n",
-									'create_id'=>$_SESSION['sess_user_name'],
+									'history'=>"Upload ".date('Y-m-d H:i:s')." ".($_SESSION['sess_user_name'] ?? '')."\n",
+									'create_id'=>($_SESSION['sess_user_name'] ?? ''),
 									'create_time'=>date('YmdHis'));
 
 				# Save data into the database
@@ -75,7 +76,9 @@ if(!isset($mode)){
 					# to simplify sorting of the filenames according to order of upload
 					$prep=1000+$icount;
 
-					$picfilename=$prep.'_'.$_FILES[$picfile]['name'];
+					# Server-generated name; the order prefix keeps the
+					# directory listing in upload order.
+					$picfilename=$prep.'_'.bin2hex(random_bytes(8)).'.dcm';
 
 		      		//echo $_FILES[$picfile]['name'].' <img '.createComIcon($root_path,'fwd.gif','0','absmiddle').'> ';
 					# Echo for debugging
@@ -150,7 +153,7 @@ $page_title=$LDUploadDicom;
 
 if($mode=='show'&&$nr) {
 	$imgpath=$root_path.$dicom_img_localpath.$pid."/$nr";
-	$files=&$img->FilesListArray($imgpath,FILE_DISCRIM);
+	$files=$img->FilesListArray($imgpath,FILE_DISCRIM);
 	$rows=$img->LastRecordCount();
 }
 
@@ -160,7 +163,7 @@ if(!isset($maxpic)||!$maxpic||!is_numeric($maxpic)||$maxpic<0) $maxpic=4;
 # Prepare some parameters based on selected dicom viewer module
 $pop_only=false;
 
-switch($_SESSION['sess_dicom_viewer']){
+switch(($_SESSION['sess_dicom_viewer'] ?? '') ?? 'nagoyatech'){
 	case 'raimjava':
 			$pop_only=true;
 			break;

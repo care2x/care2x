@@ -1,0 +1,271 @@
+# Care2X help wiki — recovered from the Wayback Machine
+
+Recovered historical documentation from the old Care2X help wiki (Wikicare, wiki.care2x.org and earlier care2x.org/wiki), which went offline around 2017. Pages were recovered 2026-12-12 from Wayback Machine snapshots (mostly 2011–2015 captures; content mostly last edited ~2010). **Dated material** — requirements/installation details in particular predate PHP 8 and need updating before use as current docs.
+
+Pages recovered: 251. Failed: 0.
+
+## Manuals & guides
+
+- [Administrator's Manual](administrators-manual.md) — snapshot 2015-02-14, original: http://wiki.care2x.org:80/index.php?title=Administrator%27s_Manual
+- [Clinic main page Outpatients list](clinic-main-page-outpatients-list.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Clinic_main_page_Outpatients_list
+- [Current events](current-events.md) — snapshot 2007-04-25, original: http://www.care2x.org:80/wiki/index.php/Current_events
+- [Developer's Manual](developers-manual.md) — snapshot 2015-02-14, original: http://wiki.care2x.org:80/index.php?title=Developer%27s_Manual
+- [Installation Guide](installation-guide.md) — snapshot 2013-11-24, original: http://wiki.care2x.org:80/index.php/Installation_Guide
+- [Installation Guides](installation-guides.md) — snapshot 2015-02-14, original: http://wiki.care2x.org:80/index.php?title=Installation_Guides
+- [Main Page](main-page.md) — snapshot 2015-12-10, original: http://wiki.care2x.org:80/index.php?title=Main_Page
+- [News](news.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/News
+- [Principles, Policies and Guidelines](principles-policies-and-guidelines.md) — snapshot 2015-02-14, original: http://wiki.care2x.org:80/index.php?title=Principles,_Policies_and_Guidelines
+- [Private installations of individuals and institutions](private-installations-of-individuals-and-institutions.md) — snapshot 2010-11-10, original: http://wiki.care2x.org:80/index.php/Private_installations_of_individuals_and_institutions
+- [System Requirements](system-requirements.md) — snapshot 2013-07-29, original: http://wiki.care2x.org:80/index.php/System_Requirements
+- [Technical Manual](technical-manual.md) — snapshot 2015-02-14, original: http://wiki.care2x.org:80/index.php?title=Technical_Manual
+- [User's Manual](users-manual.md) — snapshot 2015-02-14, original: http://wiki.care2x.org:80/index.php?title=User%27s_Manual
+- [Ward main page](ward-main-page.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Ward_main_page
+- [What's New?](whats-new.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/What%27s_New%3F
+- [Who is doing what?](who-is-doing-what.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/Who_is_doing_what%3F
+
+## Clinical & user topics
+
+- [Adding new EMR type](adding-new-emr-type.md) — snapshot 2007-05-18, original: http://www.care2x.org:80/wiki/index.php/Adding_new_EMR_type
+- [Addresses](addresses.md) — snapshot 2012-11-26, original: http://wiki.care2x.org:80/index.php/Addresses
+- [Admission](admission.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Admission
+- [Admission data](admission-data.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Admission_data
+- [Admission options](admission-options.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Admission_options
+- [Admit a client to a ward](admit-a-client-to-a-ward.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Admit_a_client_to_a_ward
+- [Admitting a patient](admitting-a-patient.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Admitting_a_patient
+- [Allergies](allergies.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Allergies
+- [Ambulatory](ambulatory.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Ambulatory
+- [Anticoagulant medication](anticoagulant-medication.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Anticoagulant_medication
+- [Appointments](appointments.md) — snapshot 2012-11-26, original: http://wiki.care2x.org:80/index.php/Appointments
+- [Billing](billing.md) — snapshot 2013-05-22, original: http://wiki.care2x.org:80/index.php/Billing
+- [Birth details entry form](birth-details-entry-form.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Birth_details_entry_form
+- [Care2x-R-Kiosk Firefox extension](care2x-r-kiosk-firefox-extension.md) — snapshot 2011-02-15, original: http://wiki.care2x.org:80/index.php/Care2x-R-Kiosk_Firefox_extension
+- [Chemical lab results display](chemical-lab-results-display.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Chemical_lab_results_display
+- [Chemical lab results graph](chemical-lab-results-graph.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Chemical_lab_results_graph
+- [Clinic quick info](clinic-quick-info.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Clinic_quick_info
+- [Create new DRG group](create-new-drg-group.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Create_new_DRG_group
+- [Creating hospital service item](creating-hospital-service-item.md) — snapshot 2011-01-02, original: http://wiki.care2x.org:80/index.php/Creating_hospital_service_item
+- [Creating laboratory test item](creating-laboratory-test-item.md) — snapshot 2010-12-09, original: http://wiki.care2x.org:80/index.php/Creating_laboratory_test_item
+- [Daily anticoagulant administration notes](daily-anticoagulant-administration-notes.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Daily_anticoagulant_administration_notes
+- [Daily diet or nutrition plan](daily-diet-or-nutrition-plan.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Daily_diet_or_nutrition_plan
+- [Daily IV notes](daily-iv-notes.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Daily_IV_notes
+- [Daily medicine dosage & administration notes](daily-medicine-dosage-and-administration-notes.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Daily_medicine_dosage_&_administration_notes
+- [Daily notes, diagnostic reports, daily short orders](daily-notes-diagnostic-reports-daily-short-orders.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Daily_notes,_diagnostic_reports,_daily_short_orders
+- [Diagnoses & therapies](diagnoses-and-therapies.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Diagnoses_&_therapies
+- [Diagnoses, Procedures & DRG](diagnoses-procedures-and-drg.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Diagnoses,_Procedures_%26_DRG
+- [Discharge a client](discharge-a-client.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Discharge_a_client
+- [Display a ward's occupancy list](display-a-wards-occupancy-list.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Display_a_ward's_occupancy_list
+- [Display newly created group information](display-newly-created-group-information.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Display_newly_created_group_information
+- [Display reports and test results](display-reports-and-test-results.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Display_reports_and_test_results
+- [Duty Plan Management - Doctors](duty-plan-management-doctors.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Duty_Plan_Management_-_Doctors
+- [Duty Plan Management - Nurses](duty-plan-management-nurses.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Duty_Plan_Management_-_Nurses
+- [EMR](emr.md) — snapshot 2013-05-16, original: http://wiki.care2x.org:80/index.php/EMR
+- [Enter intra-ward notes about a client](enter-intra-ward-notes-about-a-client.md) — snapshot 2011-04-03, original: http://wiki.care2x.org:80/index.php/Enter_intra-ward_notes_about_a_client
+- [Enter temperature & blood pressure values](enter-temperature-and-blood-pressure-values.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Enter_temperature_&_blood_pressure_values
+- [Extra diagnoses & therapies](extra-diagnoses-and-therapies.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Extra_diagnoses_&_therapies
+- [Extra notes, LOT, charge, serial numbers, etc.](extra-notes-lot-charge-serial-numbers-etc.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Extra_notes,_LOT,_charge,_serial_numbers,_etc.
+- [Generic form (new entry)](generic-form-new-entry.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Generic_form_(new_entry)
+- [How to add pharmaceutical products into the databank?](how-to-add-pharmaceutical-products-into-the-databank.md) — snapshot 2007-01-21, original: http://www.care2x.org:80/wiki/index.php/How_to_add_pharmaceutical_products_into_the_databank%3F
+- [How to add products into the databank?](how-to-add-products-into-the-databank.md) — snapshot 2007-01-21, original: http://www.care2x.org:80/wiki/index.php/How_to_add_products_into_the_databank%3F
+- [ICD/ICPM](icd-icpm.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/ICD/ICPM
+- [Insurance](insurance.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Insurance
+- [Kaloyan Raev](kaloyan-raev.md) — snapshot 2007-05-20, original: http://www.care2x.org:80/wiki/index.php/Kaloyan_Raev
+- [Main](main.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Main
+- [Main menu](main-menu.md) — snapshot 2012-11-19, original: http://wiki.care2x.org:80/index.php/Main_menu
+- [Measurement](measurement.md) — snapshot 2012-07-19, original: http://wiki.care2x.org:80/index.php/Measurement
+- [Medical](medical.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Medical
+- [Medical Depot](medical-depot.md) — snapshot 2013-05-22, original: http://wiki.care2x.org:80/index.php/Medical_Depot
+- [Medocs new entry form](medocs-new-entry-form.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Medocs_new_entry_form
+- [Medocs show data](medocs-show-data.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Medocs_show_data
+- [Neonatal classification](neonatal-classification.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Neonatal_classification
+- [Netscape/7.0](netscape-7-0.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/Netscape/7.0
+- [New person input](new-person-input.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/New_person_input
+- [Non-medical](non-medical.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Non-medical
+- [Nurses](nurses.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Nurses
+- [Nursing Ward](nursing-ward.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Nursing_Ward
+- [Open a client's charts folder](open-a-clients-charts-folder.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Open_a_client's_charts_folder
+- [Outpatient](outpatient.md) — snapshot 2013-10-10, original: http://wiki.care2x.org:80/index.php/Outpatient
+- [Outpatient discharge](outpatient-discharge.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Outpatient_discharge
+- [Patient admission](patient-admission.md) — snapshot 2012-01-19, original: http://wiki.care2x.org:80/index.php/Patient_admission
+- [Patient's Charts](patients-charts.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Patient%27s_Charts
+- [PDF Maker](pdf-maker.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/PDF_Maker
+- [Person registration](person-registration.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Person_registration
+- [Personnel Management](personnel-management.md) — snapshot 2013-05-25, original: http://wiki.care2x.org:80/index.php/Personnel_Management
+- [Pharmacy](pharmacy.md) — snapshot 2013-05-19, original: http://wiki.care2x.org:80/index.php/Pharmacy
+- [Physicians & Surgeons](physicians-and-surgeons.md) — snapshot 2013-09-26, original: http://wiki.care2x.org:80/index.php/Physicians_&_Surgeons
+- [Pregnancy new entry form](pregnancy-new-entry-form.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Pregnancy_new_entry_form
+- [Product Catalog](product-catalog.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Product_Catalog
+- [PT (physical therapy), ATG (anti-thrombosis gymnastics)](pt-physical-therapy-atg-anti-thrombosis-gymnastics.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/PT_(physical_therapy),_ATG_(anti-thrombosis_gymnastics)
+- [Quick info](quick-info.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Quick_info
+- [Radiology](radiology.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Radiology
+- [Record details](record-details.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Record_details
+- [Registering a person](registering-a-person.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Registering_a_person
+- [Registration](registration.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Registration
+- [Registration data](registration-data.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Registration_data
+- [Report and notes - via registration page](report-and-notes-via-registration-page.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Report_and_notes_-_via_registration_page
+- [Sickness confirmation form (data only)](sickness-confirmation-form-data-only.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Sickness_confirmation_form_(data_only)
+- [Sickness confirmation form (full form)](sickness-confirmation-form-full-form.md) — snapshot 2012-07-07, original: http://wiki.care2x.org:80/index.php/Sickness_confirmation_form_(full_form)
+- [Sickness confirmation form (plain)](sickness-confirmation-form-plain.md) — snapshot 2012-07-05, original: http://wiki.care2x.org:80/index.php/Sickness_confirmation_form_(plain)
+- [Sickness confirmation form (text only)](sickness-confirmation-form-text-only.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Sickness_confirmation_form_(text_only)
+- [Sickness confirmation list header](sickness-confirmation-list-header.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Sickness_confirmation_list_header
+- [Sickness confirmation list row](sickness-confirmation-list-row.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Sickness_confirmation_list_row
+- [Telephone Directory](telephone-directory.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Telephone_Directory
+- [Temperature and/or blood pressure values](temperature-and-or-blood-pressure-values.md) — snapshot 2011-04-26, original: http://wiki.care2x.org:80/index.php/Temperature_and/or_blood_pressure_values
+- [Transfer a client](transfer-a-client.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Transfer_a_client
+- [Transfer patient](transfer-patient.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Transfer_patient
+- [Ward and room](ward-and-room.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Ward_and_room
+
+## Admin / configuration
+
+- [Activating/Deactivating multi-language function](activating-deactivating-multi-language-function.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Activating/Deactivating_multi-language_function
+- [Adding new date format](adding-new-date-format.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Adding_new_date_format
+- [Admission status codes](admission-status-codes.md) — snapshot 2012-09-19, original: http://wiki.care2x.org:80/index.php/Admission_status_codes
+- [Anesthesia types](anesthesia-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Anesthesia_types
+- [Application types](application-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Application_types
+- [Assignment types](assignment-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Assignment_types
+- [Barcodes](barcodes.md) — snapshot 2012-09-19, original: http://wiki.care2x.org:80/index.php/Barcodes
+- [Changing the barcode format](changing-the-barcode-format.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Changing_the_barcode_format
+- [Changing the sort order of menu items](changing-the-sort-order-of-menu-items.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Changing_the_sort_order_of_menu_items
+- [Choosing colors for the display](choosing-colors-for-the-display.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Choosing_colors_for_the_display
+- [Choosing the mascot](choosing-the-mascot.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Choosing_the_mascot
+- [Color Options](color-options.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Color_Options
+- [Colors](colors.md) — snapshot 2011-05-14, original: http://wiki.care2x.org:80/index.php/Colors
+- [Currency configurations](currency-configurations.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Currency_configurations
+- [Deactivating EMR type](deactivating-emr-type.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/Deactivating_EMR_type
+- [Default configurations](default-configurations.md) — snapshot 2013-07-30, original: http://wiki.care2x.org:80/index.php/Default_configurations
+- [Department Administration](department-administration.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Department_Administration
+- [Department types](department-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Department_types
+- [Diagnosis categories](diagnosis-categories.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Diagnosis_categories
+- [Dicom Images](dicom-images.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Dicom_Images
+- [Discharge type codes](discharge-type-codes.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Discharge_type_codes
+- [Discharge types](discharge-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Discharge_types
+- [Disease categories](disease-categories.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Disease_categories
+- [Duty types](duty-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Duty_types
+- [EMR types that should NOT be deactivated](emr-types-that-should-not-be-deactivated.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/EMR_types_that_should_NOT_be_deactivated
+- [Encounter classes](encounter-classes.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Encounter_classes
+- [Encounter types](encounter-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Encounter_types
+- [Encounter/Patient images or photos](encounter-patient-images-or-photos.md) — snapshot 2013-05-25, original: http://wiki.care2x.org:80/index.php/Encounter/Patient_images_or_photos
+- [Ethnic Origin classes](ethnic-origin-classes.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Ethnic_Origin_classes
+- [Ethnic origin types](ethnic-origin-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Ethnic_origin_types
+- [Feeding types](feeding-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Feeding_types
+- [Financial classes](financial-classes.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Financial_classes
+- [Formats](formats.md) — snapshot 2011-05-14, original: http://wiki.care2x.org:80/index.php/Formats
+- [Global configurations](global-configurations.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Global_configurations
+- [GUI modifications](gui-modifications.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/GUI_modifications
+- [Hiding / Displaying menu items](hiding-displaying-menu-items.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Hiding_/_Displaying_menu_items
+- [Hiding or showing registration/admission form items](hiding-or-showing-registration-admission-form-items.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Hiding_or_showing_registration/admission_form_items
+- [Hiding the mascot](hiding-the-mascot.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Hiding_the_mascot
+- [How to integrate ICD10 codes in another language](how-to-integrate-icd10-codes-in-another-language.md) — snapshot 2013-01-05, original: http://wiki.care2x.org:80/index.php/How_to_integrate_ICD10_codes_in_another_language
+- [How to upload Dicom images?](how-to-upload-dicom-images.md) — snapshot 2011-04-26, original: http://wiki.care2x.org:80/index.php/How_to_upload_Dicom_images%3F
+- [Images](images.md) — snapshot 2011-05-14, original: http://wiki.care2x.org:80/index.php/Images
+- [Insurance classes](insurance-classes.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Insurance_classes
+- [Insurance types](insurance-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Insurance_types
+- [Items shown](items-shown.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Items_shown
+- [Language](language.md) — snapshot 2011-05-14, original: http://wiki.care2x.org:80/index.php/Language
+- [Language versions](language-versions.md) — snapshot 2011-04-02, original: http://wiki.care2x.org:80/index.php/Language_versions
+- [List order](list-order.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/List_order
+- [List rows](list-rows.md) — snapshot 2011-05-14, original: http://wiki.care2x.org:80/index.php/List_rows
+- [Localization types](localization-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Localization_types
+- [Location types](location-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Location_types
+- [Measurement types](measurement-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Measurement_types
+- [Notes types](notes-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Notes_types
+- [OP delay cause types](op-delay-cause-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/OP_delay_cause_types
+- [Outcome types](outcome-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Outcome_types
+- [Perineum types](perineum-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Perineum_types
+- [Procedure categories](procedure-categories.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Procedure_categories
+- [Reactivating an inactive EMR type](reactivating-an-inactive-emr-type.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/Reactivating_an_inactive_EMR_type
+- [Resolving group in diagnosis and procedure codes](resolving-group-in-diagnosis-and-procedure-codes.md) — snapshot 2011-04-26, original: http://wiki.care2x.org:80/index.php/Resolving_group_in_diagnosis_and_procedure_codes
+- [Room types](room-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Room_types
+- [Selecting the CSS design theme](selecting-the-css-design-theme.md) — snapshot 2013-05-22, original: http://wiki.care2x.org:80/index.php/Selecting_the_CSS_design_theme
+- [Selecting the Icons set](selecting-the-icons-set.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Selecting_the_Icons_set
+- [Selecting the Main Menu style](selecting-the-main-menu-style.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Selecting_the_Main_Menu_style
+- [Setting other hospital names](setting-other-hospital-names.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Setting_other_hospital_names
+- [Setting the date format](setting-the-date-format.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Setting_the_date_format
+- [Setting the information](setting-the-information.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Setting_the_information
+- [Starting DRG module and selecting diagnosis codes](starting-drg-module-and-selecting-diagnosis-codes.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Starting_DRG_module_and_selecting_diagnosis_codes
+- [Starting DRG module and selecting groups](starting-drg-module-and-selecting-groups.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Starting_DRG_module_and_selecting_groups
+- [Switching the font rendering - TTF or System](switching-the-font-rendering-ttf-or-system.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/Switching_the_font_rendering_-_TTF_or_System
+- [System Admin permission](system-admin-permission.md) — snapshot 2011-03-25, original: http://wiki.care2x.org:80/index.php/System_Admin_permission
+- [Test types](test-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Test_types
+- [Therapy classes](therapy-classes.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Therapy_classes
+- [Time types](time-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Time_types
+- [Types](types.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Types
+- [Unit of measurement types](unit-of-measurement-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Unit_of_measurement_types
+- [Upload Dicom images](upload-dicom-images.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Upload_Dicom_images
+- [Uploading Encounter images](uploading-encounter-images.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Uploading_Encounter_images
+- [User configuration](user-configuration.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/User_configuration
+- [Users and user permissions](users-and-user-permissions.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Users_and_user_permissions
+
+## Developer / technical
+
+- [Adding new date format - technical](adding-new-date-format-technical.md) — snapshot 2011-06-01, original: http://wiki.care2x.org:80/index.php/Adding_new_date_format_-_technical
+- [AU 1.0 - Password check routine](au-1-0-password-check-routine.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/AU_1.0_-_Password_check_routine
+- [Coding conventions](coding-conventions.md) — snapshot 2012-07-05, original: http://wiki.care2x.org:80/index.php/Coding_conventions
+- [Color coding of medicine](color-coding-of-medicine.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Color_coding_of_medicine
+- [Database abstraction layer](database-abstraction-layer.md) — snapshot 2012-09-19, original: http://wiki.care2x.org:80/index.php/Database_abstraction_layer
+- [DB 1.0 - Establishing a db connection](db-1-0-establishing-a-db-connection.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/DB_1.0_-_Establishing_a_db_connection
+- [DB 2.1 - Load db error message language table](db-2-1-load-db-error-message-language-table.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/DB_2.1_-_Load_db_error_message_language_table
+- [Description of tables](description-of-tables.md) — snapshot 2012-09-19, original: http://wiki.care2x.org:80/index.php/Description_of_tables
+- [Developer's FAQ](developers-faq.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Developer%27s_FAQ
+- [E 1.0 - Load global environment](e-1-0-load-global-environment.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/E_1.0_-_Load_global_environment
+- [ER Diagrams](er-diagrams.md) — snapshot 2013-11-24, original: http://wiki.care2x.org:80/index.php/ER_Diagrams
+- [Fixed department numbers](fixed-department-numbers.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/Fixed_department_numbers
+- [Front page right column menu](front-page-right-column-menu.md) — snapshot 2012-07-06, original: http://wiki.care2x.org:80/index.php/Front_page_right_column_menu
+- [Global configurations - technical](global-configurations-technical.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Global_configurations_-_technical
+- [Global constants - programming](global-constants-programming.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Global_constants_-_programming
+- [Global functions - programming](global-functions-programming.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Global_functions_-_programming
+- [Global variable names and values - programming](global-variable-names-and-values-programming.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Global_variable_names_and_values_-_programming
+- [GUI Templates](gui-templates.md) — snapshot 2013-05-20, original: http://wiki.care2x.org:80/index.php/GUI_Templates
+- [GUI Templates - Smarty](gui-templates-smarty.md) — snapshot 2013-06-03, original: http://wiki.care2x.org:80/index.php/GUI_Templates_-_Smarty
+- [Guidelines for developing plugins with I8N capability](guidelines-for-developing-plugins-with-i8n-capability.md) — snapshot 2013-05-20, original: http://wiki.care2x.org:80/index.php/Guidelines_for_developing_plugins_with_I8N_capability
+- [How to write a report?](how-to-write-a-report.md) — snapshot 2010-12-08, original: http://wiki.care2x.org:80/index.php/How_to_write_a_report%3F
+- [Internal Primary Keys](internal-primary-keys.md) — snapshot 2012-09-19, original: http://wiki.care2x.org:80/index.php/Internal_Primary_Keys
+- [Internal Status codes](internal-status-codes.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Internal_Status_codes
+- [MA 1.0 - Patient admission](ma-1-0-patient-admission.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/MA_1.0_-_Patient_admission
+- [MA 1.3 - Load GUI mediator](ma-1-3-load-gui-mediator.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/MA_1.3_-_Load_GUI_mediator
+- [MA 2.0 - Patient admission search](ma-2-0-patient-admission-search.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/MA_2.0_-_Patient_admission_search
+- [MA 3.0 - Archived admission search](ma-3-0-archived-admission-search.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/MA_3.0_-_Archived_admission_search
+- [MA 4.0 - Admission data display](ma-4-0-admission-data-display.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/MA_4.0_-_Admission_data_display
+- [Main menu body tag and logo](main-menu-body-tag-and-logo.md) — snapshot 2012-07-07, original: http://wiki.care2x.org:80/index.php/Main_menu_body_tag_and_logo
+- [Main menu item](main-menu-item.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Main_menu_item
+- [Main menu items](main-menu-items.md) — snapshot 2012-07-19, original: http://wiki.care2x.org:80/index.php/Main_menu_items
+- [Medicine prescriptions & dosage](medicine-prescriptions-and-dosage.md) — snapshot 2011-04-24, original: http://wiki.care2x.org:80/index.php/Medicine_prescriptions_&_dosage
+- [Menu page](menu-page.md) — snapshot 2013-06-03, original: http://wiki.care2x.org:80/index.php/Menu_page
+- [Modules' Scripts](modules-scripts.md) — snapshot 2012-07-06, original: http://wiki.care2x.org:80/index.php/Modules'_Scripts
+- [Modules' Tree Functions and modules of Care2x](modules-tree-functions-and-modules-of-care2x.md) — snapshot 2013-09-26, original: http://wiki.care2x.org:80/index.php/Modules'_Tree_Functions_and_modules_of_Care2x
+- [MP 1.0 - Person registration](mp-1-0-person-registration.md) — snapshot 2007-05-18, original: http://www.care2x.org:80/wiki/index.php/MP_1.0_-_Person_registration
+- [MP 1.1 - Login](mp-1-1-login.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/MP_1.1_-_Login
+- [MP 1.2 - Initializations and mode check](mp-1-2-initializations-and-mode-check.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/MP_1.2_-_Initializations_and_mode_check
+- [MP 1.3 - Load GUI mediator script](mp-1-3-load-gui-mediator-script.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/MP_1.3_-_Load_GUI_mediator_script
+- [MP 2.0 - Person search](mp-2-0-person-search.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/MP_2.0_-_Person_search
+- [MP 3.0 - Person advanced search](mp-3-0-person-advanced-search.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/MP_3.0_-_Person_advanced_search
+- [Packaging a plugin document](packaging-a-plugin-document.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Packaging_a_plugin_document
+- [Plugging in documents for runtime use](plugging-in-documents-for-runtime-use.md) — snapshot 2011-02-15, original: http://wiki.care2x.org:80/index.php/Plugging_in_documents_for_runtime_use
+- [PR 4.0 - Script self-run protection](pr-4-0-script-self-run-protection.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/PR_4.0_-_Script_self-run_protection
+- [Prescription types](prescription-types.md) — snapshot 2012-07-17, original: http://wiki.care2x.org:80/index.php/Prescription_types
+- [Program Flowcharts](program-flowcharts.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Program_Flowcharts
+- [Release Manager Rules & Regulations](release-manager-rules-and-regulations.md) — snapshot 2015-02-14, original: http://wiki.care2x.org:80/index.php?title=Release_Manager_Rules_%26_Regulations
+- [Release Packages Naming Convention](release-packages-naming-convention.md) — snapshot 2012-04-13, original: http://wiki.care2x.org:80/index.php/Release_Packages_Naming_Convention
+- [Script Locking How to lock the scripts](script-locking-how-to-lock-the-scripts.md) — snapshot 2012-04-23, original: http://wiki.care2x.org:80/index.php/Script_Locking_How_to_lock_the_scripts
+- [Selecting the GUI template](selecting-the-gui-template.md) — snapshot 2012-01-11, original: http://wiki.care2x.org:80/index.php/Selecting_the_GUI_template
+- [SL 1.0 - Script locking routine](sl-1-0-script-locking-routine.md) — snapshot 2011-04-01, original: http://wiki.care2x.org:80/index.php/SL_1.0_-_Script_locking_routine
+- [Submenu](submenu.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Submenu
+- [Subversion Guide](subversion-guide.md) — snapshot 2011-04-21, original: http://wiki.care2x.org:80/index.php/Subversion_Guide
+- [Version Numbers](version-numbers.md) — snapshot 2011-04-02, original: http://wiki.care2x.org:80/index.php/Version_Numbers
+- [Ward management submenu](ward-management-submenu.md) — snapshot 2013-05-04, original: http://wiki.care2x.org:80/index.php/Ward_management_submenu
+- [WebERP Integration](weberp-integration.md) — snapshot 2013-05-21, original: http://wiki.care2x.org:80/index.php/WebERP_Integration
+- [Workflow Charts](workflow-charts.md) — snapshot 2011-05-12, original: http://wiki.care2x.org:80/index.php/Workflow_Charts
+
+## Languages
+
+- [Adressen](adressen.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/Adressen
+- [Appuntamenti](appuntamenti.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/Appuntamenti
+- [Argentinian - Spanish](argentinian-spanish.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/Argentinian_-_Spanish
+- [Dicom Images (BR-PT)](dicom-images-br-pt.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/Dicom_Images_%28BR-PT%29
+- [Hungarian](hungarian.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/Hungarian
+- [Language Tables](language-tables.md) — snapshot 2015-02-14, original: http://wiki.care2x.org:80/index.php?title=Language_Tables
+- [Swahili](swahili.md) — snapshot 2006-10-13, original: http://www.care2x.org/wiki/index.php/Swahili
+- [UM - Brazilian Portuguese](um-brazilian-portuguese.md) — snapshot 2012-01-09, original: http://wiki.care2x.org:80/index.php/UM_-_Brazilian_Portuguese
+- [UM - Deutsch](um-deutsch.md) — snapshot 2012-01-09, original: http://wiki.care2x.org:80/index.php/UM_-_Deutsch
+- [UM - English](um-english.md) — snapshot 2013-05-20, original: http://wiki.care2x.org:80/index.php/UM_-_English
+- [UM - Italiano](um-italiano.md) — snapshot 2012-01-09, original: http://wiki.care2x.org:80/index.php/UM_-_Italiano
+- [UM - Simplified Chinese](um-simplified-chinese.md) — snapshot 2012-01-09, original: http://wiki.care2x.org:80/index.php/UM_-_Simplified_Chinese

@@ -52,4 +52,8 @@ $LDWrongUneceLocCode = 'Códigos de localización UNECE solamente acepta número
 $LDEnterZero = 'Si no conoce el valor, escriba 0';
 $LDEnterISOCountryCode = 'Por favor, escriba el código ISO de país.';
 $LDEnterQMark ='Si no conoce el código, por favor escriba interrogación (?)';
+
+/* Added 2026-12-13: translated from English to fill missing variables */
+$LDNext='Siguiente';
+$LDPrevious='Previo';
 ?>

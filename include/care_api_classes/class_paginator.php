@@ -67,28 +67,27 @@ class Paginator {
 	* @param string Field name to sort
 	* @param string Sort direction
 	*/
-	function __construct($x=0,$fwdfile,&$sk,$rootpath,$oitem='',$odir='ASC') {
-		if(empty($x)) $this->csx=0;
-			else $this->csx=$x;
-		$this->page=$fwdfile;
-		$this->skey=strtr($sk,' ','+');
+	function __construct($x=0,$fwdfile='',$sk='',$rootpath='',$oitem='',$odir='ASC') {
+		$this->csx=max(0,(int)$x);
+		$this->page=(string)$fwdfile;
+		$this->skey=strtr((string)$sk,' ','+');
 		$this->rootpath=$rootpath;
-		$this->sort_item=$oitem;
-		$this->sort_dir=$odir;
+		$this->sort_item=preg_match('/^[a-z0-9_]+$/i',(string)$oitem)?$oitem:'';
+		$this->sort_dir=(strtoupper((string)$odir)==='DESC')?'DESC':'ASC';
 	}
 	/**
 	* Sets the total number of rows of resulting data block.
 	* @param int Total rows in a block count
 	*/
 	function setTotalBlockCount($c=0){
-		$this->blkcount=$c;
+		$this->blkcount=max(0,(int)$c);
 	}
 	/**
 	* Sets the total number  of available rows in the table.
 	* @param int Total available rows in the table
 	*/
 	function setTotalDataCount($c=0){
-		$this->tcount=$c;
+		$this->tcount=max(0,(int)$c);
 	}
 	/**
 	* Creates and returns the "previous" block link.
@@ -103,8 +102,8 @@ class Paginator {
 		}else{
 			$x=$this->prevIndex();
 			if(empty($txt)) $txt='Previous';
-			//return '<a href="'.$this->page.URL_APPEND.'&mode=paginate&searchkey='.$this->skey.'&pgx='.$x.'&totalcount='.$this->tcount.'"><< '.$txt.'</a>';
-			return '<a href="'.$this->page.URL_APPEND.'&mode=paginate&pgx='.$x.'&totalcount='.$this->tcount.'&oitem='.$this->sort_item.'&odir='.$this->sort_dir.$append.'"><< '.$txt.'</a>';
+			//return '<a href="'.care2x_h($this->page.URL_APPEND.'&mode=paginate&searchkey='.$this->skey.'&pgx='.$x.'&totalcount='.$this->tcount).'"><< '.$txt.'</a>';
+			return '<a href="'.care2x_h($this->page.URL_APPEND.'&mode=paginate&pgx='.$x.'&totalcount='.$this->tcount.'&oitem='.$this->sort_item.'&odir='.$this->sort_dir.$append).'"><< '.$txt.'</a>';
 		}
 	}
 	/**
@@ -118,8 +117,8 @@ class Paginator {
 		$x=$this->nextIndex();
 		if ($x){
 			if(empty($txt)) $txt='Next';
-			//return '<a href="'.$this->page.URL_APPEND.'&mode=paginate&searchkey='.$this->skey.'&pgx='.$x.'&totalcount='.$this->tcount.'">'.$txt.' >></a>';
-			return '<a href="'.$this->page.URL_APPEND.'&mode=paginate&pgx='.$x.'&totalcount='.$this->tcount.'&oitem='.$this->sort_item.'&odir='.$this->sort_dir.$append.'">'.$txt.' >></a>';
+			//return '<a href="'.care2x_h($this->page.URL_APPEND.'&mode=paginate&searchkey='.$this->skey.'&pgx='.$x.'&totalcount='.$this->tcount).'">'.$txt.' >></a>';
+			return '<a href="'.care2x_h($this->page.URL_APPEND.'&mode=paginate&pgx='.$x.'&totalcount='.$this->tcount.'&oitem='.$this->sort_item.'&odir='.$this->sort_dir.$append).'">'.$txt.' >></a>';
 		}else{
 			return '';
 		}
@@ -159,8 +158,8 @@ class Paginator {
 	* @return int
 	*/
 	function setMaxCount($max){
-		if($max) {
-			$this->max_nr=$max;
+		if((int)$max>0) {
+			$this->max_nr=(int)$max;
 			return TRUE;
 		}else{
 			return FALSE;
@@ -225,7 +224,7 @@ class Paginator {
 		}else{
 			$img='&nbsp;';
 		}
-			return '<a href="'.$this->page.URL_APPEND.'&mode=paginate&pgx='.$this->csx.'&totalcount='.$this->tcount.'&oitem='.$item.'&odir='.$dir.$append.'">'.$img.$txt.'</a>';
+			return '<a href="'.care2x_h($this->page.URL_APPEND.'&mode=paginate&pgx='.$this->csx.'&totalcount='.$this->tcount.'&oitem='.$item.'&odir='.$dir.$append).'">'.$img.$txt.'</a>';
 	}
 	/**
 	* Creates a link for sorting, improved version of SortLink().
@@ -247,14 +246,14 @@ class Paginator {
 	* @param string Field name to sort
 	*/
 	function setSortItem($item){
-		$this->sort_item=$item;
+		$this->sort_item=preg_match('/^[a-z0-9_]+$/i',(string)$item)?$item:'';
 	}
 	/**
 	* Sets the order direction.
 	* @param string Sort direction. Defaults to 'ASC' = ascending.
 	*/
 	function setSortDirection($dir){
-		$this->sort_dir=$dir;
+		$this->sort_dir=(strtoupper((string)$dir)==='DESC')?'DESC':'ASC';
 	}
 }
 ?>

@@ -1,5 +1,12 @@
 <?php
 	/* Load the barcode img if it exists */
+	$result = (isset($result) && is_array($result)) ? $result : array();
+	foreach(array('pdate','name_last','name_first','date_birth','addr_str','addr_str_nr','addr_zip','citytown_name','sex','insurance_firm_id','insurance_class_nr','blood_group') as $rk) if(!isset($result[$rk]) || $result[$rk]===NULL) $result[$rk]='';
+	$arial = $arial ?? (($root_path ?? '').'main/imgcreator/ARIAL.TTF');
+	$subtarget = $subtarget ?? '';
+	$firm_name = (isset($ins_obj) && is_object($ins_obj) && method_exists($ins_obj,'getFirmName')) ? (string)($ins_obj->getFirmName($result['insurance_firm_id']) ?: '') : '';
+    $fen = $fen ?? '';
+    $root_path = $root_path ?? '';
     if(file_exists($root_path.'cache/barcodes/pn_'.$fen.'.png'))
 	{
 	   $bc = ImageCreateFrompng($root_path.'cache/barcodes/pn_'.$fen.'.png');
@@ -22,16 +29,22 @@
 	
 	# Write the data on the label
 	# Location info, admission class, blood group
-	$locstr=strtoupper($location['dept_id']).' '.strtoupper($location['ward_id']).' '.$location['roomprefix'];
-	if($location['room_nr'])  $locstr.='-'.$location['room_nr'];
-	if($location['bed_nr']) $locstr.=' '.strtoupper(chr($location['bed_nr']+96));
-	$locstr.=' '.$admit_type.' '.$LDInsShortID[$result['insurance_class_nr']];
+	$location = $location ?? array();
+	$locstr=strtoupper(($location['dept_id'] ?? '')).' '.strtoupper(($location['ward_id'] ?? '')).' '.($location['roomprefix'] ?? '');
+	$location = $location ?? array();
+	if(($location['room_nr'] ?? ''))  $locstr.='-'.($location['room_nr'] ?? '');
+	if(($location['bed_nr'] ?? '')) $locstr.=' '.strtoupper(chr(($location['bed_nr'] ?? '')+96));
+	$LDInsShortID = $LDInsShortID ?? array();
+	$admit_type = $admit_type ?? '';
+	$result = $result ?? array();
+	$locstr.=' '.$admit_type.' '.($LDInsShortID[$result['insurance_class_nr'] ?? ''] ?? '');
 	
 	//$verdana='VERDANA.TTF';
 	
 	//if(function_exists(ImageTTFText)&&file_exists($font_path.$arial)&&file_exists($font_path.$verdana)){
 	
 	
+	$ttf_ok = $ttf_ok ?? '';
 	if($ttf_ok){
 		
 		$tmargin=2;
@@ -55,7 +68,7 @@
 		# Family name, repeat print
     	ImageTTFText($label,14,0,$lmargin+30,$tmargin+130,$eblack,$arial,$result['name_last']);
 		# Insurance co name
-    	ImageTTFText($label,14,0,$lmargin,$tmargin+150,$eblack,$arial,$ins_obj->getFirmName($result['insurance_firm_id']));
+    	ImageTTFText($label,14,0,$lmargin,$tmargin+150,$eblack,$arial,$firm_name);
 		# Location
     	ImageTTFText($label,9,0,$lmargin,$tmargin+170,$eblack,$arial,$locstr);
 		#Blood group
@@ -69,36 +82,39 @@
   		#  Full encounter nr
     	ImageString($label,4,2,2,$fen,$eblack);
 		# Encounter admission date
-    	ImageString($label,2,2,18,$result['pdate'],$eblack);
+    	ImageString($label,2,2,18,($result['pdate'] ?? ''),$eblack);
 		# Family name, first name
-    	ImageString($label,5,10,40,$result['name_last'].', '.$result['name_first'],$eblack);
+    	ImageString($label,5,10,40,($result['name_last'] ?? '').', '.($result['name_first'] ?? ''),$eblack);
 		# Date of birth
-    	ImageString($label,3,10,55,$result['date_birth'],$eblack);
+    	ImageString($label,3,10,55,($result['date_birth'] ?? ''),$eblack);
 	
     	//for($a=0,$l=75;$a<sizeof($addr);$a++,$l+=15) ImageString($label,4,10,$l,$addr[$a],$eblack);
 		# Address street nr, street name
-    	ImageString($label,4,10,75,strtoupper($result['addr_str']).' '.$result['addr_str_nr'],$eblack);
+    	ImageString($label,4,10,75,strtoupper(($result['addr_str'] ?? '')).' '.($result['addr_str_nr'] ?? ''),$eblack);
 		# Address, zip, city/town name
-    	ImageString($label,4,10,90,strtoupper($result['addr_zip']).' '.$result['citytown_name'],$eblack);
+    	ImageString($label,4,10,90,strtoupper(($result['addr_zip'] ?? '')).' '.($result['citytown_name'] ?? ''),$eblack);
 		# Sex
-    	ImageString($label,5,10,125,strtoupper($result['sex']),$eblack);
+    	ImageString($label,5,10,125,strtoupper(($result['sex'] ?? '')),$eblack);
 		# Family name, repeat print
-    	ImageString($label,5,30,125,$result['name_last'],$eblack);
+    	ImageString($label,5,30,125,($result['name_last'] ?? ''),$eblack);
 		# Insurance co name
-    	ImageString($label,4,10,140,$ins_obj->getFirmName($result['insurance_firm_id']),$eblack);
+    	ImageString($label,4,10,140,$firm_name,$eblack);
 		# Location
     	ImageString($label,3,10,160,$locstr,$eblack);
 		#Blood group
-		if(stristr('AB',$result['blood_group'])){
-    		ImageString($label,5,257,125,$result['blood_group'],$eblack);
+		if(stristr('AB',($result['blood_group'] ?? ''))){
+    		ImageString($label,5,257,125,($result['blood_group'] ?? ''),$eblack);
 		}else{
-    		ImageString($label,5,265,125,$result['blood_group'],$eblack);
+    		ImageString($label,5,265,125,($result['blood_group'] ?? ''),$eblack);
 		}
 	}
 
 	// place the barcode img
+    $bc = $bc ?? '';
     if($bc) ImageCopy($label,$bc,110,4,9,9,170,37);
 
+	$child_img = $child_img ?? '';
+	while(ob_get_level()>0) ob_end_clean(); 
 	if(!$child_img)
 	{
     	Imagepng($label);

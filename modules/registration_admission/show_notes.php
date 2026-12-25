@@ -1,6 +1,7 @@
 <?php
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
+care2x_require_area($root_path, 'admit'); // Stage 3 guard
 error_reporting($ErrorLevel);
 ///$db->debug = true;
 $thisfile=basename(__FILE__);
@@ -12,13 +13,14 @@ $obj=new Notes;
 $types=$obj->getAllTypesSort('name');
 $this_type=$obj->getType($type_nr);
 
-if(!isset($mode)){
+if(empty($mode)){
 	$mode='show';
 } elseif($mode=='create'||$mode=='update') {
+	care2x_require_post_for_modes($mode,array('create','update'));
 	include_once($root_path.'include/core/inc_date_format_functions.php');
 	# Set the date, default is today
 	if(empty($_POST['date'])) $_POST['date']=date('Y-m-d');
-		else $_POST['date']=@formatDate2STD($_POST['date'],$date_format);
+		else $_POST['date']=@formatDate2STD(($_POST['date'] ?? ''),$date_format);
 	$_POST['time']=date('H:i:s');
 	include('./include/save_admission_data.inc.php');
 }
@@ -37,29 +39,29 @@ if($parent_admit){
 		FROM care_encounter AS e,
 			care_person AS p,
 			care_encounter_notes AS n
-		WHERE p.pid=".$_SESSION['sess_pid']."
+		WHERE p.pid=?
 			AND p.pid=e.pid
-			AND e.encounter_nr=".$_SESSION['sess_en']."
+			AND e.encounter_nr=?
 			AND e.encounter_nr=n.encounter_nr
-			AND n.type_nr=".$type_nr."
+			AND n.type_nr=?
 		ORDER BY n.date DESC";
+	$sql_params=array(($_SESSION['sess_pid'] ?? ''),($_SESSION['sess_en'] ?? ''),$type_nr);
 }else{
 	$sql="SELECT n.nr,n.notes,n.short_notes, n.encounter_nr,n.date,n.staff_nr,n.staff_name,e.encounter_class_nr
 		FROM care_encounter AS e,
 			care_person AS p,
 			care_encounter_notes AS n
-		WHERE	p.pid=".$_SESSION['sess_pid']."
+		WHERE	p.pid=?
 			AND	p.pid=e.pid
 			AND e.encounter_nr=n.encounter_nr
-			AND n.type_nr=".$type_nr."
+			AND n.type_nr=?
 		ORDER BY n.date DESC";
+	$sql_params=array(($_SESSION['sess_pid'] ?? ''),$type_nr);
 }
 
 
-if($result=$db->Execute($sql)){
+if($result=$db->Execute($sql,$sql_params)){
 	$rows=$result->RecordCount();
-}else{
-	echo $sql;
 }
 
 if(isset(${$this_type['LD_var']})&&!empty(${$this_type['LD_var']})) {
@@ -71,8 +73,10 @@ if(isset(${$this_type['LD_var']})&&!empty(${$this_type['LD_var']})) {
 # Tag for help file
 $notestype='notes';
 
-$buffer=str_replace('~tag~',$title.' '.$name_last,$LDNoRecordFor);
-$norecordyet=str_replace('~obj~',strtolower($subtitle),$buffer);
+$name_last = $name_last ?? '';
+$title = $title ?? '';
+$buffer=str_replace('~tag~',care2x_h($title).' '.care2x_h($name_last),$LDNoRecordFor);
+$norecordyet=str_replace('~obj~',care2x_h(strtolower((string)$subtitle)),$buffer);
 
 /* Hide tabs */
 $notabs=true;

@@ -4,12 +4,12 @@
 <?php
 if($current_encounter){
 ?>
-<a href="aufnahme_daten_zeigen.php<?php echo URL_APPEND ?>&encounter_nr=<?php echo $current_encounter ?>&origin=patreg_reg"><img <?php echo createLDImgSrc($root_path,'admission_data.gif','0','absmiddle') ?>></a>
+<a href="aufnahme_daten_zeigen.php<?php echo URL_APPEND ?>&encounter_nr=<?php echo $current_encounter ?>&origin=patreg_reg"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'nursing','LDAdmissionData','Admission data'),''); ?></a>
 <?php
 }elseif(!$death_date||$death_date=='0000-00-00'){
 ?>
-<a href="<?php echo $admissionfile ?>&pid=<?php echo $pid ?>&origin=patreg_reg&encounter_class_nr=1"><img <?php echo createLDImgSrc($root_path,'admit_inpatient.gif','0','absmiddle') ?>></a>
-<a href="<?php echo $admissionfile ?>&pid=<?php echo $pid ?>&origin=patreg_reg&encounter_class_nr=2"><img <?php echo createLDImgSrc($root_path,'admit_outpatient.gif','0','absmiddle') ?>></a>
+<a href="<?php echo $admissionfile ?>&pid=<?php echo $pid ?>&origin=patreg_reg&encounter_class_nr=1"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit').': '.care2xLangLabel($root_path,$lang,'aufnahme','LDStationary','Inpatient'),''); ?></a>
+<a href="<?php echo $admissionfile ?>&pid=<?php echo $pid ?>&origin=patreg_reg&encounter_class_nr=2"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDAdmit','Admit').': '.care2xLangLabel($root_path,$lang,'aufnahme','LDAmbulant','Outpatient'),''); ?></a>
 <?php
 }
 ?>

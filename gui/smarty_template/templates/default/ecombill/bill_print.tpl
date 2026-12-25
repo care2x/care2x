@@ -20,24 +20,24 @@ table.head-table {border:thin solid #000000 }
 			<table width="430" class="head-table" bordercolor="#000000">
 				<tr class="head-table">
 					<td colspan="2" width="414" height="32" align="center" style="border-bottom:thin solid #000000">
-							<span class="nr-invoice">Nr. i Fatur&euml;s</span>: {{$LDReceiptNumberData}}</span>
+							<span class="nr-invoice">Nr. i Fatur&euml;s</span>: {{$LDReceiptNumberData|h}}</span>
 					</td>
 				</tr>
 				<tr valign="top" >
 					<td width="215" height="32" style="border-right:thin solid #000000">
 						<p align="center" class="sub-title" style="margin-bottom: 0in; background: #262626">INSTITUCIONI</p>
-						<p>{{$main_info_address}}</p>
+						<p>{{$main_info_address|h}}</p>
 					</td>
 					<td width="185">
 						<p align="center" class="sub-title" style="margin-bottom: 0in; background: #262626">Data</p>
-						<p>{{$currentDate}}</p>
+						<p>{{$currentDate|h}}</p>
 					</td>
 				</tr>
 			</table>
 		</td>
 		<td valign="top"> 
 			<span style="float:left; border: none; background: #dddddd"> 
-				Nr serial: {{$LDReceiptNumberData}} 
+				Nr serial: {{$LDReceiptNumberData|h}} 
 			</span> 
 		</td>
 	</tr>
@@ -52,7 +52,7 @@ table.head-table {border:thin solid #000000 }
 				</tr>
 				<tr>
 					<td colspan="6">
-						<strong>Z.</strong>{{$LDPatientNameData}} i ark&euml;tohet shuma prej					</td>
+						<strong>Z.</strong>{{$LDPatientNameData|h}} i ark&euml;tohet shuma prej					</td>
 				<tr>
 					<td colspan="6">
 						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;(em&euml;r, at&euml;si	mbiem&euml;r)
@@ -60,11 +60,11 @@ table.head-table {border:thin solid #000000 }
 				</tr>
 				<tr>
 					<td colspan="6">
-						{{$CostPerUnitData}}lekesh, p&euml;r sh&euml;rbimin {{$DescriptionData}},</td>
+						{{$CostPerUnitData|h}}lekesh, p&euml;r sh&euml;rbimin {{$DescriptionData|h}},</td>
 				</tr>
 				<tr>
 					<td colspan="6">
-						i referuar tek Mjeku {{$DoctorName}}</td>
+						i referuar tek Mjeku {{$DoctorName|h}}</td>
 				</tr>
 				<tr>
 					<td>&nbsp;</td>
@@ -78,14 +78,14 @@ table.head-table {border:thin solid #000000 }
 					<td>			
 						<strong>I siguruar</strong></td>
 					<td>
-						{{$insuredYes}}	
+						{{$insuredYes|h}}	
 					</td>
 					<td>
-						{{$insuredNo}}
+						{{$insuredNo|h}}
 					<td>
 						<strong>I rekomanduar </strong>					</td>
-					<td>{{$referedYes}}</td>
-					<td>{{$referedNo}}</td>	
+					<td>{{$referedYes|h}}</td>
+					<td>{{$referedNo|h}}</td>	
 				</tr>
 				<tr>
 					<td colspan="3">

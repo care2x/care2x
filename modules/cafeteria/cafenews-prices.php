@@ -78,9 +78,9 @@ function editcafe()
 for($i=0;$i<$rows;$i++)
 {
 	$prod=$ergebnis->FetchRow();
-	if($prodg!=$prod[productgroup])
+	if($prodg!=$prod['productgroup'])
 	{
-		$prodg=$prod[productgroup];
+		$prodg=$prod['productgroup'];
 		echo '
  			<tr bgcolor="ccffff">
     		<td><FONT  color="#0000cc"><b>'.$prod['productgroup'].'</b>

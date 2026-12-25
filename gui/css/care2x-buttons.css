@@ -1,0 +1,55 @@
+/* Care2X CSS capsule buttons (replace language-dependent button GIFs).
+   Stage A: canonical copy lives in gui/css/care2x.css (loaded last by
+   inc_css_a_hilitebu.php). This file stays for on-demand emission via
+   care2xBtnCssLink() on pages without the central loader; values use
+   central tokens with identical fallbacks, so visuals are unchanged
+   with or without care2x.css. Keep the two copies in sync. */
+.care2x-btn{
+	display:inline-block;
+	padding:4px 16px;
+	margin:2px 3px;
+	border:1px solid var(--c2x-btn-border,#5b8a72);
+	border-radius:var(--c2x-btn-radius,999px);
+	background:linear-gradient(to bottom,var(--c2x-btn-bg-from,#ffffff),var(--c2x-btn-bg-to,#dcefe4));
+	color:var(--c2x-btn-text,#14532d) !important;
+	font-family:var(--c2x-btn-font,Verdana,Arial,Helvetica,sans-serif);
+	font-size:var(--c2x-btn-font-size,12px);
+	font-weight:bold;
+	line-height:1.5;
+	text-decoration:none !important;
+	text-align:center;
+	vertical-align:middle;
+	cursor:pointer;
+	box-shadow:0 1px 2px rgba(0,0,0,.18);
+	white-space:nowrap;
+}
+.care2x-btn:hover{
+	background:linear-gradient(to bottom,var(--c2x-btn-hover-from,#f2fbf5),var(--c2x-btn-hover-to,#bfe3cf));
+	border-color:var(--c2x-btn-hover-border,#2f6b4f);
+	color:var(--c2x-btn-hover-text,#0b3d20) !important;
+	text-decoration:none !important;
+}
+.care2x-btn:active{
+	background:linear-gradient(to bottom,var(--c2x-btn-hover-to,#bfe3cf),var(--c2x-btn-bg-to,#dcefe4));
+	box-shadow:inset 0 1px 3px rgba(0,0,0,.25);
+}
+.care2x-btn-active{
+	background:linear-gradient(to bottom,var(--c2x-btn-active-from,#2e9e62),var(--c2x-btn-active-to,#1e7a49));
+	border-color:var(--c2x-btn-active-border,#14532d);
+	color:var(--c2x-btn-active-text,#ffffff) !important;
+}
+.care2x-btn-active:hover{
+	background:linear-gradient(to bottom,var(--c2x-btn-active-hover-from,#35b26e),var(--c2x-btn-active-hover-to,#238754));
+	color:var(--c2x-btn-active-text,#ffffff) !important;
+}
+button.care2x-btn,input.care2x-btn{
+	-webkit-appearance:none;
+	appearance:none;
+}
+/* Title-bar variant: compact capsule for Help/Close in the top bar */
+.care2x-btn-titlebar{
+	padding:1px 12px;
+	margin:1px 2px;
+	font-size:11px;
+	line-height:1.6;
+}

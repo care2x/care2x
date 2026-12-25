@@ -22,6 +22,7 @@ $sMainMenuStyleDescriptionLang['de'] = "Icons wie bei KDE Theme.";
 #
 # The directory where the icons are placed (without trailing slash)
 #
+$root_path = $root_path ?? '';
 $sIconDirPath = $root_path.'gui/img/common/default';
 
 $sDefaultIcon = 'kwheel.gif';

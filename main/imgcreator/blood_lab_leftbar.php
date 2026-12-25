@@ -1,4 +1,5 @@
 <?php
+ini_set('display_errors','0'); ob_start(); // warnings must never corrupt the PNG stream
 require('./roots.php');
 require($root_path.'include/core/inc_environment_global.php');
 error_reporting($ErrorLevel);
@@ -15,7 +16,6 @@ GNU GPL. For details read file "copy_notice.txt".
 #        Walid Fathalla
 #        fathalla_w@hotmail.com
 
-if(!extension_loaded('gd')) dl('php_gd.dll');
 
 header ('Content-type: image/png');
 
@@ -24,13 +24,19 @@ define('NO_CHAIN',1);
 require($root_path.'include/core/inc_front_chain_lang.php');
 
 $im =@ ImageCreateFromPNG($root_path.'gui/img/common/default/blood_wardfill.png');
+if(!$im) { $im=ImageCreate(27,492); $imw=ImageColorAllocate($im,255,255,255); }
+$arial = $arial ?? ($root_path.'main/imgcreator/ARIAL.TTF');
+$LDFillByLab = $LDFillByLab ?? '';
+$LDFillByWard = $LDFillByWard ?? '';
 
 $black = ImageColorAllocate ($im, 0, 0, 0);
 
+$form_bottom = $form_bottom ?? '';
 if($form_bottom) $str_print=$LDFillByLab;
  else $str_print=$LDFillByWard;
 
 
+$ttf_render = $ttf_render ?? '';
 if($ttf_render){
 //ImageColorTransparent($im,$green);
 // *******************************************************************
@@ -55,6 +61,7 @@ ImageStringUp($im,5,2,390,$str_print,$black);
 
 /* -------------- END --------------------------*/
 }
+while(ob_get_level()>0) ob_end_clean(); 
 Imagepng ($im);
 ImageDestroy ($im);
  ?>

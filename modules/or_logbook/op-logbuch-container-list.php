@@ -84,9 +84,9 @@ if($dblink_ok)
 							{
 								reset($parsedstr);
 								parse_str(trim($matbuf[$i]),$parsedstr);
-								if((int)$parsedstr[b]==$material_nr)
+								if((int)$parsedstr['b']==$material_nr)
 								{
-									 $parsedstr[c]=$parsedstr[c]+1;
+									 $parsedstr['c']=$parsedstr['c']+1;
 									 $matbuf[$i]="b=$parsedstr[b]&a=$parsedstr[a]&n=$parsedstr[n]&i=$parsedstr[i]&c=$parsedstr[c]\r\n";
 									 $item_idx=$i;
 									 //echo $i."found ".$matbuf[$i]."<br>";
@@ -212,9 +212,9 @@ function ssm(menuId){
 	if (brwsVer>=4) {
 		if (curSubMenu!='') hsm();
 		if (document.all) {
-			eval('document.all.'+menuId).style.visibility='visible';
+			(document.getElementById(menuId)||{}).style && (document.getElementById(menuId).style.visibility='visible');
 		} else {
-			eval('document.'+menuId).visibility='show';
+			document.getElementById(menuId) && (document.getElementById(menuId).style.visibility='visible');
 		}
 		curSubMenu=menuId;
 	}
@@ -224,9 +224,9 @@ function hsm(){
 	else
 	if (brwsVer>=4) {
 		if (document.all) {
-			eval('document.all.'+curSubMenu).style.visibility='hidden';
+			(document.getElementById(curSubMenu)||{}).style && (document.getElementById(curSubMenu).style.visibility='hidden');
 		} else {
-			eval('document.'+curSubMenu).visibility='hide';
+			document.getElementById(curSubMenu) && (document.getElementById(curSubMenu).style.visibility='hidden');
 		}
 		curSubMenu='';
 	}
@@ -266,22 +266,22 @@ echo'
 	{
 		reset($parsedstr);
 		parse_str(trim($matbuf[$i]),$parsedstr);
-		if(strstr($parsedstr[a],"?")) $f_class="v12g"; else $f_class="v12";
+		if(strstr($parsedstr['a'],"?")) $f_class="v12g"; else $f_class="v12";
 		echo'
  	<tr ';
  		if (($chg)&&($i==$item_idx)) echo 'bgcolor="#00cccc"';
  		echo '
  		>
-    <td class="'.$f_class.'">&nbsp;'.$parsedstr[a].'&nbsp;</td>
-    <td class="'.$f_class.'">&nbsp;'.$parsedstr[n].'&nbsp;</td>
+    <td class="'.$f_class.'">&nbsp;'.$parsedstr['a'].'&nbsp;</td>
+    <td class="'.$f_class.'">&nbsp;'.$parsedstr['n'].'&nbsp;</td>
     <td class="'.$f_class.'">&nbsp;';
-	if($f_class=="v12") echo '<a href="javascript:popinfo(\''.$parsedstr[a].'\')"><img '.createComIcon($root_path,'info3.gif','0').' alt="'.$LDDbInfo.'"></a>';
+	if($f_class=="v12") echo '<a href="javascript:popinfo(\''.$parsedstr['a'].'\')"><img '.createComIcon($root_path,'info3.gif','0').' alt="'.$LDDbInfo.'"></a>';
 		else echo '<a href="#"><img  '.createComIcon($root_path,'info3-pale.gif','0').'  alt="'.$LDArticleNoList.'"></a>';
 	echo '
 	&nbsp;</td>
-    <td class="'.$f_class.'">&nbsp;'.$parsedstr[i].'&nbsp;</td>
-    <td class="'.$f_class.'">&nbsp;'.$parsedstr[b].'&nbsp;</td>
-    <td class="'.$f_class.'">&nbsp;<input type="text" name="pcs'.$i.'" size=1 maxlength=2 value="'.$parsedstr[c].'" onKeyUp="ssm(\'savebut\')">&nbsp;</td>
+    <td class="'.$f_class.'">&nbsp;'.$parsedstr['i'].'&nbsp;</td>
+    <td class="'.$f_class.'">&nbsp;'.$parsedstr['b'].'&nbsp;</td>
+    <td class="'.$f_class.'">&nbsp;<input type="text" name="pcs'.$i.'" size=1 maxlength=2 value="'.$parsedstr['c'].'" onKeyUp="ssm(\'savebut\')">&nbsp;</td>
     <td class="'.$f_class.'">&nbsp;<a href="javascript:delete_item('.$i.')" title="'.$LDRemoveArticle.'"><img '.createComIcon($root_path,'delete2.gif','0').'></a>&nbsp;</td>
   </tr>
   <tr>
@@ -305,8 +305,8 @@ echo'
 
 <DIV id=savebut
 style=" VISIBILITY: hidden; POSITION: relative;">
-<a href="javascript:document.plist.submit()" title="'.$LDSave.'"><img  '.createLDImgSrc($root_path,'savedisc.gif','0').'></a>&nbsp;&nbsp;&nbsp;
-<a href="javascript:document.plist.reset()" title="'.$LDReset.'"><img '.createLDImgSrc($root_path,'reset.gif','0').'>
+<a href="javascript:document.plist.submit()" title="'.$LDSave.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDSave','Save'),'').'</a>&nbsp;&nbsp;&nbsp;
+<a href="javascript:document.plist.reset()" title="'.$LDReset.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDReset','Reset'),'').'
 </div>
   ';
 }
@@ -337,12 +337,12 @@ else
 	{
 		echo'
  		<tr bgcolor="#ffffff">
-    	<td class="v12" valign="top">&nbsp;<a href="op-logbuch-container-list.php?'.$globdata.'&mode=search&material_nr='.$pdata[bestellnum].'"><img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle').' alt="'.$LDSelectArticle.'"></a></td>
-    	<td class="v12" valign="top">&nbsp;<a href="op-logbuch-container-list.php?'.$globdata.'&mode=search&material_nr='.$pdata[bestellnum].'" title="'.$LDSelectArticle.'">'.$pdata[containernum].'</a>&nbsp;</td>
-    	<td class="v12" valign="top"><a href="op-logbuch-container-list.php?'.$globdata.'&mode=search&material_nr='.$pdata[bestellnum].'" title="'.$LDSelectArticle.'">'.$pdata[containername].'</a>&nbsp;</td>
-   	 	<td class="v12" valign="top">&nbsp;<a href="javascript:popinfo(\''.$pdata[bestellnum].'\')"><img '.createComIcon($root_path,'info3.gif','0').'></a>&nbsp;</td>
-    	<td class="v12" valign="top">&nbsp;'.$pdata[industrynum].'&nbsp;</td>
-    	<td class="v12" valign="top">&nbsp;'.$pdata[bestellnum].'&nbsp;</td>
+    	<td class="v12" valign="top">&nbsp;<a href="op-logbuch-container-list.php?'.$globdata.'&mode=search&material_nr='.$pdata['bestellnum'].'"><img '.createComIcon($root_path,'bul_arrowgrnlrg.gif','0','absmiddle').' alt="'.$LDSelectArticle.'"></a></td>
+    	<td class="v12" valign="top">&nbsp;<a href="op-logbuch-container-list.php?'.$globdata.'&mode=search&material_nr='.$pdata['bestellnum'].'" title="'.$LDSelectArticle.'">'.$pdata['containernum'].'</a>&nbsp;</td>
+    	<td class="v12" valign="top"><a href="op-logbuch-container-list.php?'.$globdata.'&mode=search&material_nr='.$pdata['bestellnum'].'" title="'.$LDSelectArticle.'">'.$pdata['containername'].'</a>&nbsp;</td>
+   	 	<td class="v12" valign="top">&nbsp;<a href="javascript:popinfo(\''.$pdata['bestellnum'].'\')"><img '.createComIcon($root_path,'info3.gif','0').'></a>&nbsp;</td>
+    	<td class="v12" valign="top">&nbsp;'.$pdata['industrynum'].'&nbsp;</td>
+    	<td class="v12" valign="top">&nbsp;'.$pdata['bestellnum'].'&nbsp;</td>
  		</tr>
   		<tr>
     		<td colspan=6 bgcolor="#0000ff"></td>
@@ -363,7 +363,7 @@ else
 			<a href="op-logbuch-container-entry-manual.php?sid='.$databuf.'"><img '.createComIcon($root_path,'accessrights.gif','0','absmiddle').'>
 			<font size=3 > '.$LDClk2ManualEntry.'</font></a>
 			</font><p>
-			<a href="op-logbuch-container-list.php?sid='.$databuf.'"><img '.createLDImgSrc($root_path,'cancel.gif','0').' alt="'.$LDCancel.'">
+			<a href="op-logbuch-container-list.php?sid='.$databuf.'">'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),'',array('title'=>($LDCancel ?? ''))).'
 			</a>
 			</center>
 			';

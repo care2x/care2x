@@ -28,7 +28,7 @@ $pday = isset($pday) ? $pday : date('d');
 $pmonth = isset($pmonth) ? $pmonth : date('m');
 $pyear = isset($pyear) ? $pyear : date('Y');
 $dept_nr = isset($dept_nr) ? $dept_nr : '';
-$station = isset($station) ? $station : (isset($_SESSION['sess_nursing_station']) ? $_SESSION['sess_nursing_station'] : '');
+$station = isset($station) ? $station : (isset($_SESSION['sess_nursing_station']) ? ($_SESSION['sess_nursing_station'] ?? '') : '');
 $edit = isset($edit) ? $edit : 0;
 $pass = isset($pass) ? $pass : '';
 $fileforward="nursing-station.php".URL_REDIRECT_APPEND."&fwd_nr=$fwd_nr&edit=$edit&retpath=$retpath&station=$station&ward_nr=$ward_nr&dept_nr=$dept_nr&pday=$pday&pmonth=$pmonth&pyear=$pyear";
@@ -60,15 +60,15 @@ $errbuf="$LDNursingStation $station";
 
 require($root_path.'include/core/inc_passcheck_head.php');
 ?>
-<BODY  onLoad="document.passwindow.userid.focus();" bgcolor="<?php echo $cfg['body_bgcolor']; ?>"
-<?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
+<BODY  onLoad="document.passwindow.userid.focus();" bgcolor="<?php echo care2x_h($cfg['body_bgcolor']); ?>"
+<?php if (!$cfg['dhtml']){ echo ' link='.care2x_h($cfg['idx_txtcolor']).' alink='.care2x_h($cfg['body_alink']).' vlink='.care2x_h($cfg['idx_txtcolor']); } ?>>
 
 <FONT    SIZE=-1  FACE="Arial">
 
 <P>
 
 <img <?php echo createComIcon($root_path,'wheelchair.gif','0','top') ?>>
-<FONT  COLOR="<?php echo $cfg['top_txtcolor'] ?>"  SIZE=6  FACE="verdana"> <b><?php echo "$LDNursingStation ".stripslashes($station); ?></b></font>
+<FONT  COLOR="<?php echo care2x_h($cfg['top_txtcolor']) ?>"  SIZE=6  FACE="verdana"> <b><?php echo "$LDNursingStation ".care2x_h(stripslashes($station)); ?></b></font>
 
 <table width=100% border=0 cellpadding="0" cellspacing="0">
 

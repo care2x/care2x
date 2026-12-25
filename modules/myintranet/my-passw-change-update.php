@@ -14,7 +14,7 @@ define('LANG_FILE','');
 define('NO_2LEVEL_CHK',1);
 require_once($root_path.'include/core/inc_front_chain_lang.php');
 require_once($root_path.'include/care_api_classes/class_core.php');
-$core =  Core;
+$core = new Core;
 
 $m=date('m');
 $y=date('Y');
@@ -28,7 +28,7 @@ if($m<10) $m='0'.$m;
 
 $xd="$y-$m-".date('d');
 
-$sql="UPDATE care_users SET	password='".md5($n)."', expire_date='$xd'  WHERE login_id='$userid'";
+$sql="UPDATE care_users SET	password='".care2x_password_hash($n)."', expire_date='$xd'  WHERE login_id='".addslashes($userid)."'";
 
 if($core->Transact($sql)){
 	//echo "ok";

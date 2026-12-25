@@ -23,7 +23,7 @@ if(!isset($_SESSION['sess_en'])) $_SESSION['sess_en'] = "";
 if(!isset($_SESSION['sess_full_en'])) $_SESSION['sess_full_en'] = "";
 if(!isset($_SESSION['sess_path_referer'])) $_SESSION['sess_path_referer'] = "";
 
-$breakfile=$root_path.'main/startframe.php'.URL_APPEND;
+$breakfile=$root_path.'main/landing.php'.URL_APPEND;
 
 $_SESSION['sess_path_referer'] = 'modules/registration_admission/patient.php';
 
@@ -44,6 +44,7 @@ $_SESSION['sess_path_referer'] = 'modules/registration_admission/patient.php';
  $smarty->assign('sToolbarTitle',$LDPerson );
 
  # href for help button
+ $LDDoctors = $LDDoctors ?? '';
  $smarty->assign('pbHelp',"javascript:gethelp('person_reg.php','$LDDoctors')");
 
 # Window title
@@ -103,12 +104,12 @@ $aSubMenuText = array($LDPatientRegisterTxt,
 
 $iRunner = 0;
 
-foreach( as =>){
+foreach($aSubMenuItem as $x=>$v){
 	$sTemp='';
 	ob_start();
 		if($cfg['icons'] != 'no_icon') $smarty2->assign('sIconImg','<img '.$aSubMenuIcon[$iRunner].'>');
 		$smarty2->assign('sSubMenuItem',$v);
-		$smarty2->assign('sSubMenuText',$aSubMenuText[$iRunner]);
+		$smarty2->assign('sSubMenuText',care2x_h($aSubMenuText[$iRunner]));
 		$smarty2->display('common/submenu_row.tpl');
  		$sTemp = ob_get_contents();
  	ob_end_clean();

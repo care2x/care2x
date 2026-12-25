@@ -1,6 +1,6 @@
 <?php
 $LDSend='Senden';
-$LDCancel='Abrrechen';
+$LDCancel='Abbrechen';
 $LDPrint='Drucken';
 $LDStop='Anhalten';
 $LDContinue='Weiter';
@@ -30,4 +30,14 @@ $LDRefreshWindow = 'Erneut anzeigen';
 
 $LDNext = 'Nächste';
 $LDPrevious = 'Vorher';
+
+# Capsule button labels (CSS buttons replacing button GIFs)
+$LDSave='Speichern';
+$LDReset='Rücksetzen';
+$LDUpdate='Aktualisieren';
+$LDUpdateData='Daten aktualisieren';
+$LDEnterResult='Ergebnis eingeben';
+$LDYesThisOne='Ja, diese Person';
+$LDAssignHere='Hier zuweisen';
+$LDTransferHere='Hierher verlegen';
 ?>

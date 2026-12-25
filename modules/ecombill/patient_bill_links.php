@@ -19,8 +19,9 @@ require_once($root_path.'include/core/inc_date_format_functions.php');
 require($root_path.'include/care_api_classes/class_ecombill.php');
 $eComBill = new eComBill;
 
-$breakfile='patientbill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
-$returnfile='patientbill.php'.URL_APPEND.'&patientno='.$patientno.'&full_en='.$full_en;
+$patientno = $patientno ?? '';
+$breakfile='patientbill.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
+$returnfile='patientbill.php'.URL_APPEND.'&patientno='.rawurlencode((string)$patientno).'&full_en='.rawurlencode((string)($full_en ?? ''));
 
 # Start Smarty templating here
  /**
@@ -68,12 +69,12 @@ ob_end_clean();
 
 $smarty->append('JavaScript',$sTemp);
 
-$smarty->assign('FormTitle',$LDPatientNumber . ' - ' . $full_en);
+$smarty->assign('FormTitle',$LDPatientNumber . ' - ' . care2x_h($full_en ?? ''));
 
 $smarty->assign('LDReceiptNumber',$LDBillNo);
 $smarty->assign('LDReceiptDateTime',$LDBillDate);
 
-$smarty->assign('pbCancel','<a href="'.$breakfile.'" ><img '.createLDImgSrc($root_path,'close2.gif','0','middle').' title="'.$LDCancel.'" align="middle"></a>');
+$smarty->assign('pbCancel','<a href="'.care2x_h($breakfile).'" >'.createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),'').'</a>');
 
 /**
 * show Template
@@ -82,7 +83,7 @@ $sListRows='';
 $billqueryresult = $eComBill->listCurrentBills($patientno);
 if(is_object($billqueryresult)) {
 	while ($result=$billqueryresult->FetchRow()) {
-	    $smarty->assign('itemNr',"<a href=javascript:showbill('".$result['bill_bill_no']."')>".$result['bill_bill_no']."</a>" );
+	    $smarty->assign('itemNr',"<a href=\"javascript:showbill('".care2x_h(rawurlencode((string)$result['bill_bill_no']))."')\">".care2x_h($result['bill_bill_no'])."</a>" );
 	    $smarty->assign('date', formatDate2Local($result['bill_date_time'],$date_format));
 
 	    ob_start();
@@ -121,12 +122,13 @@ if(is_object($chkfinalresult)) {
 $smarty->assign('ItemLine',$sListRows);
 
 $smarty->assign('sFormTag','<form name="billlinks" method="POST">');
-$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'. $patientno .'">
-								<input type="hidden" name="finalbilldate" value="'. $finaldate .'">
-								<input type="hidden" name="finalbillno" value="' . $finalno .'">
-								<input type="hidden" name="full_en" value="'. $full_en .'">
-								<input type="hidden" name="lang" value="'. $lang .'">
-								<input type="hidden" name="sid" value="'. $sid .'">');
+$patientno = $patientno ?? '';
+$smarty->assign('sHiddenInputs','<input type="hidden" name="patientno" value="'.care2x_h($patientno).'">
+								<input type="hidden" name="finalbilldate" value="'.care2x_h($finaldate).'">
+								<input type="hidden" name="finalbillno" value="'.care2x_h($finalno).'">
+								<input type="hidden" name="full_en" value="'.care2x_h($full_en).'">
+								<input type="hidden" name="lang" value="'.care2x_h($lang).'">
+								<input type="hidden" name="sid" value="'.care2x_h($sid).'">');
 
 $smarty->assign('sMainBlockIncludeFile','ecombill/bill_payment.tpl');
 
