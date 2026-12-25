@@ -15,25 +15,38 @@
 	}
 
 	function ensureStyle(doc) {
-		if (doc.getElementById('care2x-charts-modal-style')) return;
-		var st = doc.createElement('style');
-		st.id = 'care2x-charts-modal-style';
+		/* Style lives in the top document and outlives CONTENTS frame
+		   reloads: always refresh its text so a newer copy of this
+		   script replaces stale CSS instead of early-returning. */
+		var st = doc.getElementById('care2x-charts-modal-style');
+		var isNew = !st;
+		if (isNew) {
+			st = doc.createElement('style');
+			st.id = 'care2x-charts-modal-style';
+		}
 		st.textContent =
 			'dialog.care2x-charts-modal{border:1px solid rgba(13,92,99,.28);border-radius:16px;padding:10px;' +
 			'background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);' +
 			'box-shadow:0 18px 50px rgba(0,0,0,.35);width:calc(100vw - 24px);height:calc(100vh - 24px);' +
 			'max-width:none;max-height:none;box-sizing:border-box}' +
 			'dialog.care2x-charts-modal::backdrop{background:rgba(20,30,40,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}' +
+			/* DRG composite only (2026-12-25): 20% opaque frosted
+			   shell, registration-card recipe (blur+saturate),
+			   clear backdrop; inner cards stay opaque. */
+			'dialog.care2x-charts-modal.care2x-drg-frosted{background:rgba(255,255,255,.20);backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15);border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.65)}' +
+			'dialog.care2x-charts-modal.care2x-drg-frosted::backdrop{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}' +
+			'dialog.care2x-charts-modal.care2x-drg-frosted .care2x-charts-modal-title{background:rgba(255,255,255,.65);border-radius:999px;padding:3px 12px}' +
+			'dialog.care2x-charts-modal.care2x-drg-frosted .care2x-charts-modal-close{background:rgba(255,255,255,.65);border-radius:999px;width:32px;height:32px}' +
 			'.care2x-charts-modal-wrap{display:flex;flex-direction:column;height:100%}' +
 			'.care2x-charts-modal-bar{display:flex;align-items:center;gap:10px;padding:2px 4px 8px}' +
 			'.care2x-charts-modal-title{font:600 15px -apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:rgba(13,92,99,.95);margin-right:auto}' +
 			'.care2x-charts-modal-close{border:none;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:rgba(13,92,99,.8)}' +
 			'.care2x-charts-modal-frame{display:block;flex:1 1 auto;width:100%;min-height:0;border:none;background:transparent;border-radius:10px}';
-		doc.head.appendChild(st);
+		if (isNew) doc.head.appendChild(st);
 	}
 
 	function ensureDialog() {
-		if (dialog && dialog.isConnected) return dialog;
+		if (dialog && dialog.isConnected) { ensureStyle(dialog.ownerDocument); return dialog; }
 		hostWin = host();
 		var doc = hostWin.document;
 		ensureStyle(doc);
@@ -87,6 +100,11 @@
 			d.style.width = 'min(720px, calc(100vw - 24px))';
 			d.style.height = 'min(660px, calc(100vh - 24px))';
 		} else { d.style.width = ''; d.style.height = ''; }
+		/* DRG composite: 20% opaque frosted shell (2026-12-25);
+		   inner cards stay opaque, other charts modals keep
+		   .78 frosted. */
+		d.classList.toggle('care2x-drg-frosted', /drg-composite-start/.test(url));
+		d.style.background = '';
 		d.querySelector('.care2x-charts-modal-title').textContent = title || 'Charts and records';
 		d.setAttribute('aria-label', title || 'Charts and records');
 		var frame = d.querySelector('.care2x-charts-modal-frame');

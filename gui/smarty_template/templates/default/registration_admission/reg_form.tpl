@@ -14,6 +14,7 @@
 		{{/if}}
 
 		<table border=0 cellspacing=0 cellpadding=0 {{$sFormWidth}}>
+{{if $bPhotoAbove}}<colgroup><col style="width:44%"><col style="width:56%"><col style="width:0"></colgroup>{{/if}}
 {{if $bPhotoAbove}}<tr><td colspan="3" align="center" class="photo_id care2x-photo-above"><a href="#" onClick="showpic(document.aufnahmeform.photo_filename)"><img {{$img_source}} name="headpic"></a><br>{{$LDPhoto}}<br>{{$sFileBrowserInput}}</td></tr>{{/if}}
 				<tr>
 					<td class="reg_item">

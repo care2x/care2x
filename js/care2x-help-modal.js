@@ -7,9 +7,14 @@
 	var dialog = null;
 
 	function ensureStyle() {
-		if (document.getElementById('care2x-help-modal-style')) return;
-		var st = document.createElement('style');
-		st.id = 'care2x-help-modal-style';
+		/* Always rewrite: the style element lives in the top document and
+		   outlives frame reloads, so an early return would keep stale CSS
+		   after an update (same bug fixed in charts/DRG modals 2026-12-25). */
+		var st = document.getElementById('care2x-help-modal-style');
+		if (!st) {
+			st = document.createElement('style');
+			st.id = 'care2x-help-modal-style';
+		}
 		st.textContent =
 			'dialog.care2x-help-modal{border:1px solid rgba(13,92,99,.28);border-radius:16px;padding:10px;' +
 			'background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);' +
@@ -18,12 +23,12 @@
 			'.care2x-help-modal-frame{display:block;width:min(820px,92vw);height:min(620px,86vh);border:none;background:#fff;border-radius:10px}' +
 			'.care2x-help-modal-close{position:absolute;top:6px;right:10px;border:none;background:transparent;' +
 			'font-size:22px;line-height:1;cursor:pointer;color:rgba(13,92,99,.8);z-index:1}';
-		document.head.appendChild(st);
+		if (!st.parentNode) document.head.appendChild(st);
 	}
 
 	function ensureDialog() {
-		if (dialog) return dialog;
 		ensureStyle();
+		if (dialog) return dialog;
 		dialog = document.createElement('dialog');
 		dialog.className = 'care2x-help-modal';
 		dialog.setAttribute('aria-label', 'Help');

@@ -1,4 +1,4 @@
-<script language="javascript" src="<?php echo $root_path; ?>js/care2x-help-modal.js"></script>
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-help-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-help-modal.js'); ?>"></script>
 <script language="javascript" >
 <!-- 
 function gethelp(x,s,x1,x2,x3,x4)

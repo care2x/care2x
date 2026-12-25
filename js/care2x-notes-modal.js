@@ -7,9 +7,14 @@
 	var dialog = null;
 
 	function ensureStyle() {
-		if (document.getElementById('care2x-notes-modal-style')) return;
-		var st = document.createElement('style');
-		st.id = 'care2x-notes-modal-style';
+		/* Always rewrite: the style element lives in the top document and
+		   outlives frame reloads, so an early return would keep stale CSS
+		   after an update (same bug fixed in charts/DRG modals 2026-12-25). */
+		var st = document.getElementById('care2x-notes-modal-style');
+		if (!st) {
+			st = document.createElement('style');
+			st.id = 'care2x-notes-modal-style';
+		}
 		st.textContent =
 			'dialog.care2x-notes-modal{border:1px solid rgba(13,92,99,.28);border-radius:16px;padding:10px;' +
 			'background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);' +
@@ -19,12 +24,12 @@
 			'.care2x-notes-modal-title{font:600 15px -apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:rgba(13,92,99,.95);margin-right:auto}' +
 			'.care2x-notes-modal-close{border:none;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:rgba(13,92,99,.8)}' +
 			'.care2x-notes-modal-frame{display:block;width:min(600px,92vw);height:min(560px,82vh);border:none;background:transparent;border-radius:10px}';
-		document.head.appendChild(st);
+		if (!st.parentNode) document.head.appendChild(st);
 	}
 
 	function ensureDialog() {
-		if (dialog) return dialog;
 		ensureStyle();
+		if (dialog) return dialog;
 		dialog = document.createElement('dialog');
 		dialog.className = 'care2x-notes-modal';
 		dialog.setAttribute('aria-label', 'Notes details');

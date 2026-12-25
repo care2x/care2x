@@ -2,7 +2,7 @@
    (js/care2x-barcode-modal.js), not a new window. Same URLs and
    function names as the old popup version, so every caller
    (admission data, medocs, personell) is covered. */ ?>
-<script src="<?php echo $root_path; ?>js/care2x-barcode-modal.js"></script>
+<script src="<?php echo $root_path; ?>js/care2x-barcode-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-barcode-modal.js'); ?>"></script>
 <script language="javascript">
 <!--
 function makeBarcodeLabel(en)

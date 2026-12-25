@@ -8,5 +8,5 @@
 </div>
 </td></tr>
 <tr><td valign="top">{{$pbNewSearch}} {{$pbUpdateData}} {{$pbShowAdmData}} {{$pbAdmitInpatient}} {{$pbAdmitOutpatient}} {{$pbAdmitPrintout}} {{$pbRegNewPerson}}</td></tr>
-<tr><td>{{$sSearchLink}}<br>{{$sArchiveLink}}<p>{{$pbCancel}}</td></tr>
+<tr><td>{{$sSearchLink}}<br>{{$sArchiveLink}}</td></tr>
 </tbody></table>

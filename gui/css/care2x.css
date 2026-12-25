@@ -998,7 +998,7 @@ html.care2x-contents .care2x-notes-menu table{width:100%}
 html.care2x-contents .care2x-notes-card .care2x-options-card{background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;margin:0}
 html.care2x-contents .care2x-notes-result-card{flex:1 1 0;min-width:0;box-sizing:border-box;background:rgba(255,255,255,.55);border:1px solid var(--c2x-search-card-border,rgba(13,92,99,.28));border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:8px}
 html.care2x-contents .care2x-photo-above{padding:8px}
-@media(max-width:1100px){html.care2x-contents .care2x-notes-card{flex-direction:column}html.care2x-contents .care2x-notes-menu{flex:auto;width:100%}html.care2x-contents .care2x-notes-result-card{width:100%;box-sizing:border-box}}
+@media(max-width:700px){html.care2x-contents .care2x-notes-card{flex-direction:column}html.care2x-contents .care2x-notes-menu{flex:auto;width:100%}html.care2x-contents .care2x-notes-result-card{width:100%;box-sizing:border-box}}
 @media(max-width:760px){html.care2x-contents .care2x-notes-layout{flex-direction:column}html.care2x-contents .care2x-notes-patient{flex:auto;width:100%}}
 @media print{html.care2x-contents .care2x-notes-card,html.care2x-contents .care2x-notes-result-card{background:#fff;border:none;box-shadow:none}}
 
@@ -1045,7 +1045,7 @@ html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:first-child>td:firs
 html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:first-child>td:last-child{border-top-right-radius:14px}
 html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:last-child>td:first-child{border-bottom-left-radius:14px}
 html.care2x-contents .care2x-reg-patient>form>table>tbody>tr:last-child>td:last-child{border-bottom-right-radius:14px}
-@media(max-width:900px){html.care2x-contents .care2x-reg-layout{flex-direction:column}html.care2x-contents .care2x-reg-patient{flex:auto;width:100%;max-width:none}html.care2x-contents .care2x-reg-options{flex:auto;width:100%}}
+@media(max-width:700px){html.care2x-contents .care2x-reg-layout{flex-direction:column}html.care2x-contents .care2x-reg-patient{flex:auto;width:100%;max-width:none}html.care2x-contents .care2x-reg-options{flex:auto;width:100%}}
 @media print{html.care2x-contents .care2x-reg-patient{background:#fff;border:none;box-shadow:none}html.care2x-contents .care2x-reg-patient>form>table{border:none;box-shadow:none;border-radius:0}}
 html.care2x-contents .care2x-admit-options-cell{width:100%}
 html.care2x-contents .care2x-admit-options-cell .care2x-options-card{margin:0 0 0 8px;width:auto;box-sizing:border-box}
@@ -1080,7 +1080,7 @@ html.care2x-contents .care2x-admit-layout{display:flex;gap:8px;align-items:stret
 html.care2x-contents .care2x-admit-patient{flex:0 1 auto;min-width:0}
 html.care2x-contents .care2x-admit-options-cell{flex:1 1 0;min-width:0;width:auto}
 html.care2x-contents .care2x-admit-options-cell .care2x-options-card{width:100%;height:100%;margin:0;box-sizing:border-box}
-@media(max-width:900px){html.care2x-contents .care2x-admit-layout{flex-direction:column}}
+@media(max-width:700px){html.care2x-contents .care2x-admit-layout{flex-direction:column}}
 
 /* Width fill only (2026-12-23): grid columns are deterministic where
    nested flex sized result card to content (immunization/prescription/
@@ -1091,7 +1091,7 @@ html.care2x-contents .care2x-notes-card{display:grid;grid-template-columns:180px
 html.care2x-contents .care2x-notes-menu{width:180px;min-width:0}
 html.care2x-contents .care2x-notes-result-card{display:block;width:100%;max-width:none;min-width:0;min-height:0;align-self:start;box-sizing:border-box}
 html.care2x-contents .care2x-notes-result-card>table,html.care2x-contents .care2x-notes-result-card>form,html.care2x-contents .care2x-notes-result-card>form>table,html.care2x-contents .care2x-notes-result-card table.frame{width:100%!important;max-width:none;height:auto}
-@media(max-width:1100px){html.care2x-contents .care2x-notes-card{grid-template-columns:minmax(0,1fr)}html.care2x-contents .care2x-notes-menu{width:100%}}
+@media(max-width:700px){html.care2x-contents .care2x-notes-card{grid-template-columns:minmax(0,1fr)}html.care2x-contents .care2x-notes-menu{width:100%}}
 @media(max-width:760px){html.care2x-contents .care2x-notes-layout{grid-template-columns:minmax(0,1fr)}html.care2x-contents .care2x-notes-patient{width:100%}}
 
 /* Birth details card padding (2026-12-23) */
@@ -1120,7 +1120,7 @@ html.care2x-contents .care2x-reg-patient{flex:0 0 290px;width:290px;max-width:mi
 html.care2x-contents .care2x-reg-patient td{overflow-wrap:anywhere}
 html.care2x-contents .care2x-reg-patient input,html.care2x-contents .care2x-reg-patient select,html.care2x-contents .care2x-reg-patient textarea{max-width:100%;box-sizing:border-box}
 html.care2x-contents .care2x-reg-patient img[name="headpic"]{max-width:100%;height:auto}
-@media(max-width:900px){html.care2x-contents .care2x-reg-patient{flex:auto;width:100%;max-width:none}}
+@media(max-width:700px){html.care2x-contents .care2x-reg-patient{flex:auto;width:100%;max-width:none}}
 
 /* Admission page options AJAX: menu + contents card inside options cell */
 html.care2x-contents .care2x-admit-options-cell .care2x-notes-card{height:100%;box-sizing:border-box}
@@ -1139,7 +1139,7 @@ html.care2x-contents .care2x-admit-patient td.adm_item{width:38%}
 html.care2x-contents .care2x-admit-patient input,html.care2x-contents .care2x-admit-patient select,html.care2x-contents .care2x-admit-patient textarea{max-width:100%;min-width:0;box-sizing:border-box}
 html.care2x-contents .care2x-admit-patient img{max-width:100%;height:auto}
 html.care2x-contents .care2x-admit-patient .care2x-btn{display:inline-block;margin:2px 0;max-width:100%;box-sizing:border-box}
-@media(max-width:900px){html.care2x-contents .care2x-admit-patient{flex:auto;width:100%;max-width:none}}
+@media(max-width:700px){html.care2x-contents .care2x-admit-patient{flex:auto;width:100%;max-width:none}}
 
 /* Ward bed table card + full available width (2026-12-23):
    bed list in frosted card, grid gives it every pixel left of the
@@ -1207,3 +1207,110 @@ body:has(.care2x-clinical-form) .titlebar{background-color:transparent !importan
 body:has(.care2x-clinical-form) table.titlebar td{background-color:transparent !important;background-image:none !important;border:none !important;border-bottom:none !important;padding-top:0;padding-bottom:2px}
 body:has(.care2x-clinical-form) table.titlebar td:first-child img{display:none !important}
 body:has(.care2x-clinical-form)>table>tbody.main>tr:first-child>td{height:auto !important;padding:0}
+
+/* Left data card second column tightened (2026-12-24): keep label
+   column about its old absolute width, take the saving entirely
+   from the value (second) column. Person 290->250px, admission
+   260->225px; fixed table layout + min-width:0 so long values,
+   inputs and selects wrap/shrink inside instead of widening. */
+html.care2x-contents .care2x-reg-patient{flex:0 0 250px;width:250px;max-width:min(250px,94vw)}
+html.care2x-contents .care2x-reg-patient>form>table,html.care2x-contents .care2x-reg-patient>table{width:100%;table-layout:fixed}
+html.care2x-contents .care2x-reg-patient td.reg_item,html.care2x-contents .care2x-reg-patient td.reg_input_must:first-child{width:44%}
+html.care2x-contents .care2x-reg-patient td{min-width:0}
+html.care2x-contents .care2x-reg-patient input,html.care2x-contents .care2x-reg-patient select,html.care2x-contents .care2x-reg-patient textarea{min-width:0}
+html.care2x-contents .care2x-admit-patient{flex:0 0 225px;width:225px;max-width:min(225px,94vw)}
+html.care2x-contents .care2x-admit-patient td.adm_item{width:44%}
+@media(max-width:700px){html.care2x-contents .care2x-reg-patient,html.care2x-contents .care2x-admit-patient{flex:auto;width:100%;max-width:none}}
+
+/* Login page clean redesign (2026-12-24): no outer CONTENTS card,
+   no decor/icon/frame; login section is one frosted card centered
+   in the page, username/password equal-width capsules, credits
+   unframed at the very bottom. Scoped to body.care2x-login-page
+   (main/login.php only; module passchecks keep legacy mask). */
+body.care2x-login-page,html.care2x-contents body.care2x-login-page{box-sizing:border-box;margin:0;padding:0;min-height:100vh;background-color:transparent !important;background-image:none !important;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;display:flex;flex-direction:column;overflow-x:hidden}
+.care2x-login-wrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:24px 16px;box-sizing:border-box;width:100%}
+.care2x-login-card{box-sizing:border-box;width:min(340px,92vw);padding:28px;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.55);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.65);backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15)}
+.care2x-login-error{text-align:center;margin:0 0 14px}
+.care2x-login-label{display:block;margin:0 4px 6px;font-weight:600}
+.care2x-login-card .care2x-login-input{display:block;width:100%;max-width:100%;box-sizing:border-box;margin:0 0 16px;padding:10px 16px;border-radius:999px;border:1px solid rgba(13,92,99,.35);background:rgba(255,255,255,.85);outline:none}
+.care2x-login-card .care2x-login-input:focus{border-color:rgba(13,92,99,.7);box-shadow:0 0 0 3px rgba(13,92,99,.18)}
+.care2x-login-buttons{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:4px}
+.care2x-login-credits{margin-top:auto;padding:10px 16px 14px;text-align:center;font-size:12px;color:#0b2e33;font-weight:600;text-shadow:0 1px 3px rgba(255,255,255,.95),0 0 8px rgba(255,255,255,.75)}
+.care2x-login-credits a{color:#063f45 !important;font-weight:700;text-decoration:none}
+.care2x-login-credits a:hover{text-decoration:underline}
+.care2x-login-credits table,.care2x-login-credits td{background:transparent !important;border:none !important;box-shadow:none}
+.care2x-login-credits table{width:auto;margin:0 auto}
+
+/* Logout confirm (2026-12-24): regular-size card reusing the login
+   card (340px, 20% opacity), regular-size prompt, Log out / Cancel
+   as equal-width capsules. */
+.care2x-logout-prompt{margin:0 0 20px;text-align:center;font-size:1rem;font-weight:normal;line-height:1.4}
+.care2x-logout-buttons{display:flex;gap:10px;margin:0}
+.care2x-logout-buttons .care2x-btn{flex:1 1 0;margin:0;padding:8px 16px;box-sizing:border-box}
+
+/* DRG modal tweaks (2026-12-25): table header in the teal palette
+   (was blue/green/maroon per catalog), red reset X removed from the
+   header in markup, in-page Close/Cancel hidden only inside the
+   modal (modal X replaces it; popup fallback keeps Close). Search
+   uses the capsule .care2x-search-row above. */
+tr.care2x-drg-header,td.care2x-drg-header{background:linear-gradient(135deg,rgba(13,92,99,.92),rgba(13,92,99,.78));color:#fff}
+tr.care2x-drg-header td{padding:6px 4px}
+html.care2x-in-modal .care2x-modal-hide{display:none!important}
+/* DRG composite layout (2026-12-25): each section table sits in a
+   frosted card at the top of its stacked section; Search/Quicklist
+   are capsule buttons in the side column.
+   Card fix (2026-12-25): the card looked inside the table because
+   square table corners and the teal actions column poked past the
+   rounded card, cellspacing gaps showed the card/body color between
+   cells, and the section bodies carried opaque bgcolor=#ffffff, so
+   dialog .20 + card .55 + white body stacked to near-opaque.
+   Now: card padding 0 + overflow hidden clips the table to the
+   rounded corners, border-spacing 0 kills the gaps, card/table/form
+   are forced width:100% so empty cards fill the modal.
+   Opacity (Elpidio, 2026-12-25): only the modal shell is
+   transparent — dialog background rgba(255,255,255,.10) frosted in
+   js/care2x-drg-modal.js and, for drg-composite-start, in
+   js/care2x-charts-modal.js. The inner cards are opaque: section
+   bodies stay transparent so the shell shows around/between the
+   cards, never through them; card, table and row backgrounds are
+   solid. Child search/quicklist/related/create pages have no
+   .care2x-drg-card, so their body itself is the opaque card,
+   inset so the transparent shell frames it. */
+body.care2x-drg-page{background:transparent!important;margin:0;padding:0}
+body.care2x-drg-page:not(:has(.care2x-drg-card)){background:#fff!important;margin:10px;padding:12px;border:1px solid rgba(13,92,99,.35);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);box-sizing:border-box}
+body.care2x-drg-page form{margin:0;width:100%}
+body.care2x-drg-page table{width:100%;max-width:none;border-collapse:separate;border-spacing:0;background:#fff}
+body.care2x-drg-page .wardlistrow1{background-color:#efefef}
+body.care2x-drg-page .wardlistrow2{background-color:#dcdcdc}
+body.care2x-drg-page .hilite{background-color:yellow}
+.care2x-drg-card{display:block;width:100%!important;max-width:none;margin:0;background:#fff;border:1px solid rgba(13,92,99,.35);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:0;box-sizing:border-box;overflow:hidden}
+.care2x-drg-card table{width:100%!important;max-width:none;border-collapse:separate;border-spacing:0}
+.care2x-drg-card>table>tbody>tr>td:first-child{width:auto}
+.care2x-drg-card td.care2x-drg-header{width:150px;vertical-align:top}
+.care2x-drg-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px}
+.care2x-drg-actions .care2x-btn{margin:0}
+/* DRG delete/close x (Elpidio, 2026-12-25): subtle teal text x
+   instead of the red delete2.gif; red only on hover/focus. */
+.care2x-drg-x{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;color:rgba(13,92,99,.55);font:400 16px/1 -apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-decoration:none;vertical-align:middle}
+.care2x-drg-x:hover,.care2x-drg-x:focus{color:#b3261e;background:rgba(179,38,30,.08)}
+.care2x-drg-x:focus-visible{outline:2px solid rgba(13,92,99,.55);outline-offset:1px}
+/* DRG cards expand vertically too (Elpidio, 2026-12-25): ICD/OPS
+   sections get equal flex shares of the composite modal height
+   (drg-composite-start.php); inside the section the height chain
+   html -> body -> form -> card is 100%/flex with min-height:0 so
+   the opaque card fills the section and long lists scroll inside
+   the card, not the modal. Table height:100% stretches the teal
+   actions column and keeps the empty area inside the opaque
+   card. INTERN stays auto-height (no .care2x-drg-fill).
+   Child search/quicklist/related/create pages: the opaque body
+   card fills the child modal height and scrolls internally;
+   calc leaves room for its 10px margins (8px when the modal JS
+   injects its fill style, so a small shell gap remains). */
+html:has(body.care2x-drg-fill){height:100%}
+body.care2x-drg-fill{height:100%;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+body.care2x-drg-fill>form:has(.care2x-drg-card){flex:1 1 auto;min-height:0;height:100%;display:flex;flex-direction:column}
+body.care2x-drg-fill .care2x-drg-card{flex:1 1 auto;min-height:0;height:100%;overflow:auto}
+body.care2x-drg-fill .care2x-drg-card>table{height:100%}
+html:has(body.care2x-drg-page:not(:has(.care2x-drg-card))){height:100%}
+body.care2x-drg-page:not(:has(.care2x-drg-card)){height:calc(100% - 20px);overflow:auto}
+.care2x-search-row>font{flex:0 0 auto;white-space:nowrap}

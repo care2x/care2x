@@ -201,7 +201,7 @@ while ( $menu = $result1->FetchRow () ) {
 	//echo $jsTemp;
 	?>
 
-        document.write(m);
+        document.currentScript.insertAdjacentHTML('afterend',m);
         //x= m.openAll();
 //-->
 </script>

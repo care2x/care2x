@@ -1,3 +1,21 @@
+{{if $bCleanLogin}}
+<div class="care2x-login-wrap">
+	<div class="care2x-login-card">
+		{{if $bShowErrorPrompt}}
+			<div class="care2x-login-error">{{$sErrorMsg}}</div>
+		{{/if}}
+		<FORM {{$sPassFormParams}}>
+			<label class="care2x-login-label" for="care2x-login-userid">{{$LDUserPrompt}}</label>
+			<INPUT class="care2x-login-input" id="care2x-login-userid" type="text" name="userid" maxlength="25" autocomplete="username">
+			<label class="care2x-login-label" for="care2x-login-keyword">{{$LDPwPrompt}}</label>
+			<INPUT class="care2x-login-input" id="care2x-login-keyword" type="password" name="keyword" maxlength="25" autocomplete="current-password">
+			{{* Do not move the sPassHiddenInputs outside of the <form></form> block *}}
+			{{$sPassHiddenInputs}}
+			<div class="care2x-login-buttons">{{$sPassSubmitButton}}{{$sCancelButton}}</div>
+		</form>
+	</div>
+</div>
+{{else}}
 {{* pass_entry_mask.tpl  Password check entry template *}}
 
 <!--<table width=100% border=0 cellpadding="0" cellspacing="0">-->
@@ -75,3 +93,4 @@
 	</tr>
 
 </table>
+{{/if}}

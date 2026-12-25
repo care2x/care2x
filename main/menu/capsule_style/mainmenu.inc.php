@@ -18,16 +18,21 @@ if ($result) {
 <!-- Styles: gui/css/care2x.css (Stage A central CSS, loaded by gui_indexframe.php) -->
 <nav class="care2x-capsule-menu" aria-label="Main menu">
 <?php
+	$care2xLoggedIn = !empty($_SESSION['sess_login_username'])
+		|| (($_COOKIE['ck_login_logged'.$sid] ?? '') == 'true');
 	while ($menu = $result->FetchRow()) {
 		$ldVar = $menu['LD_var'] ?? '';
+		if ($ldVar === 'LDLogout') {
+			// Single auth tile: the LDLogin row below becomes Logout when
+			// logged in. A separate visible LDLogout row would duplicate it.
+			continue;
+		}
 		if ($ldVar === 'LDHome') {
 			$menu['url'] = 'main/landing.php';
 		}
-		if (stristr('LDLogin', $ldVar)) {
-			if (($_COOKIE['ck_login_logged'.$sid] ?? '') == 'true') {
-				$menu['url'] = 'main/logout_confirm.php';
-				$ldVar = 'LDLogout';
-			}
+		if ($ldVar === 'LDLogin' && $care2xLoggedIn) {
+			$menu['url'] = 'main/logout_confirm.php';
+			$ldVar = 'LDLogout';
 		}
 		$label = (isset(${$ldVar}) && !empty(${$ldVar})) ? ${$ldVar} : ($menu['name'] ?? '');
 		$href = htmlspecialchars($root_path.($menu['url'] ?? '').URL_APPEND, ENT_QUOTES, 'UTF-8');
