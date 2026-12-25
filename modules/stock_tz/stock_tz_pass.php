@@ -51,7 +51,7 @@ echo '
 <script language=javascript>
 <!--
  if (window.screen.width) 
- { if((window.screen.width)>1000) document.write(\'<img '.createComIcon($root_path,'smiley.gif','0','top').'><FONT  COLOR="'.$cfg['top_txtcolor'].'"  SIZE=6  FACE="verdana"> <b>'.$buf.'</b></font>\');}
+ { if((window.screen.width)>1000) document.currentScript.insertAdjacentHTML(\'afterend\','.json_encode('<img '.createComIcon($root_path,'smiley.gif','0','top').'><FONT COLOR="'.care2x_h($cfg['top_txtcolor'] ?? '').'" SIZE=6 FACE="verdana"> <b>'.care2x_h($buf).'</b></font>',JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP).');}
  //-->
  </script>';
  

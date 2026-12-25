@@ -27,7 +27,7 @@ echo setCharSet();
 <script  language="javascript">
 <!--
 
-</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script><script language="javascript"><!--
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-search-modal.js'); ?>"></script><script language="javascript"><!--
 function popSearchWin(target,obj_val,obj_name) {
 	urlholder="<?php echo $root_path; ?>modules/registration_admission/data_search.php<?php echo URL_REDIRECT_APPEND; ?>&modal=1&target="+encodeURIComponent(target)+"&obj_val="+encodeURIComponent(obj_val)+"&obj_name="+encodeURIComponent(obj_name);
 	care2xOpenSearchModal(urlholder);

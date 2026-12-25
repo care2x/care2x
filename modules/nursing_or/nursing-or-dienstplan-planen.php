@@ -200,7 +200,7 @@ div.a3 {font-family: arial; font-size: 14; margin-left: 3; margin-right:3; }
   var urlholder;
   var infowinflag=0;
 
-</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script><script language="javascript">
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-search-modal.js'); ?>"></script><script language="javascript">
 function popselect(elem,mode)
 {
 	w=window.screen.width;

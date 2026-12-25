@@ -87,7 +87,7 @@ function selectAll(s,m)
 {
 	if(s.checked) v="true"; else v="false";
 	d=document.addrlist;
-	for(i=0;i<m;i++) eval("d.del"+i+".checked="+v);
+	for(i=0;i<m;i++) d["del"+i].checked=(v=="true");
 }
 
 function enterQadd()
@@ -99,7 +99,7 @@ function enterQadd()
 	idx=d.adrs.selectedIndex;
 	var opt= new Option(d.adrs.options[idx].text,d.adrs.options[idx].text);
 	d.quick.options[d.quick.length]=opt;
-	eval("d.qadres"+s+".value='"+d.adrs.options[idx].text+"'");
+	d["qadres"+s].value=d.adrs.options[idx].text;
 	d.adrs.selectedIndex=-1;
 	chgTag=true;
 }
@@ -109,7 +109,7 @@ function delQadd()
 	if(d.quick.selectedIndex==-1) return false;
 	idx=d.quick.selectedIndex;
 	d.quick.options[idx]=null;
-	eval("d.qadres"+idx+".value=''");
+	d["qadres"+idx].value='';
 	chgTag=true;
 }
 

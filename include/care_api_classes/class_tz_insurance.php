@@ -2196,7 +2196,7 @@ ORDER BY `care_tz_insurance`.`company_id` ASC
 			<meta name="Generator" content="various: Quanta, AceHTML 4 Freeware, NuSphere, PHP Coder">
 			 <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
 
-			<script language="javascript" src="../../js/care2x-help-modal.js"></script>
+			<script language="javascript" src="../../js/care2x-help-modal.js?v='.@filemtime(dirname(__FILE__).'/../../js/care2x-help-modal.js').'"></script>
 			<script language="javascript" >
 			<!--
 			function gethelp(x,s,x1,x2,x3,x4)

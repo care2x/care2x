@@ -317,40 +317,40 @@ echo '	<tr bgcolor="#99ccff">
 
 			document.getElementById('editid').value=id;
 
-			document.getElementById('indatetime_date').value=eval("document.getElementById('id_"+id+"_indatetime_date').innerHTML");
+			document.getElementById('indatetime_date').value=document.getElementById('id_'+id+'_indatetime_date').innerHTML;
 			document.getElementById('indatetime_date').style.backgroundColor=editcolor;
 
-			document.getElementById('indatetime_time').value=eval("document.getElementById('id_"+id+"_indatetime_time').innerHTML");
+			document.getElementById('indatetime_time').value=document.getElementById('id_'+id+'_indatetime_time').innerHTML;
 			document.getElementById('indatetime_time').style.backgroundColor=editcolor;
 
-			document.getElementById('pint').value=eval("document.getElementById('id_"+id+"_pint').innerHTML");
+			document.getElementById('pint').value=document.getElementById('id_'+id+'_pint').innerHTML;
 			document.getElementById('pint').style.backgroundColor=editcolor;
 
-			document.getElementById('solution').value=eval("document.getElementById('id_"+id+"_solution').innerHTML");
+			document.getElementById('solution').value=document.getElementById('id_'+id+'_solution').innerHTML;
 			document.getElementById('solution').style.backgroundColor=editcolor;
 
-			document.getElementById('solutionamount').value=eval("document.getElementById('id_"+id+"_solutionamount').innerHTML");
+			document.getElementById('solutionamount').value=document.getElementById('id_'+id+'_solutionamount').innerHTML;
 			document.getElementById('solutionamount').style.backgroundColor=editcolor;
 
-			document.getElementById('initial').value=eval("document.getElementById('id_"+id+"_initial').innerHTML");
+			document.getElementById('initial').value=document.getElementById('id_'+id+'_initial').innerHTML;
 			document.getElementById('initial').style.backgroundColor=editcolor;
 
-			document.getElementById('oralfluid').value=eval("document.getElementById('id_"+id+"_oralfluid').innerHTML");
+			document.getElementById('oralfluid').value=document.getElementById('id_'+id+'_oralfluid').innerHTML;
 			document.getElementById('oralfluid').style.backgroundColor=editcolor;
 
-			document.getElementById('oralfluidamount').value=eval("document.getElementById('id_"+id+"_oralfluidamount').innerHTML");
+			document.getElementById('oralfluidamount').value=document.getElementById('id_'+id+'_oralfluidamount').innerHTML;
 			document.getElementById('oralfluidamount').style.backgroundColor=editcolor;
 
-			document.getElementById('urinetime').value=eval("document.getElementById('id_"+id+"_urinetime').innerHTML");
+			document.getElementById('urinetime').value=document.getElementById('id_'+id+'_urinetime').innerHTML;
 			document.getElementById('urinetime').style.backgroundColor=editcolor;
 
-			document.getElementById('urineamount').value=eval("document.getElementById('id_"+id+"_urineamount').innerHTML");
+			document.getElementById('urineamount').value=document.getElementById('id_'+id+'_urineamount').innerHTML;
 			document.getElementById('urineamount').style.backgroundColor=editcolor;
 
-			document.getElementById('rta').value=eval("document.getElementById('id_"+id+"_rta').innerHTML");
+			document.getElementById('rta').value=document.getElementById('id_'+id+'_rta').innerHTML;
 			document.getElementById('rta').style.backgroundColor=editcolor;
 
-			document.getElementById('drain').value=eval("document.getElementById('id_"+id+"_drain').innerHTML");
+			document.getElementById('drain').value=document.getElementById('id_'+id+'_drain').innerHTML;
 			document.getElementById('drain').style.backgroundColor=editcolor;
 
 		}

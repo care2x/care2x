@@ -57,21 +57,21 @@ function applyAddr()
 	odm=window.opener.document.mailform;
 	for(i=0;i<d.maxrow.value;i++)
 	{
-		eval("v=d.sel"+i)
+		v=d["sel"+i]
  		if(v[0].checked)
 		{
-			if(odm.recipient.value=="") eval("odm.recipient.value=d.eaddr"+i+".value");
-								else eval("odm.recipient.value=odm.recipient.value+'; '+d.eaddr"+i+".value");
+			if(odm.recipient.value=="") odm.recipient.value=d["eaddr"+i].value;
+								else odm.recipient.value=odm.recipient.value+'; '+d["eaddr"+i].value;
 		}
  		if(v[1].checked)
 		{
-			 if(odm.cc.value=="") eval("odm.cc.value=d.eaddr"+i+".value");
-								else eval("odm.cc.value=odm.cc.value+'; '+d.eaddr"+i+".value");
+			 if(odm.cc.value=="") odm.cc.value=d["eaddr"+i].value;
+								else odm.cc.value=odm.cc.value+'; '+d["eaddr"+i].value;
 		}
  		if(v[2].checked)
 		{
-			if(odm.bcc.value=="") eval("odm.bcc.value=d.eaddr"+i+".value");
-								else eval("odm.bcc.value=odm.bcc.value+'; '+d.eaddr"+i+".value");
+			if(odm.bcc.value=="") odm.bcc.value=d["eaddr"+i].value;
+								else odm.bcc.value=odm.bcc.value+'; '+d["eaddr"+i].value;
 		}
 
 	}

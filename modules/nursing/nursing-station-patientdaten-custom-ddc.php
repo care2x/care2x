@@ -291,25 +291,25 @@ echo '	<tr bgcolor="#99ccff">
 
 			document.getElementById('editid').value=id;
 
-			document.getElementById('indatetime_date').value=eval("document.getElementById('id_"+id+"_indatetime_date').innerHTML");
+			document.getElementById('indatetime_date').value=document.getElementById('id_'+id+'_indatetime_date').innerHTML;
 			document.getElementById('indatetime_date').style.backgroundColor=editcolor;
 
-			document.getElementById('indatetime_time').value=eval("document.getElementById('id_"+id+"_indatetime_time').innerHTML");
+			document.getElementById('indatetime_time').value=document.getElementById('id_'+id+'_indatetime_time').innerHTML;
 			document.getElementById('indatetime_time').style.backgroundColor=editcolor;
 
-			document.getElementById('urinesugar').value=eval("document.getElementById('id_"+id+"_urinesugar').innerHTML");
+			document.getElementById('urinesugar').value=document.getElementById('id_'+id+'_urinesugar').innerHTML;
 			document.getElementById('urinesugar').style.backgroundColor=editcolor;
 
-			document.getElementById('acetone').value=eval("document.getElementById('id_"+id+"_acetone').innerHTML");
+			document.getElementById('acetone').value=document.getElementById('id_'+id+'_acetone').innerHTML;
 			document.getElementById('acetone').style.backgroundColor=editcolor;
 
-			document.getElementById('bloodsugar').value=eval("document.getElementById('id_"+id+"_bloodsugar').innerHTML");
+			document.getElementById('bloodsugar').value=document.getElementById('id_'+id+'_bloodsugar').innerHTML;
 			document.getElementById('bloodsugar').style.backgroundColor=editcolor;
 
-			document.getElementById('tablets').value=eval("document.getElementById('id_"+id+"_tablets').innerHTML");
+			document.getElementById('tablets').value=document.getElementById('id_'+id+'_tablets').innerHTML;
 			document.getElementById('tablets').style.backgroundColor=editcolor;
 
-			document.getElementById('insulin').value=eval("document.getElementById('id_"+id+"_insulin').innerHTML");
+			document.getElementById('insulin').value=document.getElementById('id_'+id+'_insulin').innerHTML;
 			document.getElementById('insulin').style.backgroundColor=editcolor;
 
 

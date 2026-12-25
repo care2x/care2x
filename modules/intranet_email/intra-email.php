@@ -378,10 +378,10 @@ echo '
 function chkDelete(d,m)
 {
  	for (i=0;i<m;i++){
-							if(eval("d.del"+i+".checked"))
+							if(d["del"+i].checked)
 								if(confirm("'.$LDConfirmDelete.'")) return true;
 								else {
-											for (i=0;i<m;i++) if(eval("d.del"+i+".checked")) eval("d.del"+i+".checked=false");
+											for (i=0;i<m;i++) if(d["del"+i].checked) d["del"+i].checked=false;
 											d.sel_all.checked=false;
 											break;
 										}
@@ -393,7 +393,7 @@ function selectAll(s,m)
 {
 	if(s.checked) v="true"; else v="false";
 	d=document.listform;
-	for(i=0;i<m;i++) eval("d.del"+i+".checked="+v);
+	for(i=0;i<m;i++) d["del"+i].checked=(v=="true");
 }
 ';
 ?>
@@ -435,12 +435,12 @@ function chkCompose(d)
 		{	document.mailform.subject.focus();
 			return;
 		}
-		if(eval("document.mailform."+feld+".value==''")) eval("document.mailform."+feld+".value=a");
-			else eval("document.mailform."+feld+".value=document.mailform."+feld+".value + '; '+a");
-		eval("document.mailform."+feld+".focus()");
+		if(document.mailform[feld].value=='' ) document.mailform[feld].value=a;
+			else document.mailform[feld].value=document.mailform[feld].value+'; '+a;
+		document.mailform[feld].focus();
 	}
 
-</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script><script language="javascript"><!--
+</script><script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-search-modal.js'); ?>"></script><script language="javascript"><!--
 function showAll()
 {
 	url="intra-email-showaddr.php?sid=<?php echo "$sid&lang=$lang&mode=$mode&folder=$folder&l2h=$l2h" ?>";

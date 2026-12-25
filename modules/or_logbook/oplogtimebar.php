@@ -109,9 +109,9 @@ onLoad="
 $resetmainput = $resetmainput ?? '';
 if($resetmainput) echo 'refreshparent();';
 	$scrolltab = $scrolltab ?? '';
-	if($scrolltab) echo 'scroll2input(\''.$scrolltab.'\');setTimeout(\'scroll2time()\',30000);';
+	if($scrolltab) echo 'scroll2input(\''.$scrolltab.'\');setTimeout(scroll2time,30000);';
 	 else echo 'scroll2time();';
-?>setInterval('scroll2time()',900000);">
+?>setInterval(scroll2time,900000);">
 
 <table cellpadding="0" cellspacing="0" border=0 width=100%>
 <tr>

@@ -46,8 +46,8 @@ function closethis()
 function addelem(elem,hid,last,first,b,nr)
 {
 
-	eval("window.opener.document.forms[0].elements[elem].value=last+','+first;");
-	eval("window.opener.document.forms[0].elements[hid].value=nr;");
+	window.opener.document.forms[0].elements[elem].value=last+','+first;
+	window.opener.document.forms[0].elements[hid].value=nr;
 
 }
 

@@ -58,7 +58,7 @@ ob_start();
 function chkNumber(n)
 {
 	var d;
-	eval("d=document.srcform.nr"+n);
+	d=document.srcform["nr"+n];
 	if((d.value)&&(!(isNaN(d.value)))) return true;
 	else
 	{
@@ -92,7 +92,7 @@ function chkform(d)
 	var flag=false;
 	for(i=0;i<maxpix;i++)
 	{
-		if((eval("d.sdate"+i+".value!=''"))&&(eval("d.picfile"+i+".value!=''")))
+		if((d["sdate"+i].value!='' )&&(d["picfile"+i].value!='' ))
 		{
 			flag=true;
 			break;

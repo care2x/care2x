@@ -223,7 +223,7 @@ function winreset(){ newdataflag=0;}
 function newdata(d)
 {
 newdataflag=1;
-eval("document.reportform.tag"+d+".value=1");
+document.reportform["tag"+d].value=1;
 }
 
 <?php

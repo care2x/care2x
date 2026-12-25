@@ -217,8 +217,8 @@ function loadM(fn)
 
 function setM(m)
 {
-    eval("marker=document.images."+m);
-	eval("element=document."+form_name+"."+m);
+    marker=document.images[m];
+	element=document[form_name][m];
 
     if(marker.src!=mFilled.src)
 	{
@@ -242,7 +242,7 @@ function setThis(prep,elem,begin,end,step)
      x=prep + i;
      if(elem!=i)
      {
-       eval("marker=document.images."+x);
+       marker=document.images[x];
 	   if(marker.src==mFilled.src)  setM(x);
      }
   }

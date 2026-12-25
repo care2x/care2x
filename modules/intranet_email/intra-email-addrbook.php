@@ -159,10 +159,10 @@ function chkAddress(d)
 function chkDelete(d,m)
 {
  	for (i=0;i<m;i++){
-							if(eval("d.del"+i+".checked"))
+							if(d["del"+i].checked)
 								if(confirm("<?php echo $LDConfirmDeleteAddr ?>")) return true;
 								else {
-											for (i=0;i<m;i++) if(eval("d.del"+i+".checked")) eval("d.del"+i+".checked=false");
+											for (i=0;i<m;i++) if(d["del"+i].checked) d["del"+i].checked=false;
 											d.sel_all.checked=false;
 											break;
 										}
@@ -174,7 +174,7 @@ function selectAll(s,m)
 {
 	if(s.checked) v="true"; else v="false";
 	d=document.addrlist;
-	for(i=0;i<m;i++) eval("d.del"+i+".checked="+v);
+	for(i=0;i<m;i++) d["del"+i].checked=(v=="true");
 }
 
 // -->

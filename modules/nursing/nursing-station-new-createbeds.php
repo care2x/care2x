@@ -88,7 +88,7 @@ function checkForm(f){
 	var v;
 	var ret=true;
 	for(i=<?php echo (care2x_h($ward['room_nr_start'] ?? '')); ?>;i<=<?php echo (care2x_h($ward['room_nr_end'] ?? '')); ?>;i++){
-		eval("v=f.beds"+i+".value;");
+		v=f["beds"+i].value;
 		if(isNaN(v)||v==""||v==" "||v=="  "||v<1||!v){
 			ret=false;
 			break;
@@ -98,8 +98,8 @@ function checkForm(f){
 		return true;
 	}else{
 		alert("<?php echo $LDNrOfBedsRoom.' '.(care2x_h($ward['roomprefix'] ?? '')); ?> "+i+" <?php echo $LDIsNotANumber; ?>!");
-		eval("f.beds"+i+".focus();");
-		eval("f.beds"+i+".select();");
+		f["beds"+i].focus();
+		f["beds"+i].select();
 		return false;
 	}
 }

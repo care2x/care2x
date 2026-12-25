@@ -77,7 +77,7 @@ function popRecordHistory(table,pid) {
 function chkform(d) {
 	var r=false;
 	for(i=0; i<<?php echo $maxpic ?>;i++){
-		eval("if(d.f"+i+".value!=''){ r=true;}");
+		if(d["f"+i].value!=''){r=true;}
 	}
 	if(r) return true;
 		else return false;

@@ -186,7 +186,7 @@ function parentref(n) {
     else window.opener.location.replace("products-bestellbot.php<?php echo URL_REDIRECT_APPEND."&userck=$userck"?>&cat=<?php echo $cat ?>&showlist=1");
     //
 	<?php if($statseen || $deltodo) { ?>
-		setTimeout("parentref('')",10000);
+		setTimeout(function(){parentref('');},10000);
     <?php } ?>
 	return true;
 }

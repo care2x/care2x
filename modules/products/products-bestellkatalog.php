@@ -79,14 +79,14 @@ function popinfo(b) {
 }
 
 function add2basket(b,i,id,art){
-	if(eval("document.curcatform.p"+i+".value")=="0") {
-		eval("document.curcatform.p"+i+".value=''");
-		eval("document.curcatform.p"+i+".focus()");
+	if(document.curcatform["p"+i].value=="0") {
+		document.curcatform["p"+i].value='';
+		document.curcatform["p"+i].focus();
 		return;
 	}
 	var n;
-	if(eval("document.curcatform.p"+i+".value")=="") n=1;
-	else n=eval("document.curcatform.p"+i+".value")
+	if(document.curcatform["p"+i].value=="") n=1;
+	else n=document.curcatform["p"+i].value
 
 	window.parent.BESTELLKORB.location.href="products-bestellkorb.php<?php echo URL_REDIRECT_APPEND."&userck=$userck" ?>&dept_nr=<?php echo $dept_nr; ?>&order_nr=<?php echo $order_nr; ?>&mode=add&cat=<?php echo $cat; ?>&maxcount=1&order1=1&bestellnum1="+b+"&p1="+n+"&idsub1="+id+"&art1="+art;
 }
@@ -97,7 +97,7 @@ function add_update(b) {
 
 function checkform(d) {
 	for (i=1;i<=d.maxcount.value;i++)
-		if (eval("d.order"+i+".checked")) return true;
+		if (d["order"+i].checked) return true;
 	return false;
 }
 

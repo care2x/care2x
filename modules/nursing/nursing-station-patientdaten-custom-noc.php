@@ -263,19 +263,19 @@ echo '<font size="7">'.care2x_h($NOC_title).' <p><font size=2>';
 		function Edit(id) {
 			document.getElementById('editid').value=id;
 
-			document.getElementById('indatetime_time').value=eval("document.getElementById('id_"+id+"_indatetime_time').innerHTML");
+			document.getElementById('indatetime_time').value=document.getElementById('id_'+id+'_indatetime_time').innerHTML;
 			document.getElementById('indatetime_time').style.backgroundColor=editcolor;
 
-			document.getElementById('indatetime_date').value=eval("document.getElementById('id_"+id+"_indatetime_date').innerHTML");
+			document.getElementById('indatetime_date').value=document.getElementById('id_'+id+'_indatetime_date').innerHTML;
 			document.getElementById('indatetime_date').style.backgroundColor=editcolor;
 
-			verbal_set=5-eval("document.getElementById('id_"+id+"_verbal').value");
+			verbal_set=5-document.getElementById('id_'+id+'_verbal').value;
 			document.forms[0].verbal[verbal_set].checked=true;
 
-			moton_set=6-eval("document.getElementById('id_"+id+"_moton').value");
+			moton_set=6-document.getElementById('id_'+id+'_moton').value;
 			document.forms[0].moton[moton_set].checked=true;
 
-			eyes_set=4-eval("document.getElementById('id_"+id+"_eyes').value");
+			eyes_set=4-document.getElementById('id_'+id+'_eyes').value;
 			document.forms[0].eyes[eyes_set].checked=true;
 
 		}

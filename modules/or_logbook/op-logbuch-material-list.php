@@ -250,9 +250,9 @@ function ssm(menuId){
 	if (brwsVer>=4) {
 		if (curSubMenu!='') hsm();
 		if (document.all) {
-			eval('document.all.'+menuId).style.visibility='visible';
+			(document.getElementById(menuId)||{}).style && (document.getElementById(menuId).style.visibility='visible');
 		} else {
-			eval('document.'+menuId).visibility='show';
+			document.getElementById(menuId) && (document.getElementById(menuId).style.visibility='visible');
 		}
 		curSubMenu=menuId;
 	}
@@ -262,9 +262,9 @@ function hsm(){
 	else
 	if (brwsVer>=4) {
 		if (document.all) {
-			eval('document.all.'+curSubMenu).style.visibility='hidden';
+			(document.getElementById(curSubMenu)||{}).style && (document.getElementById(curSubMenu).style.visibility='hidden');
 		} else {
-			eval('document.'+curSubMenu).visibility='hide';
+			document.getElementById(curSubMenu) && (document.getElementById(curSubMenu).style.visibility='hidden');
 		}
 		curSubMenu='';
 	}

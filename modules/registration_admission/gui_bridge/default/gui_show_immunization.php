@@ -1,5 +1,5 @@
 
-<script language="javascript" src="<?php echo $root_path; ?>js/care2x-notes-modal.js"></script>
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-notes-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-notes-modal.js'); ?>"></script>
 <script  language="javascript">
 <!--
 function popImmNotes(nr) {

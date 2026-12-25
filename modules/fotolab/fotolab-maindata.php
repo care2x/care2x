@@ -71,7 +71,7 @@ function setalldate(d)
 {
 	if(d)
 	{
-		for(n=0;n<document.maindata.maxpic.value;n++) eval("window.parent.SELECTFRAME.srcform.sdate"+n+".value=d");
+		for(n=0;n<document.maindata.maxpic.value;n++) window.parent.SELECTFRAME.srcform["sdate"+n].value=d;
 	}
 }
 function resetall()

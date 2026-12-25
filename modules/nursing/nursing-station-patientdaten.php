@@ -275,18 +275,18 @@ function pullbar(cb)
 {
     var buf;
 
-	eval("buf = document.patient_folder." + cb.name + ".value");
+	buf=document.patient_folder[cb.name].value;
 
 	buf=parseInt(buf);
 
 	if((buf == '<?php echo $f ?>') || (buf) || (buf==<?php echo $f ?>))
-	{ eval("document."+cb.name+".src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $z ?>_"+cb.name+".gif'");
-		 eval("document.patient_folder." + cb.name + ".value = <?php echo $z ?>");
+	{ document[cb.name].src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $z ?>_'+cb.name+'.gif';
+		 document.patient_folder[cb.name].value=<?php echo $z ?>;
 	}
 		else
 		{
-		 eval("document."+cb.name+".src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $f ?>_"+cb.name+".gif'");
-		 eval("document.patient_folder." + cb.name + ".value = <?php echo $f ?>");
+		 document[cb.name].src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $f ?>_'+cb.name+'.gif';
+		 document.patient_folder[cb.name].value=<?php echo $f ?>;
 		}
 	changed_flag=1;
 }
@@ -295,18 +295,18 @@ function pullGreenbar(cb)
 {
     var buf;
 
-	eval("buf = document.patient_folder." + cb.name + ".value");
+	buf=document.patient_folder[cb.name].value;
 
      buf=parseInt(buf);
 
 	if((buf == '<?php echo $f ?>') || (buf) || (buf==<?php echo $f ?>))
-	{ eval("document."+cb.name+".src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $z ?>_green.gif'");
-		 eval("document.patient_folder." + cb.name + ".value = <?php echo $z ?>");
+	{ document[cb.name].src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $z ?>_green.gif';
+		 document.patient_folder[cb.name].value=<?php echo $z ?>;
 	}
 		else
 		{
-		 eval("document."+cb.name+".src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $f ?>_green.gif'");
-		 eval("document.patient_folder." + cb.name + ".value = <?php echo $f ?>");
+		 document[cb.name].src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $f ?>_green.gif';
+		 document.patient_folder[cb.name].value=<?php echo $f ?>;
 		}
 	changed_flag=1;
 }
@@ -315,18 +315,18 @@ function pullRosebar(cb)
 {
     var buf;
 
-	eval("buf = document.patient_folder." + cb.name + ".value");
+	buf=document.patient_folder[cb.name].value;
 
      buf=parseInt(buf);
 
 	if((buf == '<?php echo $f ?>') || (buf) || (buf==<?php echo $f ?>))
-	{ eval("document."+cb.name+".src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $z ?>_rose.gif'");
-		 eval("document.patient_folder." + cb.name + ".value = <?php echo $z ?>");
+	{ document[cb.name].src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $z ?>_rose.gif';
+		 document.patient_folder[cb.name].value=<?php echo $z ?>;
 	}
 		else
 		{
-		 eval("document."+cb.name+".src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $f ?>_rose.gif'");
-		 eval("document.patient_folder." + cb.name + ".value = <?php echo $f ?>");
+		 document[cb.name].src='<?php echo $root_path; ?>gui/img/common/default/qbar_<?php echo $f ?>_rose.gif';
+		 document.patient_folder[cb.name].value=<?php echo $f ?>;
 		}
 	changed_flag=1;
 }

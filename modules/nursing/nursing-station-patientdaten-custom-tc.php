@@ -290,17 +290,17 @@ function EditRecord(id,rec) {
 
 	// prefill date
 
-	document.getElementById('indatetime_date').value=eval("document.getElementById('date_'+id).value");
+	document.getElementById('indatetime_date').value=document.getElementById('date_'+id).value;
 	document.getElementById('indatetime_date').style.backgroundColor=editcolor;
 
 	// prefill time
 
-	document.getElementById('turntime').value=eval("document.getElementById('time_'+id).innerHTML");
+	document.getElementById('turntime').value=document.getElementById('time_'+id).innerHTML;
 	document.getElementById('turntime').style.backgroundColor=editcolor;
 
 	// prefill turn
 
-	thisturn=eval("document.getElementById('pos_"+id+"').innerHTML");
+	thisturn=document.getElementById('pos_'+id+'').innerHTML;
 
 	for (i=0;i<document.getElementById('pos_sel').options.length;i++) {
 

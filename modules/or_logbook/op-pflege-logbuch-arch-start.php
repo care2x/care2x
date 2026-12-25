@@ -476,9 +476,9 @@ if($datafound)
 				<table border=0 bgcolor="#ffffee" >
      				<tr>
        				<td><font size=2>
-						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(\'hsm()\',500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowPrevLog.'</a>&nbsp;<br>
-						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(\'hsm()\',500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowNextLog.'</a>&nbsp;<br>
-						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(\'hsm()\',500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowGuideCal.'</a>&nbsp;<br></font>
+						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(hsm,500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowPrevLog.'</a>&nbsp;<br>
+						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(hsm,500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowNextLog.'</a>&nbsp;<br>
+						&nbsp;<a href="#" onmouseover=clearTimeout(timer) onmouseout="timer=setTimeout(hsm,500)" ><img '.createComIcon($root_path,'redpfeil.gif','0').'> '.$LDShowGuideCal.'</a>&nbsp;<br></font>
 	   				</td>
      				</tr>
   		 </table>

@@ -26,7 +26,7 @@ function process(d) {
 	clo=false;
 	wd=window.opener.document.report.classification;
 	for(i = 0; i<<?php echo $rows ?>; i++){
-		eval("if(d.c"+i+".checked) {wd.value=wd.value + d.c"+i+".value + \"\\n\"; clo=true;}");
+		if(d["c"+i].checked){wd.value=wd.value+d["c"+i].value+"\n";clo=true;}
 
 	}
 	if(clo) window.close();

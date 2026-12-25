@@ -52,7 +52,7 @@ echo '
 <script language=javascript>
 <!--
  if (window.screen.width)
- { if((window.screen.width)>1000) document.write('.json_encode($buf_html,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP).');}
+ { if((window.screen.width)>1000) document.currentScript.insertAdjacentHTML(\'afterend\','.json_encode($buf_html,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP).');}
  //-->
  </script>';
  

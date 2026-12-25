@@ -405,8 +405,8 @@ function selectAllParams(group_id) {
 function setM(m){
 	marker = document.images[m];
 	element = document.forms[form_name][m];
-    //eval("marker=document.images."+m);
-	//eval("element=document."+form_name+"."+m);
+    // marker lookup removed (was dynamic eval)
+	// element lookup removed (was dynamic eval)
 
     if(marker.src!=mFilled.src)	{
 	   marker.src=mFilled.src;

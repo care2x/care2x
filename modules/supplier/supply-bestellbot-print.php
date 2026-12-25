@@ -141,7 +141,7 @@ function parentref(n) {
 	<?php
 	if($statseen || $deltodo) {
 	?>
-		setTimeout("parentref('')",10000);
+		setTimeout(function(){parentref('');},10000);
     <?php
 	}
 	?>

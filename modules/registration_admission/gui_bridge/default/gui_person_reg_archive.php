@@ -23,7 +23,7 @@ ob_start();
 
 ?>
 
-<script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js"></script>
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-search-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-search-modal.js'); ?>"></script>
 <script  language="javascript">
 <!--
 function popSearchWin(target,obj_val,obj_name) {

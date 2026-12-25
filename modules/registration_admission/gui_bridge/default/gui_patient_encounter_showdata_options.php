@@ -1,4 +1,4 @@
-<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js"></script>
+<script language="javascript" src="<?php echo $root_path; ?>js/care2x-charts-modal.js?v=<?php echo @filemtime($root_path.'js/care2x-charts-modal.js'); ?>"></script>
 <script language="javascript" >
 <!--
 function openDRGComposite(){
