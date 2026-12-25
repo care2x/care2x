@@ -10,10 +10,12 @@
 
 /**
 * LOAD Smarty Library
+* Composer Smarty 5 preferred, bundled 3.1.40 fallback
+* (see include/core/inc_smarty_loader.php).
 */
-require_once ($root_path.'classes/smarty/libs/Smarty.class.php');
+require_once (dirname(__DIR__, 2).'/include/core/inc_smarty_loader.php');
 
-class smarty_care extends Smarty {
+class smarty_care extends Care2xSmartyBase {
 
 	var $bInitGUI = TRUE;
 	var $bShowCopyright = TRUE;
@@ -59,7 +61,8 @@ class smarty_care extends Smarty {
 		# Templates reference many optional variables; on PHP 8 each
 		# unassigned one warns. Suppress warnings inside templates only
 		# (real PHP warnings outside templates still show).
-		$this->error_reporting = E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED;
+		if (method_exists($this,'setErrorReporting')) $this->setErrorReporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED);
+		else $this->error_reporting = E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED;
 		$this->root_path = $root_path;
 
 		# Set the root path
@@ -123,16 +126,31 @@ class smarty_care extends Smarty {
 		# Another check if the working directory is really inside the template theme.
 		# If not, use default template theme.
 
+		# Smarty 5 compiled templates are incompatible with the
+		# Smarty 3 cache, so Composer mode compiles into its own
+		# directory; fallback mode keeps the legacy directory.
+		$compileBase = $this->templateCache.(defined('CARE2X_SMARTY_COMPOSER') && CARE2X_SMARTY_COMPOSER ? '/smarty5' : '');
 		if(file_exists($this->sDocRoot."/templates/$this->templatedir/$dirname/.")){
-			$this->template_dir = $this->sDocRoot."/templates/$this->templatedir";
-			$this->compile_dir = $this->templateCache."/$this->templatedir";
+			$templateDir = $this->sDocRoot."/templates/$this->templatedir";
+			$compileDir = $compileBase."/$this->templatedir";
 		}else{
-			$this->template_dir = $this->sDocRoot."/templates/$this->default_template";
-			$this->compile_dir = $this->templateCache."/$this->default_template";
+			$templateDir = $this->sDocRoot."/templates/$this->default_template";
+			$compileDir = $compileBase."/$this->default_template";
 		}
-
-		$this->config_dir = $this->sDocRoot.'/configs';
-		$this->cache_dir = $this->templateCache.'/cache';
+		foreach (array($compileDir, $this->templateCache.'/cache') as $dir) {
+			if (!is_dir($dir)) @mkdir($dir, 0775, true);
+		}
+		if (method_exists($this,'setTemplateDir')) {
+			$this->setTemplateDir($templateDir);
+			$this->setCompileDir($compileDir);
+			$this->setConfigDir($this->sDocRoot.'/configs');
+			$this->setCacheDir($this->templateCache.'/cache');
+		} else {
+			$this->template_dir = $templateDir;
+			$this->compile_dir = $compileDir;
+			$this->config_dir = $this->sDocRoot.'/configs';
+			$this->cache_dir = $this->templateCache.'/cache';
+		}
 
 		# For temporary debugging
 /*		 if(0){
@@ -145,14 +163,20 @@ class smarty_care extends Smarty {
 		/* global configs
 		*/
 
-		$this->debug = true;
+		$this->debug = false;
+		if (method_exists($this,'setDebugging')) $this->setDebugging(false);
 		// $this->caching = true;
 
 		/**
 		* Smarty delimiters
 		*/
-		$this->left_delimiter = '{{';
-		$this->right_delimiter = '}}';
+		if (method_exists($this,'setLeftDelimiter')) {
+			$this->setLeftDelimiter('{{');
+			$this->setRightDelimiter('}}');
+		} else {
+			$this->left_delimiter = '{{';
+			$this->right_delimiter = '}}';
+		}
 
 		# Now assign standard GUI elements if bInitGUI flag is set to TRUE (default is TRUE)
 
