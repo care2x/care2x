@@ -20,8 +20,9 @@ if (!isset($pn)||!$pn) {header("Location:".$root_path."language/".$lang."/lang_"
 if($saveok) { ?>
 
  <script language="javascript" >
- window.opener.parent.location.href='<?php echo "drg-composite-start.php?sid=$sid&lang=$lang&pn=$pn&opnr=$opnr&edit=1&ln=$ln&fn=$fn&bd=$bd&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm&y=$y&m=$m&d=$d&display=composite&newsave=1" ?>';
- window.close();
+var _op=window.opener;try{if(!_op&&window.top&&window.top.__care2xDrgReturn)_op=window.top.__care2xDrgReturn;}catch(e){}
+ if(_op)_op.parent.location.href='<?php echo "drg-composite-start.php?sid=$sid&lang=$lang&pn=$pn&opnr=$opnr&edit=1&ln=$ln&fn=$fn&bd=$bd&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm&y=$y&m=$m&d=$d&display=composite&newsave=1" ?>';
+ try{if(window.top&&window.top.__care2xDrgClose)window.top.__care2xDrgClose();else window.close();}catch(e){window.close();}
 </script>
 
 <?php
@@ -103,14 +104,14 @@ function checkselect(d)
 	var ret=false;
 		var x=d.last_icd_index.value;
 		for(i=0;i<x;i++)
-		if(eval("d.icd"+i+".checked"))
+		if(d["icd"+i].checked)
 		{
 			ret=true;
 			break;
 		}
 		var x=d.last_ops_index.value;
 		for(i=0;i<x;i++)
-		if(eval("d.ops"+i+".checked"))
+		if(d["ops"+i].checked)
 		{
 			ret=true;
 			break;
@@ -130,9 +131,9 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 
 </HEAD>
 
-<BODY marginheight=2 marginwidth=2 leftmargin=2 topmargin=2  onLoad="if(window.focus) window.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
+<BODY class="care2x-drg-page" marginheight=2 marginwidth=2 leftmargin=2 topmargin=2  onLoad="if(window.focus) window.focus();" bgcolor=<?php echo $cfg['body_bgcolor']; ?>
 <?php if (!$cfg['dhtml']){ echo ' link='.$cfg['idx_txtcolor'].' alink='.$cfg['body_alink'].' vlink='.$cfg['idx_txtcolor']; } ?>>
-<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+<a class="care2x-modal-hide" href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <FONT    SIZE=2  FACE="verdana,Arial" >
 
 <?php
@@ -143,7 +144,7 @@ if($opnr) echo" - OP# $opnr - $dept_nr OP $oprm";
 
 </font><p>
 <ul>
-<FONT    SIZE=3  FACE="Arial" color="<?php echo $rowcolor ?>">
+<FONT    SIZE=3  FACE="Arial" color="#0d5c63">
 <b><?php echo "$LDPossibleCodes" ?></b>
 
 
@@ -160,9 +161,9 @@ function drawdata(&$data)
  	global $idx,$keyword,$showonly,$deleter,$selector,$maincode,$hidselector;
 
 	echo '
-	<tr bgcolor=';
+	<tr class=';
 
-	if($toggle) { echo '#efefef>';} else {echo '#ffffff>'; };
+	if($toggle) { echo 'wardlistrow2>';} else {echo 'wardlistrow1>'; };
 	$toggle=!$toggle;
 	echo '
 	<td>';
@@ -180,7 +181,8 @@ function drawdata(&$data)
 
 	echo '&nbsp;</nobr></td><td>&nbsp;';
 	echo '<font face=arial size=2>';
-	echo $data['parent_desc'].':<b> '.$data['description'].'</b>&nbsp;';
+	$parent_desc=trim((string)($data['parent_desc']??''));
+	echo ($parent_desc!==''?$parent_desc.': ':'').'<b>'.$data['description'].'</b>&nbsp;';
 
 	echo '</td>';
 	echo '
@@ -195,10 +197,8 @@ if(is_object($diag_obj)){
 <td colspan=8>&nbsp;
 </td>
 </tr>
-<tr bgcolor="#0000aa">
-<td width="20">
-<img <?php echo createComIcon($root_path,'delete2.gif','0') ?> alt="<?php echo $LDReset ?>" onClick="javascript:document.quicklist.reset()">
-</td>
+<tr class="care2x-drg-header">
+<td width="20"></td>
 <td><font face=arial size=2 color=#ffffff>&nbsp;<b><nobr><?php echo $LDIcd10 ?></nobr></b>&nbsp;</td>
 
 <td colspan=7><font face=arial size=2 color=#ffffff>&nbsp;&nbsp;&nbsp;<b><?php echo $LDDescription ?></b>
@@ -228,10 +228,8 @@ if(is_object($proc_obj)){
 <td colspan=8>&nbsp;
 </td>
 </tr>
-<tr bgcolor="#009900">
-<td width="20">
-<img <?php echo createComIcon($root_path,'delete2.gif','0') ?> alt="<?php echo $LDReset ?>" onClick="javascript:document.quicklist.reset()">
-</td>
+<tr class="care2x-drg-header">
+<td width="20"></td>
 <td><font face=arial size=2 color=#ffffff>&nbsp;<b><nobr><?php echo $LDOps301 ?></nobr></b>&nbsp;</td>
 
 <td colspan=7><font face=arial size=2 color=#ffffff>&nbsp;&nbsp;&nbsp;<b><?php echo $LDDescription ?></b>
@@ -260,7 +258,7 @@ $hidselector='ops_px';
 <input type="hidden" name="last_ops_index" value="<?php echo $idx ?>">
 <?php if($diag_exists||$proc_exists) : ?>
 <p>
-<input type="submit" value="<?php echo $LDApplySelection ?>">
+<?php echo createCssSubmitButton($LDApplySelection); ?>
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="pn" value="<?php echo $pn; ?>">
@@ -280,7 +278,7 @@ $hidselector='ops_px';
 <p>
 <img <?php echo createMascot($root_path,'mascot1_r.gif','0','bottom') ?> align="bottom"><?php echo $LDNoQuickList ?>
 <p>
-<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+<a class="care2x-modal-hide" href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php endif ?>
 
 </ul>

@@ -19,7 +19,7 @@ $LDAddCodes='Additional notes or codes';
 $LDApplySelection='Apply selections';
 $LDSGBV='SGB_V';  // !! Do not translate !!
 $LDLocalization='Localization';
-$LDOpsIntern='Intern code';
+$LDOpsIntern='Internal code';
 $LDSearchCodes='Search codes';
 $LDQuickList='Quicklist';
 $LDConvert2IcdOps='->ICD/ICPM';  // !! Do not translate !!
@@ -37,6 +37,8 @@ $LDBoth='Both';  // B = Both or (both sides)
 $LDDeleteEntry='Delete entry';
 $LDNoQuickList='The quicklist is empty at the moment.';
 $LDClick2Search='Please click here to go to search.';
+$LDQuickListEmptyHint='The quicklist builds itself from codes you save from search. It stays empty until the first code is saved, and search needs the ICD/OPS code catalog tables imported.';
+$LDNoCodesFoundHint='No codes found. If every search is empty, the ICD/OPS code catalog tables may not be imported yet.';
 $LDPossibleCodes='Possible ICD & ICPM Codes';
 /*2003-05-25 EL */
 $LDCategory='Category';
@@ -94,4 +96,5 @@ $LDSupp_s='S';
 $LDCreateNew='Create new';
 /*2006-09-03 Potur*/
 $LDSureToCreateNewGr='Are you sure you want to create a new group code?';
+$LDSelectGroupFirst='Please select a group first.';
 ?>

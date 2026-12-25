@@ -62,6 +62,11 @@ switch($element)
 				$DRG_obj->insertDataFromInternalArray();
 				# Set all non-grouped diagnoses and procedures to this group number
 				$DRG_obj->groupNonGroupedItems($sel);
+				# Quicklist: code is the internal group nr (DeptQuicklist
+				# joins q.code=d.nr). This single-select path bypasses
+				# the multiple_save loop that normally adds/ranks it.
+				$qdata=array('code'=>$sel,'code_parent'=>'','qlist_type'=>'drg_intern','dept_nr'=>$dept_nr);
+				$DRG_obj->addQuickCode($qdata);
 				$saveok=1;
 				$multiple_save=false;
 				$group_nr=$sel;

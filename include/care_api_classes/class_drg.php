@@ -379,7 +379,7 @@ class DRG extends Encounter{
 	* @param int Encounter number
 	* return mixed ADODB record object or boolean
 	*/
-	function InternDRGGroups($enc_nr){
+	function InternDRGGroups($enc_nr=0){
 	    global $db;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT e.*, d.code,d.description,d.notes
@@ -535,7 +535,7 @@ class DRG extends Encounter{
 	* @param int Encounter number
 	* @return boolean
 	*/
-	function nongroupedDiagnosisExists($enc_nr){
+	function nongroupedDiagnosisExists($enc_nr=0){
 	    global $db;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT diagnosis_nr FROM $this->tb_diagnosis WHERE encounter_nr=? AND group_nr=0 AND status NOT IN ($this->dead_stat)";
@@ -550,7 +550,7 @@ class DRG extends Encounter{
 	* @param int Encounter number
 	* @return boolean
 	*/
-	function nongroupedProcedureExists($enc_nr){
+	function nongroupedProcedureExists($enc_nr=0){
 	    global $db;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT procedure_nr FROM $this->tb_procedure WHERE encounter_nr=? AND group_nr IN ('',0)  AND status NOT IN ($this->dead_stat)";
@@ -608,7 +608,7 @@ class DRG extends Encounter{
 	* @param int Encounter number
 	* @return boolean
 	*/
-	function groupNonGroupedItems($grp_nr,$enc_nr){
+	function groupNonGroupedItems($grp_nr,$enc_nr=0){
 		if(!$this->internResolveEncounterNr($enc_nr)||!$grp_nr) return FALSE;
 		$user=(string)($_SESSION['sess_user_name'] ?? '');
 		$hist="Set group ".date('Y-m-d H:i:s')." ".$user."\n";
@@ -623,7 +623,7 @@ class DRG extends Encounter{
 	* @param int Encounter number
 	* @return boolean
 	*/
-	function ungroupDiagnoses($grp_nr,$enc_nr){
+	function ungroupDiagnoses($grp_nr,$enc_nr=0){
 		if(!$this->internResolveEncounterNr($enc_nr)||!$grp_nr) return FALSE;
 		$user=(string)($_SESSION['sess_user_name'] ?? '');
 		$this->sql="UPDATE $this->tb_diagnosis SET group_nr=0,history=CONCAT(history,?),modify_id=?,modify_time=? WHERE encounter_nr=? AND group_nr=? AND status NOT IN ($this->dead_stat)";
@@ -635,7 +635,7 @@ class DRG extends Encounter{
 	* @param int Encounter number
 	* @return boolean
 	*/
-	function ungroupProcedures($grp_nr,$enc_nr){
+	function ungroupProcedures($grp_nr,$enc_nr=0){
 		if(!$this->internResolveEncounterNr($enc_nr)||!$grp_nr) return FALSE;
 		$user=(string)($_SESSION['sess_user_name'] ?? '');
 		$this->sql="UPDATE $this->tb_procedure SET group_nr=0,history=CONCAT(history,?),modify_id=?,modify_time=? WHERE encounter_nr=? AND group_nr=? AND status NOT IN ($this->dead_stat)";
@@ -701,11 +701,20 @@ class DRG extends Encounter{
 	* @param string Code id or number
 	* @return mixed integer or boolean
 	*/
-	function QuickCodeExists($code=0){
+	function QuickCodeExists($code=0,$qlist_type=''){
 		global $db;
 		if(!$code) return FALSE;
-		$this->sql="SELECT nr FROM $this->tb_qlist WHERE code=?";
-		if($this->result=$db->Execute($this->sql,array((string)$code))) {
+		/* Scope by type + dept 1 (DeptQuicklist/addQuickCode both
+		   hardcode dept 1): an internal group nr must not collide
+		   with a diagnosis/procedure code of the same string. */
+		if($qlist_type!==''){
+			$this->sql="SELECT nr FROM $this->tb_qlist WHERE code=? AND qlist_type=? AND dept_nr=1";
+			$params=array((string)$code,(string)$qlist_type);
+		}else{
+			$this->sql="SELECT nr FROM $this->tb_qlist WHERE code=?";
+			$params=array((string)$code);
+		}
+		if($this->result=$db->Execute($this->sql,$params)) {
 		    if($this->rec_count=$this->result->RecordCount()){
 				$row=$this->result->FetchRow();
 				return is_array($row) ? ($row['nr'] ?? FALSE) : FALSE;
@@ -718,8 +727,12 @@ class DRG extends Encounter{
 	* @param int  Increase step (defaults to 1)
 	* @return boolean
 	*/
-	function upRankQuickCode($code=0,$step=1){
+	function upRankQuickCode($code=0,$step=1,$qlist_type=''){
 		if(!$code) return FALSE;
+		if($qlist_type!==''){
+			$this->sql="UPDATE $this->tb_qlist SET `rank`=(`rank`+?) WHERE code=? AND qlist_type=? AND dept_nr=1";
+			return $this->Transact($this->sql,array((int)$step,(string)$code,(string)$qlist_type));
+		}
 		$this->sql="UPDATE $this->tb_qlist SET `rank`=(`rank`+?) WHERE code=?";
 		return $this->Transact($this->sql,array((int)$step,(string)$code));
 	}
@@ -736,8 +749,8 @@ class DRG extends Encounter{
 	*/
 	function addQuickCode(&$data){
 		if(!is_array($data)||empty($data['code'])) return FALSE;
-		if($this->QuickCodeExists($data['code'])){
-			return $this->upRankQuickCode($data['code']);
+		if($this->QuickCodeExists($data['code'],(string)($data['qlist_type'] ?? ''))){
+			return $this->upRankQuickCode($data['code'],1,(string)($data['qlist_type'] ?? ''));
 		}else{
 			$user=(string)($_SESSION['sess_user_name'] ?? '');
 			$this->sql="INSERT INTO $this->tb_qlist (code,code_parent,dept_nr,qlist_type,`rank`,history,create_id,create_time) VALUES (?,?,1,?,1,?,?,?)";

@@ -21,15 +21,21 @@ require_once($root_path.'include/core/inc_front_chain_lang.php');
 
 # Create drg object
 require_once($root_path.'include/care_api_classes/class_drg.php');
-$drg=  DRG;
+$drg=new DRG($pn);
 
+if(!isset($saveok)) $saveok=false;
+if(!isset($mode)) $mode='';
+if(!isset($keyword)) $keyword='';
+if(!isset($showonly)) $showonly=0;
+$linecount=0;
 if($saveok){
 ?>
 
  <script language="javascript" >
-	window.opener.location.replace('drg-ops301.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&opnr=$opnr&edit=$edit&ln=$ln&fn=$fn&bd=$bd&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm&y=$y&m=$m&d=$d&display=composite&newsave=1" ?>');
+	var _op=window.opener;try{if(!_op&&window.top&&window.top.__care2xDrgReturn)_op=window.top.__care2xDrgReturn;}catch(e){}
+if(_op)_op.location.replace('drg-ops301.php?sid=<?php echo "$sid&lang=$lang&pn=$pn&opnr=$opnr&edit=$edit&ln=$ln&fn=$fn&bd=$bd&group_nr=$group_nr&dept_nr=$dept_nr&oprm=$oprm&y=$y&m=$m&d=$d&display=composite&newsave=1" ?>');
     //window.opener.parent.OPS.location.reload();
- window.close();
+ try{if(window.top&&window.top.__care2xDrgClose)window.top.__care2xDrgClose();else window.close();}catch(e){window.close();}
 </script>
 
 <?php
@@ -51,37 +57,29 @@ if($mode=='save'){
 }else{
 	$fielddata='code,description,sub_level,inclusive,exclusive,notes,remarks';
 
-	$keyword=trim($keyword);
+	$keyword=trim((string)$keyword);
 
 	if(($keyword)&&($keyword!=" ")){
 
-        ##### Check if table exists otherwise use default table #####
+		# Keyword is bound, never interpolated; LIKE wildcards escaped.
+		$kw_esc=addcslashes($keyword,'%_\\');
+		$kw_contains='%'.$kw_esc.'%';
+		$kw_desc=(strlen($keyword)<3) ? $kw_esc.'%' : $kw_contains;
+		$params=array($kw_contains,$kw_desc);
 
-		if(strlen($keyword)<3){
-			$sql="SELECT $fielddata FROM $drg->tb_proc_codes WHERE (code $sql_LIKE '%$keyword%' OR description $sql_LIKE '$keyword%')";
-		}else{
-			$sql="SELECT $fielddata FROM $drg->tb_proc_codes  WHERE (code $sql_LIKE '%$keyword%' OR description $sql_LIKE '%$keyword%')";
-		}
-
-		$ergebnis=$db->SelectLimit($sql,100);
+		$sql="SELECT $fielddata FROM $drg->tb_proc_codes WHERE (code $sql_LIKE ? OR description $sql_LIKE ?)";
+		$ergebnis=$db->SelectLimit($sql,100,0,$params);
 		if($ergebnis){
-			$linecount=0;
-			//if ($zeile=$ergebnis->FetchRow())
-			if ($linecount=$ergebnis->RecordCount()){
-				//$linecount++;
-				if(strlen($keyword)<3){
-					$advsql="SELECT sub_level FROM $drg->tb_proc_codes WHERE (code $sql_LIKE '%$keyword%' OR description $sql_LIKE '$keyword%')";
-				}else{
-					$advsql="SELECT sub_level FROM $drg->tb_proc_codes WHERE (code $sql_LIKE '%$keyword%' OR description $sql_LIKE '%$keyword%')";
-				}
-     			$adv=$db->SelectLimit($advsql,100);
+			$linecount=$ergebnis->RecordCount();
+			if ($linecount){
+				$advsql="SELECT sub_level FROM $drg->tb_proc_codes WHERE (code $sql_LIKE ? OR description $sql_LIKE ?)";
+    			$adv=$db->SelectLimit($advsql,100,0,$params);
 			}
 		} else {
-			echo "<p>".$sql."<p>$LDDbNoRead";
+			echo "<p>$LDDbNoRead";
 		}
 	}
 }
-$img['delete']=createComIcon($root_path,'delete2.gif','0','right',TRUE);
 $img['arrow']=createComIcon($root_path,'l_arrowgrnsm.gif','0','absmiddle',TRUE);
 $img['warn']=createComIcon($root_path,'warn.gif','0','absmiddle',TRUE);
 $img['info']=createComIcon($root_path,'button_info.gif','0','absmiddle',TRUE);
@@ -121,7 +119,7 @@ function checkselect(d)
 	var ret=false;
 	var x=d.lastindex.value;
 	for(i=0;i<x;i++)
-	if(eval("d.sel"+i+".checked"))
+	if(d["sel"+i].checked)
 	{
 		ret=true;
 		break;
@@ -137,7 +135,7 @@ require($root_path.'include/core/inc_css_a_hilitebu.php');
 
 </HEAD>
 
-<BODY   onLoad="if(window.focus) window.focus();
+<BODY class="care2x-drg-page"   onLoad="if(window.focus) window.focus();
 <?php if(!$showonly) : ?>
 document.searchdata.keyword.select();document.searchdata.keyword.focus();
 <?php endif; ?>
@@ -147,14 +145,10 @@ document.searchdata.keyword.select();document.searchdata.keyword.focus();
 <FONT    SIZE=-1  FACE="Arial">
 <ul>
 <FORM action="drg-ops301-search.php" method="post" name="searchdata" onSubmit="return pruf(this)">
-<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+<a class="care2x-modal-hide" href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 <?php if(!$showonly) : ?>
-<FONT    SIZE=3  FACE="verdana,Arial" color="#006600"><b><?php echo $LDOps301 ?></b>&nbsp;
-</font>
-<font size=3>
-<INPUT type="text" name="keyword" size="50" maxlength="60" onfocus=this.select() value="<?php echo $keyword ?>"></font>
-<br>
-<INPUT type="submit" name="versand" value="<?php echo $LDSearch ?>">
+<div class="care2x-search-row"><FONT    SIZE=3  FACE="verdana,Arial" color="#0d5c63"><b><?php echo $LDOps301 ?></b>&nbsp;
+</font><INPUT type="text" name="keyword" size="50" maxlength="60" onfocus=this.select() value="<?php echo $keyword ?>"><?php echo createCssSubmitButton($LDSearch,'versand',$LDSearch); ?></div>
 <?php else : ?>
 <input type="hidden" name="keyword" value="">
 <?php endif; ?>
@@ -178,12 +172,8 @@ document.searchdata.keyword.select();document.searchdata.keyword.focus();
 <form name="ops301" onSubmit="return checkselect(this)">
 
 <table border=0 cellpadding=0 cellspacing=0 width='100%'>
-<tr bgcolor=#009900>
-<td width="20">
-<?php if(!$showonly) : ?>
-<img <?php echo $img['delete'] ?> alt="<?php echo $LDReset ?>" onClick="javascript:document.ops301.reset()">
-<?php endif; ?>
-</td>
+<tr class="care2x-drg-header">
+<td width="20"></td>
 <td><font size=2 color=#ffffff>&nbsp;<b><nobr><?php echo $LDOps301 ?></nobr></b>&nbsp;</td>
 
 <td colspan=7><font size=2 color=#ffffff>&nbsp;&nbsp;&nbsp;<b><?php echo $LDDescription ?></b>
@@ -209,7 +199,7 @@ function drawAdditional($tag,&$codebuf,&$databuf,$bkcolor,&$alttag) {
       									<TABLE cellSpacing=1 cellPadding=7 width="100%" bgColor="#'.$bkcolor.'" border=0><TBODY>
         								<TR>
 										<TD bgColor="#'.$bkcolor.'">
-										<a href="javascript:hsm()"><img '.$img['delete'].' alt="'.$LDClose.'"></a>
+										<a href="javascript:hsm()" class="care2x-drg-x" title="'.$LDClose.'" aria-label="'.$LDClose.'"><span aria-hidden="true">&times;</span></a>
 										<font size=2><b><font color="#003300">'.$alttag.':</font></b><br>'.$databuf.'
 										</TD></TR></TABLE></TD></TR></TBODY></TABLE></div>';
 }
@@ -356,8 +346,8 @@ function drawdata(&$data,&$advdata){
 							if(!$parent[$parentcode])
 							{
 								//echo "parent";
-								$sql="SELECT $fielddata FROM $drg->tb_proc_codes WHERE code $sql_LIKE '$parentcode%'";
-        						$lines=$db->SelectLimit($sql,1);
+								$sql="SELECT $fielddata FROM $drg->tb_proc_codes WHERE code $sql_LIKE ?";
+        						$lines=$db->SelectLimit($sql,1,0,array($parentcode.'%'));
 								if($lines)
 								{
 									if($lines->RecordCount())
@@ -388,7 +378,7 @@ if(!$showonly&&($linecount>0)) {
 
 ?>
 <input type="hidden" name="lastindex" value="<?php echo $idx ?>">
-<input type="submit" value="<?php echo $LDApplySelection ?>">
+<?php echo createCssSubmitButton($LDApplySelection); ?>
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="pn" value="<?php echo $pn; ?>">
@@ -411,7 +401,7 @@ if(!$showonly&&($linecount>0)) {
 /*
 ?>
 <p>
-<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
+<a class="care2x-modal-hide" href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDClose','Close'),''); ?></a>
 
 
 <?php
@@ -423,11 +413,8 @@ if(!$showonly&&($linecount>0)) {
 
 <p>
 <FORM action="drg-ops301-search.php" method="post" onSubmit="return pruf(this)" name="form2">
-<a href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
-<font face="Arial,Verdana"  color="#000000" size=-1>
-<INPUT type="text" name="keyword" size="14" maxlength="25" value="<?php echo $keyword ?>">
-<br>
-<INPUT type="submit" name="versand" value="<?php echo $LDSearch ?>">
+<a class="care2x-modal-hide" href="javascript:window.close()"><?php echo createCssButton(care2xLangLabel($root_path,$lang,'actions','LDCancel','Cancel'),''); ?></a>
+<div class="care2x-search-row"><INPUT type="text" name="keyword" size="14" maxlength="25" value="<?php echo $keyword ?>"><?php echo createCssSubmitButton($LDSearch,'versand',$LDSearch); ?></div>
 <input type="hidden" name="sid" value="<?php echo $sid; ?>">
 <input type="hidden" name="lang" value="<?php echo $lang; ?>">
 <input type="hidden" name="pn" value="<?php echo $pn; ?>">
@@ -442,7 +429,6 @@ if(!$showonly&&($linecount>0)) {
 <input type="hidden" name="display" value="<?php echo $display; ?>">
 <input type="hidden" name="showonly" value="<?php echo $showonly; ?>">
 <input type="hidden" name="target" value="<?php echo $target; ?>">
-</font>
 </FORM>
 <p>
 <?php } ?>

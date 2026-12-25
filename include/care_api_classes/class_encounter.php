@@ -2055,7 +2055,7 @@ class Encounter extends Notes {
 	* @param int Encounter number
 	* @return mixed adodb record object or boolean
 	*/
-	function getBasic4Data($enc_nr){
+	function getBasic4Data($enc_nr=0){
 	    global $db;
 		if(!$this->internResolveEncounterNr($enc_nr)) return FALSE;
 		$this->sql="SELECT p.name_last, p.name_first, p.date_birth, p.sex
